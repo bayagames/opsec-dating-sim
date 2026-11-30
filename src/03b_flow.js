@@ -142,7 +142,19 @@ const TASKS=[
 ];
 const allyReady=g=>g==='dave'?!!S.f.dave_told:(g!=='wren'&&met(g)&&scn(g)>=2&&!(GONE[g]&&GONE[g]())&&!(ROUTEBLOCK[g]&&ROUTEBLOCK[g]()));
 /* the right person, someone you love, someone who's ready (their last scene), each holds a little harder */
-const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;return Math.min(3,s)};
+/* what people did for you during the week that makes a job easier, whoever ends up doing it */
+const TASKPLUS={
+ cellar:[()=>S.f.radio_track,'Sunny and Petra are listening on channel four. You\'ll know a minute before he moves.'],
+ wren:[()=>S.f.fern_wren,'Fern has stood at the bottom of the housekeeping stairs every night for two years.'],
+ stage:[()=>S.f.delphine_turn||S.f.pia_stage,()=>S.f.delphine_turn?'Delphine is resigning on Sunday, in writing, with copies. She knows how to run a room.':'Pia will be on the stage too, with her arm up.'],
+ victor:[()=>S.f.vesper_free,'Vesper dropped his earpiece in an ice bucket. She knows where his people stand.'],
+ screens:[()=>S.f.yuki_stream||S.f.kit_lit,()=>S.f.yuki_stream?'Ninety thousand people watched Yuki show how a log gets edited.':'Kit\'s wings listen to every badge in the room.'],
+ out:[()=>S.f.juno_wren_ok,'Juno has Nell\'s episode, from Wren, ready to go out to ninety thousand.'],
+ human:[()=>S.f.kit_wings||S.f.tilly_wren,()=>S.f.kit_wings?'Kit is going to wear Nell\'s wings on Sunday. For her.':'Wren told Tilly what Nell wrote in her diary. Someone who knew her can say it out loud.'],
+ proof:[()=>S.f.dave_told||clue('export'),()=>S.f.dave_told?'Dave told you what he did with the logs. He\'ll say it again to Hart.':'You have the original export, timestamped.']
+};
+const taskPlus=k=>{const p=TASKPLUS[k];return p&&p[0]()?(typeof p[1]==='function'?p[1]():p[1]):''};
+const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;if(a&&taskPlus(t.k))s++;return Math.min(3,s)};
 /* ---- the con programme: optional events at a time and place. Joining one takes that part of the day. ---- */
 const EVENTS={};
 function event(id,o){EVENTS[id]=Object.assign({id,sc:'ev_'+id},o)}

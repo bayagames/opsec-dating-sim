@@ -45,9 +45,16 @@ SC.d7_owen=`
 ~ The Undercroft, with the lights on. Somebody has pulled the dust sheets off, and the room looks the way it must have looked in 2006 for one second before you notice the dust on everything.
 ~ Owen Pryce is standing in front of the DJ booth with a red fire axe in both hands. He's in the brown cardigan. The one he stopped wearing on Tuesday. One button's missing.
 [cut off]
-owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
-~ He laughs. It's the worst sound you've heard all week.
-owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
+if owenKeys()>=4&&!taskOK('cellar')
+ owen.d: Four. Look. I've got four.
+ ~ He opens one hand off the axe handle. Four black moths in his palm, one with a corner chipped where somebody prised it out of a locked drawer.
+ owen.d: I put them on it at nine o'clock. It said hello. It said hello, Owen, and then it asked me what I'd like to do, and I stood here for three hours and I couldn't say it out loud. Not to her.
+ owen.d: So I got the axe. I thought hitting it would be easier than telling it. There's a sticker. In her writing. "Hitting it won't help, Owen."
+ ~ He laughs. It's the worst sound you've heard all week.
+else
+ owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
+ ~ He laughs. It's the worst sound you've heard all week.
+ owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
 if taskOK('cellar')
  [call inject('owen')]
  if taskOf('cellar')
@@ -69,6 +76,21 @@ if taskOK('cellar')
  else
   ~ Then he's past you, quick for a man in a cardigan, up the stairs and gone before anyone can decide whether to stop him.
   * Upwards. He went upwards.
+elif owenKeys()>=4
+ owen.n: Stay there. Please. Just stand there and watch. I can't do it with nobody watching. I've tried.
+ if romCount()>=1
+  ~ Feet on the stairs. Fast. Someone who didn't wait to be told.
+  ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
+  ~ Owen looks at the two of you. Two people watching is one too many. He puts the four moths down on the bar in a little row, very neatly, like change, and the axe beside them, and goes past you both up the stairs.
+  * You pick them up. They're warm from his hand.
+  [call keysGo('owen','me')]
+  [flag owen_stopped]
+ else
+  ~ He turns to the box and puts them against the reader under Pam's sticker, one by one. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
+  ~ The green lights go out one at a time, like a street at dawn.
+  [flag box_wiped]
+  owen.d: There. There. It's done. It never happened. None of it ever happened.
+  ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
 else
  owen.n: Give them to me.
  ~ He doesn't lift the axe. He doesn't need to. He's between you and the stairs, and the room's very small, and there's nobody else in it.
@@ -77,6 +99,17 @@ else
   ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
   ~ Owen looks at the two of you. He looks at the axe in his hands as though somebody else put it there. Then he drops it and goes past you both, up the stairs, and is gone.
   [flag owen_stopped]
+ elif myKeys()>=1&&f('decoy')
+  ~ You put your hand in your pocket and feel two kinds of moth. The real ones, gone smooth from being held all week. And one with a little ridge on the back where Bea's varnish ran.
+  ~ You give him that one.
+  ~ He doesn't look at it properly. His hands are shaking too much. He turns and presses it to the reader under Pam's sticker, and the screen thinks about it for a second.
+  ~ KEY NOT RECOGNISED.
+  owen.a: No. No, it's... she made it so...
+  ~ He tries it again. Then the other way up. Then he looks at you, and at your hand still in your pocket, and he understands, and he's too tired to do anything about it.
+  ~ He leaves the axe and Bea's moth on the bar and goes up the stairs.
+  [flag owen_fooled]
+  [flag owen_stopped]
+  [ach decoy]
  elif myKeys()>=1
   ~ You could fight him. You think about it. He's a frightened man with an axe, and you're a person with a hoodie and a lanyard.
   ~ He takes them out of your pocket himself, one by one, very gently, the way you'd take a plaster off a child.
@@ -85,14 +118,16 @@ else
   [flag owen_robbed]
  else
   ~ You've got nothing to give him. He works that out from your face.
- if owenKeys()>=4
-  ~ He turns to the box with four black moths in his hand and puts them, one by one, against the reader under Pam's sticker. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and he answers it.
+ if f('owen_stopped')
+  ~ Upstairs, a door bangs. Then another. Upwards.
+ elif owenKeys()>=4
+  ~ He turns to the box with four black moths in his hand and puts them, one by one, against the reader under Pam's sticker. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
   ~ The green lights go out one at a time, like a street at dawn.
   [flag box_wiped]
   owen.d: There. There. It's done. It never happened. None of it ever happened.
   ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
  else
-  owen.a: Three. Three. It wants four. She made it want four.
+  owen.a: {=['None','One','Two','Three'][owenKeys()]||'Three'}. {=['None','One','Two','Three'][owenKeys()]||'Three'}. It wants four. She made it want four.
   ~ He drops the axe and goes up the stairs at a run. Above you, a door bangs. Then another. Upwards.
 [sum At midday Owen found the Undercroft, with a fire axe and the brown cardigan, one button missing. "I only wanted the phone. Both times."]
 `;
@@ -154,9 +189,19 @@ if f('marge_turned')
  if f('linda_stage')||scn('linda')>=3
   ~ Then a woman in a navy blazer walks up the steps at the side of the stage and stands beside her. Your boss.
   linda.n: I'm L. I knew. I said nothing for twenty years. I'm not going to say anything clever now. I just wanted you to see my face.
- if scn('tilly')>=3
+ if f('tilly_stage')||scn('tilly')>=3
   ~ Then Tilly, in her goggles, holding the rail all the way up the steps.
   tilly.d: I'm T. I told. I've been sorry every day since I was eighteen.
+elif f('tilly_stage')
+ ~ The stage is empty for a long time. A lectern, a microphone, and nobody at either. Marge is in the front row with her hands in her lap.
+ ~ Then Tilly, in dungarees and goggles, by herself, holding the rail all the way up the steps.
+ if scn('tilly')>=5
+  * On your chest, the little badge she made you lights up. Warm white. She's near.
+ tilly.d: Hi. Um. I make the badges.
+ ~ A few people laugh, kindly, the way you laugh at someone you've known for twenty years.
+ tilly.d: I'm T. Nobody else is coming up, so it's just T. I told Pam my friend had been arrested once, because I was frightened for her. And Pam gave that to Victor, and Victor put it on the screen, and Nell went up onto the roof.
+ tilly.d: I was eighteen. Somebody told me this week that that matters. I'm going to try and believe them.
+ ~ In the front row, Marge puts her face in her hands.
 else
  ~ The stage is empty. A lectern and a microphone, and nobody at either. Marge is in the front row with her hands in her lap, looking at them.
 if f('box_wiped')
@@ -177,6 +222,15 @@ else
   ~ On every phone in the hall a new link. tellthemoth.net/archive. Three thousand and eleven files. A search box. By name, by year, by badge.
   ~ You can hear it start. Not a noise. The opposite of a noise. Four thousand people going very still, and then one by one, starting to type.
  [cut off]
+if f('kit_wings')
+ ~ At the side of the stage, in the dark, somebody is standing in a pair of silver wings. Kit. Not posing. Just standing there, like a person at a graveside.
+ if f('kit_lit')
+  ~ The wings start to glow. Faintly at first, the edges of the veins, the way they did in the workshop with three of you counting. Then brighter. Four thousand badges in one room, close enough to count.
+  ~ They light all the way.
+if f('pia_stage')
+ ~ And then Pia, with her violin, walking out to the middle of the stage as though somebody's told her she's allowed.
+ ~ She plays "Lacewing". With her arm up. On a stage, in front of four thousand people, which is the one place in the world she couldn't lift it. It's the tune from the station. Half the hall has walked past it all week without knowing what it was.
+ ~ It doesn't have an ending. She stops in the middle of a phrase, and lowers the bow, and nobody claps, because nobody wants to be the one who breaks it.
 [sum At four o'clock in Hall A, the clock ran out.]
 `;
 SC.d7_roof=`

@@ -64,9 +64,10 @@ const BOT=async(runs,FORCE)=>{
    if(ov.classList.contains('on')){const bt=ov.querySelector('#tutok,#qd,#gd,#sd,#xd,#pgo,#cok,#eT,.btn.pri');if(bt){bt.click();continue}closeOv();continue}
    if($('vn').classList.contains('on')){const ch=[...$('chs').querySelectorAll('.ch')];if(ch.length){choose(ch).click();continue}const t=$('txt').textContent;if(/^\[[a-z0-9_]+\]$/.test(t))missing.add(t);tapBox();continue}
    // free roam
-   const bt=curBeat();if(bt){startBeat(bt);continue}
+   // the secret path's setup goes in before the slot's story beat (the council is Saturday's fifth part)
    if(strat===6&&S.day>=2&&!S.f.t_calls){S.f.t_calls=1;for(let i=1;i<=7;i++)S.calls[i]=1;for(const c of['raid05','pamarrest','notnell'])addClue(c)}
    if(strat===6&&S.day===6&&S.slot===4&&!S.f.t_keys){S.f.t_keys=1;for(const k of KEYS)S.sh[k]='me'}
+   const bt=curBeat();if(bt){startBeat(bt);continue}
    if(strat>=4&&S.day>=2){const u=fav.find(g=>!met(g)&&SC[g+'0']!==undefined&&WHERE[g]&&WHERE[g](S.day,S.slot));if(u){hangMenu(u,ROUTES[u].loc);continue}}
    if(!isFree()){if(S.slot===5)endDay();else spend('wait');continue}
    for(const m of allMyst())if(canSolve(m)){const M=MYST[m];solveMyst(m,M.a,mystClues(m).filter(c=>M.ev.includes(c)).slice(0,3))}

@@ -2043,6 +2043,7 @@ const ACH={
  vigil:['Candles','Go to the vigil in the courtyard.'],
  openmic:['Tell It Yourself','Stand up at the open mic.'],
  stopped:['Not Today','Stop Owen taking Tilly away.'],
+ decoy:['Varnish','Give Owen something that looks like something it isn\'t.',1],
  nightcall:['Stay On the Line','Stay on the phone with Ellie until it\'s over.'],
  injected:['Friends in Need','Have someone you know step into the story for you.'],
  hints5:['Riddler','Learn five hints.'],hints_all:['Nothing Left to Learn','Learn every hint.'],
@@ -2212,7 +2213,19 @@ const TASKS=[
 ];
 const allyReady=g=>g==='dave'?!!S.f.dave_told:(g!=='wren'&&met(g)&&scn(g)>=2&&!(GONE[g]&&GONE[g]())&&!(ROUTEBLOCK[g]&&ROUTEBLOCK[g]()));
 /* the right person, someone you love, someone who's ready (their last scene), each holds a little harder */
-const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;return Math.min(3,s)};
+/* what people did for you during the week that makes a job easier, whoever ends up doing it */
+const TASKPLUS={
+ cellar:[()=>S.f.radio_track,'Sunny and Petra are listening on channel four. You\'ll know a minute before he moves.'],
+ wren:[()=>S.f.fern_wren,'Fern has stood at the bottom of the housekeeping stairs every night for two years.'],
+ stage:[()=>S.f.delphine_turn||S.f.pia_stage,()=>S.f.delphine_turn?'Delphine is resigning on Sunday, in writing, with copies. She knows how to run a room.':'Pia will be on the stage too, with her arm up.'],
+ victor:[()=>S.f.vesper_free,'Vesper dropped his earpiece in an ice bucket. She knows where his people stand.'],
+ screens:[()=>S.f.yuki_stream||S.f.kit_lit,()=>S.f.yuki_stream?'Ninety thousand people watched Yuki show how a log gets edited.':'Kit\'s wings listen to every badge in the room.'],
+ out:[()=>S.f.juno_wren_ok,'Juno has Nell\'s episode, from Wren, ready to go out to ninety thousand.'],
+ human:[()=>S.f.kit_wings||S.f.tilly_wren,()=>S.f.kit_wings?'Kit is going to wear Nell\'s wings on Sunday. For her.':'Wren told Tilly what Nell wrote in her diary. Someone who knew her can say it out loud.'],
+ proof:[()=>S.f.dave_told||clue('export'),()=>S.f.dave_told?'Dave told you what he did with the logs. He\'ll say it again to Hart.':'You have the original export, timestamped.']
+};
+const taskPlus=k=>{const p=TASKPLUS[k];return p&&p[0]()?(typeof p[1]==='function'?p[1]():p[1]):''};
+const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;if(a&&taskPlus(t.k))s++;return Math.min(3,s)};
 /* ---- the con programme: optional events at a time and place. Joining one takes that part of the day. ---- */
 const EVENTS={};
 function event(id,o){EVENTS[id]=Object.assign({id,sc:'ev_'+id},o)}
@@ -4331,9 +4344,16 @@ SC.d7_owen=`
 ~ The Undercroft, with the lights on. Somebody has pulled the dust sheets off, and the room looks the way it must have looked in 2006 for one second before you notice the dust on everything.
 ~ Owen Pryce is standing in front of the DJ booth with a red fire axe in both hands. He's in the brown cardigan. The one he stopped wearing on Tuesday. One button's missing.
 [cut off]
-owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
-~ He laughs. It's the worst sound you've heard all week.
-owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
+if owenKeys()>=4&&!taskOK('cellar')
+ owen.d: Four. Look. I've got four.
+ ~ He opens one hand off the axe handle. Four black moths in his palm, one with a corner chipped where somebody prised it out of a locked drawer.
+ owen.d: I put them on it at nine o'clock. It said hello. It said hello, Owen, and then it asked me what I'd like to do, and I stood here for three hours and I couldn't say it out loud. Not to her.
+ owen.d: So I got the axe. I thought hitting it would be easier than telling it. There's a sticker. In her writing. "Hitting it won't help, Owen."
+ ~ He laughs. It's the worst sound you've heard all week.
+else
+ owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
+ ~ He laughs. It's the worst sound you've heard all week.
+ owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
 if taskOK('cellar')
  [call inject('owen')]
  if taskOf('cellar')
@@ -4355,6 +4375,21 @@ if taskOK('cellar')
  else
   ~ Then he's past you, quick for a man in a cardigan, up the stairs and gone before anyone can decide whether to stop him.
   * Upwards. He went upwards.
+elif owenKeys()>=4
+ owen.n: Stay there. Please. Just stand there and watch. I can't do it with nobody watching. I've tried.
+ if romCount()>=1
+  ~ Feet on the stairs. Fast. Someone who didn't wait to be told.
+  ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
+  ~ Owen looks at the two of you. Two people watching is one too many. He puts the four moths down on the bar in a little row, very neatly, like change, and the axe beside them, and goes past you both up the stairs.
+  * You pick them up. They're warm from his hand.
+  [call keysGo('owen','me')]
+  [flag owen_stopped]
+ else
+  ~ He turns to the box and puts them against the reader under Pam's sticker, one by one. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
+  ~ The green lights go out one at a time, like a street at dawn.
+  [flag box_wiped]
+  owen.d: There. There. It's done. It never happened. None of it ever happened.
+  ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
 else
  owen.n: Give them to me.
  ~ He doesn't lift the axe. He doesn't need to. He's between you and the stairs, and the room's very small, and there's nobody else in it.
@@ -4363,6 +4398,17 @@ else
   ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
   ~ Owen looks at the two of you. He looks at the axe in his hands as though somebody else put it there. Then he drops it and goes past you both, up the stairs, and is gone.
   [flag owen_stopped]
+ elif myKeys()>=1&&f('decoy')
+  ~ You put your hand in your pocket and feel two kinds of moth. The real ones, gone smooth from being held all week. And one with a little ridge on the back where Bea's varnish ran.
+  ~ You give him that one.
+  ~ He doesn't look at it properly. His hands are shaking too much. He turns and presses it to the reader under Pam's sticker, and the screen thinks about it for a second.
+  ~ KEY NOT RECOGNISED.
+  owen.a: No. No, it's... she made it so...
+  ~ He tries it again. Then the other way up. Then he looks at you, and at your hand still in your pocket, and he understands, and he's too tired to do anything about it.
+  ~ He leaves the axe and Bea's moth on the bar and goes up the stairs.
+  [flag owen_fooled]
+  [flag owen_stopped]
+  [ach decoy]
  elif myKeys()>=1
   ~ You could fight him. You think about it. He's a frightened man with an axe, and you're a person with a hoodie and a lanyard.
   ~ He takes them out of your pocket himself, one by one, very gently, the way you'd take a plaster off a child.
@@ -4371,14 +4417,16 @@ else
   [flag owen_robbed]
  else
   ~ You've got nothing to give him. He works that out from your face.
- if owenKeys()>=4
-  ~ He turns to the box with four black moths in his hand and puts them, one by one, against the reader under Pam's sticker. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and he answers it.
+ if f('owen_stopped')
+  ~ Upstairs, a door bangs. Then another. Upwards.
+ elif owenKeys()>=4
+  ~ He turns to the box with four black moths in his hand and puts them, one by one, against the reader under Pam's sticker. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
   ~ The green lights go out one at a time, like a street at dawn.
   [flag box_wiped]
   owen.d: There. There. It's done. It never happened. None of it ever happened.
   ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
  else
-  owen.a: Three. Three. It wants four. She made it want four.
+  owen.a: {=['None','One','Two','Three'][owenKeys()]||'Three'}. {=['None','One','Two','Three'][owenKeys()]||'Three'}. It wants four. She made it want four.
   ~ He drops the axe and goes up the stairs at a run. Above you, a door bangs. Then another. Upwards.
 [sum At midday Owen found the Undercroft, with a fire axe and the brown cardigan, one button missing. "I only wanted the phone. Both times."]
 `;
@@ -4440,9 +4488,19 @@ if f('marge_turned')
  if f('linda_stage')||scn('linda')>=3
   ~ Then a woman in a navy blazer walks up the steps at the side of the stage and stands beside her. Your boss.
   linda.n: I'm L. I knew. I said nothing for twenty years. I'm not going to say anything clever now. I just wanted you to see my face.
- if scn('tilly')>=3
+ if f('tilly_stage')||scn('tilly')>=3
   ~ Then Tilly, in her goggles, holding the rail all the way up the steps.
   tilly.d: I'm T. I told. I've been sorry every day since I was eighteen.
+elif f('tilly_stage')
+ ~ The stage is empty for a long time. A lectern, a microphone, and nobody at either. Marge is in the front row with her hands in her lap.
+ ~ Then Tilly, in dungarees and goggles, by herself, holding the rail all the way up the steps.
+ if scn('tilly')>=5
+  * On your chest, the little badge she made you lights up. Warm white. She's near.
+ tilly.d: Hi. Um. I make the badges.
+ ~ A few people laugh, kindly, the way you laugh at someone you've known for twenty years.
+ tilly.d: I'm T. Nobody else is coming up, so it's just T. I told Pam my friend had been arrested once, because I was frightened for her. And Pam gave that to Victor, and Victor put it on the screen, and Nell went up onto the roof.
+ tilly.d: I was eighteen. Somebody told me this week that that matters. I'm going to try and believe them.
+ ~ In the front row, Marge puts her face in her hands.
 else
  ~ The stage is empty. A lectern and a microphone, and nobody at either. Marge is in the front row with her hands in her lap, looking at them.
 if f('box_wiped')
@@ -4463,6 +4521,15 @@ else
   ~ On every phone in the hall a new link. tellthemoth.net/archive. Three thousand and eleven files. A search box. By name, by year, by badge.
   ~ You can hear it start. Not a noise. The opposite of a noise. Four thousand people going very still, and then one by one, starting to type.
  [cut off]
+if f('kit_wings')
+ ~ At the side of the stage, in the dark, somebody is standing in a pair of silver wings. Kit. Not posing. Just standing there, like a person at a graveside.
+ if f('kit_lit')
+  ~ The wings start to glow. Faintly at first, the edges of the veins, the way they did in the workshop with three of you counting. Then brighter. Four thousand badges in one room, close enough to count.
+  ~ They light all the way.
+if f('pia_stage')
+ ~ And then Pia, with her violin, walking out to the middle of the stage as though somebody's told her she's allowed.
+ ~ She plays "Lacewing". With her arm up. On a stage, in front of four thousand people, which is the one place in the world she couldn't lift it. It's the tune from the station. Half the hall has walked past it all week without knowing what it was.
+ ~ It doesn't have an ending. She stops in the middle of a phrase, and lowers the bow, and nobody claps, because nobody wants to be the one who breaks it.
 [sum At four o'clock in Hall A, the clock ran out.]
 `;
 SC.d7_roof=`
@@ -8059,7 +8126,7 @@ GAMES.plan=(st,done)=>{
   const used=Object.values(as);
   ov(`<div class="card"><h3>Positions</h3><p class="small">One person per job, and everyone can only be in one place. The right person in the right job holds; someone you love holds harder. An empty job falls to you${rank('skill')>=3?', and your Skill can just about carry one':''}.</p>
   ${allies.length?'':'<p class="small" style="color:var(--coral)">Nobody is close enough to you yet to trust with this. You\'ll be doing it alone.</p>'}
-  <div class="plan">${TASKS.map(t=>{const a=as[t.k];const sc=taskScore(t,a);return`<div class="task ${sc>=3?'ok':''}"><b>${t.n} · <span class="term" style="color:${sc>=3?'var(--mint)':sc>=2?'var(--butter)':'var(--coral)'}">${a?(sc>=3?'Strong':sc>=2?'Solid':'Shaky'):(sc?'You, just about':'Nobody')}</span></b><small>${t.d}</small><div class="chips">${allies.map(g=>`<button class="chip ${a===g?'on':''}" data-t="${t.k}" data-g="${g}" ${used.includes(g)&&a!==g?'disabled':''}><span class="hd">${head(lookOf(g),'n')}</span>${CH[g].name}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="plan">${TASKS.map(t=>{const a=as[t.k];const sc=taskScore(t,a);return`<div class="task ${sc>=3?'ok':''}"><b>${t.n} · <span class="term" style="color:${sc>=3?'var(--mint)':sc>=2?'var(--butter)':'var(--coral)'}">${a?(sc>=3?'Strong':sc>=2?'Solid':'Shaky'):(sc?'You, just about':'Nobody')}</span></b><small>${t.d}</small>${taskPlus(t.k)?`<small style="color:var(--mint)">+ ${taskPlus(t.k)}</small>`:''}<div class="chips">${allies.map(g=>`<button class="chip ${a===g?'on':''}" data-t="${t.k}" data-g="${g}" ${used.includes(g)&&a!==g?'disabled':''}><span class="hd">${head(lookOf(g),'n')}</span>${CH[g].name}</button>`).join('')}</div></div>`}).join('')}</div>
   <div class="row"><button class="btn pri" id="pgo">Lock it in</button></div></div>`);
   $('ov').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t,g=b.dataset.g;if(as[t]===g)delete as[t];else as[t]=g;draw()});
   $('pgo').onclick=()=>{S.assign={...as};S.pscore=TASKS.reduce((s,t)=>s+taskScore(t,as[t.k]),0);closeOv();done()};

@@ -195,6 +195,7 @@ const ACH={
  vigil:['Candles','Go to the vigil in the courtyard.'],
  openmic:['Tell It Yourself','Stand up at the open mic.'],
  stopped:['Not Today','Stop Owen taking Tilly away.'],
+ decoy:['Varnish','Give Owen something that looks like something it isn\'t.',1],
  nightcall:['Stay On the Line','Stay on the phone with Ellie until it\'s over.'],
  injected:['Friends in Need','Have someone you know step into the story for you.'],
  hints5:['Riddler','Learn five hints.'],hints_all:['Nothing Left to Learn','Learn every hint.'],

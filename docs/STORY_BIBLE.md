@@ -276,7 +276,18 @@ outcome, a final night with whoever you love, and a line for each of them afterw
 - **People stepping in** (`INJ`): at the burglary, the frame, Part Four and Owen's move, people you're close to act.
 - **Positions** (Sunday morning): eight jobs, one person each; the right person holds, someone who loves you holds
   harder. Hold the Undercroft decides whether Owen reaches the box; Prove it was murder decides whether Hart takes
-  him; the rest decide how the ending reads.
+  him; the rest decide how the ending reads. What people did for you in the week makes a job easier whoever
+  takes it (`TASKPLUS`, shown on the council screen): Sunny and Petra on channel four (Undercroft), Fern at the foot
+  of the stairs (Wren), Delphine resigning or Pia's song (stage), Vesper free of her earpiece (Victor), Yuki's stream
+  or Kit's wings (screens), Juno with Nell's episode (out), Kit's wings or Wren's diary line (who they were), Dave's
+  word or the original export (proof).
+- **Owen at midday Sunday**: with someone holding the Undercroft he stops. Otherwise he wants your keys. Someone who
+  loves you comes down the stairs; Bea's fake moth (if you asked her for one) fools the reader and him; or he takes
+  them. If he already has four he can't bring himself to tell the box alone: someone watching is enough for him to
+  do it, two people is too many, and he leaves them on the bar for you.
+- **The stage at four**: Marge if she turned, Linda and Tilly beside her; Tilly alone if she decided to and Marge
+  didn't. Kit in Nell's wings (they light all the way with four thousand badges in the room) and Pia playing
+  "Lacewing" with her arm up, if their routes got there.
 
 ## Locations added
 - **The Confessional** (Ring · South, by the courtyard doors): a curtained booth, a stool, a 1970s phone, moth-wing
@@ -288,4 +299,5 @@ outcome, a final night with whoever you love, and a line for each of them afterw
 
 ## Testing
 `python3 build.py`, serve the folder, then `node tools/storytest.js 12` (whole runs), `ends` (every ending with
-every partner) and `routes` (the special paths: the key, the secret, the frame, Proof).
+every partner) and `routes` (the three story-heavy paths twice each: four keys, Return to Sender, and Source? with every
+message and all seven keys).
