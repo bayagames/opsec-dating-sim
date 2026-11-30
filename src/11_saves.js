@@ -7,7 +7,7 @@ function stamp(){if(G.ok&&S.inWorld)S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];S.saved
 function writeSlot(i){stamp();LS.set(slotKey(i),JSON.stringify(S))}
 function canSave(){return S&&!S.ending&&!$('vn').classList.contains('on')&&($('world').classList.contains('on')||$('hub').classList.contains('on'))}
 function fmtTime(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
-function slotLine(s){if(!s)return'<b>Empty slot</b><small>Nothing saved here yet.</small>';const met=ROM.filter(g=>s.f&&s.f['met_'+g]).length;return`<b>${esc(s.h)} · ${!s.v||s.v<4?'old save (starts again)':s.day?'Day '+s.day+' · '+DAYN[s.day]+' · '+SLOTN[s.slot||0]:'Prologue'}</b><small>${esc(s.where||'')}${s.where?' · ':''}${met} people met · ${fmtTime(s.savedAt)}</small>`}
+function slotLine(s){if(!s)return'<b>Empty slot</b><small>Nothing saved here yet.</small>';const met=ROM.filter(g=>s.f&&s.f['met_'+g]).length;return`<b>${esc(s.h)} · ${!s.v||s.v<5?'old save (starts again)':s.day?'Day '+s.day+' · '+DAYN[s.day]+' · '+SLOTN[s.slot||0]:'Prologue'}</b><small>${esc(s.where||'')}${s.where?' · ':''}${met} people met · ${fmtTime(s.savedAt)}</small>`}
 const encodeSave=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function decodeSave(t){t=(t||'').trim();let o=null;try{o=JSON.parse(t)}catch(e){try{o=JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e2){}}if(!o||typeof o!=='object'||!o.h||o.ch===undefined||!o.aff||!o.stage)throw new Error('That doesn\'t look like an OPSEC Dating Simulator save.');return o}
 function exportSave(o){
@@ -43,7 +43,7 @@ function resumeGame(s){
  beatBusy=false;
  closeOv();$('ov').classList.remove('phoneov','mapov');
  // saves from before the week was rebuilt (chapters, nine people) can't be carried over: start that player again
- if(!s.v||s.v<4){S=fresh(s.h||'n00b');S.resume='pro';startPrologue();return}
+ if(!s.v||s.v<5){S=fresh(s.h||'n00b');S.resume='pro';startPrologue();return}
  S=s;if(!S.msgs)S.msgs=[];if(!S.log)S.log=[];
  // credits became money; gifts became ordinary things
  if(S.money===undefined){S.money=(S.cred||0)+20;delete S.cred;if(S.unl.cred)S.unl.money=1}for(const k in S.inv)if(!ITEMS[k])delete S.inv[k];for(const g in S.gifted)if(S.gifted[g]===true)S.gifted[g]=1;

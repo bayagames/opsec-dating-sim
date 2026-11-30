@@ -15,7 +15,6 @@ const ENDS=async()=>{
  for(const k in GAMES)if(!k.startsWith('_'))GAMES[k]=(st,done)=>{try{if(st.res)st.res(4,5)}catch(e){console.error('res',e)}done()};
  let n=0;
  for(const k of Object.keys(ENDINFO))for(const g0 of [null,...ROM,'multi']){const g=g0==='multi'?'ada':g0;
-  if(k==='harem'&&g)continue;
   localStorage.removeItem('opsec3_save');$("hIn").value="ender";$('bGo').click();
   await new Promise(r=>setTimeout(r,0));
   closeOv();S.day=7;S.slot=4;for(const x of ROM){S.met[x]=1;S.r=S.r||{}}
@@ -38,7 +37,7 @@ const BOT=async(runs,FORCE)=>{
  for(let ri=0;ri<runs;ri++){
   let r=ri*7919+13;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
   // strategies: 0 random, 1 focus on two people, 2 focus on one person + leads, 3 investigator
-  // 4 the secret route, 5 the crew's heist, 6 the loop (everyone, everything)
+  // 4 the keys (Tilly, Wren, Linda, Nyx), 5 the true ending (keys + the case), 6 the secret (all seven, all calls)
   const strat=FORCE?FORCE[ri%FORCE.length]:ri%4;
   for(const k in GAMES)if(!GAMES['_'+k])GAMES['_'+k]=GAMES[k];
   for(const k in GAMES)if(!k.startsWith('_'))GAMES[k]=(st,done)=>{try{if(st.res)st.res(4,5)}catch(e){console.error('res',e)}
@@ -46,16 +45,15 @@ const BOT=async(runs,FORCE)=>{
    if(k==='quiz'&&st.who)fx({[st.who]:6,skill:2});done()};
   localStorage.removeItem('opsec3_save');
   $("hIn").value="tester"+ri;$('bGo').click();
-  if(strat===6){S.loop=1;S.unl.echo=1}
-  const fav=strat===5?['nyx','petra','kit']:strat===6?ROM.filter(g=>g!=='ellie'):shuffle(ROM.filter(g=>g!=='ellie')).slice(0,strat===1?2:1);
-  const want=strat===4?/anything else up there|pull the plug/i:strat===5?/i'm in|pull the cables|the big score/i:strat===6?/i'm listening|^1?disclosure/i:null;
+  const fav=strat===4?['tilly','wren','linda','nyx']:strat===5?['wren','tilly','linda','priya']:strat===6?['nyx','vesper','tilly','wren']:shuffle(ROM.filter(g=>g!=='ellie')).slice(0,strat===1?2:1);
+  const want=strat===4?/tell her everything|nell would want him|step in between|keep a copy|do it\./i:strat===5?/give them back|tell her everything|nell would want him|step in between|keep a copy|the box\. before four|ring ds hart|marge\. it's over|he'll go to prison/i:strat===6?/open the eighth file|all seven|tell her everything|do it\.|let me see what i'd be working with|open the wardrobe/i:null;
   const missing=new Set();let steps=0,guard=0,lastKey='',stall=0;
   const choose=list=>{ // prefer choices that sound careful, sometimes random
    if(want){const w=list.find(b=>want.test(b.textContent));if(w)return w}
    if(strat===0)return list[Math.floor(rnd()*list.length)];
-   const bad=/sell|deal\.|walk away|bluff|stay\. let|military|seven proxies|nothing to hide|i'm a hacker|legal name|post a selfie|join "ctrlaltcon"|sure, free points/i;
+   const bad=/\dtake it(?![a-z ])|run\. through|stay\. let sunday|keep it\. take the archive|let it run\.|go on, then|it's hers to decide|let him take her|\dlie\.|she's the chair|take the phone from him|stop it\. burn everything/i;
    const ok=list.filter(b=>!bad.test(b.textContent));return (ok.length?ok:list)[Math.floor(rnd()*(ok.length?ok.length:list.length))]};
-  for(;steps<(strat===6?600000:200000);steps++){
+  for(;steps<200000;steps++){
    if(steps%400===0)await new Promise(r=>setTimeout(r,0));
    if(!S){continue}
    if(S.ending)break;
@@ -67,8 +65,9 @@ const BOT=async(runs,FORCE)=>{
    if($('vn').classList.contains('on')){const ch=[...$('chs').querySelectorAll('.ch')];if(ch.length){choose(ch).click();continue}const t=$('txt').textContent;if(/^\[[a-z0-9_]+\]$/.test(t))missing.add(t);tapBox();continue}
    // free roam
    const bt=curBeat();if(bt){startBeat(bt);continue}
-   if(strat===4&&S.day>=3&&S.slot===5&&!S.f.badge0){run(scr('pool_badge'),hub);continue}
-   if(strat===5&&S.day>=2){const u=CREW.find(g=>!met(g)&&SC[g+'0']!==undefined);if(u){hangMenu(u,ROUTES[u].loc);continue}}
+   if(strat===6&&S.day>=2&&!S.f.t_calls){S.f.t_calls=1;for(let i=1;i<=7;i++)S.calls[i]=1;for(const c of['raid05','pamarrest','notnell'])addClue(c)}
+   if(strat===6&&S.day===6&&S.slot===4&&!S.f.t_keys){S.f.t_keys=1;for(const k of KEYS)S.sh[k]='me'}
+   if(strat>=4&&S.day>=2){const u=fav.find(g=>!met(g)&&SC[g+'0']!==undefined&&WHERE[g]&&WHERE[g](S.day,S.slot));if(u){hangMenu(u,ROUTES[u].loc);continue}}
    if(!isFree()){if(S.slot===5)endDay();else spend('wait');continue}
    for(const m of allMyst())if(canSolve(m)){const M=MYST[m];solveMyst(m,M.a,mystClues(m).filter(c=>M.ev.includes(c)).slice(0,3))}
    // meet whoever is around and unmet
@@ -86,14 +85,14 @@ const BOT=async(runs,FORCE)=>{
     const tone=strat===0?tones[Math.floor(rnd()*4)]:known||tried[Math.floor(rnd()*tried.length)]||tones[0];
     const v=tasteOf(g,tone);S.taste[g][tone]=v;S.amult=S.amult||{};S.amult[g]=v>0?1.6:v<0?.45:1;
     run([...scr(g+i),()=>{fx({[g]:8});delete S.amult[g];adv(g,i);seen(g);spend('hang');return[]}],hub)};
-   if(strat===6&&leads.length&&rnd()<.35){leadStart(leads[Math.floor(rnd()*leads.length)]);continue}
+   if(strat>=5&&leads.length&&rnd()<.4){leadStart(leads[Math.floor(rnd()*leads.length)]);continue}
    if(pickG){hang(pickG);continue}
    if(leads.length&&(strat===3||strat===2||rnd()<.5)){leadStart(leads[Math.floor(rnd()*leads.length)]);continue}
    if(ready.length&&strat!==1&&strat!==2){hang(ready[0]);continue}
    if(rnd()<.5){attendTalk();continue}
    if(S.slot===5)endDay();else spend('wait');
   }
-  out.runs.push({run:ri,strat,ending:S.ending,day:S.day,slot:S.slot,fav,loved:ROM.filter(loved),routes:Object.fromEntries(ROM.filter(met).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,clues:S.clues.length,skill:RANKS.skill[rank('skill')],clout:RANKS.clout[rank('clout')],fails:S.fails||0,acts:S.acts,texts:S.msgs.filter(m=>m.q).length,favAff:fav.map(g=>aff(g)+':'+(sceneWhy(g)||'ready')),missing:[...missing]});
+  out.runs.push({run:ri,strat,ending:S.ending,day:S.day,slot:S.slot,fav,loved:ROM.filter(loved),routes:Object.fromEntries(ROM.filter(met).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,clues:S.clues.length,skill:RANKS.skill[rank('skill')],clout:RANKS.clout[rank('clout')],fails:S.fails||0,acts:S.acts,texts:S.msgs.filter(m=>m.q).length,keys:typeof myKeys==='function'?myKeys():0,owen:typeof owenKeys==='function'?owenKeys():0,plan:S.plan||null,chaps:Object.values(S.chaps||{}).join('>'),wit:(S.wit||[]).join(','),favAff:fav.map(g=>aff(g)+':'+(sceneWhy(g)||'ready')),missing:[...missing]});
   S=null;
  }
  out.ends=Object.keys(META.ends);return out};

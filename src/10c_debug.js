@@ -1,7 +1,7 @@
 /* ============ DEBUG MENU (F9, or ` ) : jump to any point of the story, teleport, give yourself things ============
    "Jump" starts a fresh game and fast-plays it (careful choices, minigames skipped, instant text) until the chosen beat,
    so everything before it really happened: flags, clues, people met. */
-const AUTOBAD=/sell|deal\.|walk away|bluff|stay\. let|military|seven proxies|nothing to hide|i'm a hacker|legal name|post a selfie|join "ctrlaltcon"|sure, free points|tell them your hometown/i;
+const AUTOBAD=/\dtake it(?![a-z ])|run\. through|stay\. let sunday|keep it\. take the archive|let it run\.|go on, then|it's hers to decide|let him take her|\dlie\.|she's the chair|take the phone from him|stop it\. burn everything/i;
 async function autoplay(until,o){o=o||{};const keepGames={};for(const k in GAMES){keepGames[k]=GAMES[k];GAMES[k]=(st,done)=>{try{if(st.res)st.res(4,5)}catch(e){}
   if(k==='plan'){S.assign={};const al=ROM.concat(['dave']).filter(allyReady);for(const t of TASKS){const g=[t.best,...t.good].find(x=>al.includes(x)&&!Object.values(S.assign).includes(x))||al.find(x=>!Object.values(S.assign).includes(x));if(g)S.assign[t.k]=g}S.pscore=TASKS.reduce((s,t)=>s+taskScore(t,S.assign[t.k]),0)}
   if(k==='quiz'&&st.who)fx({[st.who]:6,skill:2});done()}}
@@ -38,7 +38,7 @@ function dbgDraw(){
   <div class="dbl">${beatList().map(b=>`<button class="dbi" data-b="${b.id}"><b>Day ${b.d}${S.chaps&&S.chaps[b.d]?' · '+esc(CHAP[S.chaps[b.d]].t):''} · ${SLOTN[b.i]}</b><small>${esc(b.t)}</small></button>`).join('')}<button class="dbi" data-b="__end"><b>Day 7 · the end</b><small>Play everything through to an ending</small></button></div>`;
  if(DBG.tab==='tp'){const net=MAPNET[WD.reg]?Object.values(AREAS):[];const g={};for(const a of Object.values(AREAS)){if(a.hide)continue;(g[areaGroup(a)]=g[areaGroup(a)]||[]).push(a)}
   body=`<label class="small"><input type="checkbox" id="dbgOpenAll" ${window.__allOpen?'checked':''}> Ignore area locks</label>`+AGROUPS.filter(k=>g[k]).map(k=>`<div class="dbh">${esc(k)}</div><div class="dbg2">${g[k].map(a=>`<button class="dbi" data-tp="${a.k}"><b>${esc(a.n)}</b><small>${esc(levelName(a.reg,a.sp[3]||0))}${areaLock(a.k)?' · locked now':''}</small></button>`).join('')}</div>`).join('')}
- if(DBG.tab==='give')body=`<div class="dbg2">${[['meet','Meet all 21'],['aff20','+20 affection, everyone met'],['aff100','Max affection, everyone met'],['clues','Every clue'],['solve','Solve every mystery'],['skill','Skill +100'],['clout','Clout +100'],['pgopen','Unlock the postgame'],['chreset','Forget chapter history'],['trip','Ride a train now'],['fs','Toggle full screen'],['chcard','Show today\'s chapter card'],['exp0','Exposure to 0'],['exp95','Exposure to 95'],['cred','+£200'],['items','Every item'],['visit','Visit every area'],['slot','Next part of the day'],['day','End the day'],['restore','Enter the loop (time control)']].map(x=>`<button class="dbi" data-g="${x[0]}"><b>${x[1]}</b></button>`).join('')}</div>
+ if(DBG.tab==='give')body=`<div class="dbg2">${[['meet','Meet all 22'],['keys4','Four keys'],['keys7','All seven keys'],['calls','Hear all seven calls'],['aff20','+20 affection, everyone met'],['aff100','Max affection, everyone met'],['clues','Every clue'],['solve','Solve every mystery'],['skill','Skill +100'],['clout','Clout +100'],['pgopen','Unlock the postgame'],['chreset','Forget chapter history'],['trip','Ride a train now'],['fs','Toggle full screen'],['chcard','Show today\'s chapter card'],['exp0','Exposure to 0'],['exp95','Exposure to 95'],['cred','+£200'],['items','Every item'],['visit','Visit every area'],['slot','Next part of the day'],['day','End the day'],['restore','Enter the loop (time control)']].map(x=>`<button class="dbi" data-g="${x[0]}"><b>${x[1]}</b></button>`).join('')}</div>
   <div class="dbh">Advance someone's story by one scene (plays it)</div><div class="dbg2">${ROM.map(g=>`<button class="dbi" data-adv="${g}"><b>${CH[g].name}</b><small>${scn(g)}/${ROUTES[g].n} · ♥ ${aff(g)}</small></button>`).join('')}</div>`;
  if(DBG.tab==='scene'){const ks=Object.keys(SC).sort();body=`<input class="inp" id="dbgQ" placeholder="Filter scenes" value="${esc(DBG.q||'')}"><div class="dbg2">${ks.filter(k=>!DBG.q||k.includes(DBG.q)).slice(0,300).map(k=>`<button class="dbi" data-sc="${k}"><b>${k}</b></button>`).join('')}</div>`}
  if(DBG.tab==='end')body=`<p class="small">Plays the ending's epilogue and shows its card. Ends this run.</p><div class="dbg2">${ENDORDER.map(k=>`<button class="dbi" data-end="${k}"><b>${esc(ENDINFO[k][0])}</b><small>${META.ends[k]?'seen':''}</small></button>`).join('')}</div>`;
@@ -69,8 +69,8 @@ function dbgGive(k){
  if(k==='visit')Object.keys(AREAS).forEach(a=>S.visited[a]=1);
  if(k==='slot'){closePhone();if(S.slot===5)endDay();else nextSlot();return}
  if(k==='day'){closePhone();endDay();return}
- if(k==='restore'){S.loop=1;S.unl.echo=1}
- if(k==='pgopen'){if(!Object.keys(META.ends).length)META.ends.disclosure=Date.now();saveMeta()}
+ if(k==='keys4')['pam','tilly','linda','wren'].forEach(x=>giveKey(x,'me'));if(k==='keys7')KEYS.forEach(x=>giveKey(x,'me'));if(k==='calls')for(let i=1;i<=7;i++)S.calls[i]=1;
+ if(k==='pgopen'){if(!Object.keys(META.ends).length)META.ends.edit=Date.now();saveMeta()}
  if(k==='chreset'){META.chaps={};META.chpath={};META.chend={};META.lastPath=[];saveMeta()}
  if(k==='trip'){closePhone();if(typeof tripStart==='function')tripStart(S.day>=1?'con':'home');return}
  if(k==='fs'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(typeof immersive==='function')immersive()}
@@ -78,13 +78,13 @@ function dbgGive(k){
  hud();save();toast('Done','var(--mint)')}
 /* straight to a chapter: a fresh game, fast-played to the start of the chapter's day, with the choices that lead
    there set as the day begins (chapterStart picks it up through DBGCH) */
-const CHFORCE={deaddrop:{path_whisper:1},liaison:{path_report:1},exposure:{path_alone:1},lantern:{heist_yes:1},thirty:{path_report:1,heist_yes:1,betray_mira:1,informant:1},packetloss:{},
- suite:{fake_accept:1},lumenblue:{took_offer:1},crew:{crew_in:1},finals:{},keynote:{plan:'disc'},kralls:{plan:'informant',informant:1,path_report:1},bigscore:{plan:'bigscore',crew_in:1},zeroday:{plan:'oracle',heard_echo:1,badge0:1},all:{loop:1}};
-const CHCLASH=['path_whisper','path_report','path_alone','heist_yes','betray_mira','informant','fake_accept','took_offer','crew_in'];
+const CHFORCE={statement:{path_police:1},family:{path_marge:1},shallow:{path_wren:1},darkmode:{path_alone:1},nextofkin:{mira_yes:1},person:{mira_hart:1},packetloss:{mira_no:1},
+ sold:{sold:1},inside:{inside:1},wanted:{wanted:1},wake:{},sixteen:{plan:'hold'},undercroft:{plan:'box',keys4:1},seven:{plan:'seven',keys7:1}};
+const CHCLASH=['path_police','path_marge','path_wren','path_alone','mira_yes','mira_hart','mira_no','sold','inside','wanted'];
 let DBGCH=null;
 function dbgForce(d){if(!DBGCH||DBGCH.day!==d)return null;const F=CHFORCE[DBGCH.k]||{};
  for(const f of CHCLASH)if(!F[f])delete S.f[f];
- for(const f in F){if(f==='plan')S.plan=F.plan;else if(f==='loop'){S.loop=1;dbgGive('meet');dbgGive('aff100');dbgGive('solve')}else S.f[f]=1}
+ for(const f in F){if(f==='plan')S.plan=F.plan;else if(f==='keys4')['pam','tilly','linda','wren'].forEach(k=>S.sh[k]='me');else if(f==='keys7'){KEYS.forEach(k=>S.sh[k]='me');for(let i=1;i<=7;i++)S.calls[i]=1;S.solved.m13=1}else S.f[f]=1}
  const k=DBGCH.k;DBGCH=null;return k}
 async function dbgChapter(k){const C=CHAP[k],h=S.h,hang=DBG.hang;closePhone();
  ov(`<div class="card"><p class="k">Debug</p><h3>Fast-playing…</h3><p class="small">To ${esc(C.t)}${C.day?', Day '+C.day:''}.</p></div>`);

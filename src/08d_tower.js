@@ -27,7 +27,7 @@ function buildTower(){
  // north row: 1301..1311 + housekeeping (NE)
  for(let i=0;i<12;i++){const x0=nb(i),x1=nb(i+1),cx=(x0+x1)/2,num=1301+i;F13ROOMS.push({num,x:cx,z:-12,side:'n'});
   if(i===11){panel(cx,2.35,-11.79,1.2,.25,'s',sign('HOUSEKEEPING','#1b1026','#d8b060',256,48));continue}
-  panel(cx,0,-11.79,1,2.2,'s',MT.door);panel(cx,2.3,-11.78,.5,.25,'s',sign(String(num),'#1b1026',num===1309||num===1303?'#ffd166':'#d8b060',128,64));}
+  panel(cx,0,-11.79,1,2.2,'s',MT.door);panel(cx,2.3,-11.78,.5,.25,'s',sign(num===1311?'1313':String(num),'#1b1026',num===1311?'#ffd166':'#d8b060',128,64));}
  // south row: 1327..1336, then 1337 on the corner
  for(let i=0;i<10;i++){const x0=sb(i),x1=sb(i+1),cx=(x0+x1)/2,num=1327+i;F13ROOMS.push({num,x:cx,z:12,side:'s'});
   if(num!==1336){panel(cx,0,11.79,1,2.2,'n',MT.door)}panel(cx,2.3,11.78,.5,.25,'n',sign(String(num),'#1b1026','#d8b060',128,64))}

@@ -1,261 +1,258 @@
-/* ============ ROUTES: JUNO, KIT ============ */
+/* ============ JUNO and KIT ============ */
+/* Juno: streamer. Her chat turns "Who killed the Moth?" into a hunt, the way a basement did in 2006. */
 SC.juno0=`
-[bg creator]
-~ Creator Corner, upstairs on Village Row. Ring lights, green screens, a wall of little booths where streamers broadcast the con to people who couldn't come. The loudest booth has pink LED strips, a cat-ear headset and a girl with pink twin-tails talking very fast to a camera.
-juno.h: CHAT. Chat. Chat, listen. A real hacker just walked past my booth. In the wild. Should I talk to him? Chat says talk to him. Chat is unhinged. Hi!
-~ She waves at you. On her monitor, a river of messages scrolls past faster than you can read. Fifty thousand viewers, says the counter.
-juno.h: Hi! I'm Juno. CyberJuno. I stream tech stuff for people who think tech stuff is scary. Can I interview you? Thirty seconds. Chat wants to know what a real hacker looks like.
-? "Sure. Thirty seconds."
- [fx juno:6 clout:4]
- ~ She points the camera at you. Fifty thousand people. You manage a sentence about passwords. Chat seems to like it. Somebody types "he's cute tho".
-? "I'd rather not be on camera."
- [fx juno:4 skill:2]
- juno.o: Ooh. Camera-shy. Mysterious. Chat, he said no. Respect the no!
- juno.n: Smart, honestly. Half of chat could find your house from your shoes.
-? "What makes you think I'm a real hacker?"
- [fx juno:5]
- juno.s: You walked past a ring light without looking at yourself in it. Only two kinds of people do that. Hackers and spies. Which are you?
-juno.n: Come back later, if you want. I'm here all week. My chat needs someone who knows what they're talking about. I mostly don't.
-juno.d: ...Off camera, I mean. I don't mostly not know. I just pretend I don't. It's good for numbers. Forget I said that.
+[bg stream]
+~ Creator Corner: a row of tiny studio pods with ring lights, and in the biggest one a woman in a candy-pink jacket with cat-ear headphones, talking to a phone on a stick at a speed that should be illegal.
+juno.h: ...and THAT, chat, is why you never plug in a USB stick you find in a car park. Oh! Oh, we've got a guest. Hi! Hi, guest! Say hi to forty thousand people!
+[meet juno]
+? Wave
+ [fx clout:4 juno:3]
+ ~ The chat on her second screen becomes a waterfall of hearts and one person asking if you're single.
+? Duck out of shot
+ [fx skill:2 juno:1]
+ juno.o: Shy! Chat, we've got a shy one. I respect it. I hate it, but I respect it.
+juno.n: Juno. CyberJuno, if you're nasty. I do security for normal people. Well. I do vibes for normal people and they accidentally learn security.
+juno.n: You're wearing one of those black badges. Chat's been asking about those. There's a thread. Fourteen people think it's an ARG.
+* An ARG. A game. Four thousand people think everything's a game.
+[sum Juno, CyberJuno, forty thousand viewers. She put you on her stream for about three seconds. Her chat has a thread about black badges.]
 `;
 SC.juno1=`
-[bg creator]
-juno.h: You came back! Okay. Okay. Big ask. Will you come on stream? Properly. Ten minutes. A "real hacker explains" segment. The numbers would be insane.
-* Fifty thousand people watching. Everything you say, recorded forever, clipped, shared, searched.
-? "Okay. But I'll be careful what I say."
- [fx juno:6 clout:6]
- ~ The light goes red. Ten minutes. You explain phishing, password managers, two-factor. You're good at it, surprisingly. Chat types "W" a lot, which Juno says is good.
- juno.h: And where are you from? Chat's asking!
- ? "Somewhere with rain." Deflect.
-  [fx juno:4 skill:3]
-  juno.s: Ooh, smooth. Chat, he deflected! That's opsec! That's what opsec looks like! Clip it!
- ? Tell them your hometown. It's just a town.
-  [fx clout:5 foot:10]
-  [flag leak_hometown]
-  ~ You say the name of the town. Chat types it back at you three hundred times. Somebody posts a map.
-  * It's just a town. Your town. With your old school in it, and your mum's house, and the corner shop that knows your name.
-? "No camera. But I'll help you write a segment you can do yourself."
- [fx juno:8 skill:4]
- juno.o: You'd... help me be good at it? Instead of being in it?
- > You'd explain it better. People trust you. They don't know me.
- juno.b: ...Nobody's ever wanted me to be better at it. They just want to be in it.
- ~ You write it together on a napkin. She does it live an hour later, and it's brilliant, and she keeps glancing at you off camera like she's checking you're still there.
-~ Afterwards, with the light off, she sits on the edge of her booth table and pulls off the cat ears.
-juno.n: You know what's funny? I've got fifty thousand people watching me every day, and I eat lunch on my own in a hotel room.
-juno.d: Chat isn't friends. Chat's... weather. Lovely weather sometimes. But you can't have a coffee with weather.
+[bg stream]
+~ Juno's pod. She's off air for the first time since you met her, sitting cross-legged on her chair, eating noodles out of a cup and scrolling with her thumb.
+juno.n: Okay. I want to do a segment with you. "A first-timer's week." Wholesome. Relatable. Chat'll eat it up.
+juno.n: Just answer some questions on air. Easy ones. Where you're from. Where you work. What you think of the con.
+? Do it, and answer everything she asks
+ [fx clout:8 exp:10 juno:4]
+ ~ Where you're from, roughly. Where you work. That you're staying in the hotel. By the end, chat has worked out the rest: Brindle & Co, the flat, the bakery underneath it.
+ juno.d: Oh. Oh, no. Chat, stop. Stop that. Delete that. Mods, delete that.
+ juno.n: I'm sorry. I didn't think. I never think. They're fast. They're so fast.
+? Do it, and answer every question with a lie
+ [fx clout:6 skill:3 juno:6]
+ ~ You're from Swindon. You work in a lighthouse. You're staying in a yurt in the car park. Chat loves you. Chat makes you a meme.
+ juno.h: Okay that was incredible. That's the best opsec I've ever seen on my channel and it was just lying. Can I hire you?
+? "No. Not on camera."
+ [fx juno:2 skill:2]
+ juno.o: Spoilsport. Smart spoilsport. You're right, I hate that you're right.
+juno.n: Do you ever think about how much of me is just... out there? Every room I've lived in. My cat's name. What I look like when I cry, because I cried on stream once and it got two million views.
+juno.d: There's no off-switch. That's the job. I'm the content.
+[sum You went on Juno's stream. Her chat is very fast at finding people.]
 `;
 SC.juno2=`
-[bg creator]
-~ Juno's booth is dark. She's sitting behind it on the floor with a tablet and an expression you haven't seen on her before: not performing.
-juno.n: Hey. Can I show you something? Off stream. Off everything.
-~ The tablet: a contract. "LUMEN ANALYTICS · CREATOR PARTNERSHIP · CyberJuno". Twenty pages. She's highlighted things in pink.
-juno.n: They pay me more than everything else together. I just have to say SafeSphere "never collects personal data" in every stream. Every single one. They gave me the exact sentence.
-juno.d: I didn't read it properly. I'm reading it now. Clause nine. "Creator will not discuss, criticise or reference security research relating to Partner's products." I can't even say WHISPER's name on stream.
-* Fifty thousand people who trust her, being told a sentence somebody else wrote.
-juno.n: And there's something else. Monday night. I was streaming from the Promenade, by the stairwell. Look at the background.
-~ She scrubs back through the VOD. In the corner of the frame, behind her shoulder, blurred: a woman with long silver hair, kneeling by the router cupboard in the stairwell, unplugging something.
-[clue vod]
-juno.o: I didn't notice. I was doing a bit about hotel breakfast. Chat noticed. One person in chat. They typed "who's the ghost?". I ignored it.
-? "Delete the VOD. If Lumen sees it, they'll find her."
- [fx juno:8 skill:3]
- juno.n: ...You're protecting whoever that is. WHISPER.
- > Whoever it is, Lumen's hunting them. And Lumen's paying you.
- juno.d: Right. Right. Okay. Deleting.
- [flag vod_deleted]
-? "Keep it. It's evidence."
- [fx juno:4 skill:2]
- juno.n: Evidence of what?
- > I don't know yet. That's why you keep it.
-juno.a: I hate this. I hate that I said that sentence two hundred times. "Never collects personal data." My chat's full of kids. Kids installed it because I said it.
+[bg stream]
+~ Juno's pod is lit up like a stage. The title on her stream: WHO KILLED THE MOTH? · LIVE INVESTIGATION · PART 3. Ninety thousand viewers. She's never had ninety thousand viewers.
+juno.h: ...so chat's got a theory, and chat's theories are usually unhinged, but this one's really... okay, chat, go on.
+~ The chat scrolls faster than you can read. A name keeps coming up. A lifeguard at the hotel. Nell Calloway's little sister. "she was THERE" "she's been working at the hotel for 2 years" "revenge??" "found her insta" "found her address".
+~ Someone has posted a photo of Wren at the pool, in the red hoodie, whistle in her mouth. Someone else has posted her mum's address.
+* Forty people in a basement. A projector. A name on a screen.
+juno.n: I mean, I'm not saying she did it. Chat's saying. I'm just reading out what chat's saying. That's journalism, right?
+? "Shut it down. Now. Juno, this is how it happened last time."
+ [fx juno:6]
+ [flag juno_steer]
+ juno.s: What do you mean last time?
+ > A basement. 2006. Forty people. A name on a screen. She ran up to the roof.
+ ~ Juno looks at the chat. At the photo of Wren. At the address. Her face goes through about four things.
+ juno.d: Chat. Chat, I'm ending the stream. I'm reporting that address. If anybody posts it again, I'm banning you and I'm going to find out who you are, and I'm good at that, you know I'm good at that.
+ ~ The stream goes black. Ninety thousand people, gone. She sits there in the ring light with her hands shaking.
+? "Turn it round. Ask them who in Con Ops was tracking badges at one in the morning."
+ [fx juno:4 exp:10 clout:6]
+ [flag juno_turn]
+ juno.o: Ooh. Ooh. Chat. New theory. Who in Con Ops...
+ ~ Chat turns like a shoal of fish. In an hour there's a thread about the deputy chair's grey jumpers. It's not proof. It's noise in a different direction. Somewhere on Level 2, someone will notice.
+? Let it run. It isn't your stream
+ [fx juno:2 clout:4]
+ [flag juno_pile]
+ ~ It runs. By the evening Wren Calloway's name is trending in the con's chat. By the evening someone's slid a note under the pool hut door that just says NARC.
+ * You know where that word goes. You know exactly where.
+[sum Juno's "Who killed the Moth?" stream hit ninety thousand viewers, and her chat found Wren: her photo, her mother's address.]
 `;
 SC.juno3=`
 [bg arcade]
-~ The Retro Arcade, upstairs. Old cabinets humming, the smell of warm plastic and dust. Juno's on a two-player cabinet with her twin-tails tucked into her hoodie, no cat ears, no ring light. You almost walk past her.
-juno.n: Hey. Play with me. I'm terrible. Let me be terrible at something with nobody watching.
-~ You play. She is terrible. You are worse. She laughs, properly, not the stream laugh. It's lower. It snorts at the end.
-juno.n: Can I tell you something nobody knows? Not chat. Not my sponsors. Not my mum, actually, my mum thinks I'm a receptionist.
-juno.n: My name's not Juno. It's June. June Halloran. I made up Juno at seventeen because June sounded like someone's aunt and Juno sounded like someone who'd matter.
-juno.d: And then fifty thousand people loved Juno. And I'm still June. And June eats lunch on her own.
-* She's telling you her real name. In an arcade. At a con full of people who'd collect it like a flag.
-? "Hi, June."
- [fx juno:12]
- juno.o: ...Nobody calls me that. Say it again.
- > June.
- juno.b: Okay. Okay. That's... a lot. That's a good lot.
-? "I'll never say it on camera."
- [fx juno:10 skill:2]
- juno.h: I know. That's why I told you. You're the only person I've met this week who'd never say it on camera.
-? "Juno's great. But I'd rather have lunch with June."
- [fx juno:12]
- juno.b: You're terrible at this game and you're good at this. That's annoying.
-~ She plays one more round and, somehow, wins.
-juno.h: I WON. June won! Not Juno! June!
+~ The Retro Arcade, after hours, the machines in attract mode, flashing for nobody. Juno is sitting on the floor with her back against a Galaga cabinet, no ring light, no phone on a stick, no cat ears.
+juno.n: My name's June. Not Juno. June Ashby. Nobody on my channel knows that. My mum calls me Junie.
+juno.d: When I was nineteen there was a girl in my halls called Hannah. She said something about me in a group chat. Something small. I screenshotted it and posted it with her name and her course and her face, and wrote "this is who she really is".
+juno.n: Four thousand shares. She left uni in a month. I don't know where she went. I've looked. I can find anyone and I can't find her.
+juno.d: I told the Moth in 2023. I said, "I think I'm a bad person." She said, "You're a frightened one. They look the same from the outside."
+if f('juno_pile')
+ juno.d: And then this week I did it again. To Wren. On ninety thousand people's screens. With my own mouth.
+else
+ juno.n: And this week I nearly did it again. To Wren. You stopped me. I didn't stop me. You did.
+? "You know now. That's the difference."
+ [fx juno:8]
+ juno.n: Knowing's not doing. You can know and still do it. That's the worst bit.
+? "Then do something with what you know. You've got ninety thousand people listening."
+ [fx juno:10]
+ [flag juno_vow]
+ juno.s: ...you mean use it. The thing. For something.
+ juno.h: Oh. Oh, that's terrifying. Okay. Okay.
+[sum Off camera, in the arcade, June Ashby told you what CyberJuno did at nineteen: a screenshot, a name, four thousand shares, and a girl who left university in a month.]
 `;
 SC.juno4=`
-[bg creator]
-~ The red light's on. Fifty-two thousand viewers. Juno's in full cat ears and LEDs, but her hands are shaking. She asked you to be here, just off camera, where she can see you.
-juno.n: Okay, chat. Serious one. I've got to tell you something, and I've got to say it in my own words, because for six months I've been saying somebody else's.
-juno.n: I've been sponsored by Lumen. You know that. I said SafeSphere "never collects personal data". I said it two hundred times. It wasn't true. I didn't check. I should have checked.
-juno.d: If you installed it because of me, I'm sorry. Here's how to uninstall it. Here's how to check what it took. Here's someone who knows more than me explaining it properly.
-~ She puts up a link to Ada's verification page. Then she reads Clause Nine of her own contract out loud, on stream, line by line.
-juno.a: I'm ending the partnership. Today. Now. They'll probably sue me. I don't care. My chat's got kids in it.
-~ Chat goes silent. Then it explodes. Not anger. Hearts. Thousands of them.
-~ She turns the camera off in the middle of it, and turns to you, and bursts into tears.
-juno.d: I did it. I did it. I've lost two-thirds of my income. I did it.
-? Hug her
- [fx juno:12]
- ~ She cries into your shoulder for a while. Somewhere a notification keeps going ding. She doesn't look at it.
-? "You just did the bravest thing anyone's done all week."
- [fx juno:10]
- juno.b: Braver than WHISPER?
- > WHISPER wears a mask. You took yours off.
- juno.h: ...Oh, that's good. Can I use that? I'm not going to use that. That's ours.
-[flag juno_dropped]
+[bg pool]
+[meet wren]
+~ The pool, closed, the lights off except the ones under the water, so everything's blue and moving. Wren's on the lifeguard chair. Juno's standing at the shallow end with her hands in her jacket pockets, with no phone in either of them, which for Juno is like standing there naked.
+if f('juno_pile')
+ wren.a: Ninety thousand people. My mum's address. A note under my door. You know what the note said?
+ juno.d: I know. I know what it said.
+ wren.a: That's the word they said to my sister. In a basement. Before she ran.
+ juno.d: I'm sorry. I don't... sorry's not big enough. There isn't a word big enough. I'll take the stream down. I'll do whatever you want.
+ ? "Wren. She's here without a camera. That's not nothing."
+  [fx wren:4 juno:6]
+  wren.n: ...no. It's not nothing.
+  [flag juno_wren_ok]
+ ? Let Wren say what she needs to say
+  [fx wren:6]
+  wren.a: I don't want sorry. I want you to tell them. On your stream. Who she was. Not who you said she was. Who she was.
+  juno.n: Okay. Yes. Okay.
+  [flag juno_wren_ok]
+else
+ juno.n: I nearly did a thing to you this week. I wanted to say that to your face. Not to a camera.
+ wren.o: The stream. Yeah. My mate sent it me. You ended it. In the middle. I've never seen a streamer end a stream in the middle.
+ juno.n: I did it to someone once and I didn't end it.
+ ~ Wren looks at her for a long time, over the blue water.
+ wren.n: I've got a podcast. Forty-one listeners. Nell's episode. The real one. I've never put it out. It's got her voice on it, from a tape of her busking.
+ wren.n: You've got ninety thousand. Put it out for me. On Sunday. After. Tell them who she was.
+ juno.d: I'd be honoured. I'd be... yes.
+ [flag juno_wren_ok]
+[fx wren:4 juno:4]
+[sum Juno and Wren, face to face across a dark pool, no cameras.]
 `;
-SC.juno7=`
+SC.juno5=`
 [bg skygarden]
-~ The Sky Garden on the con's upper level. Glass roof, real trees in planters, night outside the glass and the city lit up below. It's almost empty. Juno's on a bench, in a plain grey hoodie, no make-up, no ears, hair down.
-~ No phone in her hand. You've never seen her without a phone in her hand.
-juno.n: Hi. It's June. Just June. No chat. No camera. I left my phone in my room. Is that how normal people live? It's terrifying.
-~ You sit down next to her. Through the glass, the Lumen logo turns on the roof across the courtyard.
-juno.n: I've been thinking. Everyone I've ever had a crush on, I've had it in front of fifty thousand people. I'd mention them on stream. Chat would ship us. It'd be content.
-juno.d: I don't want you to be content. I want you to be... private. Mine. Not chat's.
-? "Then I'm not content. I'm June's."
- [fx juno:15]
- juno.b: That's so cheesy. Say it again.
-? "What would you tell chat about me?"
- [fx juno:10]
- juno.h: Nothing. That's the point. That's the best part. For once there's something I'm never going to tell them.
+~ The Sky Garden on the food court's roof, late. Ferns and lemon trees in pots, fairy lights, the whole Quarter lit up below. Juno has put her phone in her bag, zipped the bag, and put the bag under a bench three metres away.
+juno.n: That's the furthest away from my phone I've been in six years. I can feel it. It's like a tooth.
+juno.n: I don't know who I am when nobody's watching. That's the thing nobody tells you. You do the voice so long you forget you've got another one.
+juno.d: This is the other one. It's very quiet. Sorry.
+? "I like this one."
+ [fx juno:12]
+ juno.s: You do?
+ juno.h: Oh. Oh, no. Okay. Nobody's ever... chat likes the other one. Chat would hate this one. Chat can get stuffed.
 ? Kiss her
- [fx juno:15]
- ~ There's no ring light. Nobody clips it. Nobody ever will. That's what makes it real.
-juno.n: Can I tell you a secret? The last secret. I don't actually like pink. I like green. Dark green. Like a forest.
-> I'll never tell.
-juno.h: I know. That's why I love you. Oh. Oh, I said it. Off camera and everything.
+ [fx juno:12]
+ ~ She kisses you as if she's trying to remember how to do something without an audience. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
+ juno.n: That's never getting clipped. That's mine. That's ours.
+~ Somewhere under the bench, her phone buzzes forty times. She doesn't look.
+[flag juno_ready]
+[sum Camera off, ring light off, phone under a bench three metres away. Juno, just June, in the Sky Garden.]
 `;
+/* Kit: cosplayer and maker. Pam commissioned moth wings for Sunday. In 2024 the Moth talked her down for three hours. */
 SC.kit0=`
-[bg cosplay]
-[call S.f.kit_armour=1]
-~ The Cosplay Hall: armour, wings, a person dressed as a sentient vending machine. In the middle of it all, a figure in glowing cyan armour with a visor, a huge foam sword and a neon ponytail is posing for a queue of photographers.
-~ Between photos, the visor turns towards you.
-kit.n: You're staring. Is it the sword? Everyone stares at the sword. It's foam. It's mostly foam. Forty per cent glue.
-? "It's incredible. You made all of this?"
- [fx kit:8]
- kit.h: Every piece. Foam, resin, thermoplastic, LEDs, two hundred hours and one minor burn. Okay, eleven minor burns.
-? "Who are you supposed to be?"
+[bg cos]
+~ The Cosplay Hall: a forest of armour, foam, wigs and hot glue. In the corner a tall woman in a paint-spattered T-shirt is kneeling on the floor with a glue gun, building a pair of wings out of wire and something translucent, very carefully, as if they might wake up.
+kit.n: Mind the glue gun. It's armed. Sorry. Hello.
+[meet kit]
+kit.n: Kit. I make things. Mostly I make things I can hide inside.
+~ The wings are enormous. Two metres across, white, veined in silver, with two dark eyespots on the upper wings.
+kit.d: They're moth wings. Somebody commissioned them. For Sunday. For "a performance". She paid in March. Cash. In an envelope with a moth drawn on it.
+kit.d: She's not going to wear them now. I keep building them anyway. I don't know what else to do with my hands.
+? "Pam?"
  [fx kit:5]
- kit.n: Vex. From Static Bloom. The anime. Season two, episode nine, the bit where she hacks the city's power grid with a sword. It doesn't make sense. It's perfect.
-? "Can I take a photo?"
- [fx kit:4]
- kit.s: Sure! Just... don't post it with location on. Long story.
-kit.n: Kit. I'm a maker. I build things. Usually costumes. Sometimes robots. Once a toaster that tweets, which I regret.
-kit.b: Sorry, I'm talking a lot. I talk a lot in the armour. Out of the armour I'm... less. Come to the Hardware Hacking Village sometime. I run the soldering table in the mornings.
+ kit.s: You knew her?
+ > For about an hour.
+ kit.n: That's about how long it took me. To love her, I mean. About an hour. Long story.
+? Kneel down and hold the wire still for her
+ [fx kit:6]
+ kit.h: Oh. Thank you. Yes. Exactly there. Don't breathe.
+[sum Kit, in the Cosplay Hall, building a pair of moth wings two metres across. Pam commissioned them in March, for Sunday, for "a performance".]
 `;
 SC.kit1=`
-[bg hwv]
-[call S.f.kit_armour=0]
-~ The Hardware Hacking Village. Long benches, soldering irons, the sweet pine smell of flux, and Kit, in jeans and a T-shirt with a circuit board printed on it, freckles, short dark hair. You'd have walked straight past her.
-kit.h: You came! You recognised me! Nobody recognises me out of the armour. Sit. Today you're making a blinky.
-> A blinky?
-kit.n: A little circuit. An LED, a battery, a chip that makes it blink. It's the first thing everyone makes. It's useless. It's the best feeling in the world.
-kit.n: Soldering: you melt a little bit of metal so it flows round two things and joins them. The iron's three hundred and fifty degrees. Hold it by the handle. Always the handle. I'm saying this for both of us.
-[game timing kind=solder n=3 who=kit mult=3]
-~ Your blinky blinks. Slightly unevenly. Kit cheers like you've landed on the moon.
-kit.h: IT BLINKS. Look at it! It's alive! You made a thing that wasn't there before!
-* It's a tiny red light on a bit of green board. You've never been prouder of anything.
-~ She's quieter than in the armour. She doesn't look at you when she talks, she looks at her hands, which never stop moving.
-kit.n: The armour's easier. In the armour I'm Vex, and Vex isn't scared of anything. Out of it, I'm someone who apologises to vending machines.
-? "I like this Kit. The one who cheers at blinkies."
- [fx kit:10]
- kit.b: ...She's very loud about blinkies.
- > Good.
-? "You don't need the armour to be brave."
- [fx kit:7]
- kit.n: Says someone who's never been looked at by four hundred photographers.
- kit.h: But thank you. That's nice. I'll think about it in the armour.
-~ You burn your thumb on the iron, once. She burns hers twice, laughing at you burning yours.
+[bg cos]
+~ Kit has the wings on a stand now and a reel of tiny LEDs and a soldering iron, and the look of someone who hasn't slept but has made peace with that.
+kit.n: She wanted them to light up. Slowly. "Like something waking up," she said. Hold this. Solder that. Tiny. Tiny. Like you're touching a butterfly's eyelash.
+[game timing kind=solder n=3 title="Tiny lights" who=kit mult=3]
+kit.h: Look at that. That one's yours. That one's going to light up on Sunday because you held your breath.
+kit.n: Do you know what she said when she ordered them? She said, "I want to be seen once. Just once. Properly. In the light. And then I'll be done."
+kit.d: I thought she meant, like, a costume thing. A con thing. She meant she was going to stand on a stage on Sunday and tell everyone.
+? "She was going to wear them while she confessed."
+ [fx kit:6]
+ kit.n: Moths fly at the light. Everyone thinks it's because they love it. It's not. They're lost. They're trying to steer by the moon, and the lamp's in the wrong place.
+? "You don't have to finish them."
+ [fx kit:4]
+ kit.a: I do. Somebody has to. You don't leave something half made. Not for her.
+[sum Kit and you soldered lights into Pam's moth wings. "I want to be seen once," Pam told her. "Properly. In the light. And then I'll be done."]
 `;
 SC.kit2=`
-[bg cosplay]
-[call S.f.kit_armour=0]
-~ Kit's sitting on a crate behind the Cosplay Hall stage, armour in pieces round her, phone in her hand, very pale.
-kit.d: Sorry. Can you... sit? Just for a minute? I saw someone. In the queue for photos. I think. I'm not sure. I'm probably not sure.
-~ It takes her a while to say it.
-kit.d: Last year, at a different con, someone took photos of me. Lots. Then he turned up outside my flat. He'd found it from my own photos. The ones I posted. They had the location in them. Inside the file. I didn't know that was a thing.
-* Metadata. The thing Ada showed you on Tuesday: data about the data. GPS, hidden inside a photo, where nobody looks.
-kit.n: I moved. It's fine. I'm fine. I just thought I saw his coat.
-? "Let's check every photo you've posted this week. Right now. Together."
- [fx kit:10 skill:4]
- ~ You go through her account photo by photo. Two still have location data in them: one from the train, one from her hotel window.
- [game pipe n=2 only=12,13 title="Stripping metadata"]
- ~ Stripped. Re-uploaded. Then you turn off location for her camera app entirely, so it never writes it again.
- kit.b: ...That's it? That's all it takes?
- > That's all it takes. It's just nobody tells you.
-? "Do you want me to go and look for him?"
- [fx kit:6 clout:2]
- kit.o: No! No. I don't want anyone to... thank you. No. Just... sit here?
- ~ You sit there. After ten minutes she stops looking at the curtain.
-kit.n: I'm going to do a panel next year. On this. How to strip your photos. I've been too scared to. I think I'm less scared now.
+[bg cos]
+~ The Cosplay Hall at night, half the lights off. Kit is sitting inside her own armour, which is standing empty on a stand, with her knees up inside the breastplate, like a child in a cardboard box.
+kit.n: Can I tell you why she was my favourite person in the world? I only met her twice. I only talked to her once. And she's my favourite person in the world.
+kit.d: Two years ago. Here. The Saturday night. I'd been bad for months. I came to the con because I thought it might help, and it didn't, and at three in the morning I went into that booth because it was the only room in the building with a door.
+kit.d: I wasn't going to say anything. I was going to sit there. And the phone rang. In the booth. At three in the morning.
+kit.n: She talked to me for three hours. Through the voice changer. She didn't tell me not to do it. She asked me what I was building next. She asked me about every costume I'd ever made, every one, from when I was eleven, until it got light.
+kit.n: At six she said, "You'd better go and get some sleep, you've got a parade at ten," and I did. I won it. I've still got the medal.
+if clue('part4')
+ kit.d: And she recorded it. Part Four said. She recorded everyone. That night's in a box under this hotel. Me at three in the morning. Her saying "what are you building next".
+ ? "She recorded the night she saved your life."
+  [fx kit:6]
+  kit.d: Yeah. Yeah. I don't know whether to be sick or to be glad there's a copy. I think both. I think I'm both.
+ ? Climb in next to her. It's a big breastplate
+  [fx kit:9]
+  ~ It isn't a big breastplate. You do it anyway. Kit laughs, wetly, into her knees.
+else
+ kit.n: She said nobody was listening. That's the only reason I could say any of it.
+ * You know something Kit doesn't. You know that somebody was always listening.
+ ? Tell her
+  [fx kit:2 exp:3]
+  kit.d: ...oh.
+  ~ She's quiet for a long time inside her armour.
+  kit.n: Then there's a copy. Of the night she saved my life. That's... I don't know what that is.
+ ? Don't. Not tonight
+  [fx kit:6]
+  ~ You sit down on the floor beside the armour and let her tell you about the parade instead.
+[sum In the empty Cosplay Hall, Kit told you about a night two years ago: three in the morning, the booth, and the Moth asking her what she was building next until it got light.]
 `;
 SC.kit3=`
-[bg cosplay]
-[call S.f.kit_armour=1]
-~ Kit's armour is on a mannequin, and its left arm is hanging off. A seam's split right through the LED channel.
-kit.a: The contest's on Saturday night. And Vex's arm is held on with hope. Help me? I need hands. Four hands. You've got two, I've got two.
-~ For two hours you hold things exactly still while she glues them, heats them, bends them back into shape. It smells of hot plastic and glue. You talk about everything except the con.
-kit.n: You know why I do this? I was a really quiet kid. Really quiet. And I watched Static Bloom, and Vex was loud, and brave, and wore armour that glowed, and I thought: if I looked like that, I could be like that.
-kit.n: So I built her. Piece by piece. And when I put it on, I could be. And I still can't, without it. Not really.
-? "You're brave without it. You just told me that."
+[bg cos]
+[flag kit_armour]
+~ Kit's in the armour. All of it. Visor down. The left pauldron's come off its strap and she can't reach the buckle, which is the whole problem with armour.
+kit.n: Help. Please. I can't see behind me. Nobody in armour can see behind them. That's the design flaw.
+? Fix the strap
+ [game timing kind=solder n=2 title="The strap" who=kit mult=3]
+kit.n: You know why I wear it? Everyone thinks it's for the photos.
+kit.n: I'm six foot. I've been six foot since I was fourteen. I've been looked at my whole life. In the armour, they look at the armour. Out of it, they look at me, and I can't stand it.
+kit.d: In here I'm a knight. Out there I'm a very tall woman who doesn't know where to put her hands.
+? "I like the very tall woman."
  [fx kit:10]
- kit.o: ...Huh. I did, didn't I. Out of the armour. To your face.
-? "Vex is you. You built her. All of her."
- [fx kit:10]
- kit.b: That's... I've never thought about it like that. She's not someone I'm pretending to be. She's someone I made.
-~ The arm goes back on. The LEDs come up, cyan, all the way down to the fingertips.
-kit.h: SHE LIVES.
-~ She hugs you, in her paint-stained T-shirt, and doesn't let go straight away.
+ ~ The visor turns towards you. Behind it, you can hear her breathing change.
+ kit.n: ...you haven't seen her properly.
+? "Pam wanted to be seen once. Properly."
+ [fx kit:8]
+ kit.n: I know. I know. That's what I keep thinking.
+kit.n: I've decided something. On Sunday, the wings. Somebody should wear them. Not for a performance. For her.
+kit.d: I'm going to wear them. Over the armour. Or without the armour. I haven't decided that bit.
+[flag kit_wings]
+[sum You fixed the strap on Kit's armour, and she told you why she wears it. She's going to wear Pam's wings on Sunday.]
 `;
 SC.kit4=`
 [bg badgelab]
-[call S.f.kit_armour=0]
-~ The Badge Lab, after hours. Kit and Tilly side by side at the long table, two magnifier lamps, two soldering irons, a heap of con badges in a crate between them.
-kit.h: We've had an idea. Well. Tilly had the idea. I had the soldering.
-tilly.n: The badges have a programming port on the back. If we can get my real firmware back on enough of them before Sunday, the beacons stop. LANTERN's map goes dark, a badge at a time.
-kit.n: And I've built a thing. Look. It's a clip. You put it on the back of a badge, press a button, and in four seconds it's reflashed. We can do one a minute. Each.
-* Four thousand badges. Two people, one a minute each. That's a long night.
-? "Show me how. That's three of us."
- [fx kit:10 tilly:6 skill:4]
- [game timing kind=solder n=3 who=kit mult=3]
- ~ By two in the morning, you've reflashed three hundred badges between you. Kit's started naming them.
-? "Can we get more people?"
- [fx kit:6 tilly:6 skill:2]
- ~ Kit builds four more clips. By midnight there are eight volunteers at the table.
-[flag counterfw]
-kit.n: You know what's funny? I'm not wearing the armour. I'm doing the bravest thing I've ever done at a con, and I'm in a T-shirt with flux on it.
+[meet tilly]
+~ The Badge Lab, after hours. Tilly and Kit, the two people in the building who make things with their hands, bent over the moth wings on a bench with their heads almost touching.
+tilly.n: She wanted them to light up slowly. Like waking up. I can do that. A board in the thorax. A little radio in it.
+kit.s: A radio?
+tilly.n: So it can listen to the other badges. Four thousand badges. When they're all close, it lights up. When the whole room's close, it lights all the way.
+tilly.d: She'd have liked that. The whole room, making it light up. Instead of watching.
+~ They work until two. You hold things. Kit holds her breath. Tilly hums something under her breath that you recognise, after a while, as the tune from the station. "Lacewing". She doesn't seem to know she's doing it.
+[game timing kind=solder n=3 title="The thorax" who=tilly mult=3]
+kit.h: Oh. Oh, look at that.
+~ The wings light up. Just a little. Just the three of you close enough to count. A faint silver glow at the edges of the veins, like dawn through a curtain.
+tilly.d: Three people. On Sunday it'll be four thousand.
+[flag kit_lit]
+[sum Kit and Tilly put a board in the wings' thorax that listens for the badges around it. The more people close, the brighter they glow.]
 `;
-SC.kit7=`
-[bg cosplay]
-[call S.f.kit_armour=1]
-~ The Cosplay Hall after the contest. The stage is empty, the lights are on their night setting, and Kit, in full Vex armour, is sitting on the edge of the stage with her sword across her knees and her visor down.
-kit.n: I came second. Second! In the whole con. The judge said Vex's arm was "seamless".
-kit.h: It wasn't seamless. You held it for two hours. It was very seamed.
-~ You sit next to her on the edge of the stage. Her armour clicks when she moves.
-kit.n: Can I do something? It's a big thing. For me. It's going to look small.
-> Of course.
-~ She puts the sword down. Then she reaches up with both hands and takes the helmet off.
-~ Short dark hair, flattened. Freckles. Red marks where the padding sat. Her own face, in the armour, on a stage, in front of someone.
-kit.b: Hi. It's me. Just me. In the armour. Both at once. I've never done both at once.
-? "Hi, Kit."
- [fx kit:15]
- kit.h: Hi.
-? "You've never looked braver."
- [fx kit:15]
- kit.b: I'm terrified. My knees are actually shaking. You can hear the armour rattling.
+SC.kit5=`
+[bg cos]
+[unflag kit_armour]
+~ The Cosplay Hall, after hours, the stage lights left on. The moth wings stand on their frame at the back of the stage, glowing faintly at your two badges.
+~ Kit is on the stage in the armour, visor down. She's sitting on the edge with her legs hanging off.
+kit.n: Come up. I want to do something and I want a witness.
+~ She reaches up with both hands and undoes the helmet. It takes a while. There are four clasps. She takes it off and puts it down beside her, and her hair is flattened and her face is red from the heat inside it.
+kit.d: There. That's her. The very tall woman.
+? "Hello."
+ [fx kit:12]
+ kit.h: Hello. Hi. Sorry. I don't know where to put my hands.
+ ~ You take one of them. Problem solved. She looks at it as though you've done magic.
 ? Kiss her
- [fx kit:15]
- ~ The armour is extremely uncomfortable to kiss someone in. Neither of you cares at all.
-~ She takes something out of a pouch on her belt and puts it in your hand: a tiny circuit board, a little blinky, with one cyan LED, on a chain.
-kit.n: From your LEDs. If you gave me the LEDs. If you didn't, from my LEDs. It blinks in our pattern. I programmed it. It's very embarrassing. Don't ask what the pattern is.
-> What's the pattern?
-kit.b: ...It's Morse. Don't decode it. Decode it later. When I'm not here.
+ [fx kit:12]
+ ~ She's so much taller than you that she has to lean down, and she does, slowly, the way the wings light up.
+kit.n: On Sunday I'm wearing the wings without the armour. I've decided. If four thousand people are going to look at me, they can look at me.
+[flag kit_ready]
+[sum On the cosplay stage after hours, Kit took the helmet off.]
 `;

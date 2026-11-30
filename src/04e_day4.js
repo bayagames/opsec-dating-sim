@@ -1,191 +1,223 @@
-/* ============ DAY 4 · THURSDAY: the network goes down, LANTERN-01, the gathering, Proof ============ */
-SC.d4_call=`
+/* ============ DAY 4, THURSDAY ============
+   Part Two goes to every phone. "T." is Tilly to anyone who was there, and Owen comes to take her "for her safety".
+   The NOC: Sunny and the logs Owen wants gone. Linda walks into the hotel bar. Ellie's call from the bakehouse while
+   your flat is burgled. With Mira, late: the Undercroft. */
+SC.d4_part2=`
 [hide]
-~ Your phone buzzes, then stops buzzing, then buzzes again. All round you, everyone's phone is doing the same thing: trying to find a network that isn't there.
-~ The con's Wi-Fi is gone. The screens in the corridors show a spinning wheel. Somewhere a talk has stopped mid-sentence, and four thousand people are discovering what they do with their hands.
-if met('priya')
- sms Priya: Network's down. Whole building. Sunny at the NOC is asking for anyone who can tell a cable from a snake. I told her you can. Don't make me a liar. Basement, under the con. Lifts to B or down through the car park.
-else
- sms Marge: {h}. The con network's down. Sunny in the NOC needs hands, and Ada says you're "not useless", which from Ada is a knighthood. Basement. Under the con. Go. —M
-* The NOC. Network Operations Centre. The room that keeps four thousand people online. You've seen photos of these on forums: dark rooms, big screens, people who haven't slept.
+~ 12:00. Every phone in the building at once, a sound like a flock of birds taking off. The screens in the halls stay dark: Owen has had them unplugged. It doesn't matter. Everybody's holding one.
+moth: Part two. Why she went up.
+moth: Her name was Nell. Her handle was lacewing. When she was seventeen she'd been arrested once, for something small and stupid. T. told me. T. was eighteen, and her friend, and worried about her. I'm the one who used it.
+moth: I gave it to V.H. He'd spent a year looking for someone to blame for something. At one in the morning he put it on the projector. Two words and her handle. NARC IN THE ROOM. lacewing.
+moth: O.P. started the chant. You'd know the word. Everybody in that basement knew the word. Forty people saying it in time.
+moth: She ran. Up the back stairs. Up onto the roof. Tomorrow I'll tell you about the roof.
+[clue part2]
+~ The con's chat goes from silence to a waterfall in eleven seconds.
+~ "V.H. is Victor Hale, it's obviously Victor Hale" · "O.P.??? Owen Pryce?" · "the deputy chair??" · "who's T" · "who was at the first one, anyone, who's T" · and then, from someone with a 2006 badge as their avatar: "Tilly Marsh was there. She was eighteen. She did the badges even then."
+* Tilly.
+`;
+SC.d4_tilly=`
+[bg badgelab]
+~ The Badge Lab is full of people who aren't there to solder. Phones up. Someone's streaming. Someone's saying "just tell us what you did" in the reasonable voice people use when they've already decided.
+~ Tilly is at her bench with her hands flat on it, goggles on, looking at nothing. She hasn't said a word. She's still holding the iron.
+if met('juno')
+ ~ At the back, Juno, with her ring light on a stick, whispering to her chat. She sees you and lowers the phone half an inch. Not all the way.
+~ Owen Pryce comes through the crowd with two men in security fleeces and his arms out, palms down, calming everyone.
+owen.n: Okay. Okay, folks, let's give her some room. Tilly, love. Come with us up to Con Ops. Just till this calms down. For your safety.
+~ Tilly looks at Owen. Then she looks at you. Her hand goes to the front of her dungarees, where the moth is.
+? Step in between them. "She's staying with me."
+ if aff('tilly')>=8||rank('clout')>=2||f('keycard')||f('owen_out')||f('told_hart')
+  [fx tilly:10 exp:6]
+  [flag tilly_guarded]
+  [ach stopped]
+  ~ Owen looks at you for a long second. He looks at the phones. There are a lot of phones.
+  owen.h: Course. Course! Whatever Tilly wants. Tilly, anything you need. Anything.
+  ~ He goes. The men in fleeces go with him. The crowd, deprived of anything to watch, starts to drift.
+  if aff('tilly')>=15
+   tilly.d: He wanted this. He didn't want me, he wanted this.
+   ~ She unclips the moth from her dungarees and puts it in your hand and closes your fingers over it with both of hers.
+   tilly.n: Keep it away from him. Please. I can't. I've never been able to keep anything away from anyone.
+   [call giveKey('tilly','me')]
+  else
+   tilly.n: Thank you. I don't... thank you.
+   * She keeps her hand over the moth the whole time she says it.
+ else
+  [fx tilly:3 exp:6]
+  owen.n: I appreciate that. I do. But I'm deputy chair, and she's a member of staff, and this is for her own good.
+  ~ The men in fleeces close in, gently. Tilly lets them. At the door she looks back at you, and then she's gone.
+  [flag tilly_conops]
+  [call giveKey('tilly','owen')]
+  * By the evening, someone on the con chat says Tilly's "resting" in Con Ops. Someone else says Owen's holding "a few of her things for safekeeping".
+? "Tilly. Give me your badge. Now. Before he takes it."
+ [fx tilly:-8]
+ tilly.s: You sound like him. You sound exactly like him.
+ ~ But she gives it to you. She'd give anyone anything if they asked in that voice. That's what's wrong.
+ [call giveKey('tilly','me')]
+ [flag tilly_conops]
+ ~ Owen takes her up to Con Ops. Her hands are empty all the way to the door.
+? Let him take her. You can't fight Con Ops in front of eighty phones
+ [flag tilly_conops]
+ [call giveKey('tilly','owen')]
+ ~ Owen puts his arm round her shoulders and steers her out, talking softly the whole way, and the eighty phones follow them to the door.
+[sum Part Two went to every phone: "lacewing", the projector, the chant. "T. told me." The con worked out that T. was Tilly, and mobbed the Badge Lab. Owen Pryce came to take her to Con Ops "for her safety".]
 `;
 SC.d4_noc=`
 [bg noc]
-[hide]
-~ The NOC is exactly like the photos, but louder. A low room under the con, blue light, a wall of screens showing graphs that have all fallen off cliffs at the same time, racks humming behind a cage, and the smell of hot electronics and old coffee.
-~ In the middle of it, standing on a chair, a woman in a hi-vis vest with a bleached buzz cut, a radio clipped to her shoulder and a cable in each fist is shouting at a screen.
-sunny.a: No. No, no, no. Don't you dare. I've had four hours' sleep since Monday and you WILL come back up.
-~ She sees you. She points a cable at you like a sword.
-sunny.n: You. Are you the one Priya sent? The one who can tell a cable from a snake?
-> That's... what they tell me.
+~ The Network Operations Centre: a concrete room under the con, cold as a fridge, a wall of screens, two hundred blinking lights and a coffee machine with a handwritten sign that says DO NOT.
+~ A tall woman in a hi-vis tabard is on the phone, a radio, and a keyboard at the same time. Short bleached hair. She doesn't look up.
+sunny.n: Network's up, don't jinx it. If you're here about Wi-Fi, the answer's no. If you're here about the website, the answer's I can't.
 [meet sunny]
-sunny.n: Sunny Adeyemi. I run this network. Four thousand people, nine thousand devices, one fridge someone plugged into the core switch on Monday. Hold this. Don't let go. If it sparks, let go.
-~ You hold the cable. It doesn't spark. You feel like a surgeon's assistant who's been handed a heart.
-sunny.n: Here's what's happening. Something inside our network started shouting. Not attacking. Shouting. Millions of tiny messages a second, flooding the switch, until everything else drowned.
-sunny.a: Same kind of messages the badges make. Little hellos. Except something is collecting them all, and something about the way it's collecting them just fell over and took my whole network with it.
-* The badges. The beacons. Priya said something in the building must be listening to all of them.
-? "The badges are beaconing. Every few seconds. Who's near who. Something must be collecting it."
- [fx sunny:8 skill:3]
- sunny.o: ...How do you know that?
- > Priya. And Tilly. The badge designer. The firmware isn't hers.
- sunny.h: Right. Right. Then it's in my building and it's not on my diagram. Let's go and find it.
-? "Can we trace where the flood's coming from?"
- [fx sunny:6 skill:2]
- sunny.h: That's the spirit. Every switch has a table of which port each device lives on. We follow the flood back, port by port, like following a hose to the tap.
-~ She drags a terminal across to you. A switch's address table, scrolling.
-sunny.n: Every device has a MAC address. A hardware ID. Find the one that's talking a thousand times more than everything else. Then the table tells you which cable, which closet, which port.
-[game pipe n=2 only=7,9 title="Follow the flood"]
-~ Port 47. Closet MDF-1. The Main Distribution Frame: the con's central network closet, upstairs, off the staff corridor behind Hall A.
-sunny.n: MDF-1. That's my closet. I have the only key. Apart from Con Ops. Come on.
-[bg mdf]
-[cut pan mdf]
-~ A narrow room behind a locked door, walls of patch panels, a thousand blue cables in neat looms, and the roar of fans. Sunny goes straight to the rack at the back.
-~ Between two of her switches, screwed in neatly, as if it belongs: a slim black box with no lights, no logo, and a label-maker label on the front.
-~ "LANTERN-01".
-[clue lantern01]
-sunny.a: That's not mine. That's not mine. That's in my rack, on my power, on my core, and it is not mine.
-~ A cable runs from it into her switch. Another runs out, up through the ceiling, somewhere she can't see.
-? "Pull it out."
- [fx sunny:3 clout:2]
- ~ Sunny's hand is on the power cable before you've finished the sentence. And then a voice behind you both, warm, apologetic, firm.
-? "Photograph it first. Every label, every cable. Then decide."
- [fx sunny:6 skill:3]
- [flag lantern_photos]
- ~ You photograph it from every side. The serial. The label. The cable going up. Sunny watches you do it with something like respect.
- sunny.n: Evidence first. Priya's been at you, hasn't she.
- ~ And then a voice behind you both, warm, apologetic, firm.
-owen.n: Sunny. Sorry. Sorry. Don't touch that one, please.
-~ Owen Pryce, the deputy chair, in his brown cardigan, slightly out of breath, as if he's run down from Con Ops.
-owen.n: That's sponsor equipment. Lumen's. It's approved. It's for the badge features. Connectivity analytics. It's all signed off.
-sunny.a: Signed off by who? Not by me. It's in MY rack.
-~ Owen pulls a folded sheet from his cardigan pocket and holds it up. "SPONSOR EQUIPMENT · BADGE CONNECTIVITY · APPROVED." Under it, a signature. O. Pryce, Deputy Chair.
-[clue owensign]
-owen.d: It was all very last-minute. Marge was busy. The sponsor needed someone to sign. Lumen pays for everything, Sunny. Everything. Your switches. Your coffee. This room.
-owen.n: It must have... misbehaved. I'll have their engineers fix it. Tonight. Just please don't unplug it. Their contract has penalties. The con can't afford penalties.
-* He's sweating. In a room that's air-conditioned to the temperature of a fridge.
-? "What does it do with the badge data, Owen?"
- [fx skill:2]
- owen.a: Analytics. Connectivity. Footfall. Which talks are popular. Normal sponsor things. I'm not a technical person, {h}. I'm a spreadsheet person.
- * He knows your handle. You've never told him.
-? Say nothing. Let him talk.
- [fx skill:2]
- owen.n: It's all very standard. All the big cons do it now. You'll see. Sunday will be... wonderful. Victor's got such a lovely thing planned.
-~ Sunny unplugs her own switch's uplink instead of the box, reroutes something with three cables, and the fans change pitch. Down in the NOC you can hear a cheer: the network's back.
-sunny.n: Fine. It stays. For now. But I'm putting a tap on it, Owen. I'm going to watch every packet that box sends, and if I don't like one, it comes out, contract or no contract.
-owen.n: Of course. Of course. Thank you, Sunny. Thank you.
-~ He goes. Sunny stares at the black box for a long time.
-sunny.n: Thanks, {h}. You held the cable. You thought. That's more than I get from most people with a Masters.
-sunny.h: Come back to the NOC sometime. Bring coffee. Proper coffee. Not the stuff in the urn, the urn is a crime scene.
-[sum The con's network went down. In the NOC you met Sunny Adeyemi, who runs it. In the main network closet you found a black box labelled LANTERN-01, collecting the badges' beacons. Owen Pryce, the deputy chair, had signed it in.]
+sunny.n: Sunny Adeyemi. NOC lead. I keep four thousand people online for a week on four hours' sleep. What do you want?
+? "What's Owen done to the network?"
+ sunny.o: Oh, you've noticed. Everyone's noticed.
+? "You look like you need a coffee."
+ [fx sunny:5]
+ sunny.h: I need eleven. That machine makes one and then takes a nap. Like me.
+sunny.n: Owen's ordered a lockdown. All the badge data, every badge, who was near who, when, to be "centralised in Con Ops". And the raw captures down here deleted by midnight. For data protection.
+sunny.a: For data protection. From the man who's had me pulling badge locations for him all week.
+sunny.n: Somebody in Con Ops has been asking the badge system where particular people are. A handful of names. Every day since Tuesday. First query was at two minutes to one on Tuesday morning.
+* Two minutes to one. Fourteen minutes before Pam fell.
+sunny.n: I don't know why I'm telling you. You've got a face people tell things to. That's a curse, by the way, not a compliment.
+? "Keep a copy. Before midnight. Just in case."
+ [fx sunny:4]
+ [flag asked_sunny]
+ sunny.n: That's not a small thing to ask. That's my job, if he finds out. And my last one went the same way.
+ sunny.o: I'll think about it. Ask me again when I've slept.
+? "Do what he says. It's his network."
+ [fx sunny:-2]
+ sunny.n: It's not his network. It's four thousand people's network. He just has the password.
+~ The door opens. Owen, with two coffees, one of which he gives to Sunny with a smile.
+owen.h: Midnight, Sunny. Thanks so much. Compliance. I know, I know. Boring. Necessary.
+sunny.n: Yes, Owen.
+~ When he's gone she pours the coffee into the plant pot without looking at it.
+[sum In the NOC, Sunny Adeyemi told you Owen has ordered every raw badge capture deleted by midnight. Someone in Con Ops has been looking up where certain people's badges are, every day since Tuesday. The first query was at 00:58.]
 `;
-SC.d4_gathering=`
-[bg hotel]
-[hide]
-~ Evening. Room 1337. Rin's message came at four: "can people come to yours. tonight. everyone you trust. no phones. bring nobody you're not sure about."
-* You did something you've never done in your life. You invited people over.
-~ Rin sits cross-legged on the crunchy bed with his laptop on his knees. Everyone else is wherever they fit.
-if met('ellie')
- ellie.h: I brought the leftover pastries. There are twelve. There were forty-eight. Hackers are animals.
-if met('ada')
- ada.b: I've never been in a hotel room with this many people. Is this a party? Am I at a party?
-if met('priya')
- priya.n: Phones in the bathtub, everyone. The bathtub is now a Faraday-adjacent zone. Badges too. Especially badges.
- ~ One by one, phones and blue-pulsing badges go into the bathtub. Priya runs a tap, then turns it off, then thinks better of the whole idea and just closes the door.
-if met('nyx')
- nyx.s: Your room is called 1337. You know that's embarrassing, right? It's incredibly embarrassing.
-if met('juno')
- juno.h: Not streaming! Look! Camera off. Ring light off. Personality... mostly off.
-if met('kit')
- kit.b: Sorry, is it weird I'm not in costume? I feel naked. Not literally. Normal amount of clothes.
-if met('bea')
- bea.s: I came straight from closing. If anyone says "blockchain" I'm leaving.
-if met('tilly')
- tilly.n: I brought my programmer. Just in case anyone wants their badge back the way I made it. I don't know how to fix them all yet. I'm working on it.
-if met('sunny')
- sunny.n: Network's up. If it goes down while I'm here, I will cry, and I don't cry.
-if met('saoirse')
- saoirse.n: Before anyone says anything: I'm here as a person, not a journalist. Nothing in this room is on the record until Rin says it is.
-if f('dave_helped')
- dave.n: Hey everyone. I'm Dave. I used to be MegaHax. I'm... in recovery.
-rin.n: Okay. Thank you for coming. I've never had this many people listen to me at once. I'm going to talk very fast.
-rin.n: This is SafeSphere. The free one. Ten million phones.
-~ He turns the laptop round. Lines of code, with comments in Rin's careful hand: what each part says it does, and what it actually does.
-rin.n: When you install it, it asks for your contacts "to find friends". It uploads all of them. Your whole address book. Then it tracks your exact location every sixty seconds, even in the background. And the "privacy VPN" makes a copy of every website you visit and sends that home too.
-[clue rinfind]
-rin.d: That's the old version. That's what WHISPER put on the screens today. All true. I've had it in a folder for three months.
-rin.n: The new version is SafeSphere 2. It ships worldwide on Monday, after Victor's keynote on Sunday. It's called LANTERN inside the company.
-rin.d: It takes your contacts, and their contacts, and builds a graph. A map of who knows who. Then it buys data about everyone on the map from data brokers, even people who've never installed anything, and scores them.
-* Dots and lines. The glowing map at the reception. "Connecting what matters."
-if clue('beacons')||clue('lantern01')
- > And the badges. Every badge here is beaconing who stands next to whom. There's a box in the network closet called LANTERN-01, collecting all of it.
- rin.o: ...That's the demo. That's the live demo. They're building the con's graph, right now, from everyone in this building. Including everyone in this room.
- ~ A silence. Everyone looks at the bathroom door, where the badges are.
-rin.d: My company, Bastion, audits SafeSphere. Lumen pays Bastion. When I wrote this up, my boss told me to delete it. I didn't. I made four copies and hid them in places that aren't the cloud.
-~ Silence. Somebody's phone buzzes in the bathtub.
-if met('priya')
- priya.n: If we dump this online, Lumen's lawyers bury it in a day and Rin loses his job, or worse. We do it properly. Verified evidence. The regulator first. Then the public. In that order, with receipts.
-else
- > If we just dump this online, Lumen's lawyers bury it by morning. We do it properly.
-~ Somebody says "properly". Ellie looks at you, very slightly, and you know she's thinking about the baguette.
-> There's a word for it. Responsible disclosure. You tell the company, or if the company is the problem, you tell the regulator, the people whose job it is to stop this. You give them time. You keep receipts. Then you tell the world.
-if met('ada')
- ada.a: I can reproduce every finding from scratch. Independently. So it isn't just Rin's word against Bastion's.
-~ A knock. Everyone freezes. Rin closes the laptop so fast it bounces.
-~ You open the door.
-marge.n: You said, and I quote, "big, urgent, not a joke, bring no phone". I'm sixty-one. This had better be worth the lift.
-~ Rin shows her. It takes twenty minutes. Marge sits on the edge of the desk with her reading glasses on and doesn't say a word the entire time.
-marge.a: ...Lumen paid for my whole con. Every badge. Every lanyard. Every sandwich. Twenty years I've kept this thing independent, and this year I needed the money.
-marge.n: All right. Here's what I can do. Victor's keynote is Sunday at four, Hall A. Forty-five minutes. Give me evidence I can verify, with a disclosure already sent to the regulator, and you get ten minutes of his slot.
-marge.a: If you're wrong, Lumen sues this con into dust, and every one of you with it. So don't be wrong.
-marge.n: I'll have Owen clear the running order. Quietly.
-* Owen. Who signed in a black box with a label-maker label. Who knows your handle.
-? "Don't tell Owen."
- [fx skill:3]
- [flag warned_marge]
- marge.o: Owen's been my deputy for nine years.
- > He signed in LANTERN-01. Ask Sunny.
- marge.d: ...Then I'll do the running order myself. And I'll ask Sunny. And then I'll need a drink.
-? Say nothing.
- ~ Marge nods to the room and goes. You hear her in the corridor, already on the phone: "Owen? It's me. Sunday's running order. Come up to Con Ops."
- [flag owen_told]
-~ After everyone leaves, there's a note under the door. Typed. Folded once.
-if met('mira')
- whisper: YOU'RE DOING IT THE SLOW WAY. I RESPECT IT. YOU'LL NEED MORE THAN RIN HAS. ROOF. —W
-else
- whisper: YOU'RE DOING IT THE SLOW WAY. I RESPECT IT. —W
-[flag plan_started]
-[sum Rin showed everyone what SafeSphere really does, and what SafeSphere 2, LANTERN, will do: map everyone who knows everyone. Marge offered ten minutes of Victor's Sunday keynote, if the evidence is verified and the regulator has it first.]
+SC.d4_linda=`
+[bg bar]
+if wit('bea')&&!f('sketch_safe')
+ ~ There's a stranger behind the bar tonight: a young man in a waistcoat that doesn't fit. Bea's sketchbook isn't by the till.
+ "Barman": Bea? Suspended. This afternoon. Somebody from the con complained about something. Missing stock or something. She was in tears. Bea doesn't cry.
+ [flag bea_suspended]
+ * Bea was behind this bar on Monday night, drawing everyone in it.
+~ At the end of the bar, in a navy blazer, with a glass of tonic water she isn't drinking, is your boss.
+linda.n: Don't.
+> Linda?
+linda.n: Don't ask me why I'm here. Not yet. Sit down. Order something. I'm told the tea's very good.
+~ She looks older than she does at work, and less like your boss than anyone you've ever met.
+linda.n: I took the rest of the week as leave. First time in eleven years. HR thought I was dying. I'm not. Somebody else did.
+~ The door behind you opens. Marge, in her purple hoodie, with a clipboard, on her way somewhere. She sees Linda and puts one hand flat on the wall.
+marge.d: Lin.
+[clue margelin]
+linda.n: Hello, Marge.
+marge.n: Twenty years. Twenty years, and you walk in on a Thursday.
+linda.n: She sent me a card. You got one too.
+~ Marge's hand goes to her lanyard, to the black moth turned to face her chest. She doesn't answer. She goes back out the way she came, faster.
+[clue margepin]
+[call knowKey('marge')]
+~ Across the room, at Victor's table, Victor Hale raises his glass to Linda. Linda looks at him until he puts it down.
+? "You're L."
+ [fx linda:6 skill:2]
+ linda.o: I'm L. I'm the one who said nothing. "L. knew." That'll be Saturday, I expect. She always did build to a finish.
+? "You were there. In 2006."
+ [fx linda:4]
+ linda.n: I was thirty-four. I had blue hair and a handle and a lot of opinions about operating systems. I was in the bar that night. I wasn't on the stairs.
+ linda.d: I wasn't on the stairs. That's the sentence I've been living in.
+? Say nothing. Let her drink her tonic
+ [fx linda:8]
+ linda.n: That's the second time you've done that to me. It's very effective. I might start using it in appraisals.
+linda.n: Have you still got hers? Pam's badge?
+? "Yes."
+ linda.n: Good. Don't give it to me. Don't give it to anybody. I've got mine in my bag and I haven't taken it out since she sent it. I can't look at it.
+ [call knowKey('linda')]
+? "Why do you want to know?"
+ [fx linda:3]
+ linda.h: Good. That's the right question. Keep asking it. Even of me. Especially of me.
+ [call knowKey('linda')]
+[sum Linda, your boss, walked into the hotel bar. Marge saw her and called her "Lin". Linda is L, a founder: "the one who said nothing". She has her badge in her bag and can't look at it.]
 `;
-SC.d4_burglary=`
+SC.d4_call=`
 [hide]
-~ Night. Your phone rings. A real call, not a message. Ellie.
-ellie.d: {h}. Sorry. Sorry, I know it's late. Can you come to the café? I'm in the café. I'm okay. I'm not okay.
-[bg cafe]
-~ The hotel café, closed, chairs on the tables. Ellie's sitting on the floor against the counter with her phone in both hands, the way she was in your doorway two weeks ago.
-ellie.d: Mr Demir called. The barber. Proof's back door is smashed in. The police are there. They said it looks like kids. It doesn't look like kids.
-ellie.d: They didn't take the till. They didn't take the coffee machine, and it's worth more than my van. They took one thing.
-ellie.o: My old laptop. The one we fixed. The one with the... with the rule on it. That's all they took. Who steals a six-year-old laptop with a baguette sticker on it?
-[clue breakin]
-* Someone who wanted the forwarding rule gone. The one thing that pointed straight from Ellie's inbox to Lumen's mail server.
-* Somebody went to Linden Street tonight because of what you did two weeks ago. Because Ellie told a man in a suit that her neighbour was "the computer guy".
-? Sit down on the floor next to her
+~ 21:52. Your phone. ELLIE. Not a text. A call.
+ellie.d: (whispering) Are you there? Are you there? Please be there.
+ellie.d: There's someone upstairs. In your flat. I'm in the bakehouse, I came down to start the sourdough, and there's someone upstairs. Two people. I can hear them through the ceiling. They're taking your flat apart.
+~ Under her voice, very faint through the phone: a thump. Something heavy dragged across floorboards. Your floorboards.
+? "Stay where you are. Don't make a sound. Get behind the proving cabinet."
  [fx ellie:6]
- ~ You sit down next to her. She leans her head on your shoulder and doesn't say anything for a while.
- ellie.d: I keep thinking about my ovens. Isn't that stupid? Someone's been in my bakery and I'm worried about my ovens.
- > That's not stupid. That's your bakery.
-? "It's my fault. I should never have told you to fight them."
- [fx ellie:2]
- ellie.a: Don't you dare. Don't you dare make this about you being sorry. You helped me. They're the ones who broke a door.
+ [flag call_hide]
+ ellie.d: Okay. Okay. I'm behind it. It's warm. It's really warm. Stay on the phone. Don't you dare hang up.
+? "Get out the back. Into the yard and over to Mr Demir's."
+ [fx ellie:3]
+ [flag call_run]
+ ellie.d: The back door's right under the stairs. They'll hear it. They'll hear me.
+ ~ A long breath. A latch, slow. Cold air on the line, a bin lid, footsteps on wet stone. Then her breathing, fast, in a doorway somewhere.
+ ellie.d: I'm out. I'm in Mr Demir's doorway. I can see your window. There's a torch going round in it.
+? "Call 999 from the shop phone. Leave me on this one."
  [fx ellie:4]
-? "We'll find out who. I promise."
- [fx ellie:3 clout:1]
- ellie.n: Don't promise. Just... don't promise yet. I can't do promises tonight.
-ellie.n: I have to go home in the morning. The police want me to look. The insurance wants photos. I have to see it.
-ellie.b: Will you come? You don't have to. You've got your con. You've got your people and your evidence and your... everything.
-* Tomorrow morning is a whole part of a day. You've only got so many left. And Ellie has never once asked you for anything she didn't need.
-> I'll come. Of course I'll come.
-ellie.b: ...Thank you. First train. I'll meet you in the lobby. Bring a coat. Linden Street's cold at eight.
-[flag ellie_home_ask]
-[call inject('d4_burglary')]
-[sum Proof was broken into. Nothing was taken but Ellie's old laptop, the one with the forwarding rule on it. She has to go home in the morning, and asked you to come.]
+ [flag call_police]
+ ellie.d: The shop phone's by the till. That's by the stairs. Okay. Okay.
+ ~ You hear her crawling. You hear the old phone's receiver lift. You hear her whisper the address, twice, and then your name, for some reason, as though the operator would know you.
+~ You stay on the line. You're standing in a hotel forty minutes away, and you aren't. You're on Linden Street, under your own floorboards, with the phone pressed so hard to your ear it hurts.
+~ The stairs creak. Footsteps on them. Two men. Coming down.
+"Man (on the phone)": ...nothing. Laptop, drives. No black thing. The kid's got it on him.
+"Man (on the phone)": Leave the bread.
+~ A door. A van. Gone.
+[call S.f.burgled=1]
+[ach nightcall]
+~ For a long time Ellie doesn't say anything. Then she says your name, very small, the way you'd say it to check someone's still in the room.
+ellie.d: They said "the kid's got it on him". What have you got on you? What's going on? What have you got on you?
+? Tell her the truth. All of it
+ [fx ellie:8]
+ [flag ellie_knows]
+ ~ You tell her. Pam. The booth. The badge. The box. She listens, and when you stop she doesn't say anything for long enough that you check the call hasn't dropped.
+ ellie.n: Okay. Okay. I'm still here. I'm angry, I'm not going anywhere, I'm just angry.
+? "Something of Pam's. I'll explain tomorrow. I'm coming home."
+ [fx ellie:4]
+ ellie.d: Tomorrow. First train. Promise me.
+? "I can't tell you. It's safer if you don't know."
+ [fx ellie:-4]
+ ellie.a: Safer. They were in your flat. I was under them. Don't you tell me about safer.
+[call inject('burglary')]
+~ Blue lights on Linden Street, through the phone. A police radio. Ellie, talking to someone, saying "my upstairs", saying "computer person", saying "no, nothing from the shop, they didn't want the shop."
+[sum At 21:52 Ellie rang from the bakehouse: two men were upstairs, taking your flat apart. You stayed on the line. They took your laptop and drives and left the bread. "The kid's got it on him."]
+`;
+SC.d4_under=`
+[bg plant]
+~ The plant room under the hotel at half past midnight: boilers the size of buses, a laundry press breathing steam, and Mira in black jeans and a black jumper with her silver hair stuffed under a hat, looking like a burglar from a children's book.
+mira.n: You came. Good. Show me.
+~ You hold up the map. Behind the second boiler, where the map has an arrow: a steel door painted exactly the colour of the wall, with a new padlock on an old hasp.
+mira.h: She paid a builder to do a bad job. She'd have paid a locksmith to do a bad job as well.
+~ Mira picks the padlock with two hairpins in about the time it takes to say so.
+? "Where did you learn that?"
+ mira.o: My mother. Where do you think. Christmas, age eleven. Other children got bikes.
+? Hold the torch steady and say nothing
+ [fx mira:4]
+~ A corridor. Bricks at the end of it, the mortar soft as cake. Two of them are already loose. Behind them, cold air, and stairs going down, and a smell of old beer and older dust.
+[bg undercroft]
+[cut pan undercroft]
+~ The Undercroft.
+~ A low brick room with a vaulted ceiling, the size of a big pub, sealed since 2010. Dust sheets over tables and chairs like a room full of sleeping ghosts. A bar along one wall with the bottles still on it, labels from another decade. A little stage at the far end, eight inches high. And bolted to the ceiling over it, a projector. A big grey old one. Pointing at a pull-down screen that's still pulled down.
+~ Along one wall, forty photographs pinned to the brick. Young faces, bad hair, a lot of laptops.
+~ And in the DJ booth beside the stage, a small grey server humming to itself, green lights, a little screen with white text on it.
+[cut off]
+~ TELL THE MOTH · 2 OF 5 SENT · NEXT: FRI 12:00 · FINAL: SUN 16:00 · KEYS PRESENT: 1 OF 4
+* Your badge. It can feel your badge.
+[flag found_under]
+[ach undercroft]
+~ Mira has gone straight to the photographs. She's standing in front of one in particular: a woman of thirty-three in a cardigan with a silver streak in her dark hair, laughing at the camera.
+mira.d: She was beautiful. Nobody tells you your mum was beautiful. You find out from a photo in a basement.
+[clue silver]
+~ Next to it, a photo of a girl of nineteen with a violin case, holding a little girl of about ten on her hip. The little girl has dark hair and a furious expression and is holding the violin bow like a sword.
+mira.s: That's me. That's... she used to babysit me. Nell. I'd forgotten. How do you forget that? She used to play me to sleep.
+[clue babysat]
+~ Mira sits down on the edge of the little stage, under the projector, and puts her face in her hands, and doesn't make a sound.
+? Sit down next to her
+ [fx mira:8]
+ ~ You sit. Up close the server hums, and the old projector ticks above you as it cools from nothing, as though it remembers being hot.
+? Go and look at the box
+ [fx skill:3]
+ ~ A sealed case, no ports you can see, a keyhole-shaped reader the size of a moth's wing on the front. A sticker in Pam's handwriting: "Four. Not three."
+mira.n: She kept this running for twenty years. In the dark. Under everyone's feet. While they danced upstairs.
+mira.a: And on Sunday it's going to tell everyone everything, and she won't even be here to watch it.
+mira.n: Thank you. For bringing me. I mean it. I don't say that.
+* On the wall by the bar there's a payphone. A real one, black and chrome, with a slot for coins that don't exist any more.
+[sum With Mira, you found the Undercroft: the sealed room under the Halcyon where the first con happened. Dust sheets, the bar, the projector, forty photographs, and the Mothbox humming in the DJ booth: "Keys present: 1 of 4". Nell used to babysit Mira.]
 `;

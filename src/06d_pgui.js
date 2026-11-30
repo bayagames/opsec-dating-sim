@@ -2,7 +2,7 @@
    Fullscreen, everywhere (title screen and phone). Opens only once this file has seen an ending.
    Four rooms down the side: The Week (a map of every big choice, left to right, that you can drag and zoom),
    Endings (the gallery and what you know about each), Scenes (watch again), Records (every run, hints, achievements).
-   Once the loop is closed, a fifth: The Week After. */
+   Once everything's been given back, a fifth: The Week After. */
 const PGV={sec:'map',end:null,node:null,tx:40,ty:0,k:1,fit:true,from:'title'};
 const pgOpen=()=>Object.keys(META.ends||{}).length>0;
 const fmtDur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
@@ -33,16 +33,16 @@ function pgDraw(){const f={map:pgMap,ends:pgEnds,scenes:pgScenes,records:pgRecor
    of. Chapters you've reached show their banner; ones you haven't are greyed; secret ones stay hidden until found.
    The paths you've actually taken are lit, and "Last run" traces your most recent week. */
 const PGL={cw:340,w:260,bh:98,h:150,ry:182,ew:210,eh:34,eg:42,r:12};
-const PGDEC=[[2,'WHISPER\'s message'],[3,'Mira\'s ask'],[5,'Victor\'s offer'],[6,'The plan']];
+const PGDEC=[[2,'Who you told'],[3,'Mira\'s ask'],[5,'The frame, and the offer'],[6,'The plan']];
 // top to bottom in each column, chosen so the lines between columns cross as little as possible
-const PGORD={3:['deaddrop','exposure','liaison'],4:['lantern','packetloss','thirty'],6:['crew','suite','lumenblue','finals'],7:['bigscore','keynote','kralls','zeroday','all']};
+const PGORD={3:['statement','family','shallow','darkmode'],4:['nextofkin','person','packetloss'],6:['sold','inside','wanted','wake'],7:['seven','undercroft','sixteen']};
 function pgLayout(){const seen=META.chaps||{};
- const vis=k=>!CHAP[k].secret||seen[k]||(k==='zeroday'&&META.secret)||(k==='all'&&META.loop);
+ const vis=k=>!CHAP[k].secret||seen[k];
  const nodes={},cols=[];
  for(let d=0;d<=7;d++){const ks=(PGORD[d]||CHORDER.filter(k=>CHAP[k].day===d)).filter(vis);cols[d]=ks;ks.forEach((k,i)=>nodes[k]={k,d,i,x:d*PGL.cw,y:(i-(ks.length-1)/2)*PGL.ry})}
  // endings: in groups, one for each chapter they come out of, each group as close to its chapter as it can sit
  const src=k=>{const r=(Object.keys(META.chend||{}).find(e=>e.endsWith('>'+k))||'').split('>')[0]||endSrc(k);return nodes[r]?r:'keynote'};
- const by={};for(const k of ENDORDER){if(k==='harem'&&!nodes.all)continue;(by[src(k)]=by[src(k)]||[]).push(k)}
+ const by={};for(const k of ENDORDER){(by[src(k)]=by[src(k)]||[]).push(k)}
  const groups=Object.keys(by).map(s=>({src:s,ends:by[s],h:PGL.eg+by[s].length*PGL.eh})).sort((a,b)=>nodes[a.src].y-nodes[b.src].y);
  let bot=-1e9;for(const g of groups){g.x=8*PGL.cw+30;g.y=Math.max(bot+28,nodes[g.src].y-g.h/2);bot=g.y+g.h}
  // pull the whole stack back towards the middle
@@ -122,7 +122,7 @@ function pgThrough(k){const set=new Set([k]);const up=[k],dn=[k];
 function pgDetail(){if(PGV.end)return`<aside class="pgdrawer">${pgEndCard(PGV.end)}</aside>`;
  const k=PGV.node;if(!k||!CHAP[k])return'';const C=CHAP[k],n=(META.chaps||{})[k]||0,s=n>0;
  const nexts=C.next.filter(x=>!CHAP[x].secret||(META.chaps||{})[x]);
- const ends=ENDORDER.filter(e=>(META.chend||{})[k+'>'+e]||(!(Object.keys(META.chend||{}).some(x=>x.endsWith('>'+e)))&&endSrc(e)===k)).filter(e=>e!=='harem'||s);
+ const ends=ENDORDER.filter(e=>(META.chend||{})[k+'>'+e]||(!(Object.keys(META.chend||{}).some(x=>x.endsWith('>'+e)))&&endSrc(e)===k));
  return`<aside class="pgdrawer pgchd"><button class="pgdx" id="pgDx">✕</button><div class="pgchb ${s?'':'dim'}">${chBanner(k)}</div>
  <p class="pgk">${C.n?esc(CHN[C.n])+' · '+esc(DAYN[C.day]):'Prologue · '+esc(DAYN[0])}</p><h3>${esc(C.t)}</h3>
  <p class="pglede">${s?esc(C.d):'You haven\'t reached this chapter yet.'}</p>
@@ -173,7 +173,7 @@ function achScreen(){PGV.sec='ach';PGV.from='title';const prev=pgDraw;
  document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;achScreen()})}
 /* ---------- The Week After ---------- */
 function pgAfter(){const inRun=S&&S.inWorld&&!S.ending&&!S.epilogue;
- const inner=`<div class="pgafter"><div class="pgaftbg"></div><div class="pgaftin"><p class="pgk">Unlocked by closing the loop</p><h2>The Week After</h2><p class="pglede">Monday. The con's over. Nobody's watching anyone. All twenty-one of them are still in the Quarter, and they're all yours.</p>
+ const inner=`<div class="pgafter"><div class="pgaftbg"></div><div class="pgaftin"><p class="pgk">Unlocked by giving it all back</p><h2>The Week After</h2><p class="pglede">Monday. The con's over. Nobody's watching anyone. All twenty-one of them are still in the Quarter, and they're all yours.</p>
  <div class="pgheads">${ROM.map(g=>`<span>${head(lookOf(g),'h')}</span>`).join('')}</div>
  <ul class="pgafl"><li>Walk anywhere: every door is open.</li><li>Talk to anyone, give gifts, just chat.</li><li>No story, no clock, no Exposure. Stay as long as you like.</li></ul>
  ${inRun?'<p class="small">Finish or quit your current run to go back.</p>':`<button class="btn pri pgbig" id="pgGo">Go back to the Quarter</button>`}</div></div>`;

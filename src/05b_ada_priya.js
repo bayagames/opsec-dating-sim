@@ -1,261 +1,239 @@
-/* ============ ROUTES: ADA, PRIYA ============ */
+/* ============ ADA and PRIYA ============ */
+/* Ada: CTF prodigy. Pam paid her first ticket at sixteen. Won in 2022 with a flag someone leaked her, and told the booth. */
+SC.ada0=`
+[bg ctf]
+~ The CTF Arena: four hundred laptops, a four-sided scoreboard hanging from the ceiling like a chandelier of shame, and the smell of solder and instant noodles.
+~ At the end of one table a small woman in round glasses and a mint hoodie is typing with one hand and holding a tissue with the other, and the tissue is losing.
+ada.s: Sorry. Sorry. I'm fine. I've got hay fever. Indoors. In a basement.
+[meet ada]
+ada.n: Ada. Ada Mensah. I'm on the... I'm sort of the... I won this, a few years ago. Don't look at me like that, it was a fluke.
+? "Are you all right?"
+ [fx ada:5]
+ ada.d: No. Pam paid for my first ticket. When I was sixteen. Some lady on a forum messaged me and said "you should come, I'll pay", and my mum said it was a scam and it wasn't a scam. It was Pam.
+ ada.n: She sat with me at lunch every year. She never once asked me about my scores. She asked if I'd eaten.
+? "Show me what you're working on."
+ [fx ada:3 skill:2]
+ ada.h: Oh. Okay. Yes. It's a binary that pretends to be a calculator and is actually a very rude letter. Look.
+? "A fluke?"
+ ada.o: A fluke. Everyone thinks I'm a genius. I think I'm a person who got lucky once in public.
+ * The way she says it, she's said it to herself a thousand times and not once believed the version where she's wrong.
+ada.n: Come back if you want to learn something. I explain things badly but very fast.
+[sum Ada Mensah, CTF prodigy, crying into a binary: Pam paid her first ticket when she was sixteen and sat with her at lunch every year.]
+`;
 SC.ada1=`
 [bg ctf]
-~ The CTF Arena on Village Row, at midnight. The room's half empty and twice as intense: forty people who will not sleep until the scoreboard does. The only light is laptop screens and the scoreboard on the wall.
-~ Ada's at the end table by the window, as promised, with two energy drinks, a bag of satsumas and a laptop covered in a single enormous sticker of a cat in a spacesuit.
-ada.h: You came back! After midnight! That's... that's commitment. Sit. We've got a binary.
-> A what?
-ada.n: A program. Compiled. No source code. It asks for a password, and if you give it the right one, it prints a flag. The password's inside it somewhere. We have to read the program to find it. That's reverse engineering.
-ada.n: Think of it like... a locked box that has the key inside, but the key's been taken apart into pieces and scattered round the box, and you have to rebuild it.
-[game pipe n=3 only=0,2,8 title="Reversing at midnight"]
-~ Forty minutes later, the password's on the screen: "hunter2". Ada laughs so hard she has to put her head on the desk.
-ada.h: HUNTER2. It's a joke. It's an ancient internet joke. Somebody spent four hours making a binary so they could make that joke. I love this community so much.
-ada.n: Okay. Flag in. Fifty points. Satsuma?
-~ You eat satsumas in the dark while the scoreboard ticks over. Somewhere around 2 AM, she stops typing.
-ada.n: Can I ask you a question? Not a CTF question.
-> Sure.
-ada.a: Why did you join my team? Honestly. People don't. I'm... a lot. I talk about kernels at parties. I don't go to parties. I talk about kernels at the idea of parties.
-? "Because you showed me the first flag. You didn't have to."
- [fx ada:8]
- ada.b: ...It was an easy flag.
- > It was the first one anyone's ever shown me.
-? "Because you're the best person in the building at this."
- [fx ada:5 clout:1]
- ada.o: I'm not. I'm really not. There are people here who...
- > Eleven seconds. First blood.
- ada.b: ...That was an easy one.
-? "Because I like talking about kernels at the idea of parties."
- [fx ada:9]
- ada.h: You don't know anything about kernels.
- > Teach me.
- ada.b: That's... the nicest thing anyone's said to me this year. Okay. Okay. Pull up a terminal.
-~ She teaches you about kernels until four. You understand about a third. She doesn't mind. She seems to mostly want someone to say it to.
+~ The Arena at night, half the lights off, the scoreboard glowing on its own like a fish tank. Ada has two laptops, a third on her knees, and a challenge open called "inbox zero" that she keeps laughing at.
+ada.h: You came! Sit. Okay. This one. Somebody's hidden a flag in an email client. Find it before I do. You won't. Try.
+[game pipe n=3 title="Inbox zero" who=ada mult=3]
+ada.n: See, you're good. You're better than you think you are. Everyone here is better than they think they are, except the ones who think they're brilliant. They're usually exactly as good as they think, which is the worst thing to be.
+ada.n: Pam used to sit right there. That chair. She'd bring a flask and pretend to read. She wasn't reading. She was watching who got stuck, and then she'd go and stand behind them, not saying anything, until they got unstuck.
+ada.d: I didn't know she was the Moth. Nobody did. I told that booth something when I was nineteen. I keep thinking: she was sitting in that chair, every year, knowing.
+? "Did she treat you any differently?"
+ [fx ada:5]
+ ada.n: No. That's the thing. She knew the worst thing I ever did and she still asked if I'd eaten.
+? "What did you tell it?"
+ [fx ada:-1]
+ ada.a: Not yet. Not tonight. I'm not... I'll tell you. Not tonight.
+[sum Ada and you stayed in the CTF Arena until the scoreboard was the only light. Pam used to sit in the chair behind her, every year, knowing.]
 `;
 SC.ada2=`
 [bg ctf]
-~ Ada waves you over to the end table so fast she knocks over a satsuma.
-ada.o: Look at this. Look at this. Tell me I'm not imagining it.
-~ On the scoreboard, between "baby-rev" and "warmup_04", a challenge you haven't seen. No category. No author. Title: "WHO'S WATCHING". Points: 0.
-ada.n: The CTF team didn't write it. I asked. Twice. They checked their repo. It isn't in it. Someone injected a challenge into the scoreboard. That's... that's hard. That's really hard.
-ada.n: Open it with me.
-~ Inside: a single image. A photo of the con's Foyer from above, from somewhere high, with every visible badge circled in blue, and lines drawn between people standing near each other.
-* It looks exactly like the galaxy from Lumen's reception. Done by hand. Like a warning.
-ada.n: There's something in it. Hidden. In the least significant bits of the pixels. Steganography: hiding a message inside an image by changing each pixel's colour by an amount too small to see.
-[game pipe n=2 only=4,12 title="Who's watching"]
-~ The hidden message decodes, letter by letter, onto the screen:
-~ "THE BLUE LIGHTS ARE LISTENING. EXPOSURE IS ART. EXPOSURE IS ALSO A WARNING. —M"
-~ And the flag: CTRL{EXPOSURE_IS_ART}.
-[clue cipher]
-ada.n: "—M". It's signed. Who signs a CTF challenge? Who signs anything?
-* WHISPER signed a note on the roof. Not with an M. But with a beer mat, which is worse.
-? "Someone who wants us to know they're watching the watchers."
- [fx ada:6 skill:3]
- ada.a: That's... poetic. I don't like poetic. Poetic is how you end up with a flag hidden in a sonnet.
-? "Submit it. Take the points."
- [fx ada:3 clout:2]
- ada.n: It's worth zero points. That's the point. It's not for points. It's a message.
-~ Ada screenshots everything, timestamps it and saves it in three places, one of which is a USB stick shaped like a frog.
-ada.n: I've been doing CTFs for nine years. Nobody has ever used the scoreboard to send a message before. This is the most exciting thing that's ever happened to me, and I'm scared, and I don't know which one I am more.
+~ Ada has found something and she's vibrating.
+ada.s: Look. Look look look. The challenge bank. Every challenge since 2008 is still in there. And there's one from 2011, author packet_pam, called "Old Phones". Nobody's solved it in fifteen years.
+ada.n: It's a recording. A dial tone, and then tones. Old phone tones. Pam was a phone phreak before she was anything, she told me once, she used to whistle into payphones to get free calls.
+[game spot keys=old title="Old Phones" who=ada mult=4]
+~ Twenty minutes. Ada does the tones, you do the frequencies. The flag comes out in pieces: LOBBY. WHITE. PHONE. PICK. UP.
+ada.d: Pick up. "Pick up the white phone in the lobby." In 2011. She wrote this in 2011.
+[flag ada_phone]
+* The hotel lobby has a white courtesy phone on a pillar by reception. You've walked past it twenty times.
+ada.n: And the flag format isn't FLAG. It's LACEWING. LACEWING{...}. I thought that was just a word she liked.
+? "It's a person. Was."
+ [fx ada:5]
+ ada.d: Oh.
+ ~ She takes her glasses off and cleans them on her hoodie for a long time.
+? "She was leaving notes for someone who'd ask the right question."
+ [fx ada:4 skill:2]
+ ada.h: That's the most Pam thing I've ever heard.
+[sum Ada found a challenge Pam wrote in 2011, "Old Phones", that nobody had solved. The answer: pick up the white phone in the hotel lobby.]
 `;
 SC.ada3=`
-[bg quiet]
-~ The Quiet Room. No phones, no talking above a whisper, beanbags and dimmers and a sign that says "THIS ROOM IS FOR BRAINS THAT ARE FULL". Ada's lying on the floor with her glasses on her chest, staring at the ceiling.
-ada.n: Hi. Sorry. I'm full. My brain's full.
-ada.d: Someone on the CTF channel said I only got first blood on Monday because I "must have seen it before". They said maybe I cheat. I've never cheated. I've never needed to. And I still read it eleven times.
-~ You lie down on the floor next to her. The ceiling has glow-in-the-dark stars on it, the old cheap kind, half of them unstuck.
-ada.n: Do you know what imposter syndrome is? It's when you're good at something, and you're absolutely, completely sure you're not, and that any minute someone will find out.
-ada.d: I've had it since I was twelve. I won my first CTF at twelve and cried for a week because I thought I'd fooled everyone.
-* A week ago you were a forum account that had never answered "source?". If anyone's an imposter, it's you.
-? Tell her about packet_pam and "source?"
- [fx ada:12]
- > I posted that firewalls were a joke. Someone replied "source?". I never answered. Because I didn't have one. I was the imposter, Ada. A real one. You're just a person who's good at something and scared of it.
- ada.o: ...You never answered "source?"
- > Never.
- ada.h: That's so bad. That's so, so bad. Oh, I feel so much better. Is that awful? I feel amazing.
-? "Imposters don't cry for a week. They don't care enough."
- [fx ada:10]
- ada.b: ...That's a really good point. That's annoyingly good.
-? "Want me to go and find whoever posted that?"
- [fx ada:5 clout:2]
- ada.h: No! No. Violence is not the answer. Unless the answer is a buffer overflow.
-ada.n: Can I tell you why I picked my team name? Null Pointers. A null pointer points at nothing. It's supposed to point at something, and there's nothing there, and the whole program crashes.
-ada.d: That's what I feel like. A thing that should point at something real and doesn't.
-> You pointed at me. On Tuesday. "Paste it, paste it."
-ada.b: ...I did, didn't I.
-~ The glow-in-the-dark stars are fading. Ada reaches over in the dark and finds your hand, and holds onto it like she's checking it's real.
-ada.n: Not a null pointer, then. Just a pointer. Pointing.
+[bg ctf]
+~ Ada isn't at her table. She's in the corridor outside the Arena, sitting on the floor with her back to the wall and her knees up and her laptop shut.
+ada.n: Sit with me. On the floor. I can't do this standing up.
+ada.n: 2022. The final. I was nineteen. Somebody messaged me the last flag at four in the morning. No name. Just the flag. I don't know who. I didn't ask.
+ada.d: I could've not used it. I sat looking at it for nine minutes. And then I submitted it, and I won by four points, and everyone said "genius", and I went into that booth on the Sunday and told a telephone.
+ada.n: That's what's in the box about me. On Sunday everyone finds out I'm the fraud I always said I was. At least I'll have been right.
+? "You were nineteen, and frightened, and someone handed you a shortcut."
+ [fx ada:6]
+ ada.d: That's not an excuse.
+ > No. It's a reason. They're different.
+ ada.n: ...yeah. Yeah, okay. They are.
+? "Tell them yourself. Before the box does."
+ [fx ada:8]
+ [flag ada_confess]
+ ada.s: Before Sunday?
+ ada.n: You're right. You're horribly right. I'd rather lose it with my own mouth than have it read out by my dead friend.
+? "You've been brilliant every year since. That's the proof."
+ [fx ada:4]
+ ada.o: Brilliant on top of a lie is still a lie with a hat on.
+ ada.h: But thank you. I'm going to remember you said it.
+[sum Ada told you what she did in 2022: a leaked flag at four in the morning, nine minutes of looking at it, and a win by four points. The booth knows.]
 `;
 SC.ada4=`
-[bg ctf]
-~ Ada hasn't slept. Three laptops are open on the end table. She's built a little lab: a phone in a cradle, a network tap, a screen of scrolling packets.
-ada.n: I did it. I did it. I reproduced Rin's findings. From scratch. Independently. I didn't look at his notes. I installed SafeSphere on a clean phone, captured every packet, and decoded them.
-ada.n: Contacts: uploaded, all of them, on first launch. Location: every sixty seconds, even with the app closed. The VPN: copies every website you visit to a server called logs.lumen-cdn.io.
-ada.a: And the beta. SafeSphere 2. It does the graph. For every contact, it queries a data broker. Address, job, income bracket. Then it scores them. People who never installed anything, scored.
-[clue graphcode]
-* Two people, independently, getting the same answer. That's the difference between an accusation and evidence.
-ada.n: I wrote it up. Every step. With hashes. A hash is a fingerprint of a file: anyone can check that what I captured is exactly what I captured, and that nobody changed a byte. Anyone can run it tonight and get the same answer.
-ada.n: That's the thing about this kind of proof. You don't have to trust me. You just have to run it.
-? "You just made this impossible to deny."
- [fx ada:10 skill:3]
- ada.b: ...I did, didn't I. I made something undeniable. That's... that's the opposite of a null pointer.
-? "Are you okay? You haven't slept."
- [fx ada:8]
- ada.n: I'm not okay. I'm the best I've ever been. Those are different things and both true.
- ada.d: Will you stay while I sleep? Here. On the bean bag. Just... somebody here. I don't sleep well in rooms on my own.
- ~ She sleeps for three hours on a bean bag in the CTF Arena with her glasses still on. You don't move the whole time.
-? "You should be the one on stage on Sunday."
- [fx ada:7 clout:2]
- ada.o: Me? On stage? In front of everyone?
- ada.a: ...Only if you're there. Within ten metres. Five. Three.
+[bg arcade]
+[meet yuki]
+~ The Retro Arcade: original cabinets, blinking, a carpet patterned with space invaders. Ada and Yuki are sitting on the floor between two machines with three laptops and a printout of every high score in the room.
+yuki.n: KERNEL. Every board. Every year since 2008. Nobody's ever beaten KERNEL. I've been chasing KERNEL for three years.
+ada.h: And I've worked out KERNEL's timestamps line up exactly with Pam's flights in. Every year. KERNEL plays the night she arrives.
+yuki.d: KERNEL was Pam.
+~ The newest entry on the Galaga board: KERNEL, 412,880, Tuesday 00:31.
+[clue kernel]
+[ach kernel]
+yuki.n: She set a personal best forty minutes before she died. People don't set personal bests on their way to... you don't. You just don't.
+ada.n: There's something else. The arcade's camera can see across the skybridge into the hotel lift lobby. And the hotel's stair camera is on the same recorder, because the hotel's cheap.
+~ The two of them work it like a speedrun: Yuki on frames, Ada on timestamps, both of them talking at once and finishing each other's sentences without noticing.
+[game spot keys=cctv title="Frame by frame" who=yuki mult=3]
+yuki.a: There. There. The stair camera jumps. One frame it's 01:03:12, the next it's 01:19:40. Same light, same dust on the lens. Sixteen minutes, gone.
+ada.n: Edited at 02:10. With a login from Con Ops. It's in the recorder's own log. They forgot the recorder keeps a log.
+[clue cut]
+~ Ada and Yuki look at each other: two small furious people on the floor of an arcade at midnight, who have just done something nobody else in the building could have done.
+yuki.h: That was the best run I've ever been on.
+ada.h: Same. Same. Don't make it weird.
+[sum Ada and Yuki proved KERNEL was Pam (her last game at 00:31), and found sixteen minutes cut out of the hotel's stair camera with a Con Ops login.]
 `;
-SC.ada7=`
-[bg conroof]
-~ The con roof, after the finals. Gravel, skylights, the Lumen logo turning on its frame. Ada's lying on her back on a tarpaulin she brought, specifically, for lying on her back under stars.
-ada.n: Nobody else knows I come up here. I found the hatch on Monday. I've been coming up every night to not think.
-ada.n: It's the only place in the building where my laptop gets no signal at all. It's very peaceful. Like being switched off.
-~ You lie down next to her. The stars, here, are real ones.
+SC.ada5=`
+[bg roof]
+~ After the finals. The hotel roof terrace, the public side, the lights of the Quarter. Ada has her hood down for the first time all week. She's holding a paper cup of tea she isn't drinking, in two hands, like Pam.
 if f('ctf_won')
- ada.b: We won. We won the CTF. I keep saying it out loud to check it's still true.
+ ada.h: We won. We won and I didn't need anybody's flag. I keep checking the scoreboard to make sure it's still true.
 else
- ada.h: Third. Or second. Or whatever. I don't care. I don't care! That's new. I've never not cared before.
-ada.n: Can I tell you something? I've compiled it. I've run it through tests. It passes every test.
-? "Tell me."
- [fx ada:6]
-? "Is it a kernel thing?"
- [fx ada:4]
- ada.h: It's not a kernel thing. Well. It's a bit of a kernel thing. A kernel's the core of an operating system. The part everything else runs on top of.
-ada.n: I spent my whole life thinking I was faking it. And this week I met someone who actually was faking it, two weeks ago, and stopped. And it made me realise I never was.
-ada.b: You're my kernel. That's the... that's the kernel thing. Everything else runs on top of you now. That's either the most romantic thing a computer scientist has ever said, or a crash report.
-? "It's the most romantic thing anyone's ever said to me."
- [fx ada:15]
- ada.o: Really?
- > Really.
- ada.h: I'm writing that down. I'm writing it in a comment. In my code. Forever.
-? Kiss her
- [fx ada:15]
- ~ Her glasses go crooked. She doesn't fix them. A satellite goes over, very slowly, and neither of you points it out.
-? "Null Pointers forever."
- [fx ada:15]
- ada.b: Not null. Never null. Just... pointers. Pointing at each other.
-~ She takes something out of her hoodie pocket and presses it into your hand: the ESC keycap. Or a copy of it. She's had a second one made, she says, at the badge lab, at 3 AM, out of solder.
-ada.n: So you've always got a way out. And so you know you don't need it.
+ ada.h: Second. By eleven points. Eleven clean points. I've never been so happy to lose anything.
+if f('ada_confess')
+ ada.n: I told them. The organisers. Before the final. They said they'd look into 2022 and then they said "play anyway". I played anyway.
+ada.n: I've been compiling something all week. In my head. It's not finished, it's got bugs in it, but if I wait until it hasn't got bugs I'll never run it.
+ada.d: I like you. Not "you're nice". I like you. You stood behind me when I was stuck and didn't say anything until I got unstuck, and only one other person ever did that, and she's...
+~ She stops. She puts the tea down.
+? "I like you too. Bugs and all."
+ [fx ada:12]
+ ~ Ada laughs so hard she has to sit down on the terrace's edge, and then she kisses you, badly, enthusiastically, with her glasses knocked sideways.
+ ada.h: Sorry. Sorry. That was a first build. I'll iterate.
+? Take her hand and say nothing
+ [fx ada:10]
+ ~ She looks at your hands, both of hers round one of yours, as if she's checking it compiles.
+ ada.h: Okay. It works. I don't know why it works. I'm not going to touch it.
+[flag ada_ready]
+[sum After the finals, on the roof terrace, Ada stopped compiling her thoughts and ran one.]
+`;
+/* Priya: blue team. Professionally paranoid. Someone once found her. She once found him back. */
+SC.priya0=`
+[bg soc]
+~ The Blue Team SOC: a wall of dashboards, three people in headphones, and at the main desk a woman in a navy blazer with her hair in a tight ponytail, counting something on her fingers with an expression of real pain.
+priya.n: Fourteen. Fourteen people at this conference have named their hotspot after their home address. Fifteen. Fifteen.
+[meet priya]
+priya.n: Priya. Blue team. I watch the con network for people doing stupid things, and this week that's everyone.
+~ Her eyes go to your chest, to the black badge.
+priya.n: Is that a hardware key? It looks like a hardware key. Can I see?
+? Hold it out
+ [fx priya:-2]
+ priya.a: No. No. Put it away. Never let someone who's just asked to look at your key look at your key. Good grief.
+ priya.n: I'm sorry. That was a test. I'm not sorry, actually. You failed it.
+? "No."
+ [fx priya:6 skill:2]
+ priya.h: Good. Good. Oh, that's good. Sit down. I like you already.
+priya.n: Come back if you want to see what four thousand people's mistakes look like as a graph. It's very soothing. It's the only thing that is.
+[sum Priya, in the Blue Team SOC: fifteen people at the con have named their hotspot after their home address. She asked to see your badge, as a test.]
 `;
 SC.priya1=`
 [bg soc]
-~ The Blue Team SOC on Village Row: a mock security operations centre, walls of dashboards, people with headphones watching graphs for things that shouldn't be there. It's quiet in the way a hospital is quiet.
-~ Priya's at the centre desk with her two phones and a third screen showing the con's network, live.
-priya.n: Sit. You're going to learn the only thing in security that actually matters, and most people learn it last.
-priya.n: Threat modelling. Four questions. What are you protecting? Who from? What happens if you fail? And how much effort is it worth?
-priya.n: Everything else is detail. Encryption, firewalls, passwords. Detail. If you don't know what you're protecting from whom, you'll put a steel door on a tent.
-> Can we do one for Ellie?
-priya.h: The baker? Yes. Good. Let's.
-~ She draws it on a whiteboard as you talk. What: the bakery, her orders, her money, her address. Who from: scammers with breach lists, and now, apparently, a data company with a forwarding rule. What happens: she loses her livelihood. Effort: enough. Not a bunker. A good lock, a password manager, two-factor, and not putting her home address on an About page.
-priya.n: See? Not paranoia. Proportion. Paranoia is protecting everything from everyone forever. That's not security, it's anxiety with a budget.
-? "Now do yours."
- [fx priya:8]
- priya.a: ...Mine?
- > Your threat model. What you're protecting.
- priya.d: That's a very personal question.
- priya.n: Ask me again sometime. When there's fewer dashboards.
-? "And the con? What's the con's threat model this week?"
- [fx priya:6 skill:3]
- priya.n: Four thousand people. Protecting: their identities, their devices, their relationships. Who from: each other, a little. And the sponsor, a lot. What happens if we fail: ask the woman whose daughter's school went out on Wednesday.
-[fx skill:5]
-priya.n: You're good at this. You ask the second question. Most people stop at the first.
+~ Priya has cleared half of her desk, which you suspect is a big gesture for Priya, and put a pad of paper on it.
+priya.n: Threat model. Four questions. What are you protecting. Who from. What happens if you fail. How much effort is it worth.
+priya.n: Most people do this for their phone and their bank. You're going to do it for whatever's going on with you, because something is.
+? Do it honestly: a key, from whoever killed the woman who gave it to you
+ [fx priya:8 skill:4]
+ [flag priya_knows]
+ ~ She writes it down without blinking. A key. From a murderer. If I fail: three thousand people. Effort: everything.
+ priya.d: Right. That's... a threat model. That's a very good threat model. I hate it.
+ priya.n: Rule one. Assume he can see your badge's location. He probably can. Rule two. Assume anything you say near your phone, he can hear eventually. Rule three. People are the weak point. Not you. The people you love. They'll be asked.
+? Keep it general: "someone's after something I've got"
+ [fx priya:4 skill:3]
+ priya.n: Fine. Fine. Vague is a threat model too. It's a bad one. Here's the general advice: everything you love is an attack surface.
+priya.n: You know what my threat model is? Mine personally?
+priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's the whole model. Everything I do is in that sentence.
+[sum Priya made you write your threat model down: what you're protecting, who from, and what it costs if you fail. Hers is one man in Leeds.]
 `;
 SC.priya2=`
 [bg soc]
-~ Priya has WHISPER's message to you on one screen and a lot of numbers on another.
-priya.n: Every message on the internet leaves tracks. Not the words. The envelope. Where it came from, which network, which tower, roughly when.
-priya.n: WHISPER's DM came through an anonymising service, which is smart. But it came through it at 00:04 on Tuesday. And at 00:04, the hotel's access points logged exactly one new device connecting to an outside service like that.
-priya.n: On one access point. Help me check which.
-[game pipe n=2 only=3,7 title="Tracing the envelope"]
-~ The access point's name scrolls up: HALCYON-F13-ROOF. The thirteenth floor. The one by the roof door.
-[clue dmtrace]
-priya.n: Top floor, by the roof. Someone sent you a message from about thirty metres from your bed.
-* The roof. The silver hair. The beer mat.
-priya.a: I'm not going to tell anyone this. Not Lumen, not con security. Because whoever WHISPER is, they're not who's dangerous this week. And the people who want them found are.
-? "Thank you. For not handing it over."
- [fx priya:8]
- priya.n: Don't thank me. It's proportion. Remember? Who are we protecting, from whom.
-? "You could have handed it over. Lumen's offering a reward."
- [fx priya:4 skill:2]
- priya.s: Ten thousand credits. I've seen the posters. I'm not for sale. Neither is anything I find.
-~ She closes the screen. Then, after a moment, she takes off her headphones, which she never does.
-priya.n: You asked for my threat model. The other day.
-priya.d: ...Not yet. Soon. You asked the right question, though. I noticed.
+~ Priya waves you round to her side of the desk without looking up. Then she looks up, checks the room, checks the door, and turns one screen towards you.
+priya.n: You asked me nothing, so I'm telling you nothing. This is just a screen that happens to be on.
+~ The con network's admin traffic. A list of queries from Con Ops to the badge system: "locate", then a badge number, then a time.
+~ Tuesday 00:58: one badge. Pam's.
+~ And then every day since: the same seven or eight numbers. Tilly's. A volunteer's lanyard that's probably Marge's. A staff number from the hotel pool. Yours.
+[clue queries]
+priya.a: Somebody in Con Ops looked up where Pam was fourteen minutes before she went off that roof. And then they started looking up where a list of other people are. Every morning, every evening. Like a shepherd counting sheep.
+priya.n: You're on the list. Twice a day.
+? "Can you stop him seeing me?"
+ [fx priya:6 skill:3]
+ ~ She shows you. A badge is a radio; radios can be quietened. She wraps your con badge in two layers of something silver from her bag and tells you to take it out only when you want to be seen.
+ [flag badge_quiet]
+ priya.n: It'll look like your battery died. Batteries die all the time. Nobody suspects a dead battery.
+? "Can you keep a copy of this?"
+ [fx priya:4]
+ priya.n: I already have. Three copies. One on a drive in my shoe. Don't ask which shoe.
+[sum Priya showed you the Con Ops admin queries: someone looked up Pam's badge at 00:58 on Tuesday, then started tracking seven or eight more people every day since. You're one of them.]
 `;
 SC.priya3=`
-[bg hotel]
-~ Priya came to Room 1337 and asked to sit somewhere away from the window. She's in the armchair in the corner, her back to the wall, both phones face down on the arm.
-priya.n: My threat model. You asked.
-priya.n: Four years ago, I gave a talk at a smaller con. About stalkerware: apps people put on their partners' phones to track them. A man in the audience didn't like it.
-priya.d: He found my flat from a photo I'd posted of my coffee. The window behind it. The tree outside. The bus stop. He worked it out from a bus stop.
-priya.d: He sent me a photo of my own front door. Then another. Every week. For a year. The police said he "hadn't technically done anything". I moved twice.
-* The photo of a front door. Like the one WH1SPER posted on Wednesday. No wonder she looked like that.
-priya.n: So. What I'm protecting: my address. My routine. My face. Who from: him, still, probably, somewhere. What happens if I fail: he sends another photo. How much effort it's worth: all of it. Every day. Forever.
-priya.n: That's why I'm like this. Not paranoid. Proportional. My threat is just bigger than most people's.
-? "Thank you for telling me."
- [fx priya:10]
- priya.n: I've told four people. You're the fourth. The other three are a solicitor, a therapist and my mum.
-? "Is he still out there?"
+[bg quiet]
+~ The Quiet Room on Level 1. Low light, bean bags, a sign that says SHH, which nobody has ever needed to be told in here. Priya is sitting very upright on a bean bag, which shouldn't be possible.
+priya.n: You've earned the story. Not because you asked. Because you didn't.
+priya.n: I was twenty-four. I left a job, and the man I'd worked with didn't like that I'd left. He found my new flat from a photo of a sunset I posted. The angle of the church spire. He worked it out from the angle of a spire.
+priya.n: He was outside for two years. Not doing anything. Just outside. The police said, "has he done anything?"
+priya.d: In 2021 I found out where he lived. It took me an afternoon. I drove there at two in the morning with a petrol can in the passenger footwell. I parked opposite his house. I sat there until the sun came up.
+priya.n: I didn't do anything. I drove home. I put the can back in the garage. I went into that booth that August and told it, because I had to tell something, and I couldn't tell a person.
+priya.d: That's my worst thing. Not that I did it. That I sat there for four hours and I don't know, I genuinely don't know, what would have happened if the sun had come up an hour later.
+? "You drove home. That's what happened."
+ [fx priya:8]
+ priya.n: That's what Pam said. Through the wall. In that silly voice changer. "You drove home, love." I'd forgotten she said that till Part Four.
+? Say nothing. Let it sit
  [fx priya:6]
- priya.a: He's out there. He's in another city. I check. Every month. That's part of the effort.
-? Take her hand, if she wants it
- [fx priya:12]
- ~ You offer your hand, palm up, on the arm of the chair, and don't move it. After a long time she puts hers on top of it.
- priya.d: I don't really... do this.
- > I know.
- priya.n: ...Don't move.
-~ She stays for an hour. At some point, she turns one of her phones face up again, checks it, and turns it face down. Then she doesn't check it again.
+ ~ She sits with it. So do you. After a while she takes your hand without looking at you, very formally, as though she's signing for a parcel.
+[sum In the Quiet Room, Priya told you about the man who found her from a photo of a church spire, and the night in 2021 she sat outside his house with a petrol can until the sun came up.]
 `;
 SC.priya4=`
-[bg library]
-~ The hotel library, late. Priya's taken over the long table with a laptop, a printed timeline, three highlighters and a mug of tea she's let go cold.
-priya.n: Responsible disclosure. We're going to write it properly. Everything, in order, with dates. To the regulator first: the people whose actual job is to stop this.
-priya.n: It's not glamorous. It's a long, careful letter. If you do it right, it's the most dangerous letter in the world.
-~ You write it together. What SafeSphere collects. Rin's findings. Ada's independent reproduction. The hashes. The LANTERN-01 box. The badge firmware. Every claim with a source. Every source with a date.
-[game spot keys=onboard,vpn,graph title="Checking the evidence"]
-priya.n: Look at this line. "We believe." Delete it. We don't believe anything. We observed. We captured. We verified. Believing is for people without evidence.
-* By midnight it's twenty-two pages long, and you understand every word of it, and you didn't, a week ago.
-priya.n: We send it tomorrow at 11:42. I always send important things at an odd time. Nobody else does, so it's easy to find in a log.
-[flag reg_draft]
-priya.h: You did good. You really did. You never once tried to make it sound more exciting than it is. That's rare.
-? "You make it look easy."
- [fx priya:6]
- priya.n: It's not easy. It's just practised. Like everything.
-? "I want to do this. For a living. Like you."
- [fx priya:10]
- priya.o: ...Really?
- priya.b: The pay's bad, the hours are worse, and nobody thanks you when nothing happens, because nothing happening is the job.
- > I know.
- priya.h: Then you'll be good at it.
+[bg noc]
+[meet sunny]
+~ The NOC. Priya and Sunny, two women who've been running the con's network from opposite ends of the building all week without ever being in the same room, standing in front of the same screen with their arms folded in exactly the same way.
+priya.n: The noon broadcasts. They don't come from outside. They come from inside the hotel's own network. Something on a cable.
+sunny.n: The hotel's network's a mess. Fifteen years of cables nobody labelled. There's a run that goes under the garden and stops dead in a wall that isn't on the plans.
+[game pipe n=3 title="Trace it" who=sunny mult=2]
+sunny.s: There. Basement. Under the garden. A switch port that's been up for twenty years with one device on it and nothing else, and the device phones home every night at three. Every night but Tuesday.
+* Every night but the first one she didn't check in.
+[flag traced]
+priya.n: Sunny. Owen told you to wipe the raw logs.
+sunny.a: Owen tells me a lot of things.
+priya.n: Did you?
+~ Sunny looks at Priya. Then at you. Then she reaches under the desk and pulls out a battered external drive with a sticker on it that says DO NOT in her handwriting.
+sunny.n: I'm not supposed to have this. I've got it. I've been looking at it every night like it's a bomb.
+[flag sunny_logs]
+priya.h: Good. Good. Three copies. One in your shoe.
+sunny.n: I don't put things in my shoe.
+priya.n: You do now.
+[sum Priya and Sunny traced the noon broadcasts to a cable that ends in a wall under the hotel garden. And Sunny never wiped the raw badge logs.]
 `;
-SC.priya7=`
+SC.priya5=`
 [bg quiet]
-~ The Quiet Room, late. Glow-in-the-dark stars on the ceiling, half of them unstuck. Priya's on a bean bag with her knees up.
-~ She holds up her phone so you can see the screen. Then she holds down the power button, and you watch it go black.
-priya.n: That's for you. An hour. My phone, off. Nobody watching it. Nobody able to reach me. If he sends a photo, I won't see it for an hour.
-priya.d: I haven't done that in four years. Not even to sleep.
-* Four years of checking. Of proportion. Of effort, every day, forever. And she's turned it off.
-? "Are you sure?"
- [fx priya:8]
- priya.n: No. That's what makes it mean something.
-? Turn yours off too
+~ The Quiet Room again, late, when it's empty. Priya is sitting on the floor with her back to a bean bag and both her phones in her hand.
+priya.n: I'm going to do something. Don't make it a thing.
+~ She turns off the first phone. Then the second. She puts them face down on the carpet, as far from her as her arm goes, like Pam's at the bar.
+priya.n: That's the first time I've done that in five years. Off. Not airplane mode. Off.
+priya.d: If anything happens in the next hour I won't know. Nobody can see where I am. Except you.
+? "Then I'll keep watch."
+ [fx priya:10]
+ priya.h: That's the most romantic thing anyone's ever said to me and it's a security posture.
+? Sit down next to her and turn yours off too
  [fx priya:12]
- ~ You hold down the power button. Your screen goes black next to hers. Two dead phones on a bean bag in a room full of fake stars.
- priya.h: Now nobody knows where either of us are.
- > Except each other.
- priya.b: Except each other.
-priya.n: My threat model's changed. Did you know that? It changed on Wednesday. I added something.
-> What?
-priya.n: What I'm protecting. I added you.
-priya.d: It makes everything harder. More to protect. More to lose. Every security person knows: the more you care about, the bigger your attack surface.
-priya.b: I don't care. I've decided I don't care. It's worth the effort. You're worth the effort.
-? "So are you. All of it."
- [fx priya:15]
- ~ She leans her head on your shoulder. An hour, she said. It's two before either of you turns anything back on.
-? Kiss her
- [fx priya:15]
- ~ She's careful about it, the way she's careful about everything. Then, for once, she isn't.
+ ~ You do. The two dark phones lie side by side on the carpet. The room is so quiet you can hear the building breathe.
+ priya.n: Oh. Oh, that's. Okay. That's a lot. That's a good lot.
+~ For an hour nobody can find either of you. She leans her head on your shoulder at minute four and doesn't move until minute sixty, and at minute sixty she says "again tomorrow?", and means it.
+[flag priya_ready]
+[sum Priya turned both her phones off for an hour, for the first time in five years. Nobody could see where she was, except you.]
 `;

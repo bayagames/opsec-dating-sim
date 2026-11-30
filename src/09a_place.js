@@ -1,6 +1,6 @@
 /* ============ WORLD CONTENT: who stands where, what you can use, what's locked ============ */
-const BG2AREA={carriage:'coachB',train:'platform',con:'foyer',lock:'lockpick',ctf:'ctf',soc:'soc',stream:'creator',hotel:'room1337',roof:'plantdeck',stage:'hallA',keynote:'hallA',vendor:'vendor',flat:'flat',bakery:'bakery',cos:'cosplay',chill:'lounge',bar:'bar',lobby:'lobby',office:'office'};
-const FAR={home:330,con:1400,f13:900,office:440,station:600,train:820};
+const BG2AREA={carriage:'coachB',train:'platform',con:'foyer',lock:'lockpick',ctf:'ctf',soc:'soc',stream:'creator',hotel:'room1337',roof:'roof',stage:'hallA',keynote:'hallA',vendor:'vendor',flat:'flat',bakery:'bakery',cos:'cosplay',chill:'lounge',bar:'bar',lobby:'lobby',office:'office'};
+const FAR={home:330,con:1400,f13:900,office:440,station:600,train:820,under:120};
 /* Day 1 onboarding steps: badge → opening ceremony → hotel check-in → drop your bag → (the whole con) */
 const d1=k=>S&&(S.ch>1||(S.ch===1&&!!S.f['d1_'+k]));
 const onboarding=()=>S&&(S.ch===0||(S.ch===1&&!S.f.d1_room));
@@ -46,15 +46,21 @@ const NPCLINES={
  terrace:['Best seat in the hotel. Fairy lights, a heater, and a wall between you and four thousand hackers.','You can hear Hall C through that wall. Someone in there just said "and that\'s why you never trust the printer".'],
  skybridge:['A glass bridge between a hotel and a con. Peak architecture. Mild vertigo.'],link:['Hotel that way, con that way. I\'ve been standing in the middle for ten minutes deciding.'],garden:['The hotel garden. Grass, a fountain and, at last, no lanyards.'],hallC:['Track 3 talks are the weird ones. "I hacked my cat flap." Packed.'],badgelab:['I\'ve soldered my badge to my badge. I\'m not sure how. It still lights up.'],
  hotelL1:['The gym looks out over the pool. Nobody at this con has used either.'],
- carpark:['Down here it smells like petrol and secrets.','That black car with the PRIV4CY plate? Lumen. Of course it\'s Lumen.'],
+ carpark:['Down here it smells like petrol and secrets.','That black car with the PRIV4CY plate? Lumen. Victor Hale\'s. Of course it is.'],
  noc:['Fourteen hundred devices on the con network. Three hundred are named "iPhone".','If the con goes offline, we go offline. Then we go home.'],
  plant:['Laundry carts make an excellent hiding place. Allegedly.'],
  corridor:['Room 1336 has been ordering room service for six hours. Somebody\'s fine.','The ice machine sounds like a dial-up modem.'],
- roof:['How did you get up here? ...Same way as me, I suppose.','Best signal in the building. Worst opsec in the building.'],
+ roof:['How did you get up here? ...Same way as me, I suppose.','Best signal in the building. Worst opsec in the building.','The bees are round the side. Don\'t go round the side.'],
  station:['The 09:12 is always late. Today it\'s early. Nobody knows what to do.'],
  office:['Have you tried turning the printer into a planter? I have. It\'s nicer.']
 };
-const CHLINES={2:['Did you see what WHISPER did to MegaHax? Brutal.','Everyone\'s checking their posts. I deleted four years of tweets this morning.'],3:['WHISPER hit the Lumen CEO! On the main screens!','Lumen security asked to scan my badge. I said no. They asked again.','I uninstalled SafeSphere. Just in case. Just... vibes.'],4:['Rumour is something big\'s happening at the keynote.','Hall A at four. Everyone\'s going. EVERYONE.']};
+const CHLINES={1:['Have you seen the booth? Ring South. The queue was an hour. I chickened out.','Twenty years. My first was the twelfth. I cried at the ceremony. Don\'t tell anyone.','Someone said the Moth\'s been the same person for twenty years. Nobody knows who. That\'s the point.'],
+ 2:['Did you hear? Someone fell. The lady with the stickers. Pam.','They\'ve put candles out in the courtyard. I didn\'t know her. I lit one anyway.','I talked to her once. She gave me a sticker that said NO and wouldn\'t tell me what it was for.','Somebody said "suicide" in the queue for coffee and three people walked off.'],
+ 3:['Did you hear it? Her voice? On every phone? I nearly dropped mine in the fountain.','"Own the Room". Somebody\'s dad was at the first one. He won\'t answer the phone.','There\'s a countdown on a website. Sunday, four o\'clock. Everyone\'s refreshing it.','The founders aren\'t speaking to each other. You can see it. They walk round each other.'],
+ 4:['T. was Tilly Marsh. People went to the Badge Lab. I didn\'t go. I want that on record. I didn\'t go.','V.H. That\'s Victor Hale. That\'s obviously Victor Hale. And O.P....','Somebody said "narc" in the bar last night as a joke and the whole bar went quiet.','Con Ops have locked down the network "for safety". My badge says I\'m being "kept safe" every ten minutes.'],
+ 5:['There were two of them on that roof. Two.','Did you see the Con Ops post? The kid at the bar with her? I\'m not saying anything. I\'m just saying.','Someone burgled a bakery. Something to do with all this. A bakery!','I deleted the con app. Then I put it back. Then I deleted it.'],
+ 6:['She recorded them. All of them. I told it something in 2015. I can\'t breathe.','Half the con\'s gone home. The other half is in the bar, drinking like it\'s the last night of something.','People are standing up at the microphone in the ballroom and saying it themselves. I\'m thinking about it.','Three thousand and eleven. I keep doing the maths. I keep coming out as one of them.'],
+ 7:['Four o\'clock. Hall A. I don\'t want to go. I\'m going.','Whatever happens at four, I\'m never coming back. I\'ll be back next year. I won\'t. I will.','They\'re saying there\'s a box. Under the hotel. People are looking for it.']};
 /* named-but-faceless people with jobs */
 const ROLELINES={
  Volunteer:['Badge pickup is here! Write your name. Or don\'t. Your call. Mostly don\'t.','Lanyard? Lanyard. Lanyard!','If you see someone who looks lost, that\'s every first-timer. Be nice.'],
@@ -62,8 +68,8 @@ const ROLELINES={
  Receptionist:['Welcome to the Halcyon. Lifts are behind you. The bar is to your left. The hackers are... everywhere.','Please don\'t plug anything into the lobby TVs. Someone did. It still plays the Matrix.'],
  Barista:['Flat white? Flat black? Flat earth? Kidding. Two pounds eighty.'],
  Doorman:['Welcome to the hotel. Please don\'t hack the revolving door. Somebody tried yesterday.','Taxis to the left, hackers to the right. Mostly hackers.'],
- Security:['Badge?','We\'ve had the Lumen people in here twice asking for camera footage. Twice. Without a warrant. Weird, that.'],
- Engineer:['We\'re watching every packet on the con network. Not reading them. Watching. There\'s a difference.','Someone\'s been running a rogue AP since Friday. We see it. We can\'t find it. It\'s killing me.'],
+ Security:['Badge?','Con Ops have asked for the thirteenth-floor stair footage twice this week. Twice. I said it\'s with the police. It isn\'t.'],
+ Engineer:['We\'re watching every packet on the con network. Not reading them. Watching. There\'s a difference.','There\'s a device on the hotel\'s network that\'s been up for nineteen years. It phones home every night at three. We\'ve never found it.'],
  Passenger:['Sorry, is this seat taken? It is. By my bag. My bag has a ticket.','I come this way every day. The tunnel bit is my favourite. Don\'t tell anyone.','The Wi-Fi on here asks for your date of birth. For Wi-Fi. I said I was born in 1066.','Next stop\'s mine. Or the one after. I\'ll know it when I see the SafeSphere billboard.','Did you see the graffiti on the cutting wall? "whisper was here". It\'s everywhere this week.'],
  Commuter:['Platform 4. Conference quarter. Half this train is in hoodies.','Is everyone on this train going to that hacker thing? I just want to get to work.'],
  Coworker:['Is it Friday yet? It\'s Monday. Oh no.','Gary bought eleven gift cards. Eleven.','Linda says you\'re "the IT one". I said we know.'],
@@ -109,15 +115,10 @@ opens('walkway ringN hallA',()=>S.day>1||f('d1_badge'),'Badge first. Registratio
 opens('link promenade lobby lifts cafe',()=>S.day>1||f('d1_open'),'The opening ceremony first: Hall A. The hotel will still be there afterwards.');
 opens('corridor room1337 room1336',()=>S.day>1||f('d1_checkin'),'You haven\'t checked in yet. Reception is on the Promenade.');
 opens('bar terrace garden',()=>S.day>1||f('d1_room'),'The bar opens tonight. Drop your bag in your room first.');
-opens('hallC badgelab',()=>S.day>=2,'Tomorrow. Tonight is for the bar and your bed.');
-opens('villagerow ctf lockpick soc hwv aero carhack soceng ics workshopA workshop vendor constore demostage',()=>S.day>2||bdone('d2_ctf'),'Still setting up. A volunteer says the villages open later today.');
-opens('lounge naps quiet food fcterrace',()=>S.day>2||bdone('d2_rin'),'Doors open at midday.');
-opens('vrL1 creator arcade tabletop film cosplay skygarden speakers hallB hallBback',()=>S.day>2||bdone('d2_badge'),'Doors closed. A sign says it opens this afternoon.');
-opens('lumenlounge ballroom meeting stairwell',()=>S.day>2||S.day===2&&S.slot>=3,'Private event setup. Closed until this evening.');
-opens('library gym pool spa grill boutique press roof plantdeck housekeeping',()=>S.day>=3,'Closed today.');
-opens('noc carpark basement',()=>S.day>4||S.day===4&&S.slot>=1,'Staff and parking only.');
-opens('mdf conops stafffw staffc service security stores kitchenC breakroom dock backstage conroof backstairs luggage',()=>S.day>4||bdone('d4_noc'),'STAFF ONLY.');
-opens('backoffice pdining hkitchen plant tunnel tunnelN',()=>S.day>=5||f('heist_yes')&&S.day===4&&S.slot>=5,'Staff only.');
+opens('hallC badgelab villagerow ctf lockpick soc hwv aero carhack soceng ics workshopA workshop vendor constore demostage lounge naps quiet food fcterrace vrL1 creator arcade tabletop film cosplay skygarden speakers hallB hallBback hotelL2 pool gym spa conroof noc carpark basement',()=>S.day>=2,'Tomorrow. Tonight is for the bar and your bed.');
+opens('lumenlounge ballroom meeting stairwell hotelL1',()=>S.day>2||S.day===2&&S.slot>=3,'Private event setup. Closed until this evening.');
+opens('library grill boutique press roof plantdeck housekeeping conops security backoffice pdining hkitchen plant',()=>S.day>=3,'Closed today.');
+opens('mdf stafffw staffc service stores kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');
 const OPENOF={};
 function areaLock(a){if(!S||window.__allOpen||S.epilogue)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()?o.msg:null}
 /* ---------------- gates: ropes, locked doors and card readers that open with the story ---------------- */
@@ -149,7 +150,7 @@ function placeGates(){
  // luggage room: Nyx can show you how
  gate('con','door',-224,7.2,-224,8.8,0,()=>!!S.f.luggage,()=>null,'Luggage room');
  // staff keycard doors (Nyx's route, chapter 2): every way into the back of house
- const card=()=>!!S.f.keycard,cardMsg=()=>'STAFF ONLY. You have no card to tap. The reader blinks red at you, smugly.';
+ const card=()=>!!S.f.keycard||S.day>=4,cardMsg=()=>'STAFF ONLY. You have no card to tap. The reader blinks red at you, smugly.';
  gate('con','card',-62.8,-64,-61.2,-64,0,card,cardMsg);gate('con','card',52,-64,54,-64,0,card,cardMsg);gate('con','card',121.2,-64,122.8,-64,0,card,cardMsg,'Kitchen');
  gate('con','card',-6.5,-136,-3.5,-136,1.6,card,cardMsg,'Backstage');gate('con','card',84.5,-111,87.5,-111,.8,card,cardMsg,'Backstage');gate('con','card',-91.5,-54,-88.5,-54,BY,card,cardMsg,'Service tunnel');
  // the Lumen Lounge
@@ -170,7 +171,7 @@ function gateClosedAt(reg,x,z,y,r){const a=y+.4,b=y+1.75;for(const g of GATES){i
    if(s>0&&s<6&&lat<hl+2)g.pass=true;else if(s<-(r+.75)||Math.hypot(WD.x-cx,WD.z-cz)>9)g.pass=false;if(g.pass)continue}const q=gateBox(g);if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}return false}
 function gateAct(g){
  if(g.label==='Luggage room'){
-  if(S.f.met_nyx&&scn('nyx')>=2)return run([N('The luggage room. Locked with a pin-tumbler lock that has seen better decades. You hear Nyx in your head: "Tension first. Then listen."'),{game:'timing',kind:'pins',n:3,who:'nyx'},()=>{S.f.luggage=1;return[N('Click. The door swings open onto a wall of suitcases and one very large flight case with a Lumen logo on it.')]}],hub);
+  if(S.f.met_nyx&&scn('nyx')>=2)return run([N('The luggage room. Locked with a pin-tumbler lock that has seen better decades. You hear Nyx in your head: "Tension first. Then listen."'),{game:'timing',kind:'pins',n:3,who:'nyx'},()=>{S.f.luggage=1;return[N('Click. The door swings open onto a wall of suitcases, a lost-property box full of chargers, and one small tartan case with a hand-written tag.')]}],hub);
   return run([N('LUGGAGE ROOM · STAFF ONLY. An old pin-tumbler lock. If only you knew someone who picks locks for a living.')],hub);
  }
  const m=g.msg();run([N(m)],hub);
@@ -185,7 +186,7 @@ function placeWorld(){
  const once=(k,a,b)=>()=>{const key=k+S.ch;if(S.room[key])return run([N(b)],hub);S.room[key]=1;run(a(),hub)};
  /* ---- home: Proof and Flat 1A ---- */
  const F=3.9,RF=13.5;
- int('home',-291.6,10.6,()=>S.f.canrewind&&!S.loop&&S.day===0?'Open the laptop':'Look at your monitors',()=>S.f.canrewind&&!S.loop&&S.day===0?run([N('The laptop. A blinking cursor. Your fingers are already on the keys, as if they know something you don\'t.'),C({t:'Type: rewind',then:()=>scr('rewind')},{t:'Close it',then:()=>[T('think','Not yet. Maybe never. It\'s a normal week. It\'s going to be a normal week.')]})],hub):N1('Your forum post from 3 AM: "honestly most firewalls are a joke if you know what you\'re doing." Fourteen upvotes. One reply: "source?" You never answered.')(),{y:F});
+ int('home',-291.6,10.6,()=>'Look at your monitors',()=>run([N(S.f.burgled&&S.day>=5?'Two of the three monitors are still here. The desk under them is bare where the laptop and the drives were. Someone has drawn a moth in the dust with one finger.':'Your forum post from 3 AM, fourteen months old: "honestly most firewalls are a joke if you know what you\'re doing." Fourteen upvotes. One reply: "source?" You never answered.')],hub),{y:F});
  int('home',-291.5,5.6,()=>'Water the plant',N1('It\'s plastic. You water it anyway. It\'s a ritual now.'),{y:F});
  int('home',-300.5,10.3,()=>'Check the pizza boxes',N1('Three boxes. Two empty. One contains a single crust you\'re saving for reasons you can\'t explain.'),{y:F});
  int('home',-296.5,11,()=>'Look out of the window',N1('Linden Street at 7 AM. The barber is unrolling his shutter, a van is unloading flour for Ellie, and the sun is coming up over the square, gold on every window across the road.'),{y:F});
@@ -196,7 +197,8 @@ function placeWorld(){
  int('home',-291.4,1.5,()=>'Put the kettle on',N1('The kettle roars, clicks off, and you make the tea you will forget about and find, cold, at lunchtime.'),{y:F});
  int('home',-295.5,2.6,()=>'Open the fridge',N1('Oat milk, hot sauce, half a lemon of unknown age. A takeaway menu on the door has been annotated in red: "NO. Cook something." —Ellie'),{y:F});
  int('home',-299.9,2.2,()=>'Look in the mirror',N1('You look like someone who sleeps four hours a night and calls it "a routine". Fair.'),{y:F});
- int('home',-298.2,-2.6,()=>'Check the homelab',N1('A little rack humming in the box room: a NAS, a Pi cluster, and a switch you bought "for a project". Every light is green. The only thing in the flat that is.'),{y:F});
+ int('home',-298.2,-2.6,()=>'Check the homelab',()=>run([N(S.f.burgled&&S.day>=5?'The rack in the box room is empty. Cables hang out of the wall like roots. They took every drive. They left the switch you bought "for a project". Even burglars didn\'t want it.':'A little rack humming in the box room: a NAS, a Pi cluster, and a switch you bought "for a project". Every light is green. The only thing in the flat that is.')],hub),{y:F});
+ int('home',-296.2,3.6,()=>'The shop phone',()=>run(pickUp(5,'Proof\'s shop phone: cream, a bit sticky, a list of supplier numbers taped to the base in Ellie\'s handwriting. A dial tone.'),hub));
  int('home',-297.8,-6.6,()=>'Lie on the bed',N1('You lie down for one second. The ceiling has a crack shaped like a network diagram. Nope. Up. Work.'),{y:F});
  int('home',-307,7.5,()=>'Flat 2',N1('ELLIE · FLAT 2. A doormat that says "WIPE YOUR PAWS". It is 7 AM. She\'s been downstairs since four.'),{y:7.1});
  int('home',-307,7.5,()=>'Flat 3',N1('FLAT 3. A parcel addressed to "The Occupier" has been sitting here for a week. Nobody has ever seen the occupier. You have theories.'),{y:10.3});
@@ -219,11 +221,13 @@ function placeWorld(){
  int('office',497.6,1.6,()=>'Make a tea',N1('The kettle takes four minutes and sounds like a jet engine. A note on the fridge: "WHO TOOK MY YOGHURT". Under it, in different pen: "it was me. I\'m not sorry. —G"'));
  int('office',503.4,6.05,()=>'Water cooler',N1('Nobody is having a conversation at the water cooler. Everyone is having a conversation on Slack about the water cooler.'));
  int('office',530.2,17.2,()=>'Look into the meeting room',N1('A slide titled "Synergy Q3". Below it, someone has drawn a duck. The duck is the only thing in the meeting that made sense.'));
- int('office',508,-3.25,()=>'Look out of the window',N1('The city, grey and busy. Somewhere out there, four thousand hackers are packing hoodies. In two weeks you\'ll be one of them.'));
+ int('office',508,-3.25,()=>'Look out of the window',()=>run([N(S.day>=1?'The city, grey and busy. Somewhere over there, past the station, the Conference Quarter, and a hotel roof you can\'t stop thinking about.':'The city, grey and busy. Somewhere out there, four thousand hackers are packing hoodies. In two weeks you\'ll be one of them.')],hub));
+ int('office',536.2,1.2,()=>'Linda\'s desk phone',()=>run(pickUp(4,'Linda\'s desk phone. A dial tone, and a sticky note on the base in her handwriting: "IF IT\'S P, DON\'T."'),hub));
  /* ---- station ---- */
  int('station',734,4.4,()=>'Board the train',()=>trainMenu(),{r:2.6});
  int('station',736,46.6,()=>'Way out · on foot',()=>{if(curBeat()&&curBeat().id==='d1_station')return run([N('Your train\'s on Platform 4. You\'ve checked three times. You check a fourth time.')],hub);run([N('Out through the portals. The taxis here are all booked for the con. Your feet aren\'t.'),C({t:'Walk home to Linden Street',hint:'Ten minutes',then:()=>{fadeTp(()=>{teleportArea('bakery');run([N('Past the barber, past the bus stop that never has a bus, and Linden Street smells of bread and diesel, the way it always has.')],hub)});return[]}},{t:'Walk to Brindle & Co',hint:f('office_open')||leadOpen('office')?'Five minutes':'Linda made you promise',if:()=>f('office_open')||leadOpen('office'),then:()=>{ach('office');fadeTp(()=>{teleportArea('office');run([N('Five minutes and a revolving door. The printer senses you immediately.')],hub)});return[]}},{t:'Stay in the station',then:[]})],hub)});
- int('station',736,23.4,()=>'Read the departures board',N1('09:12 CONFERENCE QUARTER · HALCYON — PLATFORM 4 — ON TIME. A man next to you photographs the board, then his ticket, then his face. Then he posts all three.'));
+ int('station',736,23.4,()=>'Read the departures board',N1('16:12 CONFERENCE QUARTER · HALCYON · PLATFORM 4 · ON TIME. A man next to you photographs the board, then his ticket, then his face. Then he posts all three.'));
+ int('station',712,44.2,()=>'The payphone by the bin',()=>run(pickUp(3,'An old payphone by a bin, where a woman in a cardigan used to stand on Thursdays. Someone has scratched NELL, very small, by the coin slot. A dial tone.'),hub));
  int('station',764.8,26,()=>'Pasty Palace',N1('"Cheese and onion, or cheese and onion?" You pick cheese and onion. It\'s the right choice.'));
  int('station',701.5,35.7,()=>'Ticket machine',N1('It offers to email you a receipt, text you a receipt, and "remember your card for next time". You pay with cash. The machine seems hurt.'));
  int('station',764.8,35.2,()=>'Platform Coffee',N1('"Flat white?" You nod. The barista draws a heart in the foam, then, after a long look at you, turns it into a padlock.'));
@@ -231,7 +235,7 @@ function placeWorld(){
  /* ---- on the train ---- */
  {const X=TRN.x,CR=TRN.cars;
   const VIEW={tun:['Black. Brick going by too fast to see, and your own face in the glass, lit from above, looking tired. Then, all at once, daylight.','The tunnel. The lights in the coach seem brighter. Somebody\'s phone loses signal and they say "no" out loud, to nobody.'],
-   city:['The backs of the city: fire escapes, a rooftop garden, a man on a balcony in his dressing gown, a wall that says "whisper was here" in letters a metre high.','Towers sliding past. In one window a whole office is in a meeting. In the one above, someone is asleep on a sofa. You wonder which floor you\'d pick.','A SafeSphere billboard. Someone has added "FOREVER IS A LONG TIME" under the slogan. It\'s the third one you\'ve seen today.'],
+   city:['The backs of the city: fire escapes, a rooftop garden, a man on a balcony in his dressing gown, a wall that says "TELL THE MOTH" in letters a metre high, and under it, smaller, "she did".','Towers sliding past. In one window a whole office is in a meeting. In the one above, someone is asleep on a sofa. You wonder which floor you\'d pick.','A SafeSphere billboard. Someone has added "FOREVER IS A LONG TIME" under the slogan. It\'s the third one you\'ve seen today.'],
    sub:['Back gardens, one after another: a trampoline, a shed, a washing line, a cat watching the train with total contempt.','Terraces in a long row, every kitchen window a little different. A kid on a wall waves. You wave back before you can stop yourself.'],
    field:['Fields. Actual fields. A horse looks up, decides you\'re not interesting, and looks down again.','Green, then more green, then a pylon, then green. Your phone has one bar. It feels like a holiday.'],
    ind:['Warehouses, yards, a stack of shipping containers painted like a rainbow somebody gave up on. A forklift goes round in a slow circle.','The edge of the city: scrapyards, a depot full of buses, a billboard for a law firm you would never hire.']};
@@ -242,7 +246,8 @@ function placeWorld(){
   int('train',X,CR[0][0]+.6,()=>'Driver\'s cab',N1('DRIVER ONLY. You knock, just to see. Nothing. Somewhere behind the door a radio crackles and a voice says something about signals and Linden Street.'),{r:1.3});
   int('train',X,CR[2][1]-.6,()=>'Rear cab',N1('The back cab, locked and dark. Through the little window: the track unspooling behind you, silver, getting smaller and smaller.'),{r:1.3});
   int('train',X-1.1,CR[0][0]+.6,()=>'Emergency alarm',N1('PULL IN AN EMERGENCY. PENALTY FOR IMPROPER USE £1000. You put your hands in your pockets, where they can\'t get any ideas.'),{r:1.1});
-  int('train',X-.9,CR[2][1]-9.3,()=>'Read the newspaper someone left',N1('THE DAILY BYTE. "LUMEN VALUED AT £40 BILLION". Page 3: a profile of Victor Hale, photographed in front of a bookshelf he has definitely never read. Page 9: the crossword, half done in pen, all wrong.'),{r:1.4})}
+   int('train',X-.9,CR[2][1]-9.3,()=>'Read the newspaper someone left',()=>run([N(S.day>=3?'THE DAILY BYTE. Page 7: "VOICE FROM THE GRAVE AT HACKER EVENT: DEAD WOMAN\'S \'CONFESSION\' PLAYS ON SCREENS." There\'s a photo of the Halcyon. There\'s a photo of Victor Hale, looking concerned. There\'s no photo of Pam.':S.day===2?'THE DAILY BYTE. Page 11, two paragraphs: "WOMAN, 54, DIES IN HOTEL FALL." Next to it, a story about a council parking scheme, three times as long.':'THE DAILY BYTE. "LUMEN VALUED AT £40 BILLION". Page 3: a profile of Victor Hale in front of a bookshelf he\'s definitely never read. Page 9: the crossword, half done in pen, all wrong.')],hub),{r:1.4});
+   int('train',X+.95,CR[1][1]-1.1,()=>'The guard\'s phone',()=>run(pickUp(6,'A cream handset in a little cupboard by the doors, marked GUARD. Nobody\'s used it since about 1998. A dial tone.'),hub),{r:1.2})}
  /* ---- plaza ---- */
  int('con',-136,98.6,()=>'Taxi rank',()=>{if(!G.ok||window.__test)return run([N('A taxi driver looks up from his phone. "Station?"'),C({t:'"Central Station, please."',then:()=>{taxiGo();return[]}},{t:'"Not yet."',then:[]})],hub);taxiRank()});
  int('con',-37,81.6,()=>'Look at the big sign',N1('CTRL+ALT+CON, in letters taller than you. Somebody has stuck a tiny sticker over the Lumen logo at the bottom. It says "no".'));
@@ -253,7 +258,12 @@ function placeWorld(){
  int('con',-88,50,()=>'Info desk',()=>run([{w:'Info',np:1,t:pick(ROLELINES.Info)},C({t:JOBS.infodesk.n,hint:JOBS.infodesk.when()?'£'+JOBS.infodesk.pay+' · uses the '+SLOTN[S.slot].toLowerCase():'From tomorrow',if:()=>true,then:()=>{if(!JOBS.infodesk.when())return[N('"Come back tomorrow, love. Today we\'re all panicking."')];setTimeout(()=>jobRun('infodesk'),0);Q=[];onDone=null;return[]}},{t:'Thanks',then:[]})],hub),{r:2.7});
  int('con',-94,32.6,()=>S.ch>=1&&S.ch<4?'Take a SafeSphere flyer':null,()=>run([N('"SafeSphere: your privacy, protected. Free forever!" On the back, in 4-point type: "By installing you agree to share insights with trusted partners."'),N(S.ch>=3?'You bin it. Three other people do the same while you watch.':'You fold it into a very small square.')],hub));
  int('con',-87,30.6,()=>'Try a SafeSphere demo pod',N1('The pod asks for your contacts "to protect them too". Then your location "to keep you safe". Then your camera "for your security". You step out. It says "Come back soon!" in a voice that is far too warm.'));
- int('con',-103,48.6,()=>'Look up at the ceiling',()=>run([N(S.clues.includes('evil_twin')?'The tile Nyx pointed out. Behind it, a small box with a Lumen asset tag blinks away, pretending to be the con\'s Wi-Fi.':'One ceiling tile above the registration desk is slightly askew. A tiny green light blinks behind it. Probably nothing. Probably.')],hub));
+ int('con',-103,48.6,()=>'Look up at the ceiling',N1('One ceiling tile above the registration desk is slightly askew. Behind it, a tiny green light: the con\'s own Wi-Fi, labelled in marker, "OWEN\'S · DO NOT TOUCH". Somebody has drawn a moth next to it.'));
+ int('con',-216.2,16.8,()=>'The white courtesy phone',()=>run(pickUp(2,'A white courtesy phone on a pillar by reception. FOR HOTEL SERVICES PLEASE DIAL 0. A dial tone.'),hub));
+ int('con',14.3,31.2,()=>stepIs('booth')?(beatStep(curBeat()).lbl||'Pick up the phone'):'The Confessional · Tell the Moth',()=>{if(stepIs('booth'))return stepGo();boothAct()},{r:2.4});
+ int('con',-262.6,-18,()=>S.f.map||S.f.found_under?'The steel door behind the boilers':'A steel door, painted the colour of the wall',()=>cellarDoor(),{y:BY});
+ int('con',-170.6,32.7,()=>'The old cellar steps',()=>cellarSteps());
+ int('con',-170,29,()=>'Fern\'s potting shed',N1('A potting shed against the hotel\'s side: seed trays, a radio, a kettle, a tin of biscuits, and on a hook a bee veil. On the door, in pencil: "BIG SUSAN IS NOT TO BE TRUSTED."'));
  /* ---- Hall A / Hall B ---- */
  int('con',-5,-79.5,()=>stepIs('seat')?'Take your seat for the opening ceremony':'Sit down for a talk',()=>{if(stepIs('seat'))return stepGo();attendTalk()},{y:2.75,r:3.2});
  int('con',-5,-124.2,()=>'Step up to the podium',N1('You grip the podium and look out at two thousand empty seats rising into the dark. Your heart rate doubles. Imagine doing this for real.'),{y:1.6});
@@ -266,7 +276,7 @@ function placeWorld(){
  // shops and shifts around the week
  int('con',-232,50,()=>'Halcyon Boutique',()=>shopOpen('boutique'));
  // something at the bottom of the pool, after midnight
- int('con',-153,-32.6,()=>S.day>=3&&S.slot===5&&!S.f.badge0?'Something is blinking in the deep end':null,()=>run(scr('pool_badge'),hub),{y:L2,r:3.2});
+ int('con',-153,-32.6,()=>S.day>=2&&S.slot>=4?'Look into the deep end':null,()=>run([N(met('wren')?'The pool at night, lights off except the ones under the water. On the lifeguard chair, a red hoodie folded neatly, and a whistle. Wren comes up here at night to float. You don\'t disturb it.':'The pool at night, lit from underneath, blue and moving. Somebody\'s left a whistle on the lifeguard chair.')],hub),{y:L2,r:3.2});
  int('con',-156,-55.4,()=>'The bar',()=>run([N(S.slot>=3?'The bar\'s busy. Somebody is explaining a buffer overflow with beer mats.':'The bar\'s shut. Chairs on tables.'),C({t:'Buy something',then:()=>{setTimeout(()=>shopOpen('bar'),0);Q=[];onDone=null;return[]}},{t:JOBS.barshift.n,hint:JOBS.barshift.when()?'£'+JOBS.barshift.pay+' · uses the '+SLOTN[S.slot].toLowerCase():!met('bea')?'You don\'t know anyone behind the bar':'Evenings, from Tuesday',if:()=>true,then:()=>{if(!JOBS.barshift.when())return[N('Not now.')];setTimeout(()=>jobRun('barshift'),0);Q=[];onDone=null;return[]}},{t:'Leave',then:[]})],hub),{r:2.6});
  int('station',770,44,()=>'Paper & Co',()=>shopOpen('kiosk'),{r:2.6});
  int('con',100,-12,()=>'PEOPLEFINDR booth',()=>brokerOpen(),{r:2.6});
@@ -298,11 +308,11 @@ function placeWorld(){
  /* every lift door is a call button: hotel lobby lifts (both sides, all three podium levels), the Foyer's pair, the tower core */
  for(const y of[0,L1,L2])for(const z of[-33.5,-29.9,-26.3])for(const x of[-222.9,-201.1])int('con',x,z,()=>'Call the lift',()=>liftMenu(),{y,r:2.8,h:1.3});
  int('con',-186,46.4,()=>'Order a flat white',N1('A flat white in a cup that says "HALCYON". The barista writes your handle on it, then crosses it out and draws a little skull. "Opsec," she says.'));
- int('con',-168.5,-29.5,()=>'Watch the bar TV',()=>run([N(S.ch>=3?'Breaking news ticker: "Questions grow over popular privacy app." The whole bar goes quiet to read it.':'A muted football match. Somebody has changed the subtitles to Linux error messages.')],hub));
+ int('con',-168.5,-29.5,()=>'Watch the bar TV',()=>run([N(S.day>=3?'The local news, muted, with subtitles: "...a recording, apparently made by the dead woman, played on screens at the event. Organisers say..." The whole bar is reading it. Nobody\'s pretending not to.':'A muted football match. Somebody has changed the subtitles to Linux error messages.')],hub));
  int('con',-119,-46,()=>'Look up at the tower',N1('Twenty-five storeys of lit windows climbing out of the lane, the name in gold at the top, a red light blinking on the roof. Somewhere up there is Room 1337 and your bag. Down here: festoon lights, a patio heater, and the con\'s wall humming with bass from Hall C.'));
  int('con',-230,38.6,()=>S.ch>=2?'Service lift':null,()=>serviceLift());
  int('con',-234,52.4,()=>S.ch>=2?'Service lift':null,()=>serviceLift(),{y:BY});
- int('con',-232,17.6,()=>S.f.luggage?'Look at the Lumen flight case':null,()=>run([N('A flight case stencilled LUMEN · SAFESPHERE DEMO PODS · SPARE APs. Inside, in foam, six small white boxes. Five are labelled. One slot is empty.'),...(S.clues.includes('evil_twin')?[N('The missing one is in the ceiling above registration. You\'d bet your badge on it.')]:[N('Wi-Fi access points. Lumen brought spare Wi-Fi access points to a con that already has Wi-Fi.'),{unlock:'clues'},FX({clue:'evil_twin'})])],hub));
+ int('con',-232,17.6,()=>S.f.luggage?'A small suitcase with a hand-written tag':null,()=>run([N('A small wheeled suitcase, tartan, with a tag in blue ink: "P. TEAGUE · 1310 · COLLECT SUNDAY". The police have been through the room upstairs. Nobody\'s been through the luggage room.'),T('think','You don\'t open it. Some things are someone else\'s. You put it right at the back, behind everything, where nobody will find it till Sunday.')],hub));
  /* ---- level 1 ---- */
  int('con',0,-60.6,()=>'Lean on the railing',N1('From the gallery you can see the whole Ring: lanyards flowing round the courtyard like a slow river. Someone below drops a badge. Someone else picks it up and reads the name aloud. Opsec, everyone.'),{y:L1});
  int('con',146,-19,()=>'Sit in on the workshop',once('ws',()=>[N(pick(['"Threat Modelling for People Who Hate Meetings." Step one: who wants your stuff? Step two: what happens if they get it? You take notes.','A live demo: the speaker finds four people\'s home towns from one holiday photo. The room goes very quiet.','"Your password manager is the one egg basket worth having." Somebody in the front row applauds alone.'])),FX({skill:2})],'The speaker is answering a question that is really a forty-minute statement. You slip back out.'),{y:L1});
@@ -313,30 +323,30 @@ function placeWorld(){
  int('con',173.4,-43,()=>'Peek into a studio pod',N1('A tiny room with a ring light, a microphone and a streamer explaining SQL injection to 900 viewers using only a sandwich as a prop.'),{y:L1});
  int('con',180,-30,()=>'Play OUTRUN.EXE',once('arc',()=>[N('You grip the wheel. Neon palm trees. A synth soundtrack that sounds like 1987 dreaming of the future. You take first place and a little ticket printer chatters. Forty tickets: enough for the prize shelf.'),FX({item:'plush'}),T('think','A plush green moth with button eyes. Somebody, somewhere, is going to love this.')],'You put your last coin in. You crash on the first corner. The machine plays a sad little tune.'),{y:L1});
  int('con',172,-38.5,()=>'Vending machine',()=>run([N(S.money>0?'The machine thinks about it, then drops a Club-Mate with a clunk. One pound well spent.':'You pat your pockets. No change. The machine glows at you, unbothered.'),...(S.money>0?[FX({money:-1})]:[])],hub),{y:L1});
- int('con',71,-109,()=>'Read the Con Ops whiteboard',()=>run([N(S.ch>=4?'Marge\'s whiteboard, rewritten overnight: "4PM KEYNOTE · AV: NYX (signed!) · EVIDENCE: RIN, ADA · REGULATOR: SENT · DO NOT BE WRONG." Someone has drawn a small heart next to the last line.':'A whiteboard: "BADGES · RADIOS · LOST PROPERTY · DAVE (?)". Under it, in Marge\'s handwriting: "Do not trust the Wi-Fi. I mean it."')],hub),{y:L2});
+ int('con',71,-109,()=>'Read the Con Ops whiteboard',()=>run([N(S.day>=4?'Marge\'s whiteboard, rubbed out and rewritten: "BADGE EXPORTS: DAVE · CCTV REQUESTS: OWEN ONLY · PRESS: NO COMMENT · SUN 16:00 ???" Somebody has drawn a moth under the question marks and somebody else has scrubbed it out.':S.day>=2?'A whiteboard: "BADGES · RADIOS · WI-FI · FIRST AID". Under it, in Marge\'s round handwriting, very small: "Pam." Just the name.':'A whiteboard: "BADGES · RADIOS · WI-FI · FIRST AID · DON\'T PANIC". Someone has added "(panic a bit)".')],hub),{y:L2});
  int('con',86,-100,()=>'Press room',N1('Three journalists, one coffee machine, and a sign: "PLEASE DO NOT PHOTOGRAPH ATTENDEES WITHOUT CONSENT". A man photographs the sign.'),{y:L2});
  int('con',101,-102.6,()=>'Speaker lounge biscuits',N1('Real biscuits. Chocolate ones. You take one and walk out at a normal speed, as if you are a speaker. Nobody stops you. You are, for one biscuit, a speaker.'),{y:L2});
  int('con',64,44.5,()=>'Sit in the quiet room',once('qr',()=>[N('You sit. You breathe. You put your phone face-down. Somewhere far below, four thousand people are arguing about tabs. In here, nothing.'),FX({exp:-2})],'You sit for another minute. It\'s still nice.'),{y:L1});
  int('con',-50.8,-30,()=>'Look out over the courtyard',N1('From up here the courtyard is a green square in a glass box. The big tree, the amphitheatre, the fountain, and two people in cloaks having what looks like a very serious duel with foam swords.'),{y:L2});
  int('con',-175.2,-44,()=>'Look through the glass at the pool',N1('The hotel pool, glowing blue. One person is swimming slow lengths in a CTRL+ALT+CON hoodie. You have so many questions.'),{y:L2});
- int('con',-187,-61.4,()=>'Read the meeting room slides',N1('"LUMEN PARTNER BREAKFAST · SafeSphere 2 roadmap". Somebody forgot to close the projector. The next slide is titled "Monetising the Social Graph".'),{y:L1});
+ int('con',-187,-61.4,()=>'Read the meeting room slides',N1('"LUMEN PARTNER BREAKFAST · Trust, Verified". Somebody forgot to close the projector. The next slide is titled "Acquisitions: sensitive archives, leverage, not revenue". The slide after that is a stock photo of a handshake.'),{y:L1});
  /* ---- back of house ---- */
- int('con',-90,-97.4,()=>'Watch the CCTV wall',()=>run([N(S.ch>=2?'Fifteen screens. One is paused on the bar from last night: you can see Victor leaning over the counter towards Bea. A sticky note under the screen: "LUMEN ASKED FOR THIS FOOTAGE AGAIN. NO WARRANT. NO."':'Fifteen screens. The Foyer, the Ring, the bar, the car park. On one of them, a man is trying to pick up a free tote bag with his feet. Security is watching him very closely.')],hub));
- int('con',59,-97.6,()=>'Look at the box on the core switch',()=>run([N('Between the racks, plugged straight into the con\'s core switch: a small white box with a Lumen asset sticker and a hand-written label: "temp · do not unplug · V.H."'),...(S.clues.includes('evil_twin')?[N('The other end of the fake Wi-Fi. Nyx and Priya will want a photo.')]:[N('Lumen hardware, inside the con\'s own network. That\'s not sponsorship. That\'s a wiretap with a logo.'),{unlock:'clues'},FX({clue:'evil_twin'})])],hub));
+ int('con',-90,-97.4,()=>'Watch the CCTV wall',()=>run([N(S.day>=2?'Fifteen screens. One is labelled 13F SVC STAIR, a concrete stairwell, empty. A sticky note under it: "CON OPS ASKED FOR THIS FOOTAGE AGAIN. TOLD THEM POLICE HAVE IT. POLICE DON\'T HAVE IT."':'Fifteen screens. The Foyer, the bar, the lifts, a stairwell, the garden, the car park. A man in a fleece eats a sandwich in front of all of them at once.')],hub));
+ int('con',59,-97.6,()=>'Look at the old patch panel',()=>run([N('Between the con\'s racks, the hotel\'s old patch panel, older than anything else in the room. One cable runs out of the bottom of it and down through the floor, labelled in faded marker: "CELLAR · DO NOT UNPLUG · P.T. 2007".'),...(S.f.map?[T('think','Cellar. "Where we started."')]:[])],hub));
  int('con',146,-65.6,()=>'Fire stairs · roof',()=>fadeTp(()=>teleportArea('conroof')));
  int('con',124.8,-49,()=>'Fire stairs · down',()=>fadeTp(()=>teleport('con',146,-66.5,0,0)),{y:RFY});
- int('con',104.3,-4.6,()=>'Check the box on the antenna mast',()=>run([N('Zip-tied to the mast, wrapped in grey tape so it looks like part of the roof: a weatherproof box with a directional antenna pointed straight down at the Halcyon.'),...(S.clues.includes('rooftop')?[N('WHISPER\'s real listening post. The one on the hotel was a decoy. Of course it was.')]:[N('This is the real one. Whoever watches this con watches it from here.'),{unlock:'clues'},FX({clue:'rooftop'})])],hub),{y:RFY});
+ int('con',104.3,-4.6,()=>'Look at the big antenna',N1('Astrid\'s antenna on its tripod, pointed at a patch of sky that looks like nothing. A laminated sign zip-tied to the leg: "PLEASE DON\'T TOUCH · IT\'S LISTENING · ASTRID".'),{y:RFY});
  int('con',132.4,0,()=>'Look out from the con roof',N1('The whole site laid out below you: the courtyard tree, the glass Foyer, the hotel tower going up into the clouds with Room 1337 somewhere near the top. You can see the Lumen logo turning in the Foyer, very small, like a fly in a jar.'),{y:RFY});
  /* ---- basement ---- */
  int('con',-113,3.4,()=>'Look at the black car',N1('A long black car, very clean, very quiet. The plate reads PRIV4CY. On the dashboard: a SafeSphere air freshener, shaped like a shield.'),{y:BY});
- int('con',-47,6.8,()=>'Talk to the network engineers',()=>run([{w:'Engineer',np:1,t:S.ch>=3?'You want to trace WHISPER? Join the queue. Every upload goes out through an access point we don\'t own. Somewhere up high. Roof height.':pick(ROLELINES.Engineer)},...(S.f.met_priya?[N('A sticky note on a monitor: "PRIYA — your rogue AP list, printed. Don\'t lose it."')]:[])],hub),{y:BY});
+ int('con',-47,6.8,()=>'Talk to the network engineers',()=>run([{w:'Engineer',np:1,t:S.day>=4?'Owen\'s had us pull badge locations twice a day since Tuesday. For "safety". Don\'t tell him I said. Actually, do. I don\'t care any more.':pick(ROLELINES.Engineer)}],hub),{y:BY});
  int('con',-246,-1.2,()=>'Hide among the laundry carts',N1('Warm towels, the smell of starch, and the hum of fifty machines. Nobody would look for you here. You think about staying until Monday.'),{y:BY});
  int('con',FOODPOS[4].x,FOODPOS[4].z,()=>'Order dumplings',N1('Six dumplings in a paper boat. The chef folds them faster than you can watch. "Mind, they\'re hot," he says, as you burn your mouth.'));
  int('con',FOODPOS[5].x,FOODPOS[5].z,()=>'Byte Café · coffee and cake',()=>shopOpen('cafe'));
  for(const x of[-106,-102]){for(const y of[0,L1])int('con',x,-23.2,()=>'Call the lift',()=>conLift(),{y,r:2.8,h:1.3});int('con',x,-52.4,()=>'Call the lift',()=>conLift(),{y:BY,r:2.8,h:1.3})}
  int('con',-213.6,49.6,()=>'Play the lobby piano',N1('You play the four notes of the only song you know. The piano, which is a MIDI device, plays the rest of the song for you. Somebody in the lobby claps. You bow, as if you meant it.'));
  int('con',-243,-26.4,()=>'Warm up by the library fire',N1('Leather chairs, shelves to the ceiling, a fire that is definitely gas but commits to the bit. A book on the arm of a chair: "Social Engineering: The Art of Human Hacking". Someone has left a bookmark at chapter one. Ominous.'),{y:L1});
- int('con',-159,-56.6,()=>'Look at the ballroom stage',N1('A banner: "LUMEN PARTNER GALA · TONIGHT". The tables are laid for two hundred. Every place card has a SafeSphere logo and a QR code. You turn one face-down. Then all of them on your table.'),{y:L1});
+ int('con',-159,-56.6,()=>'Look at the ballroom stage',()=>run([N(S.day>=6?'A banner somebody\'s painted on a bedsheet: "PAM · 1972-2026 · TEA AT THE BAR". Underneath, a microphone on a stand, and a queue of people waiting to use it.':'A banner: "LUMEN PARTNER GALA · SATURDAY". The tables are laid for two hundred. Every place card has a QR code. You turn yours face down. Then all of them on your table.')],hub),{y:L1});
  int('con',-229.2,-53.4,()=>'Peek into the sauna',N1('A wall of heat and a man in a CTRL+ALT+CON towel reading a printed RFC. "It\'s the only place nobody asks me about my day job," he says.'),{y:L2});
  int('con',-5,-68,()=>'Look down at the stage',N1('From the top of the bowl the stage is a glowing postage stamp under a screen the size of a house. Two thousand seats. Tonight every one of them will be full.'),{y:L2});
  int('con',-70,40,()=>'Look up at the atrium',N1('Three storeys of glass, a giant hanging sign, the Lumen logo turning like a lighthouse, and through the west wall the Halcyon across its garden, every window lit, the Skybridge a bright line between the two buildings.'));
@@ -354,21 +364,69 @@ function placeWorld(){
  int('f13',212.8,-10,()=>'Look out of the corridor window',N1('Thirteen floors down, the plaza glows. The neon sign is a pink smudge. Over the road, an office tower with one lit window: a man eating cereal at his desk at midnight.'));
  int('f13',275.2,10,()=>'Look out of the corridor window',N1('The convention centre, flat-roofed and glowing, and beyond it the whole city. On the con roof, a tiny red light blinks on a mast.'));
  int('f13',261.4,13.4,()=>'Drop into Room 1336',()=>run([{w:'Partygoer',np:1,t:pick(ROLELINES.Partygoer)},N('The room is twelve people, six laptops, a mountain of fries and a TV showing a Linux boot screen on loop. Someone hands you a fry. You have been accepted.')],hub));
- int('f13',212+8*16/3+2.67,-12.7,()=>'Room 1309',()=>run([N(scn('kit')>=3?'Room 1309. Kit\'s room. A new sign on the door: "DO NOT DISTURB". The peephole has a sticker over it from the outside. You hope it was her.':S.stage.kit>=2?'Room 1309. A photo taken outside this door is how the creep found her. You don\'t linger. You check the corridor both ways when you leave.':'Room 1309. A cyan strip of armour paint on the door handle. Someone\'s been in and out in a hurry, carrying a costume.')],hub));
+ int('f13',212+8*16/3+2.67,-12.7,()=>'Room 1309',N1('Room 1309. Through the gap under the door, the glow of a ring light and the smell of hot glue. A foam sword is propped against the frame on the inside.'));
+ int('f13',212+7*16/3+2.67,-12.7,()=>'Room 1308',()=>run([N(S.f.owen_taken?'Room 1308. Police tape across the door, the proper kind, that doesn\'t come off with a fingernail.':'Room 1308. A DO NOT DISTURB sign. Inside, very faintly, a television on with the sound off, and somebody walking up and down.')],hub));
+ int('f13',212+9*16/3+2.67,-12.7,()=>'Room 1310',()=>run([N(S.day>=2&&S.day<=4?'Room 1310. A police sticker over the frame: DO NOT ENTER. It looks like it would come off with a fingernail.':S.day>=2?'Room 1310. The sticker\'s gone. The room\'s been cleared. A housekeeping cart outside with a sage cardigan folded on top.':'Room 1310. A DO NOT DISTURB sign, and from inside, very faintly, the radio, and a kettle.')],hub));
+ int('f13',212+10*16/3+2.67,-12.7,()=>'Suite 1313',()=>run([N(S.day>=3?'Suite 1313. A room service trolley outside, three plates, nobody eating. A man with a scar through one eyebrow is standing by the door as though he\'s part of it.':'Suite 1313. Double doors, a brass number, a card reader with a gold stripe. Victor Hale\'s, says the gossip.')],hub));
  int('f13',212+2*16/3+2.67,-12.7,()=>'Room 1303',N1('Room 1303. A Faraday bag hangs on the door handle like a "do not disturb" sign. Even the peephole has a tiny square of tape over it. You don\'t need to ask whose room this is.'));
  int('f13',269.5,13.6,()=>'Use your laptop',()=>roomMenu());
  int('f13',273.6,14.2,()=>stepIs('bed')?(beatStep(curBeat()).lbl||'Drop your bag'):S.day>=1&&S.slot===5&&!curBeat()?'Go to bed (end the day)':'Lie on the bed',()=>{if(stepIs('bed'))return stepGo();if(S.day>=1&&S.slot===5&&!curBeat())return endDay();roomMenu()});
- int('f13',274.6,17.4,()=>'Look out of the window',N1('Two windows. The city glitters through both. Somewhere out there, Proof is closed for the night, and a tiny person in a cape is drawn on a stack of empty bags.'));
+ int('f13',274.6,17.4,()=>'Look out of the window',N1('Two windows. The city glitters through both. Somewhere out there Proof is closed for the night, and a croissant is drawn on every bag in a stack under the counter.'));
  int('f13',264.9,13.9,()=>'Open the minibar',N1('£9 for a Toblerone. You close the minibar with respect.'));
- int('f13',265.4,18.8,()=>'Look at the bathtub',()=>run([N(S.ch>=4?'Still full of everyone\'s phones from last night. Priya\'s bathtub Faraday zone. It\'s a monument now.':'A bathtub. Clean. Suspiciously crunchy towel.')],hub),{r:2.6});
+ int('f13',265.4,18.8,()=>'Look at the bathtub',N1('A bathtub. Clean. A towel folded into a swan that has seen things.'),{r:2.6});
  int('f13',271.5,18.4,()=>'Sit in the seating area',N1('A sofa, two armchairs and a coffee table. Enough seats for a small party. You have never once had a small party.'));
  int('f13',244,17,()=>'Look through the telescope',N1('Pointed at the sky, it shows stars. Pointed at the office tower across the road, it shows a man eating cereal at his desk at midnight. You point it back at the stars.'),{y:TOP});
- int('f13',227,-3,()=>'Sit on a lounger',N1('You lie back by the pool. The city hums. For a minute, there is no con, no Lumen, no WHISPER. Just sky.'),{y:TOP});
+ int('f13',227,-3,()=>'Sit on a lounger',N1('You lie back by the pool. The city hums. For a minute there\'s no box, no countdown, no keys. Just sky.'),{y:TOP});
  int('f13',218,13.2,()=>'Order at the sky bar',N1('"Sky bar" is a man called Phil with a cooler box. Phil makes a very good lemonade. Phil does not want to see your GitHub.'),{y:TOP});
  int('f13',230,-5,()=>'Dip your toes in the pool',N1('Cold. Shockingly cold. A man in the pool says "you get used to it", in the voice of someone who has not got used to it.'),{y:TOP});
- int('f13',249.4,0,()=>S.clues.includes('device')?'The spot where the sniffer was':null,N1('Just tape marks now, on the fence post by the maintenance door. Someone took the box. Someone with silver hair, probably.'),{y:TOP});
+ int('f13',249.4,0,()=>S.day>=2?'The fence by the maintenance door':null,()=>run([N(S.day>=3?'The wire fence between the pool terrace and the plant deck. Somebody has tied a ribbon to it, white, and somebody else has tied a moth cut out of a con programme next to it.':'The wire fence between the pool terrace and the plant deck. On the other side: gravel, steel boxes humming, and the side with no wall.')],hub),{y:TOP});
  int('f13',275,8,()=>'Look over the edge',N1('Thirteen floors down, the street glows. Up here the wind is loud enough that nobody could listen in. That\'s probably the point.'),{y:TOP});
+ /* ---- the Undercroft ---- */
+ int('under',1020.2,-7.6,()=>'The Mothbox',()=>run([N('The Mothbox. A sealed grey case on the DJ booth, warm to the touch, humming. Its little screen: TELL THE MOTH · '+Math.min(4,Math.max(0,S.day-2))+' OF 5 SENT · FINAL: SUN 16:00 · KEYS PRESENT: '+myKeys()+' OF 4.'),...(myKeys()>=4&&S.day<7?[T('think','Four. You could open it now. Not yet. Not until you know who killed her. Not until Sunday.')]:[]),...(callsHeard()>=7&&myKeys()>=7?[T('think','Under the screen, very small, a line that wasn\'t there before: THERE IS AN EIGHTH FILE.')]:[])],hub),{r:2.2});
+ int('under',1004.5,10.9,()=>'The payphone',()=>run(pickUp(7,'A black and chrome payphone, a slot for coins that don\'t exist any more. Somebody has kept it connected for twenty years. A dial tone.'),hub));
+ int('under',1011,-10.6,()=>leadOpen('photowall')?'Look properly at the photographs (a lead)':'The photographs',()=>{if(leadOpen('photowall')&&isFree())return leadStart('photowall');run([N('Forty photographs of the first con, curling at the corners. Young faces, terrible hair, a lot of laptops. Five founders on a little stage with their arms round each other, as if nothing was ever going to happen to any of them.')],hub)});
+ int('under',1016,-3.2,()=>'The poster',N1('Photocopied, curling, pinned to a brick pier: "OWN THE ROOM · 01:00 · SUNDAY · hosted by vhale · bring your worst". Somebody, a long time ago, has drawn a little moth in the corner in blue biro.'));
+ int('under',1015.6,1.6,()=>'The projector',N1('Bolted to the ceiling, grey, enormous, the kind that took two people to carry. It\'s still pointed at the screen. You can see a square of dust on the screen where nothing has been projected for sixteen years.'));
+ int('under',1003.6,-3,()=>'The bar',N1('The bar\'s still stocked: bottles from 2010, labels from another decade, every one with a skin of dust. Three pumps. On the counter, a ring where a pint glass sat for so long the varnish remembers it.'));
+ int('under',1024.5,0,()=>'The little stage',N1('Eight inches high. You step up onto it, and the room\'s different from up here: all of it at once, the bar, the tables under their sheets, the photographs, the door. Forty people looking up at you, once.'),{r:2.6});
+ int('under',1001.6,12.6,()=>'Up the stairs',()=>leaveUnder(),{r:2});
+
 }
+
+/* ---- the booth, and the ways down to the Undercroft ---- */
+function boothAct(){
+ if(S.day<=1)return run([N('TELL THE MOTH. A queue of forty people round the corner of the Ring, very quiet, nobody looking at anybody. A volunteer with a clipboard says it\'s an hour\'s wait. Every few minutes the curtain moves and someone comes out and walks away fast, without looking at the queue.'),T('think','Tomorrow, maybe.')],hub);
+ if(!done('d2_booth'))return run([N('The queue\'s gone. A pile of flowers in front of the curtain: garage carnations, a paper moth, a candle in a jar. Somebody\'s taped a note to the booth: "THANK YOU FOR LISTENING".'),N('Inside, the telephone on its shelf. Nobody picks it up.')],hub);
+ const lines=[N(S.day>=6?'The flowers in front of the booth have been kicked over. Somebody\'s written LIAR on the moth wallpaper inside in marker, and somebody else has written NO SHE WASN\'T underneath it, and a third person has drawn a heart round both.':'The flowers in front of the booth have grown into a small hill. Candles, notes, a lanyard, a bag of retro sweets. The curtain\'s half drawn.')];
+ run([...lines,C({t:'Pick up the phone',then:()=>pickUp(1)},{t:'Sit on the stool and say something out loud, to nobody',hint:S.room.boothsaid?'You already did':'',if:()=>!S.room.boothsaid,then:()=>{S.room.boothsaid=1;return[N('You sit. The curtain falls shut behind you. You say it, the thing, out loud, to a telephone that isn\'t connected to anything. It doesn\'t make you feel better. It makes you feel lighter, which isn\'t the same.'),FX({exp:-4})]}},{t:'Leave',then:[]})],hub)}
+SC.under_first=`
+[hide]
+~ Stone steps, slick, going down into the dark. A passage. Bricks at the end of it, the mortar soft as cake, two of them already loose, and behind them cold air that smells of old beer and older dust.
+[bg undercroft]
+[cut pan undercroft]
+~ The Undercroft.
+~ A low brick room with a vaulted ceiling, the size of a big pub, sealed since 2010. Tables under dust sheets like a room full of sleeping ghosts. A bar along one wall with the bottles still on it. A little stage, eight inches high, and bolted to the ceiling over it, an old grey projector, still pointed at a pull-down screen.
+~ Forty photographs pinned to the brick. And in the DJ booth by the stage, a small grey box humming to itself, green lights, a little screen.
+[cut off]
+~ TELL THE MOTH · FINAL: SUN 16:00 · KEYS PRESENT: {=myKeys()} OF 4
+* "Where we started."
+[flag found_under]
+[ach undercroft]
+`;
+function enterUnder(){if(!S.f.found_under)return run(scr('under_first'),hub);fadeTp(()=>{teleportArea('undercroft');run([N(pick(['The steps, the passage, the loose bricks, the cold. The Undercroft, humming in the dark.','Down into the Undercroft. The air down here hasn\'t moved since 2010, except when you move it.']))],hub)})}
+function cellarDoor(){
+ if(S.f.found_under||S.day>=7)return enterUnder();
+ if(!S.f.map)return run([N('A steel door in the wall behind the boilers, painted exactly the colour of the wall, with a padlock on an old hasp. It doesn\'t look like it\'s been opened in years. It looks like it\'s been opened recently by somebody who wanted it to look like it hadn\'t.')],hub);
+ run([N('Behind the second boiler, where Pam\'s map has an arrow: the steel door. A new padlock on an old hasp.'),C({t:'Pick the padlock',hint:scn('nyx')>=2||S.f.keycard?'Nyx showed you how':'Patient hands',then:()=>[{game:'timing',kind:'pins',n:3,title:'The padlock',res:(ok)=>{S.f.cellar_ok=ok>=2}},()=>S.f.cellar_ok?(enterUnder(),Q=[],onDone=null,[]):[N('The padlock stays a padlock. Your fingers ache. Another time.')]]},{t:'Leave it',then:[]})],hub)}
+function cellarSteps(){
+ if(!S.f.fern_key&&!S.f.found_under)return run([N('Stone steps going down into the ground beside Fern\'s shed, a rusted handrail, ivy, and at the bottom a door with a padlock so old it\'s gone green. Whoever has the key to that isn\'t you.')],hub);
+ if(!S.f.fern_key)return run([N('The old cellar steps. The green padlock. Fern has the key, and Fern isn\'t here.')],hub);
+ run([N('The old cellar steps, Fern\'s key on its bit of garden twine. The padlock fights. The door doesn\'t.')],enterUnder)}
+function leaveUnder(){
+ const opts=[{t:'Back through the plant room',then:()=>{Q=[];onDone=null;fadeTp(()=>{teleport('con',-262,-18,-Math.PI/2,BY);hub()});return[]}}];
+ if(S.f.fern_key)opts.push({t:'Up the cellar steps into the garden',then:()=>{Q=[];onDone=null;fadeTp(()=>{teleport('con',-170.2,34.6,Math.PI,0);hub()});return[]}});
+ opts.push({t:'Stay a while',then:[]});
+ run([N('The stairs up to the bricks Pam paid a builder to lay badly.'),C(...opts)],hub)}
 /* ---------------- moving between places ---------------- */
 /* the hotel lifts: lobby, mezzanine, level 2, the 13th floor, the car park (from day 2) */
 function liftMenu(){
@@ -415,7 +473,7 @@ function spotIn(key,k){k=k||0;const ck=key+':'+k;if(SPOTC[ck])return SPOTC[ck];c
 /* where everyone is: a function of day d and part of the day s. A fixed spot [reg,x,z,y], an area (optionally with which spot), or null */
 const at=(reg,x,z,y)=>({reg,x,z,y:y||0});
 const WHERE={
- ellie:(d,s)=>d<=1&&s===0?at('home',-299,3.7):d===5&&s>=1&&s<=2?at('home',-299,3.7):(d===3||d===4||d>=6)&&s<=3?at('con',-183.6,56.8):(d>=3&&d!==5||d===5&&s>=3)&&s===4?['garden',1]:null,
+ ellie:(d,s)=>d===0&&s===0||d===1&&s===0?at('home',-299,3.7):ellieHome()&&d>=4?(s<=3?at('home',-299,3.7):null):d===3&&s<=3||d>=5&&!ellieHome()&&s<=4?['cafe',0]:null,
  nyx:(d,s)=>d>=2&&s<=3?at('con',145,-44.5):d>=2&&s===4?['bar',2]:null,
  ada:(d,s)=>d>=2&&s!==3?at('con',146,-6.8):d>=2?['food',0]:null,
  priya:(d,s)=>d>=2&&s<=3?at('con',146,13):d>=2&&s===4?['quiet',0]:null,
@@ -423,7 +481,7 @@ const WHERE={
  kit:(d,s)=>d>=2&&s<=3?at('con',18,66.8):d>=2&&s===4?['skygarden',0]:null,
  rin:(d,s)=>d>=2&&s>=1?at('con',64,37.4):d>=3&&s===0?['naps',0]:null,
  bea:(d,s)=>d>=1&&s>=2?at('con',-152,-61.4):d>=2&&s===1?['terrace',0]:null,
- mira:(d,s)=>d>=3&&s>=4?at('f13',270.8,-2.2,TOP):d>=4&&s===3?['conroof',0]:null,
+ mira:(d,s)=>d>=3&&s>=4?at('f13',270.8,-2.2,TOP):d>=4&&s<=2?['library',1]:d>=4&&s===3?['garden',1]:null,
  saoirse:(d,s)=>d>=3&&s<=3?['press',0]:d>=3&&s===4?['bar',1]:null,
  sunny:(d,s)=>d>=4?['noc',0]:null,
  tilly:(d,s)=>d>=2&&s<=4?['badgelab',0]:null,
@@ -432,16 +490,17 @@ const WHERE={
  yuki:(d,s)=>d>=2&&s>=1?['arcade',0]:null,
  vesper:(d,s)=>d>=2&&s>=3?['lumenlounge',0]:d>=3&&s===0?['spa',0]:d>=3&&s===1?['pool',1]:null,
  delphine:(d,s)=>d>=2&&s<=2?at('con',-100,33.4):d>=2&&s<=4&&d!==5?['lumenlounge',1]:d===5&&s>=3?['grill',0]:null,
- noor:(d,s)=>d>=2&&s<=2?['speakers',0]:d>=2&&s<=4?['library',0]:null,
- fern:(d,s)=>d>=1&&s<=2?['garden',0]:d>=2&&s===3?['roof',0]:null,
- wren:(d,s)=>d>=2&&s<=3?['pool',0]:d>=2&&s===4?['gym',0]:null,
+ noor:(d,s)=>d>=3?['library',0]:null,
+ fern:(d,s)=>d>=1&&s<=2?['garden',0]:d>=2&&s===3?['roof',0]:d>=2&&s===4?['garden',1]:null,
+ wren:(d,s)=>d>=2&&s<=4&&!S.f.wren_suspended?['pool',0]:d>=2&&s<=4?['garden',2]:null,
  pia:(d,s)=>d>=1&&s<=4?['station',2]:null,
+ linda:(d,s)=>d===0&&s<=2?at('office',537.4,2.4):d===5&&s===0?['lobby',1]:d===4&&s>=3||d>=6&&s>=3?['bar',0]:d>=5&&s<=2&&!(d===5&&s===0)?['library',1]:d===5&&s>=3?['terrace',0]:null,
+ pam:(d,s)=>d===0&&s===0?['home',-295.98,7.8,0,'sit']:d===1&&s===4?['bar',0]:null,
  dave:(d,s)=>d===1&&s>=3?at('con',-81.5,22):d>=2?at('con',106,-27):null,
  marge:(d,s)=>d>=1&&d<7?at('con',75.6,-90,L2):d===7?at('con',-5,-121,1.6):null,
+ owen:(d,s)=>d>=2&&s<=3?['conops',0]:d>=2&&s===4?['bar',3]:null,
  victor:(d,s)=>d<=2&&d>=1&&s<=3?at('con',-100,30.4):d===5&&s>=3?['grill',1]:d>=3&&s===4?['lumenlounge',2]:null,
- owen:(d,s)=>d>=2&&s<=3?['conops',0]:null,
  krall:(d,s)=>d>=3&&s>=3?['corridor',0]:null,
- linda:(d,s)=>d===0&&s<=2?at('office',537.4,2.4):null,
  gary:(d,s)=>d===0&&s===1?at('office',521,8.6):null
 };
 /* a story beat can hold someone in place, or hide them (S.hold = {id:[reg,x,z,y]|0}) */
@@ -456,22 +515,25 @@ function placeChars(){if(!S)return;const d=S.day,sl=S.slot;
   if(!p){c.on=false;continue}c.on=true;c.reg=p.reg;c.x=p.x;c.z=p.z;c.y=p.y||0;c.sit=!!p.sit}}
 /* the area a scene opens in: its first [bg ...] */
 const SCAREA={};function sceneArea(id){if(SCAREA[id]!==undefined)return SCAREA[id];const m=SC[id]&&SC[id].match(/^\s*\[bg ([a-z0-9]+)\]/m);return SCAREA[id]=m?bgArea(m[1]):null}
-const UNMET={nyx:'the woman picking locks',ada:'the person at the CTF table',priya:'the woman by the dashboards',juno:'the streamer',kit:'the cosplayer',rin:'the person behind the bean bag',bea:'the bartender',mira:'the woman on the air-con unit',saoirse:'the woman with the notebook',sunny:'the woman in hi-vis',tilly:'the woman with the soldering iron',petra:'the mechanic',astrid:'the woman with the antenna',yuki:'the girl at the arcade cabinet',vesper:'the singer',delphine:'the woman in the navy suit',noor:'the woman with the case files',fern:'the gardener',wren:'the lifeguard',pia:'the violinist'};
+const UNMET={nyx:'the woman picking locks',ada:'the person at the CTF table',priya:'the woman by the dashboards',juno:'the streamer',kit:'the cosplayer',rin:'the person behind the bean bag',bea:'the bartender',mira:'the woman with silver hair',saoirse:'the woman with the notebook',sunny:'the woman in hi-vis',tilly:'the woman with the soldering iron',petra:'the mechanic',astrid:'the woman with the antenna',yuki:'the girl at the arcade cabinet',vesper:'the singer',delphine:'the woman in the steel-blue suit',noor:'the woman with the box files',fern:'the gardener',wren:'the lifeguard',pia:'the violinist',linda:'your boss',ellie:'Ellie'};
 const ROLEIDLE={
- marge:['Be excellent to each other. And hydrate.','If you see Lumen people in the ceiling, tell me. I\'m only half joking.','Twenty years of this con. Every year I swear it\'s the last.'],
- victor:['Have you tried SafeSphere? It\'s free. Forever.','Privacy is a human right. I say it in every interview.','Not now.'],
- owen:['Owen Pryce, deputy chair. If it\'s about the schedule, it\'s already changed.','Sponsors keep the lights on. People forget that.','Busy. Sorry. Very busy.'],
- krall:['Can I help you?','This floor is closed for refurbishment.','Move along.'],
+ marge:['Be excellent to each other. And drink some water.','Twenty years of this con. Every year I swear it\'s the last.','Not now, pet. Not now.'],
+ marge2:['I\'m sorry, pet. I can\'t. Not today.','She used to bring me tea in the mornings. In a flask. I keep looking for the flask.','Leave it with me. I\'ll handle it. I always handle it.'],
+ victor:['Victor Hale. Lovely to meet you. Lumen.','Privacy is a human right. I say it in every interview, and I mean it every time.','Not now.'],
+ owen:['Owen Pryce, deputy chair. If it\'s about the schedule, it\'s already changed.','Sorry, sorry, busy. Badge problems, Con Ops, Level 2.','Everything\'s under control. Honestly. Everything\'s fine.'],
+ owen2:['Can\'t stop. Sorry. Sorry.','We\'re all just trying to keep everyone safe. That\'s all this is.','I didn\'t sleep. Nobody\'s sleeping. Is anybody sleeping?'],
+ krall:['Can I help you?','This floor\'s quiet tonight. Let\'s keep it that way.','Move along.'],
+ pam:['Hello, love. Not now. Tonight.','You found the bakery\'s best table. Don\'t tell Ellie I said so.'],
  linda:['Queue first, {h}. Then you can go and do whatever you do in the evenings.','Enjoy your hacker thing. Don\'t hack anything I\'d have to explain to legal.'],
- gary:['Mate. Is it true you can hack a printer?','I put the new app on everyone\'s phone. The shield one. Lumen gave us a discount.'],
- dave:['Bro. Ten million downloads. Ten. Million.','Want a stress ball? It has a QR code. Don\'t scan it.'],
- davex:['Two-factor on everything now, bro. I\'m basically Priya.','I deleted all my boarding passes. I feel naked. In a good way.','Everything in my inbox looks like a scam now. Which is correct, I guess.']
+ gary:['Mate. Is it true you can hack a printer?','I asked my cousin about the booth. He said "never again". He said it twice.'],
+ dave:['Yo! First con? Same. Basically I run the place.','Want a stress ball? It has a QR code. Don\'t scan it.'],
+ davex:['Con Ops is mad this week. Owen\'s got me pressing buttons. Important buttons.','I keep thinking about that lady. I moved her chair. That\'s all I did.','Two-factor on everything now. I\'m basically a security professional.']
 };
 function charAct(c){
  const id=c.id;
  if(stepIs(id))return stepGo();
  if(id==='dave'&&SC['dave'+(S.daveS||0)]!==undefined&&DAVEOK[S.daveS||0]&&DAVEOK[S.daveS||0]())return run([...scr('dave'+(S.daveS||0)),()=>{S.daveS=(S.daveS||0)+1;return[]}],hub);
- if(!ROM.includes(id)){const k=id==='dave'&&S.day>=2?'davex':id;return run([L(lookOf(id),'n',pick(ROLEIDLE[k]||['...']))],hub)}
+ if(!ROM.includes(id)){const k=id==='dave'&&S.day>=2?'davex':(id==='marge'||id==='owen')&&S.day>=2?id+'2':id;return run([L(lookOf(id),'n',pick(ROLEIDLE[k]||['...']))],hub)}
  if(!met(id)&&SC[id+'0']===undefined)return run([L(lookOf(id),'n',pick(['Hey. Sorry, can\'t stop, I\'m in the middle of something. Later?','Oh! Hi. Not right now, sorry. Come back in a bit?','Busy, busy. Catch me later.']))],hub);
  const a=areaAt(c.reg,c.x,c.z,c.y);return hangMenu(id,a||ROUTES[id].loc);
 }

@@ -4,7 +4,7 @@
    Anywhere else: walk, or pick a room on the map and travel to the hub nearest it. */
 const FTHUBS=['plaza','foyer','ringN','vendor','villagerow','food','lobby','corridor','roof','flat','office','station'];
 const MAPV={net:null,reg:null,lv:0,ox:0,oz:0,sc:1,q:'',open:{},sel:null,drag:null};
-const MAPNET={con:['con','f13'],f13:['con','f13'],home:['home'],office:['office'],station:['station'],train:['train']};
+const MAPNET={con:['con','f13'],f13:['con','f13'],home:['home'],office:['office'],station:['station'],train:['train'],under:['under']};
 const MAPREG={con:'Conference Quarter',f13:'Hotel tower',home:'Linden Street',office:'Brindle & Co',station:'Central Station',train:'The Quarterline'};
 function areaGroup(A){
  if(A.reg==='f13')return (A.sp[3]||0)>2?'Hotel roof':'Hotel · 13th floor';
