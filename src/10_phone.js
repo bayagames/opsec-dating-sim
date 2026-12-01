@@ -157,10 +157,18 @@ const APPS={
    const st=mine?'With you':!known?'You don\'t know who has this one':at==='gone'?'Gone':at==='owen'&&(k==='owen'||S.f.tilly_stolen&&k==='tilly'||S.f.tilly_conops&&k==='tilly'||S.f.marge_owen&&k==='marge')?'Owen has it':at===k?'Still with them':'Somewhere else now';
    return`<div class="mkey ${mine?'on':''} ${!known&&!mine?'unk':''}"><svg viewBox="0 0 32 40"><rect x="2" y="2" width="28" height="36" rx="4"/><path d="M16 14c-2-5-9-5-9-1 0 3 5 4 9 5 4-1 9-2 9-5 0-4-7-4-9 1z"/><circle cx="16" cy="28" r="2.4"/></svg><b>${esc(KEYN[k])} key</b><small>${esc(st)}</small>${known?`<em>${esc(KEYWHO[k])}</em>`:''}</div>`}).join('');
   const parts=S.day<3?0:S.day===3?(S.slot>=1?1:0):Math.min(4,S.day-3+(S.slot>=1?1:0));
-  const calls=[1,2,3,4,5,6,7].map(n=>S.calls[n]?`<div class="kv"><span>${esc(CALLS[n])}</span><b>Heard</b></div>`:'').join('');
-  return`<div class="abody mothapp"><div class="mhead"><div><p class="k">THE MOTHBOX</p><h3>${myKeys()} of 7 keys</h3><p class="small">Four opens the box: stop it, change it, or let it go. Three are worth nothing. Whoever holds four on Sunday decides.</p></div><div class="mcount"><b>SUN 16:00</b><small>${parts} of 4 parts sent</small></div></div>
+  // hours to Sunday 16:00, from the part of the day (roughly: 9, 12, 15, 18, 22, 01)
+  const HR=[9,12,15,18,22,25],left=Math.max(0,(7-S.day)*24+16-HR[clamp(S.slot,0,5)]),cd=S.day>7||S.epilogue?'SENT':left<=0?'NOW':left>=48?Math.floor(left/24)+'D '+String(left%24).padStart(2,'0')+'H':'T-'+left+'H';
+  const PART=[['One','The game','part1','Wednesday, noon'],['Two','Why she went up','part2','Thursday, noon'],['Three','The roof','part3','Friday, noon'],['Four','The story','part4','Saturday, noon'],['Five','The names, and everything else',null,'Sunday, 16:00']];
+  const partsH=PART.map(([n,t,c,w],i)=>{const sent=i<parts||(i===4&&(S.day>7||S.epilogue));const q=sent&&c&&CLUE[c]?CLUE[c].t:'';
+   return`<div class="mpart ${sent?'on':''}"><span class="n">${n}</span><div><b>${sent?esc(t):'Not yet'}</b><small>${sent?(q?esc(q):'Sent'):esc(w)}</small></div></div>`}).join('');
+  // the phones: what you've heard, and for the rest a line that points without telling
+  const RID={2:'White, by a front desk, for guests who need something.',3:'Where a girl played the violin for money.',4:'On a desk you know, at a job you\'ve left for the week.',5:'Next to a till, under a napkin in a frame.',6:'Between two places, moving.',7:'Where it started.'};
+  const calls=[1,2,3,4,5,6,7].map(n=>S.calls[n]?`<div class="mcall on"><span>${n}</span><div><b>${esc(CALLS[n][0].toUpperCase()+CALLS[n].slice(1))}</b><small>Heard</small></div></div>`:`<div class="mcall"><span>${n}</span><div><b>An old phone</b><small>${S.calls[1]?esc(RID[n]||''):'&nbsp;'}</small></div></div>`).join('');
+  return`<div class="abody mothapp"><div class="mhead"><div><p class="k">THE MOTHBOX</p><h3>${myKeys()} of 7 keys</h3><p class="small">Four opens the box: stop it, change it, or let it go. Three are worth nothing. Whoever holds four on Sunday decides.</p></div><div class="mcount"><b>${cd}</b><small>to Sunday 16:00</small></div></div>
   <div class="mkeys">${keys}</div>
-  <p class="small" style="margin-top:14px"><b>Pam\'s old phones · ${callsHeard()} of 7</b> ${callsHeard()<7?'· "I like old phones. Pick up the old ones."':''}</p>${calls||'<p class="small">None yet.</p>'}
+  <p class="k msec">THE PARTS · ${parts} OF 5 SENT</p><div class="mparts">${partsH}</div>
+  ${S.calls[1]?`<p class="k msec">PAM\'S OLD PHONES · ${callsHeard()} OF 7 ${callsHeard()<7?'<span>"I like old phones. Pick up the old ones."</span>':''}</p><div class="mcalls">${calls}</div>`:''}
   ${S.f.found_under?'<p class="small" style="margin-top:12px">The box is in the Undercroft, under the hotel: the old door in the plant room'+(S.f.fern_key?', or the cellar steps in the garden':'')+'.</p>':S.f.map?'<p class="small" style="margin-top:12px">Pam\'s map: a room under the Halcyon that isn\'t on any plan. "Where we started."</p>':''}</div>`},
 
  bag(){const e=Object.entries(S.inv).filter(([k])=>ITEMS[k]);

@@ -62,7 +62,7 @@ juno.n: I mean, I'm not saying she did it. Chat's saying. I'm just reading out w
  [fx juno:2 clout:4]
  [flag juno_pile]
  ~ It runs. By the evening Wren Calloway's name is trending in the con's chat. By the evening someone's slid a note under the pool hut door that just says NARC.
- * You know where that word goes. You know exactly where.
+ * You know where that word goes. A basement, a projector, 2006.
 [sum Juno's "Who killed the Moth?" stream hit ninety thousand viewers, and her chat found Wren: her photo, her mother's address.]
 `;
 SC.juno3=`

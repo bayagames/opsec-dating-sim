@@ -218,7 +218,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function toast(t,c){const tb=$('toasts');while(tb.children.length>=4)tb.firstChild.remove();const d=document.createElement('div');d.className='toast';d.style.color=c||'var(--ink)';d.textContent=t;tb.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function hud(){
  if(!S)return;
- $('when').innerHTML=S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
+ $('when').innerHTML=S.epilogue?`The week after<span class="t"> · ${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
  const ms=[];
  const rk=k=>{const v=S[k],r=rankOf(v),a=RANKXP[r],b=RANKXP[r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]};
  if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}

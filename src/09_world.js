@@ -4,7 +4,13 @@ const WD={x:0,y:0,z:0,yaw:0,pit:0,vx:0,vz:0,vy:0,eye:1.62,ground:true,reg:'home'
 /* the most specific area wins: 'sub' areas first, then the smallest rectangle (a café inside a lobby, a food court inside the courtyard) */
 function areaAt(reg,x,z,y){let best=null,bs=1e18;for(const k in AREAS){const a=AREAS[k];if(a.reg!==reg)continue;const r=a.r;if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]&&y>=a.y0&&y<=a.y1){const sz=(r[2]-r[0])*(r[3]-r[1])/(a.sub?1e6:1);if(sz<bs){bs=sz;best=k}}}return best}
 function teleport(reg,x,z,yaw,y){WD.tpAt=performance.now();if(WD.cut){WD.cut=null;if(typeof cutClass==='function')setTimeout(cutClass,0)}if(reg!=='train'&&typeof S!=='undefined'&&S&&S.trip)S.trip=null;G.poolReg=null;G.atmoInit=false;WD.reg=reg;WD.x=x;WD.z=z;WD.yaw=yaw;WD.pit=0;WD.y=y||0;WD.vy=0;WD.vx=WD.vz=0;WD.eye=WD.y+1.62}
-function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0)}
+function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],openYaw(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0),a.sp[3]||0)}
+/* arriving somewhere, don't stand with your nose to a wall: if the authored facing is blocked within two metres,
+   turn to the most open direction (the nearest one to the authored facing, among the open ones) */
+function openYaw(reg,x,z,yaw,y){try{if(!G.regions[reg]||!G.regions[reg].hash)return yaw;
+ const run=a=>{const fx=-Math.sin(a),fz=-Math.cos(a);let d=0;while(d<6&&!blockedAt(reg,x+fx*(d+.3),z+fz*(d+.3),y,.15))d+=.25;return d};
+ if(run(yaw)>=3.5)return yaw;let best=yaw,bd=run(yaw);
+ for(let i=1;i<24;i++){const a=yaw+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/12,d=run(a);if(d>bd+.5){bd=d;best=a}}return best}catch(e){return yaw}}
 const bgArea=k=>BG2AREA[k]||(typeof AREAS!=='undefined'&&AREAS[k]?k:null);
 /* are you in (or right at the edge of) this area? talking over a counter or through a doorway counts */
 function nearArea(k,m){const a=AREAS[k];if(!a||!S||a.reg!==WD.reg)return false;m=m===undefined?3:m;const r=a.r;return WD.x>=r[0]-m&&WD.x<=r[2]+m&&WD.z>=r[1]-m&&WD.z<=r[3]+m&&WD.y>=a.y0-1.5&&WD.y<=a.y1+1.5}

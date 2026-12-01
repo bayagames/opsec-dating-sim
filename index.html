@@ -430,6 +430,11 @@ button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 .mkey{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 12px 52px;min-height:74px}.mkey svg{position:absolute;left:10px;top:12px;width:32px;height:40px}.mkey svg rect{fill:#0d0a12;stroke:#b8d8a866;stroke-width:1.5}.mkey svg path,.mkey svg circle{fill:#b8d8a866}
 .mkey b{display:block;font:600 14px/1.2 'Chakra Petch',sans-serif}.mkey small{display:block;color:var(--dim);margin-top:2px}.mkey em{display:block;font-style:normal;font-size:12px;line-height:1.35;color:var(--dim);margin-top:6px;opacity:.85}
 .mkey.on{border-color:#b8d8a8;background:linear-gradient(180deg,#b8d8a81c,transparent)}.mkey.on svg rect{stroke:#b8d8a8}.mkey.on svg path,.mkey.on svg circle{fill:#cfe6c2}.mkey.on small{color:#cfe6c2}
+.mothapp .msec{font:600 11px/1 'Chakra Petch',sans-serif;letter-spacing:.2em;color:#b8d8a8;margin:20px 0 8px}.mothapp .msec span{letter-spacing:0;font:italic 12px/1.3 Inter,sans-serif;color:var(--dim);margin-left:8px}
+.mparts,.mcalls{display:grid;gap:6px}.mcalls{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.mpart,.mcall{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;opacity:.6}
+.mpart.on,.mcall.on{opacity:1;border-color:#b8d8a855}.mpart .n,.mcall>span{flex:0 0 auto;min-width:44px;font:18px/1.1 'VT323',monospace;color:#b8d8a8;letter-spacing:1px}.mcall>span{min-width:18px}
+.mpart b,.mcall b{display:block;font:600 13px/1.25 'Chakra Petch',sans-serif}.mpart small,.mcall small{display:block;color:var(--dim);font-size:12px;line-height:1.4;margin-top:2px}.mpart.on small{color:#cfe6c2cc;font-style:italic}
 .mkey.unk{opacity:.55}.mkey.unk svg path,.mkey.unk svg circle{fill:#ffffff22}
 /* story, achievements, bag */
 .sview .sent{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.sview .sent small{width:84px;flex:none;color:var(--mint)}.sview .sent p{margin:0}
@@ -1319,7 +1324,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function toast(t,c){const tb=$('toasts');while(tb.children.length>=4)tb.firstChild.remove();const d=document.createElement('div');d.className='toast';d.style.color=c||'var(--ink)';d.textContent=t;tb.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function hud(){
  if(!S)return;
- $('when').innerHTML=S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
+ $('when').innerHTML=S.epilogue?`The week after<span class="t"> · ${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
  const ms=[];
  const rk=k=>{const v=S[k],r=rankOf(v),a=RANKXP[r],b=RANKXP[r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]};
  if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}
@@ -4183,7 +4188,7 @@ noor.n: Saturday. As instructed. "For the executor." I haven't opened it. I want
   [flag openmic]
   ~ You never told Pam anything true. You tell them something anyway, something small and real, and your voice shakes in a way that isn't for show, and they clap you down off the stage as if you've done something brave. You think maybe you have.
 ? Stay in the dark at the back
- * It's their secret to tell. It was always theirs.
+ * It's their secret to tell.
 if keyAt('linda')==='linda'&&!f('linda_keeps')
  ~ At the edge of the room, Linda has found Marge. You're close enough to hear.
  linda.n: I don't want it. I never wanted it. You decide, Marge. You always did.
@@ -5461,7 +5466,7 @@ nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and n
  [fx nyx:3]
 ~ Her eyes go to your chest. To the black badge with the white moth.
 nyx.n: That's a nice badge. Hang onto it.
-* The way she says it, it's not a compliment. It's advice.
+* She says it like advice, not a compliment.
 nyx.n: I'm on a job this week, so I'm not drinking and I'm not being nice. Come back if you want to learn something. Don't come back if you want a friend.
 [sum Nyx, at the Lockpick Village: she breaks into buildings for a living, and she's on a job this week. She looked at your black badge as though she'd been asked to.]
 `;
@@ -5896,7 +5901,7 @@ juno.n: I mean, I'm not saying she did it. Chat's saying. I'm just reading out w
  [fx juno:2 clout:4]
  [flag juno_pile]
  ~ It runs. By the evening Wren Calloway's name is trending in the con's chat. By the evening someone's slid a note under the pool hut door that just says NARC.
- * You know where that word goes. You know exactly where.
+ * You know where that word goes. A basement, a projector, 2006.
 [sum Juno's "Who killed the Moth?" stream hit ninety thousand viewers, and her chat found Wren: her photo, her mother's address.]
 `;
 SC.juno3=`
@@ -9689,7 +9694,9 @@ function buildTower(){
  /* ---------------- roof ---------------- */
  const rf=(a,b,c,d)=>{floorQ(a,b,c,d,TOP,MT.gravel);surf(a,b,c,d,TOP)};
  rf(212,-22,hx0,-8);rf(hx0,-12,276,-8);rf(220,-8,276,8);rf(212,8,276,22);
- for(const[a,b,c,d]of[[211.6,-22.4,276.4,-22],[211.6,22,276.4,22.4],[211.6,-22,212,22],[276,-22,276.4,22]])box(a,TOP,b,c,TOP+1.1,d,MT.concrete);
+ for(const[a,b,c,d]of[[211.6,-22.4,276.4,-22],[211.6,22,276.4,22.4],[211.6,-22,212,22],[276,-22,276.4,-12]])box(a,TOP,b,c,TOP+1.1,d,MT.concrete);
+ // the plant deck's east side has no wall: a kerb, a painted line, and the drop (an unseen rail keeps you on the roof)
+ box(276,TOP,-12,276.4,TOP+.14,22,MT.concrete);floorQ(275.3,-12,275.45,22,TOP+.012,MT.plain('#d9b030'));colBox(276,-12,276.4,22,TOP,TOP+2);
  // fence between the public terrace and the plant deck, with the maintenance door
  for(const[a,b]of[[-22,-1],[1,22]]){box(247.97,TOP,a,248.03,TOP+2.4,b,mt('white','#9a9aa8',.5,0,{glass:1}));for(let z=a;z<=b;z+=2)box(247.94,TOP,z-.04,248.06,TOP+2.4,z+.04,MT.metal,{col:false});box(247.94,TOP+2.35,a,248.06,TOP+2.45,b,MT.metal,{col:false})}
  for(const z of[-1.05,1.05])box(247.9,TOP,z-.06,248.1,TOP+2.6,z+.06,MT.metal);panel(248.11,TOP+2.6,0,2.2,.35,'e',sign('MAINTENANCE · STAFF ONLY','#ff5d73','#3a3a44',256,48));
@@ -9717,7 +9724,7 @@ function buildTower(){
  MAPR.f13.push({x0:224,z0:-8,x1:264,z1:8,y:0,n:'Lifts',c:'#2a2026'});
  const A=(k,n,r,sp,bg,o)=>area(k,n,'f13',r,sp,bg,o);
  A('corridor','13th floor',[212,-12,276,12],[243,-10,0,0],'hotel',{y0:-1,y1:3});
- A('room1337','Room 1337',[264,12,276,22],[266,13.5,Math.PI,0],'hotel',{y0:-1,y1:3,sub:1});
+ A('room1337','Room 1337',[264,12,276,22],[266,13.5,Math.PI+.75,0],'hotel',{y0:-1,y1:3,sub:1});
  A('room1336','Room 1336',[sb(9),12,264,22],[261.4,13.5,Math.PI,0],'hotel',{y0:-1,y1:3,sub:1});
  A('housekeeping','Housekeeping',[hx0,-22,276,-12],[274.6,-13.2,0,0],'hotel',{y0:-1,y1:3,sub:1});
  A('stairwell','Fire stairs',[212,-8,220,8],[218.5,-4,Math.PI/2,0],'hotel',{y0:-1,y1:8,hide:1,sub:1});
@@ -9761,7 +9768,9 @@ function towerDetail(nb,sb){
   box(213.6,y,-17.6,218.4,y+.45,-13,MT.linen);for(const z of[-17.4,-13.2])box(213.2,y+.4,z-.15,218.8,y+2.4,z+.15,MT.fabric('#f4efe6'),{col:false});
   box(240,y,-17,245,y+.7,-12,MT.lime||MT.concrete);quad([240.25,y+.62,-12.25],[244.75,y+.62,-12.25],[244.75,y+.62,-16.75],[240.25,y+.62,-16.75],MT.water,2,2);addLight(242.5,y+1,-14.5,[.5,.85,1],6,.8);
   for(let x=214;x<246;x+=4)kPlanter(x,20.2,x+3.4,21.6,.6,y,MT.clad);
-  for(const[a,b]of[[[254,y+1.6,-18.5],[254,y+1.6,9]],[[255,y+1.6,-8.5],[264,y+1.6,-8.5]],[[263.5,y+1.6,-8.5],[263.5,y+1.6,15]]])kBeam(a,b,.6,.6,MT.metal,[0,1,0]);
+  // ducting on stands, above head height, so the deck stays open to walk and to see across
+  for(const[a,b]of[[[254,y+2.55,-18.5],[254,y+2.55,9]],[[255,y+2.55,-8.5],[264,y+2.55,-8.5]],[[263.5,y+2.55,-8.5],[263.5,y+2.55,15]]]){kBeam(a,b,.6,.6,MT.metal,[0,1,0]);
+   const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[2]-a[2])/4));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[2]+(b[2]-a[2])*i/n;box(x-.05,y,z-.05,x+.05,y+2.25,z+.05,MT.metal,{col:false})}}
   for(const[x,z]of[[272,-18],[273.5,-15]]){box(x-.05,y,z-.05,x+.05,y+4.4,z+.05,MT.metal,{col:false});box(x-.25,y+3.2,z-.02,x+.25,y+4.2,z+.02,MT.plain('#d9d4cc'),{col:false})}}
  // ---- the hotel podium and the convention centre below, lit (f13 x = site x + 468, z = site z + 44, y = site y - 56) ----
  {const X=x=>x+468,Z=z=>z+44,Y=y=>y-56,E=(c,k)=>mt('white',c,.5,1,{k:k||.6});const G0=G.lmK;
@@ -12272,7 +12281,13 @@ const WD={x:0,y:0,z:0,yaw:0,pit:0,vx:0,vz:0,vy:0,eye:1.62,ground:true,reg:'home'
 /* the most specific area wins: 'sub' areas first, then the smallest rectangle (a café inside a lobby, a food court inside the courtyard) */
 function areaAt(reg,x,z,y){let best=null,bs=1e18;for(const k in AREAS){const a=AREAS[k];if(a.reg!==reg)continue;const r=a.r;if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]&&y>=a.y0&&y<=a.y1){const sz=(r[2]-r[0])*(r[3]-r[1])/(a.sub?1e6:1);if(sz<bs){bs=sz;best=k}}}return best}
 function teleport(reg,x,z,yaw,y){WD.tpAt=performance.now();if(WD.cut){WD.cut=null;if(typeof cutClass==='function')setTimeout(cutClass,0)}if(reg!=='train'&&typeof S!=='undefined'&&S&&S.trip)S.trip=null;G.poolReg=null;G.atmoInit=false;WD.reg=reg;WD.x=x;WD.z=z;WD.yaw=yaw;WD.pit=0;WD.y=y||0;WD.vy=0;WD.vx=WD.vz=0;WD.eye=WD.y+1.62}
-function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0)}
+function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],openYaw(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0),a.sp[3]||0)}
+/* arriving somewhere, don't stand with your nose to a wall: if the authored facing is blocked within two metres,
+   turn to the most open direction (the nearest one to the authored facing, among the open ones) */
+function openYaw(reg,x,z,yaw,y){try{if(!G.regions[reg]||!G.regions[reg].hash)return yaw;
+ const run=a=>{const fx=-Math.sin(a),fz=-Math.cos(a);let d=0;while(d<6&&!blockedAt(reg,x+fx*(d+.3),z+fz*(d+.3),y,.15))d+=.25;return d};
+ if(run(yaw)>=3.5)return yaw;let best=yaw,bd=run(yaw);
+ for(let i=1;i<24;i++){const a=yaw+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/12,d=run(a);if(d>bd+.5){bd=d;best=a}}return best}catch(e){return yaw}}
 const bgArea=k=>BG2AREA[k]||(typeof AREAS!=='undefined'&&AREAS[k]?k:null);
 /* are you in (or right at the edge of) this area? talking over a counter or through a doorway counts */
 function nearArea(k,m){const a=AREAS[k];if(!a||!S||a.reg!==WD.reg)return false;m=m===undefined?3:m;const r=a.r;return WD.x>=r[0]-m&&WD.x<=r[2]+m&&WD.z>=r[1]-m&&WD.z<=r[3]+m&&WD.y>=a.y0-1.5&&WD.y<=a.y1+1.5}
@@ -13958,10 +13973,18 @@ const APPS={
    const st=mine?'With you':!known?'You don\'t know who has this one':at==='gone'?'Gone':at==='owen'&&(k==='owen'||S.f.tilly_stolen&&k==='tilly'||S.f.tilly_conops&&k==='tilly'||S.f.marge_owen&&k==='marge')?'Owen has it':at===k?'Still with them':'Somewhere else now';
    return`<div class="mkey ${mine?'on':''} ${!known&&!mine?'unk':''}"><svg viewBox="0 0 32 40"><rect x="2" y="2" width="28" height="36" rx="4"/><path d="M16 14c-2-5-9-5-9-1 0 3 5 4 9 5 4-1 9-2 9-5 0-4-7-4-9 1z"/><circle cx="16" cy="28" r="2.4"/></svg><b>${esc(KEYN[k])} key</b><small>${esc(st)}</small>${known?`<em>${esc(KEYWHO[k])}</em>`:''}</div>`}).join('');
   const parts=S.day<3?0:S.day===3?(S.slot>=1?1:0):Math.min(4,S.day-3+(S.slot>=1?1:0));
-  const calls=[1,2,3,4,5,6,7].map(n=>S.calls[n]?`<div class="kv"><span>${esc(CALLS[n])}</span><b>Heard</b></div>`:'').join('');
-  return`<div class="abody mothapp"><div class="mhead"><div><p class="k">THE MOTHBOX</p><h3>${myKeys()} of 7 keys</h3><p class="small">Four opens the box: stop it, change it, or let it go. Three are worth nothing. Whoever holds four on Sunday decides.</p></div><div class="mcount"><b>SUN 16:00</b><small>${parts} of 4 parts sent</small></div></div>
+  // hours to Sunday 16:00, from the part of the day (roughly: 9, 12, 15, 18, 22, 01)
+  const HR=[9,12,15,18,22,25],left=Math.max(0,(7-S.day)*24+16-HR[clamp(S.slot,0,5)]),cd=S.day>7||S.epilogue?'SENT':left<=0?'NOW':left>=48?Math.floor(left/24)+'D '+String(left%24).padStart(2,'0')+'H':'T-'+left+'H';
+  const PART=[['One','The game','part1','Wednesday, noon'],['Two','Why she went up','part2','Thursday, noon'],['Three','The roof','part3','Friday, noon'],['Four','The story','part4','Saturday, noon'],['Five','The names, and everything else',null,'Sunday, 16:00']];
+  const partsH=PART.map(([n,t,c,w],i)=>{const sent=i<parts||(i===4&&(S.day>7||S.epilogue));const q=sent&&c&&CLUE[c]?CLUE[c].t:'';
+   return`<div class="mpart ${sent?'on':''}"><span class="n">${n}</span><div><b>${sent?esc(t):'Not yet'}</b><small>${sent?(q?esc(q):'Sent'):esc(w)}</small></div></div>`}).join('');
+  // the phones: what you've heard, and for the rest a line that points without telling
+  const RID={2:'White, by a front desk, for guests who need something.',3:'Where a girl played the violin for money.',4:'On a desk you know, at a job you\'ve left for the week.',5:'Next to a till, under a napkin in a frame.',6:'Between two places, moving.',7:'Where it started.'};
+  const calls=[1,2,3,4,5,6,7].map(n=>S.calls[n]?`<div class="mcall on"><span>${n}</span><div><b>${esc(CALLS[n][0].toUpperCase()+CALLS[n].slice(1))}</b><small>Heard</small></div></div>`:`<div class="mcall"><span>${n}</span><div><b>An old phone</b><small>${S.calls[1]?esc(RID[n]||''):'&nbsp;'}</small></div></div>`).join('');
+  return`<div class="abody mothapp"><div class="mhead"><div><p class="k">THE MOTHBOX</p><h3>${myKeys()} of 7 keys</h3><p class="small">Four opens the box: stop it, change it, or let it go. Three are worth nothing. Whoever holds four on Sunday decides.</p></div><div class="mcount"><b>${cd}</b><small>to Sunday 16:00</small></div></div>
   <div class="mkeys">${keys}</div>
-  <p class="small" style="margin-top:14px"><b>Pam\'s old phones · ${callsHeard()} of 7</b> ${callsHeard()<7?'· "I like old phones. Pick up the old ones."':''}</p>${calls||'<p class="small">None yet.</p>'}
+  <p class="k msec">THE PARTS · ${parts} OF 5 SENT</p><div class="mparts">${partsH}</div>
+  ${S.calls[1]?`<p class="k msec">PAM\'S OLD PHONES · ${callsHeard()} OF 7 ${callsHeard()<7?'<span>"I like old phones. Pick up the old ones."</span>':''}</p><div class="mcalls">${calls}</div>`:''}
   ${S.f.found_under?'<p class="small" style="margin-top:12px">The box is in the Undercroft, under the hotel: the old door in the plant room'+(S.f.fern_key?', or the cellar steps in the garden':'')+'.</p>':S.f.map?'<p class="small" style="margin-top:12px">Pam\'s map: a room under the Halcyon that isn\'t on any plan. "Where we started."</p>':''}</div>`},
 
  bag(){const e=Object.entries(S.inv).filter(([k])=>ITEMS[k]);

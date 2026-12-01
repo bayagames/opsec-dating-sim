@@ -181,7 +181,7 @@ nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and n
  [fx nyx:3]
 ~ Her eyes go to your chest. To the black badge with the white moth.
 nyx.n: That's a nice badge. Hang onto it.
-* The way she says it, it's not a compliment. It's advice.
+* She says it like advice, not a compliment.
 nyx.n: I'm on a job this week, so I'm not drinking and I'm not being nice. Come back if you want to learn something. Don't come back if you want a friend.
 [sum Nyx, at the Lockpick Village: she breaks into buildings for a living, and she's on a job this week. She looked at your black badge as though she'd been asked to.]
 `;

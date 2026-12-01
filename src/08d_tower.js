@@ -68,7 +68,9 @@ function buildTower(){
  /* ---------------- roof ---------------- */
  const rf=(a,b,c,d)=>{floorQ(a,b,c,d,TOP,MT.gravel);surf(a,b,c,d,TOP)};
  rf(212,-22,hx0,-8);rf(hx0,-12,276,-8);rf(220,-8,276,8);rf(212,8,276,22);
- for(const[a,b,c,d]of[[211.6,-22.4,276.4,-22],[211.6,22,276.4,22.4],[211.6,-22,212,22],[276,-22,276.4,22]])box(a,TOP,b,c,TOP+1.1,d,MT.concrete);
+ for(const[a,b,c,d]of[[211.6,-22.4,276.4,-22],[211.6,22,276.4,22.4],[211.6,-22,212,22],[276,-22,276.4,-12]])box(a,TOP,b,c,TOP+1.1,d,MT.concrete);
+ // the plant deck's east side has no wall: a kerb, a painted line, and the drop (an unseen rail keeps you on the roof)
+ box(276,TOP,-12,276.4,TOP+.14,22,MT.concrete);floorQ(275.3,-12,275.45,22,TOP+.012,MT.plain('#d9b030'));colBox(276,-12,276.4,22,TOP,TOP+2);
  // fence between the public terrace and the plant deck, with the maintenance door
  for(const[a,b]of[[-22,-1],[1,22]]){box(247.97,TOP,a,248.03,TOP+2.4,b,mt('white','#9a9aa8',.5,0,{glass:1}));for(let z=a;z<=b;z+=2)box(247.94,TOP,z-.04,248.06,TOP+2.4,z+.04,MT.metal,{col:false});box(247.94,TOP+2.35,a,248.06,TOP+2.45,b,MT.metal,{col:false})}
  for(const z of[-1.05,1.05])box(247.9,TOP,z-.06,248.1,TOP+2.6,z+.06,MT.metal);panel(248.11,TOP+2.6,0,2.2,.35,'e',sign('MAINTENANCE · STAFF ONLY','#ff5d73','#3a3a44',256,48));
@@ -96,7 +98,7 @@ function buildTower(){
  MAPR.f13.push({x0:224,z0:-8,x1:264,z1:8,y:0,n:'Lifts',c:'#2a2026'});
  const A=(k,n,r,sp,bg,o)=>area(k,n,'f13',r,sp,bg,o);
  A('corridor','13th floor',[212,-12,276,12],[243,-10,0,0],'hotel',{y0:-1,y1:3});
- A('room1337','Room 1337',[264,12,276,22],[266,13.5,Math.PI,0],'hotel',{y0:-1,y1:3,sub:1});
+ A('room1337','Room 1337',[264,12,276,22],[266,13.5,Math.PI+.75,0],'hotel',{y0:-1,y1:3,sub:1});
  A('room1336','Room 1336',[sb(9),12,264,22],[261.4,13.5,Math.PI,0],'hotel',{y0:-1,y1:3,sub:1});
  A('housekeeping','Housekeeping',[hx0,-22,276,-12],[274.6,-13.2,0,0],'hotel',{y0:-1,y1:3,sub:1});
  A('stairwell','Fire stairs',[212,-8,220,8],[218.5,-4,Math.PI/2,0],'hotel',{y0:-1,y1:8,hide:1,sub:1});
@@ -140,7 +142,9 @@ function towerDetail(nb,sb){
   box(213.6,y,-17.6,218.4,y+.45,-13,MT.linen);for(const z of[-17.4,-13.2])box(213.2,y+.4,z-.15,218.8,y+2.4,z+.15,MT.fabric('#f4efe6'),{col:false});
   box(240,y,-17,245,y+.7,-12,MT.lime||MT.concrete);quad([240.25,y+.62,-12.25],[244.75,y+.62,-12.25],[244.75,y+.62,-16.75],[240.25,y+.62,-16.75],MT.water,2,2);addLight(242.5,y+1,-14.5,[.5,.85,1],6,.8);
   for(let x=214;x<246;x+=4)kPlanter(x,20.2,x+3.4,21.6,.6,y,MT.clad);
-  for(const[a,b]of[[[254,y+1.6,-18.5],[254,y+1.6,9]],[[255,y+1.6,-8.5],[264,y+1.6,-8.5]],[[263.5,y+1.6,-8.5],[263.5,y+1.6,15]]])kBeam(a,b,.6,.6,MT.metal,[0,1,0]);
+  // ducting on stands, above head height, so the deck stays open to walk and to see across
+  for(const[a,b]of[[[254,y+2.55,-18.5],[254,y+2.55,9]],[[255,y+2.55,-8.5],[264,y+2.55,-8.5]],[[263.5,y+2.55,-8.5],[263.5,y+2.55,15]]]){kBeam(a,b,.6,.6,MT.metal,[0,1,0]);
+   const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[2]-a[2])/4));for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,z=a[2]+(b[2]-a[2])*i/n;box(x-.05,y,z-.05,x+.05,y+2.25,z+.05,MT.metal,{col:false})}}
   for(const[x,z]of[[272,-18],[273.5,-15]]){box(x-.05,y,z-.05,x+.05,y+4.4,z+.05,MT.metal,{col:false});box(x-.25,y+3.2,z-.02,x+.25,y+4.2,z+.02,MT.plain('#d9d4cc'),{col:false})}}
  // ---- the hotel podium and the convention centre below, lit (f13 x = site x + 468, z = site z + 44, y = site y - 56) ----
  {const X=x=>x+468,Z=z=>z+44,Y=y=>y-56,E=(c,k)=>mt('white',c,.5,1,{k:k||.6});const G0=G.lmK;

@@ -144,7 +144,7 @@ noor.n: Saturday. As instructed. "For the executor." I haven't opened it. I want
   [flag openmic]
   ~ You never told Pam anything true. You tell them something anyway, something small and real, and your voice shakes in a way that isn't for show, and they clap you down off the stage as if you've done something brave. You think maybe you have.
 ? Stay in the dark at the back
- * It's their secret to tell. It was always theirs.
+ * It's their secret to tell.
 if keyAt('linda')==='linda'&&!f('linda_keeps')
  ~ At the edge of the room, Linda has found Marge. You're close enough to hear.
  linda.n: I don't want it. I never wanted it. You decide, Marge. You always did.
