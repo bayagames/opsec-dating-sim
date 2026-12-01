@@ -134,6 +134,7 @@ function update(dt){
  if(K.w||K.arrowup||K.z)f+=1;if(K.s||K.arrowdown)f-=1;if(K.a||K.arrowleft||K.q)r-=1;if(K.d||K.arrowright)r+=1;
  let run=K.shift;
  if(WD.joy){const R=52,d=Math.hypot(WD.joy.dx,WD.joy.dy);if(d>7){const mag=Math.min(1,(d-7)/(R-7)),c=mag*mag*.35+mag*.65;f=-WD.joy.dy/d*c;r=WD.joy.dx/d*c;if(d>R*.92)run=true}}
+ if(typeof hzOn==='function'&&hzOn()){if(HZ.hide||HZ.dead){f=0;r=0}if(HZ.stam<=0||HZ.tired>0)run=false}
  const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
@@ -153,7 +154,7 @@ function update(dt){
  const gh=heightAt(reg,WD.x,WD.z,WD.y);let gy=gh===null?WD.y:gh;if(WD.y>gy+.25){const pt=propTopAt(reg,WD.x,WD.z,WD.y,R*.7);if(pt!==null&&pt>gy)gy=pt}
  if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-4){stepSound(.3,'land');WD.land=Math.min(.09,-WD.vy*.012)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
  else{WD.y=gy;WD.vy=0;WD.ground=true}
- const target=WD.y+1.62;WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
+ const target=WD.y+(typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
  const sp=Math.hypot(WD.vx,WD.vz);
  // one gentle dip per footstep, timed to a real stride (longer when sprinting); no side-to-side sway
  WD.bobAmp=(WD.bobAmp||0)+((WD.ground&&sp>.6?Math.min(1,sp/5.1):0)-(WD.bobAmp||0))*Math.min(1,dt*8);
@@ -162,7 +163,7 @@ function update(dt){
  WD.land=(WD.land||0)*Math.exp(-dt*9);
  WD.fovk+=((run&&sp>6?1:0)-WD.fovk)*Math.min(1,dt*5);
  // npc wander
- for(const n of WD.npcs){if(n.reg!==WD.reg||n.still)continue;
+ for(const n of WD.npcs){if(n.reg!==WD.reg||n.still||S.hz)continue;
   if(n.wait>0){n.wait-=dt;continue}
   const ddx=n.tx-n.x,ddz=n.tz-n.z,d=Math.hypot(ddx,ddz);
   if(d<.2){n.wait=2+rnd()*6;const ar=AREAS[n.ar].r;for(let t=0;t<6;t++){const tx=n.hx+(rnd()-.5)*6,tz=n.hz+(rnd()-.5)*6;if(tx>ar[0]+.6&&tx<ar[2]-.6&&tz>ar[1]+.6&&tz<ar[3]-.6&&!blockedAt(n.reg,tx,tz,n.y,.3)&&Math.abs((heightAt(n.reg,tx,tz,n.y)??-9)-n.y)<.05){n.tx=tx;n.tz=tz;break}}continue}
@@ -172,10 +173,10 @@ function update(dt){
  }
  // area
  const a=areaAt(WD.reg,WD.x,WD.z,WD.y);
- if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
-  S.visited=S.visited||{};if(!S.visited[a]&&!A.hide){S.visited[a]=1;if(S.day>0){toast('Discovered: '+A.n,'var(--butter)');sfx('discover')}}}
+ if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=S.hz&&typeof hzAreaName==='function'?hzAreaName(A.n):A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
+  S.visited=S.visited||{};if(!S.visited[a]&&!A.hide){S.visited[a]=1;if(S.day>0&&!S.hz){toast('Discovered: '+A.n,'var(--butter)');sfx('discover')}}}
  if(S&&!S.ending&&performance.now()-(WD.bcT||0)>300){WD.bcT=performance.now();beatCheck()}
- if(performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
+ if(!S.hz&&performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
 }
 /* ---------- interaction ---------- */
 const ACTIV={ctf:['Practise a CTF challenge',()=>ctfPractice()],hallB:['Catch a talk in Hall B',()=>attendTalk()],hallC:['Catch a talk in Hall C',()=>attendTalk()],workshopA:['Join the workshop',()=>attendTalk()],workshop:['Join the workshop',()=>attendTalk()],lounge:['Take a breather',()=>restSlot()],naps:['Borrow a nap pod',()=>restSlot()],quiet:['Sit in the quiet for a while',()=>restSlot()]};
@@ -186,6 +187,7 @@ function lockedAt(reg,x,z,y){const a=areaAt(reg,x,z,y);if(!a||a===WD.area)return
  if(performance.now()-(WD.lockT||0)>2500){WD.lockT=performance.now();toast(m,'var(--coral)')}return true}
 function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&c.when())}
 function candidates(){
+ if(typeof hzOn==='function'&&hzOn())return hzCandidates();
  const L=[];
  for(const c of visibleChars()){const nm=CH[c.id].name;const st=beatStep(curBeat());
   let lbl=stepIs(c.id)?(st.lbl||'Talk to '+nm):(ROM.includes(c.id)&&!met(c.id)?'Talk to '+(UNMET[c.id]||'the stranger'):'Talk to '+nm);
@@ -223,6 +225,7 @@ function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:(NPCL
 /* ---------- objective ---------- */
 function objective(){
  if(!S)return null;
+ if(S.hz)return{t:HZ.answered>=7?(WD.reg==='under'?'The box. Keep your eyes on them.':'Go down. The steel door behind the boilers.'):(7-(HZ.answered||0))+' phones ringing · T torch · Shift run · hide'};
  if(S.ending)return null;
  const b=curBeat();let o=null;
  if(b){const st=beatStep(b),tg=beatTarget(b);o=Object.assign({t:st.t||b.t},tg||{})}
@@ -276,6 +279,7 @@ function render(dt){
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
  if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);u.sat.value=LOOK.sat;u.con.value=LOOK.con;u.vig.value=LOOK.vig;
   u.sh.value=u.sh.value||new T.Vector3(.55,.25,.9);u.hi.value=u.hi.value||new T.Vector3(1.04,1.,.95)}
+ if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
  if(G.skyU){const SU=G.sun&&G.sun[WD.reg],sk=TOD?Math.min(1,Math.pow(TOD.day,1.4)*1.1):0;G.sunT=G.sunT||new T.Color();
@@ -295,6 +299,7 @@ function render(dt){
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
  const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st}
  else{su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
+ if(S&&S.hz&&typeof hzSky==='function')hzSky(su);
  updLights(dt);
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
@@ -343,7 +348,7 @@ function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
  for(const c of WCH){
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&c.when();
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,.98,2.45);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
   const sk=charSVGKey(c);if(c.objKey!==sk){c.objKey=sk;const t=artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+sk,fullSVG(sk));const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
@@ -354,11 +359,12 @@ function updSprites(dt){
   if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+2.62+Math.sin(tt*3)*.07,c.z)}
  }
  for(const n of WD.npcs){
-  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90;
+  if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
+  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
   if(!n.obj){if(!vis)continue;const v=n.role?7:n.v;n.obj=cutout(spriteTex('anon'+v,anonSVG(v)),.94,2.3);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=!n.still&&n.wait<=0;const ph=tt*6.5+n.hx;
-  n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;
+  n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;b.material.color.setRGB(...(S&&S.hz?[.1,.08,.09]:[1,1,1]));
   b.position.y=moving?Math.abs(Math.sin(ph))*.035:0;b.rotation.z=moving?Math.sin(ph)*.025:Math.sin(tt*.8+n.hx)*.008;
  }
  for(const d of DYN){const vis=!TT.on&&d.reg===WD.reg&&d.when()&&d.spr;
@@ -470,6 +476,7 @@ function loop(t){
  if(!G.ok||G.baking||$('gl').style.display==='none')return;
  const live=worldLive();
  if(live)update(dt);
+ if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function')hauntTick(dt,live);
  // behind a conversation the world is blurred: a few frames a second is plenty
  const behind=!live&&!cutOn()&&($('vn').classList.contains('on')||$('ov').classList.contains('on'));
  G.skip=(G.skip||0)+1;

@@ -301,3 +301,24 @@ outcome, a final night with whoever you love, and a line for each of them afterw
 `python3 build.py`, serve the folder, then `node tools/storytest.js 12` (whole runs), `ends` (every ending with
 every partner) and `routes` (the three story-heavy paths twice each: four keys, Return to Sender, and Source? with every
 message and all seven keys).
+
+## After the week after (secret, spoilers)
+Unlocked once all fifteen endings are found (the first postgame visit after says only "Somewhere in the Ring, a phone
+is off the hook"). In the week after, the Confessional's receiver hangs off its shelf, breathing. Picking it up
+starts the night: the con at 03:12 forever, lamps failing, the cast gone except a few of the crowd standing still in
+the dark, and seven phones ringing. The voice isn't Pam's. The premise: every week the player replayed happened again
+for the people in it, and they remember all of it. Nell falls so there's a story; every new game is another fall.
+- Phones (one recording each): the registration desk (Marge, the mop in 2006), the noodle bar (Ellie, her teeth),
+  Village Row (Nyx, what the burglars left in the freezer), the arcade (Yuki, KERNEL's score is a count), Hall A
+  (Victor, what two words weigh), the Halcyon lobby (Linda, the document of every Sunday), the garden path (Nell,
+  her own voice for the first time). Then down through the plant room to the Undercroft.
+- Listeners creep up your trail only while you aren't looking. Ushers follow it by sound (running, the torch,
+  answering phones) and are lost by hiding, unless one saw you go in. Torch (T), limited sprint, a dozen hiding
+  places. Death is a face and a line, and you're back at the last phone you answered.
+- The Undercroft: forty places laid, an audience that stands up while you look away, and the box: "Let them go"
+  (Lights Up) or "Again" (the title has somebody in it from then on, and the rare things happen more often).
+- Nothing touches saves or progress; META.hz keeps the count of deaths and how it ended.
+- Scattered through the normal game: a figure far off at night that's gone when you look again, Room 1313's
+  knocking, texts from an unknown number that vanish, someone in this year's lanyard in the 2006 photo, the booth's
+  line after midnight, names that are taken (Nell, Pam, Moth, Eleanor, halflight, KERNEL). Secret achievements mark
+  each one.

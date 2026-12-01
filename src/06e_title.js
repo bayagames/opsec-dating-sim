@@ -129,6 +129,7 @@ $('bAch').onclick=()=>achScreen();
 $('bPost').onclick=()=>{PGV.fit=true;postgame('map','title')};
 $('bGo').onclick=()=>{
  const h=($('hIn').value||'').trim().replace(/[<>&"{}]/g,'')||'n00b';
+ if(typeof hauntName==='function'&&hauntName(h))return;
  titleCamOn(false);
  S=fresh(h);META.lastH=h;saveMeta();if(META.runs)ach('newgame');
  S.resume='pro';startPrologue();

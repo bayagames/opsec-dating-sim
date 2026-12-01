@@ -38,6 +38,7 @@ function audioScene(){
  // the title stays silent through loading and "press any key"; the music comes in with the menu
  if($('title').classList.contains('on'))return typeof TS!=='undefined'&&TS.stage==='menu'?['title',null]:[null,null];
  if(!S)return['night',null];
+ if(S.hz)return[null,null];
  if(S.ending)return BG_AUD[CURBG]||['night',null];
  const vn=$('vn').classList.contains('on'),dimmed=$('bg').classList.contains('bg-dim');
  if(vn&&!dimmed&&CURBG&&BG_AUD[CURBG])return BG_AUD[CURBG];

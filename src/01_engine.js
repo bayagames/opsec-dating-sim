@@ -207,7 +207,7 @@ const saveSettings=()=>{try{localStorage.setItem('opsec_settings',JSON.stringify
 let CURBG=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const save=()=>{if(PROF)LS.set(slotKey('auto'),JSON.stringify(S))};
+const save=()=>{if(PROF&&!(S&&S.hz))LS.set(slotKey('auto'),JSON.stringify(S))};
 const endsSeen=()=>{try{return JSON.parse(LS.get('opsec2_endings')||'[]')}catch(e){return[]}};
 const $=id=>document.getElementById(id);
 const sub=t=>String(t).replace(/\{=([^}]*)\}/g,(m,e)=>{const r=ev(e);return r===undefined||r===false?'':r}).replace(/\{h\}/g,S?S.h:'you').replace(/\{H\}/g,S?S.h.toUpperCase():'YOU');

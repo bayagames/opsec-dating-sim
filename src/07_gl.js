@@ -233,13 +233,13 @@ function setQuality(q){
 }
 /* colour grade, after tone mapping: a touch of contrast and saturation, cool aubergine shadows, warm highlights,
    a soft vignette, and a whisper of animated grain that also dithers away banding in the dark gradients */
-const GRADE={uniforms:{tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null}},
+const GRADE={uniforms:{tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;uniform float t,sat,con,vig;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
- 'void main(){vec4 c=texture2D(tDiffuse,v);vec3 x=c.rgb;float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
+ fragmentShader:'uniform sampler2D tDiffuse;uniform float t,sat,con,vig,hz;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
+ 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
  'float s=1.-smoothstep(0.,.45,l),g=smoothstep(.45,1.,l);x+=sh*s*.06;x*=mix(vec3(1.),hi,g*.6);'+
  'vec2 q=v-.5;q.x*=res.x/res.y;x*=1.-vig*smoothstep(.3,1.,length(q));'+
- 'x+=(h(v*res+fract(t)*91.7)-.5)*(2.2/255.);gl_FragColor=vec4(clamp(x,0.,1.),c.a);}'};
+ 'x+=(h(v*res+fract(t)*91.7)-.5)*(2.2/255.+hz*.16);x*=1.-hz*.55*smoothstep(.2,.9,length(q));gl_FragColor=vec4(clamp(x,0.,1.),c.a);}'};
 /* reflection + soft ambient light per region: a small room built from that region's own light colours
    (warm ceiling glow, darker walls, a floor that catches it), blurred into an environment map. Glossy floors,
    brass, chrome and glass finally have something to reflect, and the fill light has direction. */

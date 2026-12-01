@@ -96,6 +96,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `12_input.js`    keyboard + device detection
 - `12b_cursor.js`  virtual cursor, so the mouse stays captured through conversations
 - `13_audio.js`    procedural music, ambience, UI sounds and surface-aware footsteps (carpet, marble, wood, metal, concrete, grass, gravel)
+- `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
 - `99_boot.js`     startup
 
 ## Map

@@ -26,6 +26,7 @@ const EMPTY=(ic,t,h)=>`<div class="empty"><i>${ic}</i><b>${t}</b>${h?`<span>${h}
 const PH={case:null,pick:[],ans:null,heart:null,day:null,stab:'week',atab:'all',ctab:'board',sday:null};
 function phone(app){
  if(!S)return;
+ if(S.hz){toast(pick(['No service.','No service. Someone is breathing in the earpiece.','The screen shows your own face, lit from below.','03:12 · 03:12 · 03:12']),'#ff4d4d');return}
  const o=$('ov');if((o.classList.contains('on')&&!o.classList.contains('phoneov'))||$('card').classList.contains('on'))return;
  const opening=!o.classList.contains('phoneov');if(opening)PH.day=null;
  // the mouse stays captured: the phone uses the drawn cursor (see pointerlockchange in 09_world.js)

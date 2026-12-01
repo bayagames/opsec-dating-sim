@@ -23,7 +23,7 @@ const CALLS={1:'the booth',2:'the hotel lobby\'s courtesy phone',3:'the payphone
 const callsHeard=()=>S&&S.calls?Object.keys(S.calls).length:0;
 const callLive=()=>!!(S&&S.done&&S.done.d2_booth)&&!S.epilogue&&!S.replay;
 /* picking up one of the phones: the message if it's waiting, a dial tone otherwise */
-function pickUp(n,tone){if(!callLive()||S.calls[n])return[N(tone||'A dial tone, flat and patient. Nobody on the line.')];
+function pickUp(n,tone){if(!callLive()||S.calls[n]){if(S&&S.slot>=4&&!S.hz&&Math.random()<.18*(typeof hauntK==='function'?hauntK():1))return[N('Not a dial tone. Static, and under it breathing, in and out, a little too long each time. Then, a long way off, a violin with a string missing.'),()=>{ach('hz_line');return[]}];return[N(tone||'A dial tone, flat and patient. Nobody on the line.')]}
  S.calls[n]=1;if(callsHeard()>=7)ach('calls');
  return[{hide:1},N('The phone is ringing before your hand is on it. You pick up. A click, a hiss of tape, and then her voice.'),...scr('call'+n),()=>{if(callsHeard()<7&&n!==1)return[T('think',(7-callsHeard())+' to go, if she meant there to be seven. She said she liked old phones.')];return[]}]}
 /* ---- Owen's nights: whoever you don't look after is who he gets to ---- */

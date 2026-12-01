@@ -137,7 +137,7 @@ function camSafe(reg,p){const a=p.at,e=p.eye,dx=e[0]-a[0],dy=e[1]-a[1],dz=e[2]-a
 const TT={on:false,i:0,t0:0,cast:{}};
 function titleCamOn(on){TT.on=!!on&&G.ok&&!/[?&]nopre\b/.test(location.search);if(TT.on&&!TT.t0){TT.i=Math.floor(Math.random()*TITLESHOTS.length);TT.t0=performance.now();titleShotIn()}if(!TT.on)TT.t0=0}
 function titleNeed(){if(typeof regionNeed==='function')regionNeed('con',false)}
-function titleShotIn(){const s=TITLESHOTS[TT.i];if(typeof titlePlace==='function')titlePlace(s.area,s.slot);TT.cast={};for(const c of s.cast||[])TT.cast[c[0]]=c.slice(1);WD.reg='con';WD.area=s.area;G.atmoInit=false;const f=$('tfade');if(f){f.classList.remove('on')}}
+function titleShotIn(){const s=TITLESHOTS[TT.i];if(typeof titlePlace==='function')titlePlace(s.area,s.slot);TT.cast={};for(const c of s.cast||[])TT.cast[c[0]]=c.slice(1);WD.reg='con';WD.area=s.area;G.atmoInit=false;if(typeof hauntTitle==='function')hauntTitle(s);const f=$('tfade');if(f){f.classList.remove('on')}}
 function titleCam(cam){const s=TITLESHOTS[TT.i],now=performance.now(),t=(now-TT.t0)/1000,D=movesDur(s.moves);
  // a dip to black a moment before the end, then the next place
  const f=$('tfade');if(f)f.classList.toggle('on',t>D-1.1);

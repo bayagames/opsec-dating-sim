@@ -11,7 +11,8 @@ const TIERN={true:'True ending',good:'Ending',mixed:'Ending',bad:'Bad ending',se
 /* opening and closing: from the title, or from the phone (where it sits over the phone and returns to it) */
 function postgame(sec,from){if(!pgOpen()){toast('Finish a run to open the postgame','var(--dim)');return}
  if(sec)PGV.sec=sec;PGV.from=from||(S&&S.inWorld&&$('ov').classList.contains('phoneov')?'phone':PGV.from||'title');
- pgDraw()}
+ pgDraw();
+ if(typeof hzUnlocked==='function'&&hzUnlocked()&&!(META.hz&&(META.hz.starts||META.hz.hinted))){hzMeta().hinted=1;saveMeta();setTimeout(()=>toast('Somewhere in the Ring, a phone is off the hook.','#9a8fb0'),2600)}}
 function pgEsc(){if(PGV.end||PGV.node!==null&&PGV.node!==undefined){PGV.end=null;PGV.node=null;pgDraw();return}pgClose()}
 function pgClose(){const el=$('pgx');if(el)el.remove();document.body.classList.remove('pgon');if(PGV.from==='phone'&&S&&S.inWorld){phone()}else if($('title').classList.contains('on'))titleView('main')}
 function pgShell(inner,rail){let el=$('pgx');if(!el){el=document.createElement('div');el.id='pgx';$('app').appendChild(el)}document.body.classList.add('pgon');

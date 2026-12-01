@@ -40,7 +40,7 @@ function spend(kind,what){if(S.epilogue){S.slot=(S.slot+1)%6;save();hub();return
  // the loop: time stretches, each part of the day holds more
  if(S.loop&&(S.oc||0)<LOOPOC&&S.day>=1){S.oc=(S.oc||0)+1;toast('Time stretches: '+(LOOPOC+1-S.oc)+' more this '+SLOTN[S.slot].toLowerCase(),'var(--mint)');save();hub();return}
  nextSlot()}
-function nextSlot(){S.oc=0;S.slot++;if(S.slot>5){endDay();return}evMissCheck();tqFlush();save();setTimeout(evSoonToast,600);toast(SLOTN[S.slot],'var(--dim)');if(typeof sfx==='function')sfx('advance');hub()}
+function nextSlot(){S.oc=0;S.slot++;if(S.slot>5){endDay();return}evMissCheck();if(typeof hauntText==='function')hauntText();tqFlush();save();setTimeout(evSoonToast,600);toast(SLOTN[S.slot],'var(--dim)');if(typeof sfx==='function')sfx('advance');hub()}
 function endDay(){
  const d=S.day;S.slot=5;
  const sleep=SC['sleep'+d]!==undefined?scr('sleep'+d):scr('sleep');
@@ -50,7 +50,7 @@ function newDay(d){
  neglectCheck(d);if(typeof dayTurn==='function')dayTurn(d);
  S.day=d;S.ch=Math.min(d,4);S.slot=0;S.oc=0;S.exp=S.foot;S.hang={};delete S.failing;
  if(d>=1&&d<=7){S.money=(S.money||0)+20;if(S.unl.money)setTimeout(()=>toast('+£20 · Brindle per diem','var(--butter)'),2400)}
- evMissCheck();const wake=S.wakeAt||'room1337';tqFlush();snapDay();save();setTimeout(evSoonToast,1800);
+ evMissCheck();if(typeof hauntText==='function')hauntText();const wake=S.wakeAt||'room1337';tqFlush();snapDay();save();setTimeout(evSoonToast,1800);
  const go=()=>{run([{chapter:d},{hide:1}],hub)};
  if(G.ok&&S.inWorld)fadeTp(()=>{teleportArea(wake);S.pos=null;go()});else go();
 }

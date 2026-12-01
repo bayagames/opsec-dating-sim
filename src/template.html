@@ -992,6 +992,30 @@ body:has(#ov.on) #toasts{top:auto;bottom:22px;left:auto;right:20px;align-items:f
 .pfile.empty .pfplus{font-style:normal;display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-right:.45em;vertical-align:-.12em;border:1px dashed #ffffff40;border-radius:6px;font-size:.75em;color:#bba8cf}
 .pfile.empty .pfm{display:block;font:500 clamp(12px,.95vw,14px) 'Inter',sans-serif;color:#8f7da3;margin-top:4px;letter-spacing:0}
 .pfile.empty.on span,.pfile.empty:hover span{color:#f6eefc}.pfile.empty.on .pfplus{border-color:var(--butter);color:var(--butter)}
+
+/* ---- after the week after ---- */
+body.hz #mini,body.hz #hint .t,body.hz .btnPhone{display:none!important}
+body.hz #txt{font-family:'VT323',monospace;font-size:24px;letter-spacing:.5px;color:#e8d8d4;text-shadow:0 0 8px #ff000055,1px 0 #ff2a2a66,-1px 0 #2affff33;animation:hzjit 3.1s infinite steps(1)}
+body.hz #vn .box,body.hz .vbox{background:#070304ee!important;border-color:#5a1018!important}
+body.hz #por{filter:grayscale(1) contrast(2.6) brightness(.34) sepia(.5) hue-rotate(-28deg) blur(.6px);animation:hzpor 2.3s infinite steps(1)}
+body.hz #who{color:#ff4d4d!important;letter-spacing:.3em}
+body.hz #when,body.hz #areaName{color:#ff6b6b!important;font-family:'VT323',monospace}
+@keyframes hzjit{0%,92%{transform:none}93%{transform:translateX(2px)}95%{transform:translateX(-3px) skewX(4deg)}97%{transform:none}}
+@keyframes hzpor{0%,78%{transform:none;opacity:1}80%{transform:scaleX(-1);opacity:.7;filter:invert(1) grayscale(1) contrast(3)}83%{transform:translateY(6px) scaleY(1.12)}86%,100%{transform:none}}
+#hzfx{position:fixed;inset:0;pointer-events:none;z-index:40;display:none;mix-blend-mode:overlay;opacity:.16}
+body.hz #hzfx{display:block}#hzfx canvas{width:100%;height:100%;image-rendering:pixelated}
+body.hz::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:39;background:repeating-linear-gradient(0deg,#0000 0 2px,#0006 3px 3px),radial-gradient(ellipse at center,#0000 45%,#000c 100%)}
+body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:38;background:linear-gradient(#000 0 34%,#0000 42% 58%,#000 66% 100%);opacity:.92}
+#hzjump{position:fixed;inset:0;z-index:300;display:none;background:#000}#hzjump.on{display:block;animation:hzshake .08s infinite}
+#hzjump canvas{width:100%;height:100%;image-rendering:pixelated}
+@keyframes hzshake{0%{transform:translate(4px,-3px) scale(1.04)}50%{transform:translate(-5px,4px) scale(1.07)}100%{transform:translate(2px,2px) scale(1.05)}}
+#hzcard{position:fixed;inset:0;z-index:290;display:none;background:#000;align-items:center;justify-content:center;padding:40px}#hzcard.on{display:flex}
+#hzcard p{font:28px/1.4 'VT323',monospace;color:#d8cfc6;letter-spacing:2px;max-width:900px;text-align:center;text-shadow:0 0 12px #ff000066}
+#hzcard.die p{color:#ff4d4d;font-size:38px;letter-spacing:6px}
+#hzstam{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:180px;height:3px;background:#ffffff14;z-index:41;transition:opacity .4s;opacity:0;pointer-events:none}
+#hzstam i{display:block;height:100%;background:#c9b8b0}#hzstam.low i{background:#ff3b3b}
+#hIn.hztaken{animation:hzjit .12s 6 steps(1);border-color:#ff4d4d!important}
+#hzflash{position:fixed;inset:0;z-index:280;display:none;background:#000;color:#fff;font:bold 12vw/100vh 'Chakra Petch',sans-serif;text-align:center;letter-spacing:-.02em;mix-blend-mode:difference}#hzflash.on{display:block}
 </style>
 </head>
 <body>

@@ -22,7 +22,7 @@ function nearHub(A){const L=ftList();let best=null,bd=1e18;for(const h of L){con
 function canTravel(){return !$('vn').classList.contains('on')&&!(typeof ftBlocked==='function'&&ftBlocked())}
 function fastTravel(k){if(!AREAS[k])return;S.ftRecent=[k].concat((S.ftRecent||[]).filter(x=>x!==k)).slice(0,6);closePhone();fadeTp(()=>teleportArea(k))}
 /* the map of the place you're in (or, from the world map, of somewhere else: look, but you can't travel there) */
-function mapOpen(fromPhone,view){
+function mapOpen(fromPhone,view){if(S&&S.hz){toast('The map is just the Ring now. Every room is the Ring.','#ff4d4d');return}
  if(!S)return;const o=$('ov');if(!(o.classList.contains('wmapov'))){MAPV.from=fromPhone?'phone':'direct';MAPV.fromWorld=false}if((o.classList.contains('on')&&!o.classList.contains('phoneov'))||$('card').classList.contains('on'))return;
 
  WD.active=false;o.classList.remove('wmapov');
