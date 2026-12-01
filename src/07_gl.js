@@ -12,7 +12,7 @@ const QUALITY={
 };
 /* the look, in one place: emissive gain is compressed above 1 so signs and fixtures read as lit without
    blooming into fog; bloom only catches what is genuinely bright */
-const LOOK={exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.1,con:1.08,vig:.12,light:7.6,reach:1.3,bake:1.7,bakeFill:.045,bakeEnv:.3};
+const LOOK={exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.1,con:1.08,vig:.12,light:7.6,reach:1.3,bake:1.7,bakeFill:.045,bakeEnv:.3,sky:2.4,skyHemi:.5};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
 function tex(key,w,h,paint){
  if(G.tx[key])return key;
@@ -179,6 +179,12 @@ function glInit(cv){
  T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );','float x_ = saturate( 1.0 - lightDistance / max( cutoffDistance, 0.001 ) ); return x_ * x_; float distanceFalloff = 1.0;');
  // baked lightmaps are stored as 8-bit RGBM (rgb * a * range): decode where three reads the lightmap
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
+ // the sky term (places with a clock): a baked page of how much open sky each texel sees, lit by the time of day,
+ // and the fog on those surfaces leans to the daylight haze, so outdoors looks like outdoors from either side of the glass
+ {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tskyV = texture2D( skyMap, vLightMapUv ).r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
+  const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
+  if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
+ G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},day:{value:0}};
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -264,7 +270,14 @@ function getMat(mk,lmk){
  const key=mk+'|'+(QUALITY[G.q].std?'s':'l')+(lmk?'|'+lmk:'');if(G.mats[key])return G.mats[key];
  const T=G.T,[t,kind,prof]=mk.split('|');const map=t==='white'?null:texObj(t);
  let m;
- if(kind==='emit')m=new T.MeshBasicMaterial({map,vertexColors:true});
+ if(kind==='emit'){m=new T.MeshBasicMaterial({map,vertexColors:true});
+  // the city's towers: by day their windows are sky-blue glass with the odd light left on, by night the grid of lit rooms
+  if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.fragmentShader='uniform float facDay;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   {vec2 cu=fract(vMapUv*vec2(8.,16.)),ci=floor(vMapUv*vec2(8.,16.));float h=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453);
+    float win=step(.19,cu.x)*step(cu.x,.81)*step(.19,cu.y)*step(cu.y,.75);
+    vec3 glass=mix(vec3(.30,.40,.54),vec3(.52,.62,.74),smoothstep(.75,.2,cu.y)*.7+h*.3);
+    vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
  else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o)}
  else{const pr=prof.split(':'),rough=+pr[0],metal=+pr[1];
   const o={map,vertexColors:true};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
@@ -272,7 +285,9 @@ function getMat(mk,lmk){
    // surface relief from the texture itself: grout lines, brick courses, wood grain, carpet pile catch the light
    const bk=QUALITY[G.q].bump&&map&&BUMP[t];if(bk){o.bumpMap=map;o.bumpScale=bk}
    m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o)}
- if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake}}
+ if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
+  const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
+   sh.fragmentShader='#define USE_SKYMAP\nuniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>'sky'}}}
  return G.mats[key]=m;
 }
 function texObj(t){

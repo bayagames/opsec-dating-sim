@@ -4,7 +4,7 @@
 const TOP=3.6;
 const F13ROOMS=[];
 function buildTower(){
- region('f13',{fog:[.1,.06,.08],fr:[8,60]});G.regions.f13.amb=[.36,.32,.34];
+ region('f13',{fog:[.1,.06,.08],fr:[8,60]});G.regions.f13.amb=[.36,.32,.34];G.regions.f13.sky=1;
  const D=door,mr=o=>room(o),W=wallLine;
  const nb=i=>212+i*16/3,sb=i=>212+i*5.2;
  // doors that are real openings

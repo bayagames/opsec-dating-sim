@@ -51,7 +51,24 @@ function bakeMats(){
  const sdep=new T.ShaderMaterial({uniforms:{cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1}},
   vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
   fragmentShader:'uniform vec3 cp,sd;uniform float far;varying vec3 wp;void main(){gl_FragColor=vec4(dot(cp-wp,sd)/far,0.,0.,1.);}',side:T.DoubleSide});
- return G.bk={cov,light,dist,fin,sun,sdep};
+ // the sky: how much open sky a texel sees, from 13 directions, each one a shadowed visibility test. It is added into
+ // the page's alpha (coverage is 1, so alpha becomes 1 + sky) and leaves the light in rgb alone
+ const sky=new T.ShaderMaterial({uniforms:{sd:{value:new T.Vector3()},w:{value:0},cp:{value:new T.Vector3()},far:{value:1},smat:{value:new T.Matrix4()},smap:{value:null},tx:{value:1},tw:{value:.3}},
+  vertexShader:vs,
+  fragmentShader:PD12+`uniform vec3 sd,cp;uniform float w,far,tx,tw;uniform mat4 smat;uniform sampler2D smap;varying vec3 wp;varying vec3 wn;
+  void main(){vec3 n=normalize(wn);float ndl=dot(n,sd);if(length(wn)>1.5&&ndl<0.){n=-n;ndl=-ndl;}float f=smoothstep(-.02,.2,ndl);if(f<=0.)discard;
+   vec3 p=wp+n*(tw*1.2+.04);vec4 c=smat*vec4(p,1.);vec2 uv=c.xy/c.w*.5+.5;float s=1.;
+   if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){float d=dot(cp-p,sd),b=tw*(1.+2.5*(1.-clamp(ndl,0.,1.)));s=0.;for(int i=0;i<12;i++){float z=texture2D(smap,uv+PD[i]*tx*1.5).r*far;s+=z>d-b?1.:0.;}s/=12.;}
+   gl_FragColor=vec4(0.,0.,0.,w*f*s);}`,
+  side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ZeroFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor});
+ // the sky's share, dilated into gutters, as plain 8-bit (r), next to the RGBM page
+ const fsky=new T.ShaderMaterial({uniforms:{src:{value:null},px:{value:1}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D src;uniform float px;varying vec2 v;void main(){vec4 c=texture2D(src,v);float k=c.a-1.;
+   if(c.a<.5){float a=0.,n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);if(s.a>.5){a+=s.a-1.;n+=1.;}}k=n>0.?a/n:0.;}
+   gl_FragColor=vec4(clamp(k,0.,1.),0.,0.,1.);}`,
+  depthTest:false,depthWrite:false,blending:T.NoBlending});
+ return G.bk={cov,light,dist,fin,sun,sdep,sky,fsky};
 }
 /* a shadow material that cuts holes where a texture is transparent (leaves), sharing the light's uniforms */
 /* for point lights a leaf writes its distance to g and leaves r "far": leaves cast a light, dappled shadow instead of
@@ -106,20 +123,49 @@ function bakeSun(reg){
  for(let p=0;p<R.bk.rt.length;p++){for(const b of R.bk.scn[p].children)b.visible=true;R.bk.scn[p].overrideMaterial=BK.sun;r.setRenderTarget(R.bk.rt[p]);r.render(R.bk.scn[p],R.bk.cam);R.bk.scn[p].overrideMaterial=null}
  r.setRenderTarget(null);r.autoClear=ac;r.setClearColor(cc,ca);rt.dispose();
 }
+/* the sky, for places with a clock (the con, the 13th floor and its roof): a top-down pass, eight at 30 degrees and four
+   low ones, each a depth map over the whole region and a shadowed visibility test per texel. Roofs block it, glass
+   doesn't. At runtime the time of day decides how bright that sky is, so the plaza seen through the Foyer's glass
+   is in daylight at noon and dark at night, whichever side of the glass you're on. */
+const SKYDIRS=(()=>{const D=[[0,1,0,.15]];for(let i=0;i<8;i++){const a=i*Math.PI/4;D.push([Math.cos(a)*.866,.5,Math.sin(a)*.866,.075])}
+ for(let i=0;i<4;i++){const a=Math.PI/8+i*Math.PI/2;D.push([Math.cos(a)*.978,.208,Math.sin(a)*.978,.0625])}return D})();
+function bakeSky(reg){
+ const T=G.T,r=G.r,R=G.regions[reg],BK=bakeMats();
+ const box=new T.Box3();R.obj.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox)}});
+ const c=box.getCenter(new T.Vector3()),rad=box.getSize(new T.Vector3()).length()/2+2,res=2048,far=rad*2.2;
+ const ft=r.extensions.has('EXT_color_buffer_float')?T.FloatType:T.HalfFloatType;
+ const rt=new T.WebGLRenderTarget(res,res,{type:ft,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});
+ const ac=r.autoClear,cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha(),u=BK.sky.uniforms;
+ for(const[dx,dy,dz,w]of SKYDIRS){const sd=new T.Vector3(dx,dy,dz).normalize(),cp=c.clone().addScaledVector(sd,rad*1.1);
+  const cam=new T.OrthographicCamera(-rad,rad,rad,-rad,.1,far);cam.position.copy(cp);cam.up.set(0,1,0);if(Math.abs(sd.y)>.95)cam.up.set(0,0,1);cam.lookAt(c);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
+  BK.sdep.uniforms.cp.value.copy(cp);BK.sdep.uniforms.sd.value.copy(sd);BK.sdep.uniforms.far.value=far;
+  for(const o of R.bk.sh.children)o.material=o.userData.sm;r.setRenderTarget(rt);r.setClearColor(0xffffff,1);r.autoClear=true;r.clear();r.render(R.bk.sh,cam);for(const o of R.bk.sh.children)o.material=o.userData.dm;
+  u.sd.value.copy(sd);u.cp.value.copy(cp);u.far.value=far;u.smap.value=rt.texture;u.tx.value=1/res;u.tw.value=rad*2/res;u.w.value=w;
+  u.smat.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  r.autoClear=false;
+  for(let p=0;p<R.bk.rt.length;p++){for(const b of R.bk.scn[p].children)b.visible=true;R.bk.scn[p].overrideMaterial=BK.sky;r.setRenderTarget(R.bk.rt[p]);r.render(R.bk.scn[p],R.bk.cam);R.bk.scn[p].overrideMaterial=null}
+  bakeSync()}
+ r.setRenderTarget(null);r.autoClear=ac;r.setClearColor(cc,ca);rt.dispose();
+}
+/* the sky pages: one byte per texel, read back and kept as single-channel textures */
+function skyTex(px,S){const T=G.T,t=new T.DataTexture(px,S,S,T.RedFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t}
 /* dilate gutters, pack to RGBM, hand the pages to the materials, free the float targets */
 function bakeFinish(reg){
  const T=G.T,r=G.r,R=G.regions[reg],LM=R.lm,BK=bakeMats();
  if(!G.bkQuad){G.bkQuad=new T.Mesh(new T.PlaneGeometry(2,2),BK.fin);G.bkQuad.frustumCulled=false;G.bkQS=new T.Scene();G.bkQS.add(G.bkQuad)}
- R.lmTex=[];
+ R.lmTex=[];const skyPx=[];
  for(let p=0;p<LM.pages;p++){const out=new T.WebGLRenderTarget(LM.S,LM.S,{type:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,generateMipmaps:false});
   BK.fin.uniforms.src.value=R.bk.rt[p].texture;BK.fin.uniforms.px.value=1/LM.S;r.setRenderTarget(out);r.render(G.bkQS,R.bk.cam);
   // read the page back into a plain texture and delete the framebuffer: a texture still attached to a render target
   // and sampled every frame can make drivers copy it per draw (that leaked memory fast)
-  const px=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,px);out.dispose();R.bk.rt[p].dispose();
+  const px=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,px);
+  if(R.sky){BK.fsky.uniforms.src.value=R.bk.rt[p].texture;BK.fsky.uniforms.px.value=1/LM.S;G.bkQuad.material=BK.fsky;r.setRenderTarget(out);r.render(G.bkQS,R.bk.cam);G.bkQuad.material=BK.fin;
+   const q=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,q);const k=new Uint8Array(LM.S*LM.S);for(let i=0;i<k.length;i++)k[i]=q[i*4];skyPx.push(k)}
+  out.dispose();R.bk.rt[p].dispose();
   const t=new T.DataTexture(px,LM.S,LM.S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:LM.S,height:LM.S,data:null}};R.lmTex.push(t)}
- r.setRenderTarget(null);R.bk=null;
+ r.setRenderTarget(null);R.bk=null;if(R.sky)R.skyTex=skyPx.map(k=>skyTex(k,LM.S));
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}});
- return R.lmTex.map(t=>t.image.data);
+ return R.lmTex.map(t=>t.image.data).concat(skyPx);
 }
 /* the finished pages are cached in IndexedDB, keyed by a fingerprint of the region's lights and lightmap layout,
    so only the first load on a device (or after the level changes) pays for the bake */
@@ -128,8 +174,8 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){verts+=o.geometry.attributes.position.count;const a=o.geometry.attributes.lmuv.array;for(let i=0;i<a.length;i+=97)add(a[i]*1e4)}});
- return['v8',reg,R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
-function lmApply(reg,pages){const T=G.T,R=G.regions[reg],S=R.lm.S;R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
+ return['v9',reg,R.sky?'sky1':'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
+function lmApply(reg,all){const T=G.T,R=G.regions[reg],S=R.lm.S,pages=all.slice(0,R.lm.pages);if(R.sky)R.skyTex=all.slice(R.lm.pages).map(k=>skyTex(k,S));R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}})}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the
    lobby and the 13th floor is instant) is held on the GPU. The first visit bakes a region and caches the pages in
@@ -142,8 +188,8 @@ async function regionLM(reg,prog){
  if(window.__bakeOnly&&!window.__bakeOnly.includes(reg)){R.lmSkip=1;return false}
  if(!bakeOK())return false;
  await LMDB.open();const key=lmKey(reg),hit=window.__noLMCache?null:await LMDB.get(key);
- if(hit&&hit.length===R.lm.pages){prog&&prog(1,true);lmApply(reg,hit);lmTouch(reg);return true}
- const L=G.lights[reg],total=L.length+(G.sun&&G.sun[reg]?1:0)+1;let done=0;
+ if(hit&&hit.length===R.lm.pages*(R.sky?2:1)){prog&&prog(1,true);lmApply(reg,hit);lmTouch(reg);return true}
+ const L=G.lights[reg],total=L.length+(G.sun&&G.sun[reg]?1:0)+(R.sky?1:0)+1;let done=0;
  try{bakeSetup(reg)}catch(e){console.error('bake failed',e);return false}
  let i=0,ok=true;
  await new Promise(res=>{const step=()=>{const t0=performance.now();
@@ -152,6 +198,7 @@ async function regionLM(reg,prog){
   bakeSync();prog&&prog(done/total,false);if(i<L.length)setTimeout(step,0);else res()};setTimeout(step,0)});
  if(!ok)return false;
  if(G.sun&&G.sun[reg]){try{bakeSun(reg)}catch(e){console.error('sun bake failed',e)}bakeSync();done++;prog&&prog(done/total,false)}
+ if(R.sky){try{bakeSky(reg)}catch(e){console.error('sky bake failed',e)}done++;prog&&prog(done/total,false)}
  const px=bakeFinish(reg);LMDB.put(key,px);
  if(G.bkCubeRT){G.bkCubeRT.dispose();G.bkCube=null}
  lmTouch(reg);if(window.__bkLog)console.log('# c '+G.lmRes.join(','));prog&&prog(1,false);return true;
@@ -160,6 +207,7 @@ function lmTouch(reg){G.lmRes=(G.lmRes||[]).filter(r=>r!==reg);G.lmRes.push(reg)
 /* hand a region's GPU memory back: lightmap pages, the materials that use them, and its vertex buffers */
 function regionRelease(reg){const R=G.regions[reg];if(!R||!R.obj)return;
  if(R.lmTex){for(const t of R.lmTex)t.dispose();R.lmTex=null}
+ if(R.skyTex){for(const t of R.skyTex)t.dispose();R.skyTex=null}
  const rx=new RegExp('\\|'+reg+':\\d+$');for(const k in G.mats)if(rx.test(k)){G.mats[k].dispose();delete G.mats[k]}
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk){if(o.userData.lmk){o.userData.lmk=null;o.material=getMat(o.userData.mk)}o.geometry.dispose()}});
  G.lmRes=(G.lmRes||[]).filter(r=>r!==reg)}
