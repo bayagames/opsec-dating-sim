@@ -8787,10 +8787,10 @@ function glInit(cv){
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
  // the sky term (places with a clock): a baked page of how much open sky each texel sees, lit by the time of day,
  // and the fog on those surfaces leans to the daylight haze, so outdoors looks like outdoors from either side of the glass
- {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tskyV = texture2D( skyMap, vLightMapUv ).r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
+ {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tvec2 skyT = texture2D( skyMap, vLightMapUv ).rg;\n\t\tskyV = skyT.r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t\t#ifdef USE_SUNMAP\n\t\tlightMapIrradiance += skyT.g * sunCol;\n\t\t#endif\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
   const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
   if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
- G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},day:{value:0}};
+ G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0}};
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -8893,7 +8893,7 @@ function getMat(mk,lmk){
    m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o)}
  if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
   const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
-   sh.fragmentShader='#define USE_SKYMAP\nuniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>'sky'}}}
+   sh.uniforms.sunCol=G.skyU.sun;sh.fragmentShader='#define USE_SKYMAP\n'+(R.sunSep?'#define USE_SUNMAP\n':'')+'uniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>R.sunSep?'skysun':'sky'}}}
  return G.mats[key]=m;
 }
 function texObj(t){
@@ -9177,11 +9177,11 @@ function bakeMats(){
    gl_FragColor=vec4(0.,0.,0.,w*f*s);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ZeroFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor});
  // the sky's share, dilated into gutters, as plain 8-bit (r), next to the RGBM page
- const fsky=new T.ShaderMaterial({uniforms:{src:{value:null},px:{value:1}},
+ const fsky=new T.ShaderMaterial({uniforms:{src:{value:null},sun:{value:null},hs:{value:0},px:{value:1}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`uniform sampler2D src;uniform float px;varying vec2 v;void main(){vec4 c=texture2D(src,v);float k=c.a-1.;
-   if(c.a<.5){float a=0.,n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);if(s.a>.5){a+=s.a-1.;n+=1.;}}k=n>0.?a/n:0.;}
-   gl_FragColor=vec4(clamp(k,0.,1.),0.,0.,1.);}`,
+  fragmentShader:`uniform sampler2D src,sun;uniform float px,hs;varying vec2 v;void main(){vec4 c=texture2D(src,v);float k=c.a-1.,u=hs>.5?texture2D(sun,v).r:0.;
+   if(c.a<.5){float a=0.,b=0.,n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=v+vec2(float(x),float(y))*px;vec4 s=texture2D(src,o);if(s.a>.5){a+=s.a-1.;if(hs>.5)b+=texture2D(sun,o).r;n+=1.;}}k=n>0.?a/n:0.;u=n>0.?b/n:0.;}
+   gl_FragColor=vec4(clamp(k,0.,1.),clamp(u,0.,1.),0.,1.);}`,
   depthTest:false,depthWrite:false,blending:T.NoBlending});
  return G.bk={cov,light,dist,fin,sun,sdep,sky,fsky};
 }
@@ -9197,6 +9197,8 @@ function bakeSetup(reg){
  const opt={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false,generateMipmaps:false};
  R.bk={rt:[],scn:[],sh:new T.Scene(),cam:new T.Camera()};
  for(let p=0;p<LM.pages;p++){R.bk.rt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt));R.bk.scn.push(new T.Scene())}
+ // a place with a clock and a sun keeps its sunlight apart from its lamps, so the clock can turn it down at night
+ R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sunSep){R.bk.srt=[];for(let p=0;p<LM.pages;p++)R.bk.srt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt))}
  for(const m of R.obj.children){if(!m.isMesh)continue;const pg=m.userData.pg,kd=m.userData.mk.split('|')[1];
   if(pg>=0){const b=new T.Mesh(m.geometry,BK.light);b.frustumCulled=false;b.userData.bs=m.geometry.boundingSphere;R.bk.scn[pg].add(b)}
   if(kd==='lit'||kd==='cut'){const s=new T.Mesh(m.geometry,BK.dist);s.matrixAutoUpdate=false;
@@ -9204,6 +9206,7 @@ function bakeSetup(reg){
    R.bk.sh.add(s)}}
  const ac=r.autoClear,cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha();
  for(let p=0;p<LM.pages;p++){r.setRenderTarget(R.bk.rt[p]);r.setClearColor(0x000000,0);r.clear();R.bk.scn[p].overrideMaterial=BK.cov;r.render(R.bk.scn[p],R.bk.cam);R.bk.scn[p].overrideMaterial=null}
+ if(R.bk.srt)for(const t of R.bk.srt){r.setRenderTarget(t);r.setClearColor(0x000000,0);r.clear()}
  r.setRenderTarget(null);r.setClearColor(cc,ca);r.autoClear=ac;
 }
 /* one light: render its cube shadow map, then add it into every page texel within its reach */
@@ -9233,9 +9236,9 @@ function bakeSun(reg){
  const ac=r.autoClear,cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha();
  for(const o of R.bk.sh.children)o.material=o.userData.sm;r.setRenderTarget(rt);r.setClearColor(0xffffff,1);r.autoClear=true;r.clear();r.render(R.bk.sh,cam);for(const o of R.bk.sh.children)o.material=o.userData.dm;
  const u=BK.sun.uniforms;u.sd.value.copy(sd);u.cp.value.copy(cp);u.far.value=far;u.smap.value=rt.texture;u.tx.value=1/res;u.lc.value.set(lin(S.c[0]),lin(S.c[1]),lin(S.c[2])).multiplyScalar(S.k);
- u.smat.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+ u.smat.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(R.bk.srt)u.lc.value.set(1,1,1);
  r.autoClear=false;
- for(let p=0;p<R.bk.rt.length;p++){for(const b of R.bk.scn[p].children)b.visible=true;R.bk.scn[p].overrideMaterial=BK.sun;r.setRenderTarget(R.bk.rt[p]);r.render(R.bk.scn[p],R.bk.cam);R.bk.scn[p].overrideMaterial=null}
+ for(let p=0;p<R.bk.rt.length;p++){for(const b of R.bk.scn[p].children)b.visible=true;R.bk.scn[p].overrideMaterial=BK.sun;r.setRenderTarget(R.bk.srt?R.bk.srt[p]:R.bk.rt[p]);r.render(R.bk.scn[p],R.bk.cam);R.bk.scn[p].overrideMaterial=null}
  r.setRenderTarget(null);r.autoClear=ac;r.setClearColor(cc,ca);rt.dispose();
 }
 /* the sky, for places with a clock (the con, the 13th floor and its roof): a top-down pass, eight at 30 degrees and four
@@ -9263,7 +9266,7 @@ function bakeSky(reg){
  r.setRenderTarget(null);r.autoClear=ac;r.setClearColor(cc,ca);rt.dispose();
 }
 /* the sky pages: one byte per texel, read back and kept as single-channel textures */
-function skyTex(px,S){const T=G.T,t=new T.DataTexture(px,S,S,T.RedFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t}
+function skyTex(px,S){const T=G.T,t=new T.DataTexture(px,S,S,px.length>=S*S*2?T.RGFormat:T.RedFormat,T.UnsignedByteType);t.unpackAlignment=px.length>=S*S*2?2:1;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t}
 /* dilate gutters, pack to RGBM, hand the pages to the materials, free the float targets */
 function bakeFinish(reg){
  const T=G.T,r=G.r,R=G.regions[reg],LM=R.lm,BK=bakeMats();
@@ -9274,9 +9277,9 @@ function bakeFinish(reg){
   // read the page back into a plain texture and delete the framebuffer: a texture still attached to a render target
   // and sampled every frame can make drivers copy it per draw (that leaked memory fast)
   const px=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,px);
-  if(R.sky){BK.fsky.uniforms.src.value=R.bk.rt[p].texture;BK.fsky.uniforms.px.value=1/LM.S;G.bkQuad.material=BK.fsky;r.setRenderTarget(out);r.render(G.bkQS,R.bk.cam);G.bkQuad.material=BK.fin;
-   const q=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,q);const k=new Uint8Array(LM.S*LM.S);for(let i=0;i<k.length;i++)k[i]=q[i*4];skyPx.push(k)}
-  out.dispose();R.bk.rt[p].dispose();
+  if(R.sky){BK.fsky.uniforms.src.value=R.bk.rt[p].texture;BK.fsky.uniforms.sun.value=R.bk.srt?R.bk.srt[p].texture:null;BK.fsky.uniforms.hs.value=R.bk.srt?1:0;BK.fsky.uniforms.px.value=1/LM.S;G.bkQuad.material=BK.fsky;r.setRenderTarget(out);r.render(G.bkQS,R.bk.cam);G.bkQuad.material=BK.fin;
+   const q=new Uint8Array(LM.S*LM.S*4);r.readRenderTargetPixels(out,0,0,LM.S,LM.S,q);const ch=R.sunSep?2:1,k=new Uint8Array(LM.S*LM.S*ch);for(let i=0,n=LM.S*LM.S;i<n;i++){k[i*ch]=q[i*4];if(ch===2)k[i*2+1]=q[i*4+1]}skyPx.push(k)}
+  out.dispose();R.bk.rt[p].dispose();if(R.bk.srt)R.bk.srt[p].dispose();
   const t=new T.DataTexture(px,LM.S,LM.S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:LM.S,height:LM.S,data:null}};R.lmTex.push(t)}
  r.setRenderTarget(null);R.bk=null;if(R.sky)R.skyTex=skyPx.map(k=>skyTex(k,LM.S));
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}});
@@ -9289,8 +9292,8 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){verts+=o.geometry.attributes.position.count;const a=o.geometry.attributes.lmuv.array;for(let i=0;i<a.length;i+=97)add(a[i]*1e4)}});
- return['v9',reg,R.sky?'sky1':'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
-function lmApply(reg,all){const T=G.T,R=G.regions[reg],S=R.lm.S,pages=all.slice(0,R.lm.pages);if(R.sky)R.skyTex=all.slice(R.lm.pages).map(k=>skyTex(k,S));R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
+ return['v9',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
+function lmApply(reg,all){const T=G.T,R=G.regions[reg],S=R.lm.S,pages=all.slice(0,R.lm.pages);R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sky)R.skyTex=all.slice(R.lm.pages).map(k=>skyTex(k,S));R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}})}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the
    lobby and the 13th floor is instant) is held on the GPU. The first visit bakes a region and caches the pages in
@@ -10469,7 +10472,7 @@ function stationTextures(){
 }
 function buildStation(){
  stationTextures();
- region('station',{fog:[.78,.8,.86],fr:[120,560],day:1});const RG=G.regions.station;RG.amb=[.6,.6,.64];RG.lmCap=12;RG.lmPages={high:4,medium:3,low:2};
+ region('station',{fog:[.78,.8,.86],fr:[120,560],day:1});const RG=G.regions.station;RG.amb=[.6,.6,.64];RG.sky=1;RG.skyK=.3;RG.lmCap=12;RG.lmPages={high:4,medium:3,low:2};
  const SUN=[.42,.74,.52];G.sun.station={d:SUN,c:[1,.9,.74],k:2.6,c0:[736,6,-14],half:68,res:4096};
  const M={brick:mt('brick','#c88a6a',.7,0,{r:.9}),stone:mt('stoneFloor',0,1/2.4,0,{r:.35}),plat:mt('platSurf',0,.5,0,{r:.85}),cope:mt('concrete','#e8e4dc',.5,0,{r:.7}),tact:mt('tactile',0,2.5,0,{r:.8}),
   yellow:MT.plain('#ffd166'),iron:mt('metal','#3a4a5a',.5,0,{r:.45,m:.5}),green:mt('metal','#24493a',.5,0,{r:.45,m:.4}),steel:mt('metal','#d8dce4',.5,0,{r:.3,m:.7}),cream:mt('ashlar',0,1/2.4,0,{r:.85}),
@@ -12536,7 +12539,7 @@ function render(dt){
  if(key!==G.sizeKey){G.sizeKey=key;r.setPixelRatio(dpr);r.setSize(w,h,false);if(G.composer){G.composer.setPixelRatio(dpr);G.composer.setSize(w,h)}if(G.fxaa)G.fxaa.material.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));cam.aspect=w/h}
  for(const k in G.regions){const o=G.regions[k].obj;if(o)o.visible=k===WD.reg}
  // atmosphere: fog + hemisphere ease towards the current area's values
- const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fr=(A&&A.fr)||R.fr,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
+ const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog0=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fog=TOD&&R.day&&R.sunSep&&fog0===R.fog?fog0.map((v,i)=>TOD.fog[i]+(v-TOD.fog[i])*TOD.day):fog0,fr=(A&&A.fr)||R.fr,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
  const ease=G.atmoInit?Math.min(1,dt*2.5):1;G.atmoInit=true;
  G.fogT=G.fogT||new T.Color();G.fogT.setRGB(fog[0],fog[1],fog[2],T.SRGBColorSpace);G.fog.color.lerp(G.fogT,ease);
  G.fog.near+=(fr[0]-G.fog.near)*ease;G.fog.far+=(fr[1]-G.fog.far)*ease;
@@ -12555,7 +12558,10 @@ function render(dt){
   u.sh.value=u.sh.value||new T.Vector3(.55,.25,.9);u.hi.value=u.hi.value||new T.Vector3(1.04,1.,.95)}
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
- if(G.skyU){const k=TOD?TOD.day*LOOK.sky:0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();
+ if(G.skyU){const SU=G.sun&&G.sun[WD.reg],sk=TOD?Math.min(1,Math.pow(TOD.day,1.4)*1.1):0;G.sunT=G.sunT||new T.Color();
+  // a separately baked sun (the station): full at midday, warm and low at dusk, gone at night
+  if(SU&&R.sunSep)G.sunT.setRGB(lin(SU.c[0])*SU.k*LOOK.bake*sk,lin(SU.c[1])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.8:1),lin(SU.c[2])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.6:1));else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
+  const k=TOD?TOD.day*LOOK.sky*(R.skyK||1):0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();
   if(TOD)G.skyT.setRGB(TOD.sky[0]*k,TOD.sky[1]*k,TOD.sky[2]*k,T.SRGBColorSpace);else G.skyT.setRGB(0,0,0);sc.lerp(G.skyT,ease);
   G.skyU.day.value+=((TOD?TOD.day:0)-G.skyU.day.value)*ease;
   if(TOD&&TOD.day>0){G.skyF=G.skyF||new T.Color();G.skyF.setRGB(TOD.fog[0],TOD.fog[1],TOD.fog[2],T.SRGBColorSpace);sf.lerp(G.skyF,ease)}else sf.lerp(G.fog.color,ease)}

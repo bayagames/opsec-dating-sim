@@ -181,10 +181,10 @@ function glInit(cv){
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
  // the sky term (places with a clock): a baked page of how much open sky each texel sees, lit by the time of day,
  // and the fog on those surfaces leans to the daylight haze, so outdoors looks like outdoors from either side of the glass
- {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tskyV = texture2D( skyMap, vLightMapUv ).r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
+ {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tvec2 skyT = texture2D( skyMap, vLightMapUv ).rg;\n\t\tskyV = skyT.r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t\t#ifdef USE_SUNMAP\n\t\tlightMapIrradiance += skyT.g * sunCol;\n\t\t#endif\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
   const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
   if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
- G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},day:{value:0}};
+ G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0}};
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -287,7 +287,7 @@ function getMat(mk,lmk){
    m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o)}
  if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
   const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
-   sh.fragmentShader='#define USE_SKYMAP\nuniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>'sky'}}}
+   sh.uniforms.sunCol=G.skyU.sun;sh.fragmentShader='#define USE_SKYMAP\n'+(R.sunSep?'#define USE_SUNMAP\n':'')+'uniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>R.sunSep?'skysun':'sky'}}}
  return G.mats[key]=m;
 }
 function texObj(t){
