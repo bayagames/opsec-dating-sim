@@ -2,7 +2,7 @@
 /* ---- routes: six scenes each. Scene 0 is meeting them (free); 1-5 take part of a day; 5 is the last, just the two of you.
    req[i] = {d: earliest day, a: affection, sk/cl: skill/clout rank, c: extra condition, y: why it's locked} ---- */
 const ROUTES={};
-function route(g,o){const req=o.req.map(r=>Object.assign({d:1,a:0},r));ROUTES[g]=Object.assign({n:8,aff:req.map(r=>r.a)},o,{req})}
+function route(g,o){const req=o.req.map(r=>Object.assign({d:1,a:0},r));ROUTES[g]=Object.assign({n:req.length,aff:req.map(r=>r.a),sum:[]},o,{req})}
 const sceneReq=g=>{const R=ROUTES[g];return R?R.req[scn(g)]:null};
 function sceneWhy(g){const R=ROUTES[g],i=scn(g);if(!R||i>=R.n)return null;const r=R.req[i];
  if(SC[g+i]===undefined)return'their story moves on in the main plot';
@@ -40,17 +40,17 @@ function spend(kind,what){if(S.epilogue){S.slot=(S.slot+1)%6;save();hub();return
  // the loop: time stretches, each part of the day holds more
  if(S.loop&&(S.oc||0)<LOOPOC&&S.day>=1){S.oc=(S.oc||0)+1;toast('Time stretches: '+(LOOPOC+1-S.oc)+' more this '+SLOTN[S.slot].toLowerCase(),'var(--mint)');save();hub();return}
  nextSlot()}
-function nextSlot(){S.oc=0;S.slot++;if(S.slot>5){endDay();return}evMissCheck();tqFlush();save();setTimeout(evSoonToast,600);toast(SLOTN[S.slot],'var(--dim)');if(typeof sfx==='function')sfx('advance');hub()}
+function nextSlot(){S.oc=0;S.slot++;if(S.slot>5){endDay();return}evMissCheck();if(typeof hauntText==='function')hauntText();tqFlush();save();setTimeout(evSoonToast,600);toast(SLOTN[S.slot],'var(--dim)');if(typeof sfx==='function')sfx('advance');hub()}
 function endDay(){
  const d=S.day;S.slot=5;
  const sleep=SC['sleep'+d]!==undefined?scr('sleep'+d):scr('sleep');
  run(sleep,()=>{newDay(d+1)})}
 function newDay(d){
  if(S.day>=1&&S.exp<=10)ach('lowkey');
- neglectCheck(d);
+ neglectCheck(d);if(typeof dayTurn==='function')dayTurn(d);
  S.day=d;S.ch=Math.min(d,4);S.slot=0;S.oc=0;S.exp=S.foot;S.hang={};delete S.failing;
  if(d>=1&&d<=7){S.money=(S.money||0)+20;if(S.unl.money)setTimeout(()=>toast('+£20 · Brindle per diem','var(--butter)'),2400)}
- evMissCheck();const wake=S.wakeAt||'room1337';tqFlush();snapDay();save();setTimeout(evSoonToast,1800);
+ evMissCheck();if(typeof hauntText==='function')hauntText();const wake=S.wakeAt||'room1337';tqFlush();snapDay();save();setTimeout(evSoonToast,1800);
  const go=()=>{run([{chapter:d},{hide:1}],hub)};
  if(G.ok&&S.inWorld)fadeTp(()=>{teleportArea(wake);S.pos=null;go()});else go();
 }
@@ -80,7 +80,7 @@ function hangMenu(g,bgk){
    if(!freeCheck())return[];
    if(elsewhere(g,g+i))return[];
    seen(g);
-   return[N('How do you want to spend it?'),...approachMenu(g,()=>[...scr(g+i),()=>{fx({[g]:8});adv(g,i);seen(g);addSum(R.sum?R.sum[i]||'':'');if(S.slot===5)ach('night_owl');ach('first_hang');spend('hang');return[]}])]}});
+   return[N('How do you want to spend it?'),...approachMenu(g,()=>[...scr(g+i),()=>{fx({[g]:8});adv(g,i);seen(g);if(S.day===1&&S.slot===5){S.alibi=g;ach('alibi')}addSum(R.sum?R.sum[i]||'':'');if(S.slot===5)ach('night_owl');ach('first_hang');spend('hang');return[]}])]}});
  const tk=g+':'+S.day;
  opts.push({t:'Talk shop',hint:S.hang[tk]?'Already did that today':'Free · once a day',if:()=>!S.hang[tk],then:()=>{S.hang[tk]=1;seen(g);S.thint=S.thint||{};const first=!S.thint[g];S.thint[g]=1;return[{unlock:'hang'},{game:'quiz',who:g,n:3},...(first&&TASTE[g]?[T('think',TASTE[g][4])]:[])]}});
  opts.push(...giftOpts(g));
@@ -91,19 +91,21 @@ function hangMenu(g,bgk){
 }
 /* talks, workshops and practice: Skill (and a little Clout) for a part of the day */
 const TALKS=[
- ['"Your Smart Fridge Is Part of a Botnet"','Anything with Wi-Fi and a default password is somebody else\'s computer. You go home and change your router password in your head.',{skill:10}],
- ['"I Social-Engineered My Way Into My Own Wedding"','Confidence, a hi-vis vest and a clipboard open most doors. The defence is a culture where it\'s fine to ask "who are you?"',{skill:8,clout:4}],
- ['"Data Brokers: Who Has Your Address?"','People-search sites sell your address to anyone. You learn how to make them take it down, and do three from your seat.',{skill:8,foot:-3}],
- ['"Threat Modelling for Normal People"','What are you protecting, from whom, and how much effort is it worth? You think about Ellie\'s bakery the whole time.',{skill:10}],
- ['"Metadata Is Data"','Who you called, when, for how long, from where. You don\'t need the contents. The speaker maps a stranger\'s whole week from one phone bill.',{skill:10}],
- ['"Breaking Badges: A History of Con Hardware"','Twenty years of con badges, from paper to blinking circuit boards. The speaker thanks Tilly Marsh by name. Half the room cheers.',{skill:8,clout:3}],
- ['"Responsible Disclosure Without Getting Sued"','Tell the vendor. Tell the regulator. Keep receipts. Then tell the world. In that order, with dates.',{skill:12}]
+ ['"Your Smart Fridge Is Part of a Botnet"','Anything with Wi-Fi and a default password is somebody else\'s computer. You change your router password in your head and promise yourself you\'ll do it for real tonight.',{skill:10}],
+ ['"Metadata Is Data"','Who you called, when, for how long, from where. You don\'t need the contents. The speaker rebuilds a stranger\'s whole week from one phone bill, and the room goes quiet the way rooms do when they recognise themselves.',{skill:10}],
+ ['"Data Brokers: Who Has Your Address?"','People-search sites sell your address to anyone with a card. You learn how to make them take it down, and do three from your seat with your laptop on your knees.',{skill:8,foot:-3}],
+ ['"Threat Modelling for Normal People"','What are you protecting, from whom, and how much effort is it worth? The speaker says "your threat model is probably your family" and half the room laughs and the other half writes it down.',{skill:10}],
+ ['"I Social-Engineered My Way Into My Own Wedding"','Confidence, a hi-vis vest and a clipboard open most doors. The defence is a culture where it\'s fine to ask "who are you?" and nobody\'s offended.',{skill:8,clout:4}],
+ ['"Twenty Years of Badges"','Every con badge since 2006, from a laminated card to a circuit board. The 2006 one is a photocopy with a hole punched in it. The speaker thanks Tilly Marsh by name and the room stands up.',{skill:6,clout:4}],
+ ['"Doxxing Is Not a Prank"','A quiet woman from a harassment helpline reads out, without names, what happened to six people after a "joke". Nobody checks their phone for the whole forty minutes.',{skill:8,foot:-2}],
+ ['"Responsible Disclosure Without Getting Sued"','Tell the vendor. Tell the regulator. Keep receipts. Then tell the world. In that order, with dates. The speaker has been sued four times and won three.',{skill:12}],
+ ['"Dead Man\'s Switches: A Practical Guide"','How to make something happen if you stop checking in. Cron jobs, escrow, lawyers, trusted friends. The speaker says the hard part isn\'t the code, it\'s choosing the friends. You think about seven badges.',{skill:12}]
 ];
 function attendTalk(){if(!freeCheck())return;const i=(S.talks||0)%TALKS.length,t=TALKS[i];S.talks=(S.talks||0)+1;if(S.talks>=5)ach('talks5');
  run([{bg:'stage'},{hide:1},N('You find a seat. The talk: '+t[0]+'.'),N(t[1]),FX(t[2]),()=>{spend('talk');return[]}],hub)}
 function ctfPractice(){if(!freeCheck())return;
- run([{bg:'ctf'},{hide:1},N('The CTF Arena. Scoreboard on the wall, four hundred laptops, the smell of solder and instant noodles. You pick a challenge off the board.'),{game:pick(['pipe','spot']),n:3,keys:shuffle(Object.keys(SPOT)).slice(0,2),title:'CTF practice'},
-  ()=>{const r=[];if(day()>=2&&!clue('cipher')&&Math.random()<.5)r.push(N('One challenge on the board has no author. Its flag is EXPOSURE_IS_ART, and it\'s signed "—M".'),{fx:{clue:'cipher'}});r.push(FX({skill:6}),()=>{spend('ctf');return[]});return r}],hub)}
+ run([{bg:'ctf'},{hide:1},N('The CTF Arena. Scoreboard on the wall, four hundred laptops, the smell of solder and instant noodles. You pick a challenge off the board.'),{game:pick(['pipe','spot']),n:3,keys:shuffle(Object.keys(SPOT).filter(k=>!SPOT[k].story)).slice(0,2),title:'CTF practice'},
+  ()=>{const r=[];if(day()>=2&&!S.f.ctf_pam&&Math.random()<.5){S.f.ctf_pam=1;r.push(N('One of the oldest challenges on the board is credited to packet_pam, 2011. Under it, in the comments, someone has typed a single candle, and then four hundred other people have too.'))}r.push(FX({skill:6}),()=>{spend('ctf');return[]});return r}],hub)}
 function bugBounty(){if(!freeCheck())return;
  run([{bg:'hotel'},{hide:1},N('You open the con\'s bug bounty board. Real bugs in con systems, paid in real money.'),{game:'pipe',n:3,title:'Bug bounty'},()=>{earn(12+rank('skill')*4,'bounty');spend('bounty');return[]}],hub)}
 function restSlot(){if(!freeCheck())return;run([{hide:1},N(pick(['You sit somewhere quiet and let the con go by for a while. Your shoulders come down from around your ears.','You lie down for twenty minutes and wake up an hour later, which is how naps work at cons.'])),FX({exp:-10}),()=>{spend('rest');return[]}],hub)}
@@ -129,18 +131,30 @@ const mystClues=m=>S.clues.filter(c=>CLUE[c].m.includes(m));
 const canSolve=m=>!S.solved[m]&&mystClues(m).filter(c=>MYST[m].ev.includes(c)).length>=3;
 /* ---- the final act: who does what at the keynote ---- */
 const TASKS=[
- {k:'uplink',n:'Cut LANTERN\'s uplink',d:'Stop the con\'s graph leaving the building before the signing.',best:'sunny',good:['petra','kit','tilly']},
- {k:'protect',n:'Keep Rin and the evidence safe',d:'Lumen will try to grab both before four.',best:'nyx',good:['wren','bea','petra']},
- {k:'screens',n:'Take the screens',d:'Every screen in Hall A, at the right second.',best:'yuki',good:['tilly','juno','kit']},
- {k:'verify',n:'Verify it live',d:'Prove anyone can check the evidence tonight.',best:'ada',good:['priya','rin']},
- {k:'broadcast',n:'Get it out everywhere',d:'Live, on every platform, before Lumen\'s lawyers wake up.',best:'juno',good:['saoirse','astrid']},
- {k:'legal',n:'Legal cover',d:'Prove it went to the regulator first.',best:'noor',good:['priya','delphine']},
- {k:'buyer',n:'Find the buyer',d:'Halberd\'s man is somewhere in the building.',best:'vesper',good:['fern','wren','astrid']},
- {k:'story',n:'The human story',d:'Make three thousand people feel why it matters.',best:'ellie',good:['pia','delphine','dave']}
+ {k:'cellar',n:'Hold the Undercroft',d:'Owen knows where the box is now. Someone has to be between him and it.',best:'nyx',good:['petra','fern','sunny']},
+ {k:'proof',n:'Prove it was murder',d:'Put the evidence in front of DS Hart, in order, before four o\'clock.',best:'priya',good:['sunny','rin','ada']},
+ {k:'wren',n:'Stay with Wren',d:'She has a key, a grudge and nothing to lose. Don\'t let her be on her own.',best:'fern',good:['tilly','saoirse','pia']},
+ {k:'stage',n:'Keep the founders on stage',d:'Marge, Linda and Tilly in front of four thousand people, without one of them running.',best:'noor',good:['linda','delphine','bea']},
+ {k:'victor',n:'Watch Victor',d:'He has a suite, a security team and every reason to be anywhere but the front row.',best:'vesper',good:['delphine','bea','rin']},
+ {k:'screens',n:'Take the screens',d:'Every screen in Hall A, at the right second, saying the right thing.',best:'yuki',good:['tilly','ada','juno']},
+ {k:'out',n:'Get it out everywhere',d:'If the room hears it, the world should too, before anyone\'s lawyers are awake.',best:'juno',good:['saoirse','astrid','kit']},
+ {k:'human',n:'Say who they were',d:'Pam and Nell were people. Somebody has to say so, out loud, and mean it.',best:'ellie',good:['pia','mira','kit']}
 ];
-const allyReady=g=>g==='dave'?!!S.f.dave_helped:(met(g)&&scn(g)>=2);
-/* the right person, someone you love, someone who's ready (their sixth scene), each holds a little harder */
-const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;return Math.min(3,s)};
+const allyReady=g=>g==='dave'?!!S.f.dave_told:(g!=='wren'&&met(g)&&scn(g)>=2&&!(GONE[g]&&GONE[g]())&&!(ROUTEBLOCK[g]&&ROUTEBLOCK[g]()));
+/* the right person, someone you love, someone who's ready (their last scene), each holds a little harder */
+/* what people did for you during the week that makes a job easier, whoever ends up doing it */
+const TASKPLUS={
+ cellar:[()=>S.f.radio_track,'Sunny and Petra are listening on channel four. You\'ll know a minute before he moves.'],
+ wren:[()=>S.f.fern_wren,'Fern has stood at the bottom of the housekeeping stairs every night for two years.'],
+ stage:[()=>S.f.delphine_turn||S.f.pia_stage,()=>S.f.delphine_turn?'Delphine is resigning on Sunday, in writing, with copies. She knows how to run a room.':'Pia will be on the stage too, with her arm up.'],
+ victor:[()=>S.f.vesper_free,'Vesper dropped his earpiece in an ice bucket. She knows where his people stand.'],
+ screens:[()=>S.f.yuki_stream||S.f.kit_lit,()=>S.f.yuki_stream?'Ninety thousand people watched Yuki show how a log gets edited.':'Kit\'s wings listen to every badge in the room.'],
+ out:[()=>S.f.juno_wren_ok,'Juno has Nell\'s episode, from Wren, ready to go out to ninety thousand.'],
+ human:[()=>S.f.kit_wings||S.f.tilly_wren,()=>S.f.kit_wings?'Kit is going to wear Nell\'s wings on Sunday. For her.':'Wren told Tilly what Nell wrote in her diary. Someone who knew her can say it out loud.'],
+ proof:[()=>S.f.dave_told||clue('export'),()=>S.f.dave_told?'Dave told you what he did with the logs. He\'ll say it again to Hart.':'You have the original export, timestamped.']
+};
+const taskPlus=k=>{const p=TASKPLUS[k];return p&&p[0]()?(typeof p[1]==='function'?p[1]():p[1]):''};
+const taskScore=(t,a)=>{let s=!a?(rank('skill')>=3?1:0):a===t.best?3:t.good.includes(a)?2:1;if(a&&a!=='dave'&&loved(a))s++;if(a&&S.f[a+'_ready'])s++;if(a&&taskPlus(t.k))s++;return Math.min(3,s)};
 /* ---- the con programme: optional events at a time and place. Joining one takes that part of the day. ---- */
 const EVENTS={};
 function event(id,o){EVENTS[id]=Object.assign({id,sc:'ev_'+id},o)}

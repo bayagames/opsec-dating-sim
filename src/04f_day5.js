@@ -1,200 +1,207 @@
-/* ============ DAY 5 · FRIDAY: home, framed, the offer ============ */
-SC.d5_home=`
+/* ============ DAY 5, FRIDAY: Proof ============
+   The train home with Linda (her part of 2006). Proof and the flat; Ellie asks you to stay (Proof). Part Three on
+   your phone: "there were two of us". The frame: a badge log puts you on the stairs at 01:10. ⚑ C: turn yourself
+   in, run, or clear your name. Victor's offer at the Grill. ⚑ D: take it, pretend, refuse. */
+SC.d5_lobby=`
 [bg lobby]
-[hide]
-~ Eight in the morning. Ellie's waiting by the revolving door in her coat and beret with no bags at all. She looks smaller without the bags.
-ellie.n: Hi. You came. Okay. Train.
-[bg station]
-~ Central Station. The departures board clatters. The 08:22 to Linden Street.
-if met('pia')
- ~ By the old piano, Pia is unpacking her violin. She sees you, sees Ellie's face, and doesn't play anything bright. She plays something slow and steady instead, like a hand on a shoulder.
- ellie.n: That's lovely. Who's that?
- > A friend. I think.
-~ Ellie walks straight past the board to Platform 4 without looking at it. She's taken this train a thousand times.
-ellie.n: Come on. It's the 08:22. It's always the 08:22.
+~ 07:50. Linda is in the lobby with her coat over her arm and two coffees, one of which she hands you without asking.
+linda.n: I heard about your flat. The police rang the emergency contact on your HR file, which is me, which I've never once regretted until six o'clock this morning.
+linda.n: I'm coming with you.
+? "You don't have to."
+ linda.o: I know. That's never stopped me doing anything.
+? "Why?"
+ linda.n: Because I'm still your manager. And because it's my fault. Not the burglary. The rest of it. Come on, the 08:22 won't wait. They never do.
+? "Thank you."
+ [fx linda:5]
+ linda.n: Don't thank me yet. You'll have heard what I've got to tell you by the time we get there.
 `;
 SC.d5_board=`
+[bg carriage]
 [hide]
-[call trainSeat('ellie')]
-~ Coach B. Ellie's already sitting down, at a table by the window, holding a paper cup of station coffee in both hands like it's the only warm thing left.
+[call trainSeat('linda')]
+~ Coach B is nearly empty. Friday morning, going the wrong way.
 `;
 SC.d5_ride=`
 [bg carriage]
-[hide]
-~ You sit down next to her. Ellie doesn't talk. She holds the coffee and doesn't drink it, and watches the backs of houses go past.
-~ Halfway, without looking away from the window, she reaches over and holds your hand. Just holds it. As if it's a railing.
-[hold ellie off]
+~ Linda has the window seat with her back to the engine. She's taken her glasses off the chain and is holding them in both hands, which you've never seen her do.
+linda.n: I'll tell you what I know, and you'll find I know less than you'd hope and more than I should.
+linda.n: I was in the bar that night. The basement bar. Thirty-four, blue hair, a handle and a pint. When the projector came on I was laughing at something Marge had said.
+linda.n: I didn't say the word. I want that on the record. I didn't say it. I didn't stop it either. Forty people, and I was one of the ones who looked at their shoes.
+linda.d: I went outside for some air. Isn't that funny. For some air. The ambulance came while I was in the lane.
+linda.n: At half past two Marge sat us all down in the back room and told us what we'd seen. She was very calm. She was very kind. By the time the police came, we'd seen it.
+[clue lindasilence]
+linda.n: A month later I left. Insurance. I assess risk for a living, {h}. It's the only thing I'm qualified for: knowing what things cost.
+~ The train goes into a tunnel and comes out of it, and she still hasn't put her glasses back on.
+if aff('linda')>=20||scn('linda')>=2
+ linda.n: There's something else. Something I've never said. Not on a train. Ask me again somewhere I can stand up and walk away.
+ ~ She opens her bag, takes out the black moth badge, holds it for a moment as though it might be hot, and puts it on the table between you.
+ linda.n: Take it. I can't be trusted with a decision. I proved that twenty years ago in a basement.
+ ? Take it
+  [call giveKey('linda','me')]
+  [fx linda:6]
+  linda.n: Thank you. Don't tell me what you do with it. I'd only have an opinion.
+ ? "Keep it. You might need to decide something yourself, for once."
+  [fx linda:10]
+  [flag linda_keeps]
+  linda.d: That's an unkind thing to say to a woman on a train.
+  linda.n: It's also correct. Damn you.
+else
+ linda.n: That's all I'll say on a train. I've said more in twenty minutes than I've said in twenty years. I'd like to look out of the window now.
+[hold linda off]
 [bg bakery]
-~ Linden Street. Blue tape across the bakery's back door. A police car, half on the pavement. Mr Demir from the barber's, in his apron, arms folded, guarding the front like a bouncer.
-~ Inside, Proof is wrong. Flour across the floor in a long white fan where a sack was slit. Every drawer pulled out. The shelf behind the counter, where Ellie kept her laptop and her grandmother's recipe tin, emptied onto the tiles.
-~ The tin is on its side. Ellie picks it up first, before anything else, and opens it, and breathes out.
-ellie.d: They're all here. Halmeoni's recipes. All of them. They didn't want them.
-ellie.n: My grandma's. Halmeoni. She had a bakery in Busan for forty years. That's where the cinnamon knot's from. It's not a cinnamon knot, actually, it's a "kkwabaegi", but nobody here can say it, so.
-* You've eaten four hundred and twelve of them and you never once asked where they came from.
-"Police officer": Ms Park? Sorry. Just to confirm, the only thing missing is the laptop? Not the till, not the cash?
-ellie.n: Just the laptop.
-"Police officer": Odd. Kids usually go for the till. You'd be amazed what people steal, though. We'll be in touch.
-~ He leaves a card. The card has a reference number on it and nothing else.
-? "It wasn't kids. They wanted the forwarding rule off that laptop."
- [fx ellie:3 skill:2]
- ellie.a: I know. I know it wasn't kids. Kids would've taken the coffee machine. Everyone wants that coffee machine.
-? Start sweeping up the flour
- [fx ellie:6]
- ~ You find the broom in its cupboard where it's always been. You sweep. After a minute, Ellie finds the mop.
- * It's the most useful thing you've done all week.
-~ Ellie stands in the middle of her bakery with flour on her boots and her grandmother's tin in her arms.
-ellie.n: I'll put the kettle on. The kettle's fine. They didn't care about the kettle.
-* Your phone buzzes. Linda.
-sms Linda: Sorry to bother you on your week off. Need to ask something. Not a printer thing. Claims has been denying people based on something called "LifeScore" and I don't like what I'm seeing. Are you in town? Can you come in? I'll let you in the back.
-[clue linda_call]
-[flag office_open]
-[sum You went home with Ellie. Proof had been ransacked, and only her old laptop was gone. Her grandmother's recipe tin was safe. Then Linda asked you to come into the office: Brindle has been denying claims using "LifeScore".]
+[sum On the train home, Linda told you her part: she was in the basement bar in 2006, she didn't chant and didn't stop it, and at half past two Marge sat them down and told them what they'd seen.]
 `;
-SC.d5_framed=`
+SC.d5_proof=`
+[bg bakery]
+~ Linden Street looks exactly the same, which is the worst thing about it. Mr Demir's shutter, the flour van, the pigeons. Blue and white tape across the narrow door beside the bakery, the one that goes up to your flat.
+~ Inside Proof, Ellie is baking. Of course she is. The trays are coming out of the oven as if it's any Friday. Her eyes are red, and her hands are completely steady.
+ellie.d: Don't. If you're nice to me I'll stop, and if I stop I won't start again. Here. Coffee. Drink it.
+~ Upstairs: every drawer out, every cushion opened, the rack in the box room empty, cables hanging out of the wall like veins. They took the laptop and every drive in the flat. They left the monitors. They left the plastic plant.
+~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth, and nothing else written anywhere.
+* They were telling you they know what you've got.
+ellie.n: The police said "opportunistic". I said, "they left the telly". They wrote that down.
+~ Ellie looks at Linda. Linda looks at Ellie.
+ellie.s: You're Linda. From work. The one with the document.
+linda.o: You're Ellie. From downstairs. The one with the croissants on the bags. I've seen them. They're very good.
+~ Ellie pushes a coffee across the counter at her. Linda takes it. That seems to be that.
+if f('ellie_knows')
+ ellie.n: I know what it is now. You told me. I can't stop thinking about her sitting in that corner every morning knowing all of that.
+ellie.n: Stay. Please. Just stay here. Let them do their Sunday. You've done enough, you've done more than enough, Pam wouldn't want...
+ellie.d: I don't know what Pam would want. I didn't even know where she lived.
+~ The proving cabinet hums. The street goes past the window. You could stay. You could just stay.
+? Stay. Let Sunday happen without you || ⚑ This ends your week
+ [fx ellie:15]
+ [flag stayed_home]
+ [call S.f.end='proof']
+ [call goEnd()]
+? "I have to go back. She gave it to me."
+ [fx ellie:3]
+ ellie.n: I know. I know you do. I just had to ask.
+ ? "Come with me."
+  [fx ellie:8]
+  [flag ellie_back]
+  ellie.h: Oh, thank God. I was going to come anyway. I've packed. It's behind the till.
+  ellie.n: Mr Demir's nephew can do Saturday. Everything will be free. I don't care.
+ ? "Keep the bakery open. I'll ring you every night."
+  [fx ellie:4]
+  [flag ellie_home]
+  ellie.n: Every night. I'll answer at three if I have to. I'm up anyway.
+[sum Back on Linden Street: your flat taken apart, your laptop and drives gone, a moth drawn in flour on the bathroom mirror. Ellie baking as though it was any Friday. She asked you to stay.]
+`;
+SC.d5_part3=`
 [hide]
-~ Afternoon. It starts with one buzz. Then twenty. Then your phone doesn't stop.
-[bg void]
-wh1sper: WH1SPER HERE. YOU WANTED TO KNOW WHO WHISPER IS.
-wh1sper: HERE: {H}. ROOM 1337, THE HALCYON. IT HELPDESK, BRINDLE & CO INSURANCE. LIVES ABOVE A BAKERY.
-wh1sper: HERE IS {H} ON THE ROOF WHERE THE SNIFFER WAS. HERE IS {H} AT THE NETWORK CLOSET THE DAY THE CON WENT DOWN.
+~ 12:00. Ellie's phone, Linda's phone, your phone, the radio behind Ellie's counter, which has somehow got hold of it, all at once.
+moth: Part three. The roof.
+moth: I followed her up. I told myself I was going to say sorry. I think I wanted to make sure she wasn't going to tell anybody what I'd done. I still don't know which. Twenty years, and I don't know which.
+moth: It was raining. She was on the plant deck, on the side with no wall, on the phone to somebody. She said, "I'm telling them about the game. All of it. Tonight."
+moth: There were two of us on that roof when she went over. I was one. The other one has never told a soul.
+moth: I'm giving them until Sunday.
+[clue part3]
+~ The radio goes back to the traffic. A lorry's shed its load on the ring road.
+~ Linda has put both hands flat on Ellie's counter, exactly the way Tilly did on her bench.
+linda.n: Two of them.
+* She knows. Of course she knows. "L. knew."
+[sum Part Three, at noon: Pam followed Nell up to the roof. Nell was on the phone, saying she'd tell everyone about the game. "There were two of us on that roof when she went over." The other one has until Sunday.]
+`;
+SC.d5_frame=`
 [hide]
-~ There's a photo. You, at the door of MDF-1, yesterday, from a camera in the ceiling. A map of your week: where you stood, who you stood next to, minute by minute.
-* Nobody could know where you stood, minute by minute. Except something listening to every badge in the building.
-[clue framepost]
-[fx exp:25 foot:8]
-if f('informant')
- * Krall promised you'd be on the right list. You are. It's this one.
- if f('informant_real')
-  * You gave him three days of names. He gave you this. Of course he did. People who build machines to find sources don't keep sources. They spend them.
+~ It starts as one notification. Then forty. Then your phone gets hot in your hand.
+~ The con's channel. Every con channel. A post from the official Con Ops account, pinned:
+~ "IN THE INTERESTS OF TRANSPARENCY. We have shared the following with police. We ask attendees not to speculate." Under it, a still from the bar camera on Monday night: you and Pam at the corner table, her hand on the badge, your hand reaching for it.
+~ And under that, a line from the badge system's log: 01:10:44 · BADGE 2207 · 13F SERVICE STAIR.
+~ Badge 2207 is yours.
+[flag framed]
+[clue framelog]
+[fx exp:30]
+~ Four thousand people who are very good at finding people have started finding you. Your room number. Your forum handle. The photo of your ticket, if you posted it. Somebody has already found Proof.
+"DS Hart (a voicemail)": It's Hart. You need to come and see me. Today. I'd rather you came to me than I came to you.
+[call inject('frame')]
+if S.alibi
+ [call alibiSays()]
+* Owen. Con Ops. "In the interests of transparency."
+? Go to DS Hart and tell him everything || ⚑ Changes the week
+ [flag turned_in]
+ if S.alibi||f('sunny_logs')||clue('rawlog')||clue('mothlog')||f('dave_told')||f('told_hart')||clue('editstamp')
+  [fx exp:-20]
+  [flag cleared]
+  [ach cleared]
+  "DS Hart": ...right. Right. So the log says the stairs and the raw capture says your room.
+  if S.alibi
+   "DS Hart": And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
+  if f('told_hart')
+   "DS Hart": And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
+  "DS Hart": Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
+  * Somewhere above you, in an office on Level 2, a man in a grey jumper is going to hear about that.
+  [flag owen_knows]
  else
-  * You fed him nothing for three days. He noticed. This is what noticing looks like.
-if f('lantern_dump')
- * The map in WH1SPER's post is LANTERN-01's map. The same one you copied on Thursday night. Badge 1337-0001, the first dot, the decoy. They didn't need to frame you. They'd been drawing you all week.
-~ Lumen's official account reposts it within four minutes: "We're aware of reports identifying the individual known as WHISPER. Lumen is cooperating fully with venue security. Install SafeSphere: Shield Mode keeps you safe."
-~ Then the con channels. Then your forum. Then a message from an account you don't know, with your mother's maiden name in it and nothing else.
-if met('priya')
- sms Priya: Don't reply to anything. Don't post. Turn location off. If you're at home, stay off the con network entirely. I'm already working on proving it's fake.
-if met('saoirse')
- sms Saoirse: Don't make a statement. Statements get quoted. Let me find who made this. Their mistakes are in the photo.
-if met('mira')
- whisper: THAT WASN'T ME. YOU KNOW THAT WASN'T ME. I'M SORRY. THEY'RE WEARING MY FACE TO HURT YOU NOW.
-sms Marge: Lumen security have asked for your badge to be deactivated. I've told them no, for now. Lie low until I can stop it. And don't you dare quit on me.
-~ Ellie's watching you read. She's read it too, on her own phone. Of course she has. It's everywhere.
-ellie.d: They put Linden Street in it. "Lives above a bakery." They put my bakery in it.
-ellie.n: {h}. Listen to me. We could just... stay. Here. Close the shop for a week. Let them have their con, and their keynote, and their stupid shield. They'd forget about us.
-ellie.b: You don't owe anyone this. You're not a superhero. You're a man who fixed my Instagram with a baguette.
-* She means it. She's not testing you. She's offering you a door out, and it's a good door. A kettle, a bakery that smells of cinnamon, and her.
-* And on the other side: Rin, who'd be standing alone on a stage. Packet_pam's daughter's school. Ten million phones. The black box in Sunny's rack.
-? "Okay. Let's stay. Let's close the shop and let them have it."
- [flag went_home]
- [scene end_proof]
-? "If we stay, they win. And they'll still know where the bakery is."
- [fx ellie:6 clout:2]
- ellie.d: ...I know. I know. I just wanted to say it out loud, so I'd know I'd said it.
- ellie.a: Okay. Then we go back. Both of us. They don't get to put my bakery in a post and win.
- [flag ellie_fights]
-? "I have to go back. But you don't have to come. Stay safe here."
- [fx ellie:3 skill:1]
- ellie.a: Safe here? They were in here last night. Here isn't safe. Here is just closer to the ovens.
- ellie.n: I'm coming. Don't argue. You'll lose. I've been arguing with ovens since I was nine.
- [flag ellie_fights]
-~ Mr Demir lends you a hat and a scarf "for disguise purposes" and walks you both to the station himself, like a bodyguard in a barber's apron.
-[bg station]
-~ Central Station again. Mr Demir shakes your hand like you're going to war, then goes back to his shop. Platform 4: the Conference Quarter.
+  [fx exp:-6]
+  "DS Hart": I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
+  "DS Hart": Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
+  [flag held_word]
+? Run. Through the staff corridors, out past the bins, gone || ⚑ Changes the week
+ [flag wanted]
+ [fx exp:10 skill:2]
+ ~ You go out of the back of wherever you are and keep going, hood up, head down, the badge turned to face your chest like Marge's.
+ * Every gain counts double now. Every camera is a question. Until you can prove that log's a lie, there's nowhere in the Quarter that's yours.
+?(rank('skill')>=2) Prove the log's been edited. Now. In public || ⚑ Changes the week
+ [game pipe n=3 hard=1 title="Pull the leak apart" res=frameRes]
+ if f('frame_proved')
+  [fx exp:-18 clout:6]
+  [flag cleared]
+  [ach cleared]
+  [clue editstamp]
+  ~ You post it under the Con Ops post, in reply: the leaked file's metadata. Last saved Friday, 08:14, on a machine called CONOPS-02. Four days after the night it claims to describe.
+  ~ The pile-on doesn't stop. It turns round.
+  [flag owen_knows]
+ else
+  [fx exp:8]
+  ~ You get halfway, and halfway isn't proof. Somebody screenshots your attempt and calls it "a confession with extra steps".
+  [flag held_word]
+[sum A post from Con Ops "in the interests of transparency": you and Pam at the bar, and a badge log putting your badge on the 13th floor service stair at 01:10. Four thousand people started looking for you.]
 `;
-SC.d5_board2=`
-[hide]
-[call trainSeat('ellie')]
-~ Ellie's at the same table as this morning. She's taken her badge off and she's looking at it like it might bite.
-`;
-SC.d5_ride2=`
-[bg carriage]
-[hide]
-~ You sit down opposite her. Ellie puts her badge in her coat pocket, wrapped in a crisp packet. The blue light still glows faintly through the foil.
-ellie.n: Did I do that right? Foil?
-> You did that exactly right.
-[hold ellie off]
-[bg plaza]
-[call inject('d5_framed')]
-[sum Afternoon: WH1SPER named you as WHISPER, with a minute-by-minute map of your week that only the badges could have made. Lumen reposted it in four minutes. Ellie offered you a way out. You went back to the con together.]
-`;
-SC.end_proof=`
-[hide]
-[flag stayed_home]
-~ You stay.
-~ That evening you board up the back door with Mr Demir. You fix the till's broken drawer. You turn your phone off, all the way off, and put it in the bread bin, which Ellie insists is "basically a Faraday cage, it's metal".
-~ The next morning, at four, you're in the bakehouse with her, folding dough you don't understand into shapes she does.
-~ On Sunday afternoon, at four o'clock, you're icing buns. You don't watch the keynote. You find out afterwards, like everyone else, from a news alert.
-[end proof]
-`;
+function frameRes(ok,n){if(ok>=n-1)S.f.frame_proved=1}
+/* the person you were with at 01:12 on Tuesday, standing up for you */
+function alibiSays(){const g=S.alibi;if(!g||!CH[g])return[];addClue('alibi');
+ const lines={ellie:'They were with me. On the phone. All night. I have the call log, I\'m not an idiot.',linda:'I was their manager long before I was anybody\'s suspect. They were with me in the bar till two. I don\'t lie about timesheets.',wren:'They were with me. In the pool hut. Arguing about a podcast. Ask the camera, I know where the camera is.',bea:'They were at my bar till close and helping me stack chairs after. I\'ve got a drawing. I always have a drawing.'};
+ return[L_(g,'a',lines[g]||'They were with me at ten past one. I\'ll say it to anyone. I\'m saying it to all of you.'),FX({exp:-10})]}
 SC.d5_offer=`
 [bg grill]
-[cut pan grill]
-[hide]
-~ The Grill, on the hotel's ground floor. Dark leather, low brass lamps, an open kitchen with flames in it. A booth at the back has been cleared for you.
-~ The invitation came an hour after you got back: a card under your door, heavy paper, embossed shield. "Dinner. 7 PM. The Grill. Let's talk about your future. —V.H."
-* Everyone you trust told you not to come. You came anyway, because you want to see his face when he says it.
-~ Victor Hale is already sitting. Delphine is beside him, a tablet face down on the table. In the shadows by the kitchen door, standing, not eating: Silas Krall.
-victor.h: {h}. Sit. Please. Order anything. The steak is excellent. The steak is always excellent.
-? Sit. Order the steak.
- [fx clout:2]
- ~ You order the steak. If you're going to be bought, you might as well find out what it tastes like.
-? Sit. Order nothing.
+[cut pan pdining]
+~ The Grill's private dining room: dark panelling, a table for twelve set for two, a man with a scar through one eyebrow standing just inside the door as though he's part of it.
+~ Victor Hale stands up when you come in, which nobody important ever does.
+victor.n: Thank you for coming. I know what kind of day you've had. I hear you've had an afternoon.
+? "Did you have anything to do with that?"
+ victor.o: With Owen's little post? No. Owen panics. Owen has always panicked. I find it exhausting.
+? Sit down and say nothing
  [fx skill:2]
- victor.s: Disciplined. I respect discipline. Delphine, he's disciplined.
- delphine.n: I noticed.
-victor.n: Let me be direct. You've had a difficult afternoon. Somebody said terrible things about you online. I don't believe a word of it. Nobody at Lumen does.
-victor.n: But the internet does. The con does. Marge can't protect you much longer. And this sort of thing follows a person. Jobs. Flats. Banks. You'd be amazed what a bank finds out.
-* Banks. Insurers. LifeScore. He's not threatening you. He's describing his product.
-victor.h: So. An offer. Lumen is launching something very big on Sunday. We need people who understand this community. Who speak its language. Head of Community. A real salary. A real title. Your name cleared by morning: WH1SPER will "retract", the posts will vanish, and we'll put out a lovely statement about cyber-bullying.
-victor.n: All you need to do is stop. Stop helping Marge's little project. Hand over what Rin Takahashi gave you, so we can "review" it. And stand next to me on Sunday and smile.
-delphine.n: It's a generous offer. I wrote the statement already. It's very moving.
-* She says it flatly. She doesn't look at you. She looks at her own hands on the table.
-victor.s: And if you'd rather not, then on Sunday the con finds out a great deal more about WHISPER. About you. About the bakery. About the baker.
-? "Deal. Head of Community."
- [flag took_offer]
- [fx clout:12 skill:-6]
- victor.h: Wonderful. Delphine, the paperwork.
- ~ Delphine slides a tablet across. Her finger shows you where to sign. Her hand is very steady. Her face isn't.
- delphine.n: ...Welcome to Lumen.
- * It's a lot of money. It's a lot of money. You keep saying it to yourself, because the other thing you could say to yourself is quieter and worse.
-? Pretend to take it. "I'll think about it. Give me till Sunday."
- [flag fake_accept]
+ victor.h: Good. Most people fill a silence. You let it sit. That's rare. Pam would have said that.
+victor.n: I'll be direct, because you'd rather I was. I know what Pam built. Her little library. Nineteen years of people's worst moments, in a box, somewhere in this building.
+victor.n: I've read Part Three like everyone else. I know what's coming on Sunday. I put two words on a screen when I was thirty-two years old. I have paid for those two words every day since, and I'll pay for them on Sunday, and I'll deserve it.
+victor.n: But the rest of it? The three thousand? Their affairs, their debts, their worst nights? That goes out on Sunday, and people will die. You know that. Some of them will die.
+victor.n: In the wrong hands, that library destroys three thousand lives. In the right hands it protects them. Locked away. Looked after. By people who know how to look after things.
+~ He slides an envelope across the table. A contract. A number with a lot of zeros. A job title: Head of Trust, Lumen.
+victor.n: Two million, and a job where you'd actually matter, for one moth badge. I already have one. I'm buying a second. And the thing with the police this afternoon goes away. I play golf with the Chief Constable. He's terrible at it.
+[clue offer]
+~ The man by the door hasn't moved at all.
+? Take it || ⚑ This changes the week
+ [call giveKey('pam','victor')]
+ [flag sold]
+ [fx money:2000 exp:-15 clout:10]
+ if f('wanted')
+  [flag cleared]
+ victor.h: Good. Good. You'll see. This is the kind thing. This is the grown-up thing.
+ ~ He takes the badge off your shirt himself. His fingers are shaking and he still manages not to touch you.
+ * Not someone nice. Not someone official. Not someone you love.
+? "Let me see what I'd be working with first. Tomorrow." || ⚑ This changes the week
+ [flag inside]
  [fx skill:3]
- victor.s: Till Sunday. A negotiator. Fine. Sunday morning, then. Delphine will expect your call.
- ~ Krall, by the kitchen door, looks at you the way you'd look at a lock you know you'll be picking later.
+ victor.n: A careful buyer. I approve. Suite 1313, tomorrow, after lunch. I'll show you everything. Bring the badge.
+ ~ He shakes your hand. His hand is warm and dry and holds on for exactly the right amount of time, which is the most frightening thing about it.
 ? "No."
  [flag refused_offer]
- [fx clout:4 skill:2]
- victor.a: ...That's a shame. That's a real shame. Silas, see our guest out.
- ~ Krall walks you to the door of the Grill. He doesn't touch you. He doesn't need to.
- krall.n: You've got a nice handwriting, {h}. On the badge. Very clear. Easy to read from a distance.
- * You've never heard a compliment that felt like a hand on your neck.
-~ On your way out, Delphine catches up with you in the corridor for exactly four seconds.
-delphine.n: The statement I wrote. About cyber-bullying. I wrote it on Tuesday. Before you were "identified".
-~ Then she's gone, heels on marble, back towards the Grill, phone up.
-* Tuesday. Three days before you were framed. They had the apology ready before they'd done the thing they'd be apologising for.
-[flag delphine_tip]
-[sum Victor Hale offered you a job: Head of Community, your name cleared, if you stopped helping Marge and stood beside him on Sunday. Otherwise, the con would find out more about you, and the bakery. Delphine whispered that the apology was written on Tuesday, before you were framed.]
-`;
-/* the night before Friday: you can't be everywhere */
-SC.sleep4=`
-[bg hotel]
-[hide]
-~ Room 1337, late. The plastic plant on the windowsill. The Lumen logo turning across the lane.
-* Three days left. Friday, Saturday, Sunday. You count the hours you've got, and then you count the people, and the numbers don't fit.
-if ROM.filter(g=>scn(g)>=2).length
- * {=ROM.filter(g=>scn(g)>=2).map(g=>CH[g].name).join(', ')}. The people you've got close to. The ones who'd notice if you weren't there.
- * You can't be everywhere. You're starting to understand that every hour you spend is a kind of promise. The ones you've already started making are the ones to keep.
-else
- * You've met a lot of people this week. You haven't let many of them close. There isn't much time left to change that.
-~ You fall asleep before you decide anything. Your phone, face down on the bedside table, stays quiet.
-`;
-SC.sleep5=`
-[bg hotel]
-[hide]
-~ Room 1337. Friday night. Your name's been everywhere today, and none of it was true.
-* Tomorrow is the CTF final. Tomorrow night is the last night before the keynote. Whatever you're going to do, whoever you're going to do it with, tomorrow is when it gets decided.
-if romCount()
- * And there's someone you'd like to spend the very last part of tomorrow with. You already know who.
+ [fx skill:4]
+ victor.h: Pam said you'd say that. She said it on Monday night, at dinner, about you, and I didn't believe her.
+ victor.n: Silas will see you out. Do think about it. The offer stands until I decide it doesn't.
+ ~ The man with the scar opens the door for you. As you go past him he says, very quietly, "Room 1337," as though he's just reminding himself.
+[sum Victor Hale's offer, at the Grill: two million pounds and a job at Lumen for your moth badge, "to protect" the three thousand. He already has a badge of his own.]
 `;

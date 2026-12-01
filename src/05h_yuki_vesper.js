@@ -1,223 +1,189 @@
-/* ============ ROUTES: YUKI, VESPER ============ */
+/* ============ YUKI and VESPER ============ */
+/* Yuki: speedrunner, glitch hunter. Has chased KERNEL's scores for three years. Once faked a run by splicing two. */
 SC.yuki0=`
 [bg arcade]
-~ The Retro Arcade: a dark room of old cabinets, glowing, beeping, smelling of warm dust. A crowd round one machine. In the middle of the crowd, a girl in an oversized red varsity jacket with a big white Y on it, short black hair with blue tips and headphones round her neck is playing a game you vaguely remember from childhood. Very, very fast.
-~ She runs straight through a wall. The crowd gasps. She doesn't even look up.
-yuki.s: Wall clip. Frame four hundred and twelve. Nobody breathe.
-~ She finishes the level in a time that makes a man in the crowd put his hands on his head. Then she turns round and points at you.
-yuki.h: You. You're the only one who didn't gasp at the wall clip. Why?
-? "I didn't know you couldn't do that."
- [fx yuki:8]
- yuki.o: ...That's the best answer anyone's ever given. You're right. Why can't you? Who decided?
-? "I was watching your hands, not the screen."
- [fx yuki:6 skill:1]
- yuki.s: Ooh. Watching the input, not the output. Hacker brain. I respect it.
-? "I gasped on the inside."
- [fx yuki:5]
- yuki.h: Ha! Okay. Inside gasps count.
-yuki.n: Yuki. I speedrun. That's: finishing a game as fast as possible, any way possible, including ways the people who made it never imagined. Every game has bugs. I find the ones that are useful.
-yuki.n: That's what a glitch is. A rule the designers forgot to write down. Come back sometime. I'll teach you to walk through a wall.
+~ The Retro Arcade on Level 1: forty cabinets, all original boards, a carpet of space invaders. At the Galaga machine a tiny woman in a red varsity jacket and enormous headphones is playing with such focus that the air round her seems to have gone still.
+~ The screen says GAME OVER. The high score table comes up. Every line, top to bottom: KERNEL.
+yuki.a: Argh. ARGH. Every board. Every single board.
+[meet yuki]
+yuki.n: Yuki. Speedrunner. That's KERNEL. KERNEL's held every score in this room for as long as anyone's been coming. I've been trying for three years. I've got close on Galaga. Close isn't anything.
+? "Play me. Two-player."
+ [fx yuki:6]
+ ~ You lose. You lose so badly the machine seems embarrassed for you. Yuki laughs, properly, for the first time, and pushes her headphones down round her neck.
+ yuki.h: That was terrible. Again. Now. I need someone to beat.
+? "Who's KERNEL?"
+ [fx yuki:4]
+ yuki.n: Nobody knows. That's the point. Initials don't have faces.
+[sum Yuki, in the Retro Arcade: every high score in the room belongs to someone called KERNEL. She's been trying to beat them for three years.]
 `;
 SC.yuki1=`
 [bg arcade]
-yuki.h: You came! Okay. Cabinet three. Today you walk through a wall.
-~ She stands behind you with her hands over yours on the joystick. It's an old platformer. A long corridor. A solid wall at the end.
-yuki.n: Games don't really know where walls are. They check, every frame, "is the player inside a wall?" And if you're inside one, they push you out. The question is which way they push.
-yuki.n: Run at it. Jump. On exactly the right frame, crouch. For one sixtieth of a second, the game thinks you're half inside, and pushes you... through.
-[game timing kind=pins n=3 who=yuki mult=3 title="Frame-perfect"]
-~ On the third try, you're through. The wall's behind you. On the other side: the end of the level, ten minutes early.
-yuki.h: YES. You clipped! You're a speedrunner now! It's a curse! You'll see walls differently forever!
-* You will. You already do. Every system's a building with walls that only exist because something checks for them.
-yuki.n: That's the secret, by the way. Hacking, speedrunning, same thing. You don't break the rules. You find out what the rules actually are, not what everyone thinks they are.
-? "That's the best explanation of hacking I've ever heard."
- [fx yuki:10 skill:3]
- yuki.b: ...Really? I've never said it out loud before. Usually I just say "it's a skip".
-? "Can you find a glitch in anything?"
- [fx yuki:7 skill:2]
- yuki.s: Anything with rules. Which is everything. People too. People have the best glitches.
+~ Yuki has a notebook full of KERNEL. Dates, times, scores, the cabinet, in tiny precise handwriting going back three years.
+yuki.n: KERNEL only ever plays at the con. Never online. Never at any other arcade. Always late. Always the first night.
+if day()>=2
+ ~ She turns to the newest page. Galaga. KERNEL. 412,880. Tuesday, 00:31.
+ [clue kernel]
+ [ach kernel]
+ yuki.d: That's KERNEL's best ever. Forty minutes before the lady fell. I've been looking at it all morning.
+ if wit('yuki')
+  yuki.d: I was here. I was at the Dig Dug machine. A lady in a cardigan came in at ten past twelve and played Galaga for twenty minutes and got the best score I've ever seen anyone get and typed KERNEL and laughed.
+  yuki.n: She said, to nobody, to the machine, "I'm meeting someone on the roof, wish me luck." And she went out. And there was a man at the door waiting for her. Brown cardigan. Beard. He'd been there a while. He didn't come in.
+  [clue doorway]
+  yuki.d: I didn't know who she was. I just thought, that's a good score. That was all I thought.
+? "People don't set personal bests on their way to kill themselves."
+ [fx yuki:8]
+ yuki.a: No. No, they don't. You don't go out on your best run. You go out on your worst.
+? "KERNEL was Pam."
+ [fx yuki:6]
+ yuki.d: Yeah. I know. I worked it out on Tuesday. I've been chasing a dead woman's scores for three years and she never once knew I was.
+[sum Yuki's notebook of KERNEL: always the first night, always late. The newest entry: Galaga, Tuesday, 00:31, KERNEL's best ever.]
 `;
 SC.yuki2=`
-[bg hallA]
-~ Yuki's dragged you to Hall A between talks, up to the back of the bowl, by the AV booth's window. She's pointing at a cable.
-yuki.n: I was bored during the keynote rehearsal yesterday. So I watched the screens. The big one and the six side ones. And they all glitched at the same time. One frame. Black.
-yuki.n: A glitch on all seven, at once, means they share something. One source. So I followed the cables.
-~ Behind the AV booth: a rack, a media server, a mess of cables, and one fat cable running to a little box with "MATRIX SWITCH" on it.
-yuki.n: Every screen in Hall A goes through that switch. One input, seven outputs. And the switch has a little web page for controlling it. With the password... still the default. "admin". On the sticker. On the side.
-* "admin". Like your router at home. You know. You KNOW.
-? "So if someone logged into that switch..."
- [fx yuki:8 skill:3]
- yuki.h: They'd own every screen in Hall A. One click. Frame-perfect, if they practised.
- [flag yuki_switch]
-? "We should tell the AV team."
- [fx yuki:6 skill:2]
- yuki.n: I did. They said "thanks, we'll change it after Sunday". After Sunday. After the biggest keynote of the week.
- [flag yuki_switch]
- yuki.s: People always fix the glitch after the speedrun.
-yuki.n: I'm not saying anything. I'm just saying it's there. Glitches are there whether you use them or not.
+[bg security]
+~ The security office: one man and a kettle, as advertised. The man is asleep. Yuki is at his recorder with a USB stick and the absolute calm of someone who has done frame-counting for nine hours straight before.
+yuki.n: Don't wake him. He's been on since six. I asked him nicely and he said "fine, love, just don't break it" and fell asleep. That's consent.
+yuki.n: The camera on the hotel's thirteenth-floor service stair. Monday night. I'm going to go through it frame by frame. If anything's been touched, I'll see it. I can always see it.
+[game spot keys=cctv title="Frame by frame" who=yuki mult=4]
+~ It takes her forty minutes and you holding the torch. Then she sits back.
+yuki.a: There. One frame it's 01:03. The next frame it's 01:19. Same dust on the lens. Same light. Sixteen minutes, gone, and the recorder knows: it logged the edit. 02:10, a Con Ops login.
+[clue cut]
+yuki.n: Do you know how I know what a cut looks like? Not from looking. From making one.
+[sum In the security office, while the guard slept, Yuki went through the stair camera frame by frame and found sixteen minutes cut out with a Con Ops login.]
 `;
 SC.yuki3=`
 [bg arcade]
-~ The arcade, quiet. Yuki's not playing. She's sitting on the floor with her back against a cabinet, headphones on, nothing in them.
-yuki.n: Two years ago, at a big speedrun marathon. On stage. Livestream. Two hundred thousand people watching. I was going for the world record in this game. This exact one. Cabinet three.
-yuki.d: And I was ahead. By four seconds. On the last level. And then I missed one frame. One sixtieth of a second. And everything fell apart. Two hundred thousand people watched me fall into a pit I've cleared ten thousand times.
-yuki.d: I didn't play for six months. I still can't play in front of people without my hands shaking. You saw them on Monday. You were watching my hands.
-? "You walked through a wall in front of fifty people on Monday."
+~ The arcade after closing, every cabinet in attract mode. Yuki sitting on the floor with her back against KERNEL's Galaga, legs out, headphones off.
+yuki.n: When I was seventeen I faked a world record. Not a big game. A small one. Two good runs, spliced together at a loading screen where you can't see the join. I was so good at it nobody saw the join for eight months.
+yuki.d: Then somebody did. Frame by frame. The way I did the stair camera. They found the one frame where the music skips. I was banned for a year, everywhere, and everyone I'd ever played with said what you'd expect.
+yuki.n: I told the Moth. At nineteen. I said "I'm a liar who's good at making lies look true." She said, "So use it to see when other people are doing it." So I did. I'm the best in the world at finding cuts now. Because I made one.
+yuki.d: And then I tried to do it for real. On stage. In front of two thousand people. And I choked on a frame trick I'd done a thousand times. The clip's still out there. "Girl cries at speedrun." Four million views.
+? "You found Owen's cut. Nobody else could have."
  [fx yuki:10]
- yuki.o: ...I did, didn't I.
- > Your hands were shaking. You did it anyway.
- yuki.b: I didn't know anyone could see that.
-? "One frame doesn't make you."
- [fx yuki:10]
- yuki.n: It does, in speedrunning. That's the whole sport. One frame.
- > Then speedrunning's wrong about you.
- yuki.h: That's... a glitch in my logic. A good one.
-~ She pulls herself up, puts a coin in cabinet three and hands you player two.
-yuki.n: Play with me. Not for time. Just play.
-~ You play for an hour. She doesn't look at the timer once.
+ yuki.h: Nobody else could have. I know. That's the only good thing that ever came out of it.
+? "Show me the clip."
+ [fx yuki:8]
+ ~ She hesitates. Then she shows you. A girl at nineteen on a big stage, her hands shaking, the frame trick going wrong, her face crumpling. Four million views. She's never once watched it with someone.
+ yuki.d: ...that's the first time I've watched it with a person. It's worse. It's also better.
+[sum In the closed arcade, Yuki told you she faked a world record at seventeen by splicing two runs. That's how she knows what a cut looks like.]
 `;
 SC.yuki4=`
-[bg hallA]
-~ Hall A, after hours, empty, every seat folded up, the screen a dark grey wall. Yuki's up in the AV booth with a laptop and a stopwatch.
-yuki.n: Sunday. If anyone needed every screen at exactly the right moment. Hypothetically. I've timed it.
-yuki.n: The switch takes eight frames to change input. That's a third of a second. Victor's run-sheet says the LANTERN reveal is at 4:10, which means the switch to his graph will happen at about 4:09 and 58 seconds. If you send a different input at 4:09 and 57, you win the race. Frame-perfect.
-? "You've practised this."
- [fx yuki:8 skill:2]
- yuki.s: Forty times. On the empty screens. In the dark. It's the best route I've ever planned.
-? "Your hands. In front of two thousand people."
- [fx yuki:10]
- yuki.d: ...I know. That's why I've practised it forty times.
- yuki.h: But this time I'm not falling into a pit. This time I'm the wall clip.
-[flag yuki_ready]
-yuki.n: Will you be in the hall? Where I can see you from the booth? So I've got something to look at that isn't the timer.
+[bg stream]
+[meet juno]
+~ Juno's pod, ring light blazing, ninety thousand people. Yuki on the stool in front of a retro cabinet Juno has had wheeled in on a trolley, headphones on, completely calm.
+juno.h: Chat. CHAT. This is Yuki. Yuki is going to beat a world record. Live. Now. On my stream. No pressure. Loads of pressure. All of the pressure.
+~ The clip's in everyone's head. "Girl cries at speedrun." Chat's already posting it.
+~ Yuki doesn't look at chat. She looks at you, standing behind Juno's camera, and does a tiny thing with her eyebrows, and starts.
+[game timing kind=pins n=3 title="Frame-perfect" who=yuki mult=4]
+~ She doesn't choke. The frame trick goes. Then the next one. Nine minutes thirty-seven. One second under.
+~ Juno screams. Chat screams. Yuki takes her headphones off and looks straight at you, not at the camera, and does the smallest smile anyone has ever done.
+juno.n: Chat, chat. While you're here. One more thing. That badge log Con Ops posted on Friday? Yuki can show you, frame by frame, how a log gets edited. Want to see?
+yuki.h: Yes. Yes I would love to show ninety thousand people how a log gets edited.
+[flag yuki_stream]
+[fx yuki:6 juno:4 clout:6]
+[sum Yuki played live on Juno's stream and beat the record by one second, looking at you the whole time, not the chat.]
 `;
-SC.yuki7=`
+SC.yuki5=`
 [bg arcade]
-~ The Retro Arcade after closing. Yuki has a key she shouldn't have. Every cabinet's on, glowing, beeping to itself in the dark, attract modes looping.
-yuki.h: Ours. The whole arcade. For an hour. Pick a game. Any game. Two-player.
-~ You play everything. You lose at everything. On the last one, a fighting game with very loud sound effects, you win. She makes a noise like she's been shot.
-yuki.a: You... cheated. You must have cheated. Did you find a glitch?
-> You let me win.
-yuki.s: I did NOT let you win. I would never let anyone win. I'm a professional.
-yuki.b: ...Okay, I dropped one input. One frame. On purpose. You'll never prove it.
-~ She sits on the edge of cabinet three, swinging her legs.
-yuki.n: I've spent my whole life going fast. Getting to the end as fast as possible. Skipping everything in the middle.
-yuki.d: This week I didn't want to skip anything. Every hour with you, I wanted to go slower. That's never happened before. I don't know how to play it slow.
-? "Then let's go slow. No timer."
- [fx yuki:15]
- yuki.h: No timer. Any percent. No skips.
- > No skips.
- yuki.b: That's the hardest category there is.
-? Kiss her
- [fx yuki:15]
- ~ The cabinets loop their attract modes. GAME OVER, says one of them. INSERT COIN, says another. PLAYER TWO HAS JOINED, says cabinet three, which she swears was a coincidence.
-? "I'm in love with you. No glitch."
- [fx yuki:15]
- yuki.o: ...Frame-perfect. That was frame-perfect.
+~ The arcade, after hours, all yours. Yuki has the owner's keys. You don't ask how. Every cabinet's on free play.
+yuki.n: Two-player. Galaga. I'm going to beat KERNEL tonight or die trying. You're going to help.
+~ You don't help. You're terrible. But somewhere around the fourth stage Yuki stops trying to beat KERNEL and starts trying to keep you alive, steering her ship to take hits meant for yours, laughing.
+~ GAME OVER. The table comes up. KERNEL, at the top. Underneath, for the first time in its history, a different name. Yours. Twelve points ahead of Yuki.
+? "You let me win."
+ [fx yuki:12]
+ yuki.a: I did not. I'd never. That's a lie and I'm deeply insulted.
+ yuki.h: ...I let you win.
+? "You let me have second place under her."
+ [fx yuki:12]
+ yuki.d: KERNEL stays top. Forever. I'm never beating it now. I don't want to.
+~ She leans against the cabinet, shoulder to shoulder with you, the attract mode lighting both your faces in alternate blue and red.
+yuki.n: I like you. Frame-perfect. One go. No splices.
+[flag yuki_ready]
+[sum After hours, the arcade was yours. Yuki let you win. She says she didn't.]
 `;
+/* Vesper: singer. Six years on Victor's arm. He asks her to be nice to you. She knows the safe. */
 SC.vesper1=`
-[bg pool]
-~ The hotel pool, early. Steam on the water, the smell of chlorine and eucalyptus from the spa next door. Vesper's on a lounger in a black robe and enormous sunglasses, with an espresso.
-vesper.s: Darling. You're up early. I'm always up early. Singers sleep in the afternoon. Like cats.
-~ She pats the lounger next to hers. It's not a question.
-vesper.n: Tell me everything. About this week. About WHISPER. Everyone's talking about WHISPER. You seem like someone who listens to what everyone's talking about.
-* Again. Lightly. Like someone checking a door handle in passing. Second time.
-? "I don't know anything about WHISPER."
- [fx vesper:6 skill:2]
- vesper.h: Of course you don't. Nobody does. That's the fun.
- * She sips her espresso and watches you over the top of her sunglasses, the way she watches a room.
-? "Why do you keep asking about WHISPER?"
- [fx vesper:4 skill:3]
- [flag vesper_wary]
- vesper.s: Do I keep asking? I suppose I do. I'm drawn to people who can make a room go quiet. Professional jealousy.
- vesper.a: You notice what people ask twice. That's a rare thing in a man.
-? "Tell me about you instead."
+[bg lumenlounge]
+~ The Lumen Lounge after the second set. Vesper is at the piano with the lid down, a glass of something amber in front of her, her shoes off under the stool.
+vesper.n: Sit. The second set's for people who stay, and you stayed.
+vesper.n: I'll save us both some time, darling. Victor asked me to be nice to you this week. "Find out what the kid's got. Be charming. You're good at charming."
+? "And are you being nice to me?"
+ [fx vesper:6]
+ vesper.o: I'm telling you he asked me to. That's the opposite. That's the least nice thing I've done to Victor in six years.
+? "Why tell me?"
  [fx vesper:8]
- vesper.o: Me? Nobody asks about me. They ask about the song.
- vesper.n: I grew up in Lisbon, and then Paris, and then a lot of hotel rooms. I sing in lounges because lounges are where people tell the truth after midnight. I like hearing it.
-vesper.n: Come to the second set tonight. I'll sing something slower than you've ever heard.
-~ She stands, drops the robe and dives into the pool in one movement, barely a splash. When she comes up, she doesn't look back.
+ vesper.n: Because I watched you say no to him on Tuesday. Nobody says no to him. I've been waiting six years to see somebody say no to him, and it was a kid in a hoodie with a badge.
+vesper.n: I'm not on your side. I want that clear. I'm not on anyone's side. I'm a singer. I stand at the front and everyone looks at me and nobody listens.
+[sum After her second set, Vesper told you Victor had asked her to be nice to you, and find out what you've got. She's not on your side. She told you anyway.]
 `;
 SC.vesper2=`
-[bg lumenlounge]
-~ The Lumen Lounge after closing. The chairs are up. One lamp by the piano. Vesper's at the piano bench in her black dress, shoes off, playing chords to nobody.
-vesper.n: Sit, darling. The last set's for whoever stays. Tonight, that's you.
-~ She sings. Not one of the jazz standards. Something in Portuguese, slow, low, the kind of song you understand without the words. She doesn't watch the room this time. There's no room to watch. She watches you.
-~ Halfway through, she reaches up to her ear without thinking, as if to adjust something. There's nothing there. She lets her hand fall.
-if clue('earpiece')
- * The earpiece. She isn't wearing it tonight. Her hand went to where it usually is.
-vesper.n: That song's about a woman who sings for a living in a city that isn't hers. She doesn't know who she's singing for. Every night someone different. Every night, nobody.
-vesper.d: I've sung it four hundred times. Tonight's the first time I knew who it was for.
-? "Who are you, Vesper?"
- [fx vesper:8 skill:2]
- vesper.s: A singer, darling.
- vesper.d: ...Ask me again in two days. Ask me somewhere with no Lumen logo in it.
-? "That was beautiful."
- [fx vesper:10]
- vesper.b: It was a sad song sung slowly.
- > It was more than that.
- vesper.d: ...Yes. It was, wasn't it. That's dangerous.
-? Sit next to her on the bench
- [fx vesper:10]
- ~ She shifts over. You sit. She plays the last chords with one hand, and the other finds yours on the bench, and stays there.
+[bg pool]
+~ The hotel pool, early, before Wren's on. Vesper in a black swimsuit, sitting on the edge with her feet in the water, no makeup, her hair tied up, looking ten years younger and much more tired.
+vesper.n: Six years. He found me singing in a hotel in Lisbon. He said, "You're wasted here." I wasn't. I was happy there. I didn't know that yet.
+vesper.n: A flat. A contract. The Lounge every year. Dinners. I stand next to him and he tells stories and I laugh in the right places. There's one story he tells at every dinner. The first con. The projector. "I was a kid with a big mouth." He always stops just before the end. Everyone laughs.
+[clue vesperword]
+vesper.d: I went into that booth in 2021. I told it I'd watched his security take a man's phone and laptop off him in a car park, and the man's company was gone a month later, and I'd said nothing, and gone to dinner, and laughed in the right places.
+? "Leave him."
+ [fx vesper:6]
+ vesper.a: Darling, it's not a boyfriend. It's a contract. With a very good lawyer. Leaving is a legal process.
+ vesper.n: ...but I've started reading the contract. For the first time. That's something.
+? Put your feet in the water next to hers
+ [fx vesper:8]
+ ~ It's cold. She doesn't say anything. After a while she leans her shoulder against yours, the way people do on a bus, as if by accident.
+[sum At the pool, early, no makeup, Vesper told you about six years on Victor's arm, the story he tells at every dinner, and what she told the booth in 2021.]
 `;
 SC.vesper3=`
-[bg spa]
-~ The hotel spa. Low light, warm stone, the sound of water. Vesper's in the steam room's doorway in a white robe, and she pulls you in without a word and shuts the door.
-vesper.n: No cameras in here. No microphones. The steam ruins them. I checked.
-vesper.a: Listen to me. Silas Krall. You've met him. He's been asking about you. Not WHISPER. You. Who you meet. Where you go. What time you go to bed.
-vesper.a: He has your schedule. He has everyone's schedule. The badges. And he has people who aren't Lumen, watching people who aren't Lumen.
-~ She holds up her hand. A signet ring, heavy, old gold. On the face of it, engraved: a long pole with an axe head and a spike. A halberd.
-[clue ring]
-vesper.n: You don't know what that is. You will. Don't trust anyone who wears one. Including me.
-* Including me. She said it in the steam, where nothing can record it.
-? "Are you warning me, or threatening me?"
- [fx vesper:6 skill:3]
- vesper.d: I'm warning you. I've never warned anyone before. It's against every rule I was given.
-? "Then why tell me?"
- [fx vesper:10]
- vesper.b: Because you asked about me. At the pool. Nobody asks about me.
-~ She leaves first. You count to sixty, like she told you to, before you follow.
+[bg lumenlounge]
+~ The Lumen Lounge, between sets. Vesper is writing something on a napkin in eyeliner pencil, because it's what she's got.
+vesper.n: Suite 1313. The wardrobe. A hotel safe with a keypad. He thinks I don't watch his hands. I watch everyone's hands. It's the only part of a person that doesn't perform.
+~ She folds the napkin and holds it out. Four numbers.
+vesper.d: Two, zero, zero, six. He's very sentimental, for a man with no feelings.
+? Take the napkin
+ [fx vesper:8]
+ [flag vesper_safe]
+ vesper.n: If you open it, you didn't get that from me. If you get caught, you didn't get that from me. If you're a very good person and you don't use it at all, burn it and you still didn't get it from me.
+? "Could you take it out for me? His badge?"
+ [fx vesper:6]
+ vesper.s: Could I? Darling. I could take it out and put it back and do my lipstick in between.
+ vesper.n: I'll think about it. That's not a no. It's a very expensive "maybe".
+ if aff('vesper')>=30
+  ~ An hour later a waiter brings a glass of water to your table. Under the coaster is a black badge with a white moth on it.
+  [call giveKey('victor','me')]
+  [flag vesper_took]
+ else
+  [flag vesper_safe]
+  ~ She tucks the napkin into your top pocket anyway.
+[sum Vesper wrote four numbers on a napkin in eyeliner: the safe in Suite 1313. Victor is very sentimental, for a man with no feelings.]
 `;
 SC.vesper4=`
-[bg garden]
-~ The Halcyon Garden at night. Little lights in the trees. Vesper on a bench in a dark coat, no pearls, no ring, no earpiece. Her hair's tied back. She looks like someone else. She looks like someone.
-vesper.n: Sit. I'm going to tell you the truth. Then you're going to decide what to do with it, and I'll accept whatever you decide.
-vesper.n: I work for Halberd. A private intelligence firm. Governments, companies, rich men with problems. I'm what they call an asset. I make friends with people, and listen to them, and write it down.
-vesper.n: They sent me here to find WHISPER. Because Halberd is buying LANTERN from Lumen, and WHISPER is the only person who could ruin the sale. And their graph said: WHISPER sent a message to {h}. Start with {h}.
-[clue vconfess]
-vesper.d: So I sang a song for the new face by the bar. And I asked you about WHISPER. Twice. And I wrote down your answers.
-vesper.d: And then you asked about me. And I stopped writing things down.
-* Every moment. The pool. The piano. The steam room. Some of it was a job. She's telling you which parts weren't.
-? "Did you tell them anything about me?"
- [fx vesper:6 skill:2]
- vesper.n: The first two days. Your schedule. Who you sat with. Nothing since Wednesday. I've been sending them nothing, beautifully, in long reports.
-? "Why are you telling me?"
- [fx vesper:10]
- vesper.b: Because I don't want to be an asset any more. I want to be a person who sang a song for you. Just that.
-? "I don't know if I can trust you."
- [fx vesper:6]
- vesper.d: You shouldn't. Not yet. I'm asking you to anyway.
-vesper.n: The signing is Sunday. Suite 1313. A man called Ashgrove. If you want to stop it, I can tell you everything I know. If you want me gone, I'll be on a train in an hour.
-vesper.n: Choose, darling. I've never let anyone choose for me before.
+[bg bar]
+[meet bea]
+~ The hotel bar, last orders. Vesper at the bar in her stage dress, the only time all week you've seen her on the wrong side of a counter. Bea polishing a glass she's already polished.
+bea.n: You're the singer. Victor's singer.
+vesper.o: I'm a singer. Victor pays for the room.
+bea.n: Six years I've watched you walk in on his arm and laugh at his stories. I've drawn you twenty times.
+vesper.s: Twenty?
+~ Bea turns the sketchbook round. Page after page of Vesper at Victor's table. In every one, Bea has drawn her hands. Clenched, in all of them. Under the table, where Victor can't see.
+vesper.d: ...nobody's ever drawn my hands.
+bea.n: I always draw the hands. People do their faces for you.
+~ Vesper turns the pages back to the first one and goes through them again. Then she takes off the earpiece she wears when she sings, the one Victor's security talks to her through, and drops it in Bea's ice bucket.
+vesper.h: Pour me something, darling. Something I choose.
+[flag vesper_free]
+[fx vesper:6 bea:6]
+[sum Bea showed Vesper twenty drawings of her at Victor's table, hands clenched under it in every one. Vesper dropped her earpiece in the ice bucket.]
 `;
-SC.vesper7=`
+SC.vesper5=`
 [bg roof]
-~ The hotel's roof terrace, the night before. The pool lights are off. Vesper's standing at the parapet, in a plain black dress, no pearls, no ring. And no earpiece. You can see the little red mark where it used to sit.
-vesper.n: I took it out. This afternoon. I dropped it in the pool. Halberd will notice in about an hour. Then I'm a loose end.
-vesper.s: I've never been a loose end. It's rather exciting.
-~ She turns to face you.
-vesper.n: Four hundred times I've sung that song for nobody. Tonight I'd like to sing it for somebody. No room. No one listening. Just you.
-~ She sings. Up here, in the wind, with no microphone, her voice is smaller than in the Lounge, and rougher, and more real. The city doesn't hear it. You do.
-? "I trust you."
- [fx vesper:15]
- vesper.b: ...Say it again. Slowly. Like a song.
- > I trust you.
- vesper.d: Nobody's said that to me since I was nineteen.
+~ The hotel's roof terrace, after midnight, the pool lit up and empty. No piano. No microphone. No earpiece. Vesper in a coat over her stage dress, barefoot on the tiles.
+vesper.n: I've sung for six years for rooms full of people who were looking at the man next to me. I want to sing one song for one person who's looking at me.
+~ She sings. Not jazz. Something older, simpler, a song someone's grandmother sings. Her voice in the open air is smaller than in the Lounge, and much better.
+~ When she's finished, the city carries on underneath you, and somewhere a night bus sighs.
+? "That was for me?"
+ [fx vesper:12]
+ vesper.h: Darling. Who else is up here.
 ? Kiss her
- [fx vesper:15]
- ~ No earpiece. No report. Nobody writing it down.
-? "I'm in love with you. The real one. Whoever she is."
- [fx vesper:15]
- vesper.n: She's from Lisbon. Her name's not Vesper. She's tired, and she sings in the bath, and she's never been in love before.
- vesper.b: Until about Wednesday.
+ [fx vesper:12]
+ ~ She kisses you. Her feet are freezing on the tiles, so she stands on yours, and she's laughing before it's over, at herself, at the coat, at six years.
+vesper.n: I gave notice. Tonight. In writing. My lawyer says it's a disaster. I've never been happier about a disaster.
+[flag vesper_ready]
+[sum On the roof, no microphone, no earpiece, Vesper sang one song for nobody but you. She'd given Victor her notice that night.]
 `;

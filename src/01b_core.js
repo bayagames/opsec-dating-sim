@@ -45,7 +45,7 @@ function addClue(c){if(!S||!CLUE[c]||S.clues.includes(c))return;S.clues.push(c);
  if(S.clues.length>=10)ach('clues10');if(S.clues.length>=30)ach('clues30');if(Object.keys(CLUE).every(k=>S.clues.includes(k)))ach('clues_all')}
 function clockLabel(){if(!S)return'';if(S.day===0)return DAYN[0];if(S.epilogue)return'The week after · '+SLOTN[S.slot];return'Day '+S.day+' · '+DAYN[S.day]+' · '+SLOTN[S.slot]}
 function fresh(h){const z={};ROM.forEach(g=>z[g]=0);
- return{v:4,h,day:0,slot:0,ch:0,skill:0,clout:0,exp:5,foot:5,money:40,aff:{...z},sc:{...z},met:{},hang:{},gifted:{},inv:{},f:{},clues:[],solved:{},leads:{},done:{},msgs:[],log:[],unl:{},sum:[],ach:{},room:{},fast:false,ending:null,visited:{},ftRecent:[],restore:false,oc:0,fails:0,acts:0,look:{}}}
+ return{v:5,h,wit:shuffle(WITS).slice(0,3),sh:{pam:'pam',tilly:'tilly',linda:'linda',marge:'marge',owen:'owen',victor:'victor',wren:'wren'},calls:{},day:0,slot:0,ch:0,skill:0,clout:0,exp:5,foot:5,money:40,aff:{...z},sc:{...z},met:{},hang:{},gifted:{},inv:{},f:{},clues:[],solved:{},leads:{},done:{},msgs:[],log:[],unl:{},sum:[],ach:{},room:{},fast:false,ending:null,visited:{},ftRecent:[],restore:false,oc:0,fails:0,acts:0,look:{}}}
 /* effects: affection, exposure (with the day's fail), skill/clout XP and ranks, credits, flags, clues, items */
 function fx(e){
  if(!e)return;
@@ -64,6 +64,7 @@ function fx(e){
   else if(k==='exp'){
    let g=v;
    if(g>0&&S.inv.faraday)g=Math.ceil(g*.6);
+   if(g>0&&S.f.wanted&&!S.f.cleared)g=Math.ceil(g*1.5);
    if(g>0&&e.phish&&S.inv.yubi){S.inv.yubi--;if(!S.inv.yubi)delete S.inv.yubi;toast('Security key blocked it','var(--mint)');continue}
    S.exp=clamp(S.exp+g,0,100);if(S.unl.exp&&g)toast(`Exposure ${g>=0?'+':''}${g}`,'var(--coral)');
    S.expPeak=S.expPeak||{};S.expPeak[S.day]=Math.max(S.expPeak[S.day]||0,S.exp);

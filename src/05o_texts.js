@@ -1,143 +1,139 @@
 /* ============ TEXTS THAT WANT A REPLY ============
-   TEXTQ[g+'_'+i] arrives the slot after you see scene i of g's route. Answer in Messages.
-   Each reply has its own answer back, and can move closeness (fx). */
+   TEXTQ[g+'_'+i] arrives the part of the day after you see scene i of g's route. Answer in Messages.
+   Each reply has its own answer back, and moves closeness. */
 function tqAdd(g,i,t,...r){TEXTQ[g+'_'+i]={t,replies:r.map(([t,a,n])=>({t,a,fx:{[g]:n||3}}))}}
-/* delivered at the start of the next slot (see nextSlot), never in the middle of a scene with them */
+/* delivered at the start of the next part of the day, never in the middle of a scene with them */
 function tqQueue(g,i){for(const k of[g+'_'+i,g+'_'+i+'b'])if(TEXTQ[k]&&!S.f['tq_'+k]){S.tqp=S.tqp||[];if(!S.tqp.includes(k))S.tqp.push(k)}}
 function tqFlush(){if(!S||!S.tqp||!S.tqp.length)return;const l=S.tqp.splice(0);for(const k of l)textQ(k.split('_')[0],k)}
-
-tqAdd('ellie',3,'Okay I have now looked up "lockpicking" and there are YOUTUBERS. There are COMPETITIONS. Am I a lockpicker now?? Do I need a name??',
- ['You need a name. "The Proofer".','THE PROOFER. Oh no. Oh no I love it. Mrs Okafor is going to call me that whether I like it or not.',4],
- ['You\'re a baker who can open locks. That\'s already the best kind of person.','Stop it. I\'m blushing at a till. A customer just asked if I\'m okay.',3]);
-tqAdd('ellie',4,'I keep checking the new password manager. Not to use it. Just to look at it. Is that normal? It\'s so TIDY.',
- ['Completely normal. Welcome to the club.','There\'s a club?? Does the club have biscuits? I\'ll do the biscuits.',4],
- ['Don\'t check it too much. It\'ll get shy.','It\'s a piece of software. It can\'t get shy. ...Can it?',2]);
-tqAdd('ellie',5,'Couldn\'t sleep. Made forty croissants. Thinking about Tuesday. Thinking about you, a bit. A normal amount. Goodnight.',
- ['More than a normal amount, I hope.','...Okay that\'s not fair, it\'s 2am, I\'m in flour, you can\'t say things like that. Say it again tomorrow.',5],
- ['Goodnight, Ellie. Save me one.','Already did. It\'s in a bag. There\'s a drawing on it. You know which one.',3]);
-tqAdd('nyx',1,'You held the tension wrong all evening and still opened it. Annoying. Don\'t get cocky.',
- ['Teach me how to hold it right.','Tomorrow. Bring coffee. Black. No questions.',4],
- ['Too late. Already cocky.','Hm. Fine. It suits you, a bit.',2]);
-tqAdd('nyx',3,'If anyone asks, you didn\'t see me in the service corridor at 2am.',
- ['See who?','Good. You\'re learning.',4],
- ['What were you doing in the service corridor at 2am?','Counting doors. There\'s one too many. I\'ll show you. Maybe.',3]);
-tqAdd('nyx',5,'I don\'t text people. This is me texting someone. Don\'t make it weird.',
- ['Not weird. Nice.','...Okay. Nice is acceptable.',5],
- ['Too late, it\'s already weird. I love it.','Ugh. Fine. Me too. Delete this.',4]);
-tqAdd('ada',1,'I just re-solved the challenge from earlier in 4 min. Not to show off. Okay, a little. Mostly to show off. To you specifically.',
- ['Four minutes?? You\'re a monster.','The NICE kind of monster though?? Tell me it\'s the nice kind.',4],
- ['Show me how you did it tomorrow.','YES. I\'ll bring the whiteboard. I own a portable whiteboard. Is that weird. It\'s fine.',3]);
-tqAdd('ada',4,'Can\'t stop thinking about what you said. About it being okay to be bad at things. I\'m bad at most things that aren\'t flags. Like texting. Like this.',
- ['You\'re doing great at this.','I rewrote that message eleven times. It was meant to be funny. It was not funny. But thank you.',5],
- ['Be bad at things with me.','Okay. Yes. Deal. Can we start with bowling, I\'ve heard I\'d be terrible.',4]);
-tqAdd('priya',1,'Reminder: your phone\'s Bluetooth is on. I can see it from here. Turn it off. Also hi.',
- ['Off. Also hi.','Good. Also hi again. That was two his. I\'m bad at this part.',4],
- ['Are you watching me?','Professionally. Also a bit personally. Turn it off.',3]);
-tqAdd('priya',4,'I\'ve started a threat model for us. Not for us as in us. For us as in the team. Stop reading into it.',
- ['What\'s the biggest threat in it?','Honestly? Me, getting attached. Delete this.',5],
- ['Am I in it?','You\'re the first entry. Under "assets". Not "risks". That\'s a big deal for me.',4]);
-tqAdd('juno',1,'chat won\'t stop asking about "the mysterious opsec person" lmao. i told them you\'re a cryptid',
- ['Good. Keep it that way.','cryptid status: maintained. you\'re welcome 🫡',4],
- ['Tell them I say hi.','absolutely not. you\'re mine. i mean. my secret. my cryptid.',3]);
-tqAdd('juno',4,'stream\'s off. it\'s weird. it\'s quiet. i don\'t know what to do with my hands. what do normal people do',
- ['They text someone they like.','...oh. ok. i\'m doing that then. this is me doing that.',5],
- ['Make toast.','i\'ve made toast. now what. NOW WHAT. this is terrifying',3]);
-tqAdd('kit',1,'Fixed the strap on the gauntlet thanks to you. It doesn\'t pinch anymore. Small thing. Big thing.',
- ['Glad I could help.','You helped more than you know. I\'ll show you the next piece first.',4],
- ['Next time I\'m wearing it.','It wouldn\'t fit you! ...I could make one that does.',3]);
-tqAdd('kit',4,'Took the helmet off in the lift today. On my own. Nobody looked. I\'m telling you because you\'re the only person I\'d tell.',
- ['I\'m really proud of you.','Don\'t, I\'ll cry into my glue gun. Thanks.',5],
- ['Next time, take it off when I\'m there.','...okay. Yeah. I want that.',4]);
-tqAdd('rin',1,'thanks for not laughing at my nail polish. most people do a little face. you didn\'t do the face',
- ['It\'s a great colour.','IT IS a great colour!! it\'s called "midnight snack". i\'ll do yours if you want',4],
- ['What face?','exactly. exactly that. keep not doing it',3]);
-tqAdd('rin',3,'can\'t sleep. reading my own report again. three years old. i was right. i hate that i was right',
- ['Being right is why we\'re going to win.','"we". ok. we. i like we. going to sleep now. maybe.',5],
- ['Come for a walk. I can\'t sleep either.','meet you by the vending machine. bring nothing. i have worms',4]);
-tqAdd('rin',5,'ok i practised the talk in the mirror and my voice went squeaky on "forensic". is that bad',
- ['Squeaky is fine. Squeaky is honest.','squeaky is honest. writing that on my hand',4],
- ['Practise it on me tomorrow.','deal. you have to look at me the whole time though. no phone',5]);
-tqAdd('bea',1,'Drew you. Don\'t ask to see it. It\'s not good. It\'s a bit good.',
- ['I won\'t ask. I\'ll just hope.','Good answer. You\'re learning bar manners.',4],
- ['Please let me see it.','Earn it. Come back tomorrow. Order something difficult.',3]);
-tqAdd('bea',4,'Glasgow forms are open on my laptop. Haven\'t filled them in. Been staring at them for an hour.',
- ['Fill in one box. Just one.','...Name. Done. One box. That\'s a start, isn\'t it.',5],
- ['They\'d be lucky to have you.','Stop. I\'m on shift. Customers can see my face doing a thing.',4]);
-tqAdd('mira',2,'Burn this after reading. You asked the right question today. Nobody asks the right question.',
- ['Burned.','Good. Liar. Thank you.',4],
- ['What was the right question?','"What do you want." Not "who are you." Goodnight.',5]);
-tqAdd('mira',5,'If I turn this phone off and don\'t turn it on for a week, will you still be there.',
- ['Yes.','Then I\'m turning it off. See you in the real world.',6],
- ['I\'ll be on the roof. Every night.','...the roof. Okay. That\'s a good place to be found.',5]);
-tqAdd('saoirse',1,'Off the record: that was a good tip. On the record: I have no idea who you are.',
- ['Perfect. Keep it that way.','That\'s my favourite kind of source. The kind that wants nothing.',4],
- ['Can we be off the record more often?','...Careful. That\'s how journalists get into trouble.',3]);
-tqAdd('saoirse',4,'Editor wants the story by Saturday. I want it by never, because then I\'d have to stop working with you.',
- ['We could keep working together. After.','That would be extremely unprofessional. I\'m considering it very seriously.',5],
- ['File it. Then we\'ll have dinner.','Dinner. A real one. With nobody watching. Deal.',4]);
-tqAdd('sunny',1,'Network\'s green. Coffee\'s cold. Thanks for bringing the second one.',
- ['Any time.','"Any time" is a dangerous thing to say to a NOC lead. I\'ll hold you to it.',4],
- ['Go to sleep, Sunny.','Sleep is for networks with redundancy. ...I\'ll try. Night.',3]);
-tqAdd('sunny',4,'Switch on Level 2 went amber at 3am. I fixed it in my pyjamas. Thought of you for some reason.',
- ['What kind of pyjamas?','The ones with sheep on. Classified. Forget I said that.',4],
- ['Because I\'d have brought you coffee.','...Yes. That. Exactly that.',5]);
-tqAdd('tilly',1,'did you really read the back of the badge?? nobody reads the back',
- ['Every word. "Made with love and solder".','!!!!!!!!!!! ok i\'m lying on the floor of the badge lab now',5],
- ['I always read the back.','that\'s the most attractive thing anyone\'s ever said to me. sorry. that slipped out',4]);
-tqAdd('tilly',4,'I wrote my own firmware tonight. It\'s just a rainbow. It\'s just for me. It\'s the first thing I\'ve made all year that\'s mine.',
- ['Send me a video.','*video of a tiny rainbow, going round and round, in the dark* ok i\'m going to cry, goodnight',5],
- ['It sounds beautiful.','it is. you\'d like it. i\'ll show you. tomorrow.',4]);
-tqAdd('petra',1,'The car started first time after you held the torch. She likes you. She doesn\'t like anyone.',
- ['Tell her I like her too.','Told her. She revved. That\'s a yes.',4],
- ['What\'s her name?','I\'m not telling you her name until the third date. ...Not that this is a date.',5]);
-tqAdd('petra',4,'Fixed the radio. Unfixed it again. It was better broken. Bit like me.',
- ['You\'re not broken.','...Shut up. Okay. Thanks.',5],
- ['Broken things are the best ones.','You\'d know. You hang out with me.',3]);
-tqAdd('astrid',1,'ISS goes over at 22:14. Look up. I\'ll be looking too.',
- ['I\'m looking.','I can see it. So we\'re looking at the same thing. That\'s nice. That\'s science.',5],
- ['Can\'t, I\'m inside. Tell me about it?','Bright. Steady. Very fast. Bit like you, sort of. Ignore that.',3]);
-tqAdd('astrid',4,'Got a signal from a weather satellite tonight. Picture of the whole city. You\'re in it somewhere.',
- ['Send it to me.','*a grey swirl of cloud over the city* You\'re about here. Third pixel from the left.',4],
- ['Wish you were in it with me.','I am. Two pixels over. I checked.',5]);
-tqAdd('yuki',1,'new PB on the practice route!! i blame you for watching. you\'re lucky',
- ['Or you\'re just brilliant.','both. it\'s both. ok i\'m going to bed. no i\'m not. one more run',4],
- ['I\'ll watch every run then.','that\'s a lot of runs. like a LOT. you sure? ...ok good',5]);
-tqAdd('yuki',5,'i keep watching the clip of me not falling in the pit. 400 views. one of them is you isn\'t it',
- ['Two hundred of them are me.','STOP. that\'s so many. that\'s too many. do it again',5],
- ['I was there. I don\'t need the clip.','oh. that\'s worse. that\'s so much worse. in a good way',4]);
-tqAdd('vesper',1,'You looked at the exits before you looked at me, darling. I noticed. I liked it.',
- ['I looked at you second. That\'s still high.','Second. I\'ll take second. For now.',4],
- ['I always look at the exits.','So do I. Lovely. We\'ll never get trapped anywhere together.',3]);
-tqAdd('vesper',4,'No song tonight. I sat at the piano and didn\'t play. That\'s new for me. Somebody did that to me.',
- ['Was it a good feeling?','Terrifying. Wonderful. Mostly terrifying. Come tomorrow and I\'ll play you something real.',5],
- ['Who could have done that?','Don\'t be coy. It doesn\'t suit you. ...Yes. It does. Damn.',4]);
-tqAdd('delphine',1,'This is my personal phone. Nobody at Lumen has this number. I wanted you to have it.',
- ['I\'ll keep it safe.','I know you will. That\'s why you have it.',5],
- ['Why me?','Because you didn\'t ask me for a statement.',4]);
-tqAdd('delphine',4,'Wrote my resignation letter. Deleted it. Wrote it again. It\'s in my drafts. The most honest document I own.',
- ['Keep it there until you\'re ready.','Patience. Not a thing my industry rewards. Thank you.',4],
- ['Read it to me tomorrow.','You\'ll be the only person who ever hears it out loud.',5]);
-tqAdd('noor',1,'Quick question: is it normal for a client to make me laugh during a briefing? Asking for a lawyer.',
- ['Very unprofessional of them.','Shocking. I\'ve made a note. In pencil. Underlined twice.',4],
- ['Only the good ones.','Ah. Then I\'ll have to keep this one.',5]);
-tqAdd('noor',4,'Can\'t sleep. Reading case law. This one\'s from 1974 and the judge is SO rude, it\'s wonderful. Wish you were here to hear it.',
- ['Read me the rudest bit.','"The plaintiff\'s argument has all the structural integrity of a wet biscuit." I\'m going to frame it.',5],
- ['I\'m listening.','*two thousand words about a dispute over a hedge* ...still there?',3]);
-tqAdd('fern',1,'Bees were calm today. They\'re calm when the person they\'re with is calm. You were calm. I noticed.',
- ['I was terrified, honestly.','Then you\'re very good at hiding it. Bees can\'t tell. Neither can I.',4],
- ['You were calm. That helped.','...Oh. Nobody\'s ever said that. Thanks.',5]);
-tqAdd('fern',4,'Planted something for you in the garden. Won\'t tell you what. You\'ll find out in spring.',
- ['I\'ll come back in spring.','Good. That\'s what I was hoping. That\'s why I planted it.',6],
- ['Give me a hint.','It\'s purple. It climbs. It doesn\'t give up. Like someone.',4]);
-tqAdd('wren',1,'Listened back to the bit you were on. You don\'t sound like you think you sound. You sound nice.',
- ['You sound nice too.','I sound like a woman who talks to 44 people about murders. But thank you.',4],
- ['Please don\'t use any of it.','I won\'t. It\'s mine. It\'s just mine.',5]);
-tqAdd('wren',4,'My sister asked if I\'d "met anyone". I said no. Then I said "...maybe". Then she screamed. So. Maybe.',
- ['Definitely maybe.','DEFINITELY MAYBE. I\'m telling her. She\'s going to scream again.',5],
- ['What did you tell her about me?','That you never once asked me about the drowning. That you asked about the pool.',4]);
-tqAdd('pia',1,'played the station again tonight. kept looking up when the doors opened. that used to just be for jonah',
- ['Who\'s it for now?','...not saying. you know. shush.',5],
- ['I\'ll come next Thursday.','i\'ll save you the bench. it\'s the good bench',4]);
-tqAdd('pia',4,'jonah sent a song request. it was a new one. not "that one". i think that means he\'s getting better. i think you did that',
- ['You did that.','we both did. ok. i\'m crying at a bus stop. normal',5],
- ['What song?','one our mum used to sing. the happy one. i forgot it existed',4]);
+tqAdd('ellie',1,'I put her napkin up. The moth one. On the wall behind the till, in a little frame from the pound shop. Is that weird? A man asked what it was and I said "a regular".',
+ ['Not weird. Perfect.','Good. Because I\'ve also kept her table. Indefinitely. Mr Demir says I\'m running a museum.',4],
+ ['She\'d have hated being on a wall.','She would! She\'d have drawn a moth over it. I\'m keeping it anyway. She can haunt me about it.',3]);
+tqAdd('ellie',2,'The croissants this morning had 243 layers and I counted them in my head while I was folding and thought about you the entire time. Anyway. Bye.',
+ ['I thought about the layers too. Mostly the butter.','Correct. The butter is the point. Everything else is just there to hold the butter up.',4],
+ ['That\'s the nicest text I\'ve ever had.','Then you\'ve had very boring texts. I\'m going to send you better ones. Prepare yourself.',5]);
+tqAdd('nyx',1,'Your staff card twin works on every door in this building except the one I actually wanted. Which is the gym. Who locks a gym.',
+ ['Rich people who don\'t want to be seen on a treadmill.','Ha. Okay. That\'s good. That\'s the correct answer. You\'re learning.',4],
+ ['Why do you want the gym?','I don\'t. I want to know why it\'s locked. Job, personality, same thing.',3]);
+tqAdd('nyx',3,'I rang Jamie. Didn\'t tell him anything. Just asked about the garden centre. He talked about compost for twenty minutes. Best phone call of my life.',
+ ['Tell him one day.','Maybe. One day. When I\'m braver. You\'re a bad influence. Keep being one.',5],
+ ['Twenty minutes of compost. Living the dream.','He\'s very passionate about mulch. I didn\'t know. Thirty years and I didn\'t know.',4]);
+tqAdd('ada',1,'I\'ve made a challenge for you. It\'s in your inbox. It\'s a picture of a duck. The flag is in the duck. Good luck. (It\'s not in the duck.)',
+ ['Is it in the duck?','IT IS IN THE DUCK. I lied. That\'s part of the challenge. Social engineering.',4],
+ ['I\'m not falling for the duck.','You\'re no fun. You\'re correct, but you\'re no fun.',3]);
+tqAdd('ada',3,'Told my mum about 2022. On the phone. She said "I know, darling, you told me in your sleep in 2023." I have so many questions.',
+ ['Mums know everything.','THEY DO. It\'s a security nightmare. Mums are the original Moth.',4],
+ ['How did she take it?','She said "did you eat today". Nothing else. I cried for an hour.',5]);
+tqAdd('priya',1,'Your threat model is still on my desk. I\'ve added a line. "Rule four: let people help." I hate it. It\'s correct.',
+ ['Does that rule apply to you?','No. Rules are for other people. ...that\'s a joke. It applies to me. I\'m working on it.',5],
+ ['I\'ll frame it.','Don\'t frame it. Shred it. It\'s a threat model. Burn after reading. Then frame the ashes.',3]);
+tqAdd('priya',3,'Thank you for not saying anything. In the quiet room. Most people say something. You didn\'t.',
+ ['You didn\'t need me to.','No. I didn\'t. And you knew. That\'s rarer than a good password.',5],
+ ['Anytime.','I\'ll hold you to that. I keep records. You know I keep records.',4]);
+tqAdd('juno',1,'chat has made you an emote. it\'s a little hood. 4000 people have used it in 20 mins. you are a meme now. im sorry. im not sorry',
+ ['Delete it.','I can\'t delete it. It belongs to the people now. It\'s bigger than both of us.',2],
+ ['Use it responsibly.','Responsibly?? On MY channel?? ...okay. Okay. I\'ll use it responsibly. Wholesome hood only.',4]);
+tqAdd('juno',3,'June. Not Juno. Thank you for calling me June in the arcade. Nobody has in six years.',
+ ['Night, June.','Night. Night night. Okay. I\'m going to scream into a pillow now. Good scream.',5],
+ ['I like June.','June likes you. Juno also likes you but Juno would say it with seven emojis.',5]);
+tqAdd('kit',1,'One of the LEDs you soldered is the brightest one on the left wing. I\'ve named it after you. I didn\'t ask. That\'s how naming works.',
+ ['I\'m honoured.','You should be. The others are called things like "Left 14" and "Annoying".',4],
+ ['What did you name it?','Your handle. In capitals. It\'s a very bright LED, it can take capitals.',4]);
+tqAdd('kit',3,'Wore the armour to breakfast. Took the helmet off to eat. A man at the next table said "you\'re very tall" and I said "yes" and he went back to his eggs. Progress??',
+ ['Huge progress.','HUGE. I said one word to a stranger with my actual face. I\'m basically a public speaker now.',5],
+ ['What did you have for breakfast?','Beans. In armour. Never again. The beans got everywhere. I mean everywhere.',4]);
+tqAdd('rin',1,'Update: I am being extremely adequate. I have been adequate at this laptop for four hours. My boss thinks I\'m struggling. I\'m eating worms.',
+ ['Keep being adequate.','I will be the most adequate analyst Bastion has ever seen. They\'ll write about my adequacy.',4],
+ ['How many worms?','Three. The metre ones. I\'m vibrating. It\'s fine.',3]);
+tqAdd('rin',2,'I\'ve ironed the skirt. For Monday. I\'ve also ironed the suit. Just in case I chicken out. I\'m not going to chicken out. I ironed both.',
+ ['Iron both. Wear the skirt.','Okay. Okay. Both ironed, one worn. That\'s a plan. That\'s a threat model.',5],
+ ['Whatever you wear, they\'re lucky to have you.','They\'re not, but thank you, I\'m going to screenshot that and look at it in the lift.',4]);
+tqAdd('bea',1,'Drew you again. From memory. You\'re harder from memory. You keep moving in my head.',
+ ['Send it?','Absolutely not. You only get to see the finished ones. That\'s the rule. I made it just now.',4],
+ ['Sorry for moving.','Don\'t be sorry. It\'s a good problem. Most people sit very still in my head.',5]);
+tqAdd('bea',3,'Room 14 is open late on Thursdays. If you ever want to see something with my name nowhere on it.',
+ ['It\'s a date.','...it is, isn\'t it. Huh. Okay. I\'ll bring a pencil and we\'ll write my name on the wall. Small.',6],
+ ['I\'d love to.','Good. I\'ve never taken anyone. I\'ll stand next to it and look smug.',4]);
+tqAdd('mira',1,'The cat\'s called Kernel and it hates me. I went to the neighbour\'s to see it. It hissed. It\'s her cat. It knows.',
+ ['Give it time.','I\'ve been giving everything time for twelve years. Fine. The cat can have a week.',4],
+ ['Cats know everything.','Cats and mothers. I\'ve met both now. I\'m outnumbered.',4]);
+tqAdd('mira',3,'I\'ve told you something I haven\'t told anyone. Don\'t make me regret it.',
+ ['You won\'t.','No. I don\'t think I will. That\'s the most frightening thing anyone\'s ever said to me.',6],
+ ['I\'ll keep it.','Like her. Keep it like her. No. Better than her. Keep it like someone who doesn\'t write it down.',5]);
+tqAdd('saoirse',1,'(Dave Plumbing): Your tap\'s fixed. In plumbing terms that means I\'ve had a good afternoon. Coffee tomorrow?',
+ ['Yes. Bring a wrench.','I don\'t own a wrench. I own nine notebooks. Same thing in a crisis.',5],
+ ['Who is this?','Ha. Good. Very good. That\'s exactly right. Coffee tomorrow, Dave.',4]);
+tqAdd('saoirse',3,'I don\'t usually tell people about 2021. I don\'t know why I told you. I think it\'s because you didn\'t ask.',
+ ['Thank you for telling me.','Off the record, I\'m glad I did. On the record, no comment.',5],
+ ['Is he okay? The man?','He sends me a card at Christmas. He signs it from his dog. I don\'t know what that means. I think it means yes.',5]);
+tqAdd('sunny',1,'Network\'s still up. Thanks for the stare. You can come and stare at the screens any night. It\'s very romantic. It isn\'t. It\'s a NOC.',
+ ['Best date I\'ve had all year.','Then you\'ve had a terrible year. Same. Come back tomorrow, I\'ll bring two coffees.',5],
+ ['I\'ll bring the coffee.','Proper coffee? Oh, you absolute legend. Bring two. Bring three. Bring a vat.',4]);
+tqAdd('sunny',3,'I wrote it down. The hospital thing. All of it. Sent it to the regulator at 4am. They\'ll hate me. Good.',
+ ['Proud of you.','Don\'t. I\'ll cry in the NOC and the servers will think it\'s a leak.',6],
+ ['Forty thousand people.','Forty thousand people. Yeah. Took me two years. Took me two minutes to send. Funny that.',5]);
+tqAdd('tilly',1,'Your badge says you\'ve been near my badge four times today. I checked. I shouldn\'t have checked. I\'m telling you I checked because otherwise it\'s creepy.',
+ ['It\'s still a bit creepy.','IT IS. I know. I\'m sorry. I\'m deleting the log. I\'m keeping the number. Four.',4],
+ ['Five, now. I\'m outside.','...oh. Oh! Hello! Come in! I\'ll put the kettle on! Mind the flux!',6]);
+tqAdd('tilly',3,'I said it to a person. For the first time. It\'s been twenty years and it was you and a microscope light. Thank you.',
+ ['It wasn\'t your fault.','I\'m trying to believe that. I\'m at about forty percent. Up from zero. That\'s a lot of percent.',6],
+ ['Any time, Tilly.','Don\'t say any time, I\'ll take you up on it. I\'ve got a lot of twenty years to get through.',5]);
+tqAdd('petra',1,'The red wire was a joke. There is no red wire. There\'s never a red wire. I\'ve been saying "don\'t touch the red one" for four years and nobody\'s noticed.',
+ ['I noticed.','You did not. You touched it twice. It\'s not a wire, it\'s a shoelace.',4],
+ ['Legend.','I know. I KNOW. It\'s the longest joke I\'ve ever told and you\'re the first person I\'ve explained it to.',5]);
+tqAdd('petra',3,'Took the Škoda for a wash. First time in three years. It doesn\'t look right clean. I miss the dirt. Is that a metaphor? I don\'t do metaphors.',
+ ['It\'s definitely a metaphor.','Ugh. Fine. It\'s a metaphor. I\'m getting it dirty again tomorrow.',4],
+ ['Clean suits it.','You\'re just saying that. ...it does a bit. Don\'t tell it.',4]);
+tqAdd('astrid',1,'The weather satellite went over at 21:14. It sent a picture of the clouds over the Quarter. You\'re under one of them. I checked.',
+ ['Which one?','The third one from the left. It looks like a teapot. You\'re under the teapot.',5],
+ ['Send me the picture.','Sending. It\'s grey. It\'s the nicest grey I\'ve ever seen. I\'m sorry, I\'m very tired.',4]);
+tqAdd('astrid',3,'Four words. "You were right." Plus one. I\'ve been saying it to myself all day. It\'s working. It\'s embarrassing how well it\'s working.',
+ ['You were right.','Five words again. Stop it. Don\'t stop it.',6],
+ ['It should work. It\'s true.','I know it\'s true. I\'ve always known. I just needed someone else to know it out loud.',5]);
+tqAdd('yuki',1,'Played Galaga for three hours. Didn\'t beat KERNEL. Didn\'t try. Just played. Is that what normal people do with games? Just play them?',
+ ['Yes. That\'s the whole idea.','WILD. Okay. I\'m going to just play something. Nothing\'s timed. I feel naked.',4],
+ ['Did you have fun?','I think so? I didn\'t look at a timer once. I don\'t know who I am.',5]);
+tqAdd('yuki',3,'Watched the clip again. Alone this time. It was worse alone. Come and watch it with me again sometime. It\'s better with you there.',
+ ['Anytime.','Okay. Okay. Don\'t say anytime, I\'ll take it literally, I\'m a speedrunner.',5],
+ ['Or we could just not watch it.','...yeah. Yeah. We could just not. That\'s an option, isn\'t it. I forgot that was an option.',5]);
+tqAdd('vesper',1,'Darling. Victor asked how it went with you tonight. I told him you were "very guarded". Do try to stay that way. It\'s good for both of us.',
+ ['I\'ll be a fortress.','A fortress. How dull. How sensible. Good.',4],
+ ['Are you all right?','Nobody asks me that. Ask me again tomorrow. I might have an answer.',5]);
+tqAdd('vesper',3,'If you used the numbers, I don\'t want to know. If you didn\'t, I don\'t want to know. I\'d like to know.',
+ ['You don\'t want to know.','I knew you\'d say that. That\'s exactly right. That\'s my favourite answer.',5],
+ ['Thank you, Vesper.','Don\'t thank me, darling. I just remembered I\'ve got hands.',5]);
+tqAdd('delphine',1,'The statement went out. "A private and tragic loss." I read it on the news an hour later and didn\'t recognise it as mine. That\'s new.',
+ ['That\'s a good sign.','Is it? I think it\'s a symptom. I\'ll let you know which by Sunday.',4],
+ ['Write a true one.','Nobody would print it. ...I\'m going to write it anyway. For a drawer. A very full drawer.',5]);
+tqAdd('delphine',3,'Thirty-one names. I said them all out loud tonight in my room. It took four minutes. I\'d never said them out loud.',
+ ['That matters.','I don\'t know if it does. But it\'s four minutes I owed. I\'ll do it again tomorrow.',6],
+ ['I\'m glad you told me.','So am I. I think. My professional instinct says deny everything. I\'m ignoring it.',5]);
+tqAdd('noor',1,'Executor\'s homework: eat something. I\'ll know if you haven\'t. I have a very good sense for executors who haven\'t eaten.',
+ ['I\'ve eaten.','You\'re lying. I can tell from the punctuation. Go and eat.',3],
+ ['Eating now. Toast.','Toast is acceptable. Toast is the minimum. Proud of you.',5]);
+tqAdd('noor',3,'Joseph wrote back. I sent him a photo of the con. He said "you look tired, Noor, eat something". Everyone in my life is telling me to eat.',
+ ['Listen to him.','I\'m listening. I\'ve ordered room service. I\'ve ordered two puddings. For legal reasons.',5],
+ ['Can I bring you something?','...yes. Yes, you can. Something with chips. I\'ll draft a thank-you.',6]);
+tqAdd('fern',1,'Big Susan stung the night manager. He deserved it. I\'m not going to say why. He knows why.',
+ ['Good girl, Big Susan.','She is a very good girl. I\'ve given her extra sugar water. Don\'t tell the hotel.',4],
+ ['Is he all right?','He\'s fine. He\'s very dramatic. He\'s asked for a day off. Big Susan wins again.',4]);
+tqAdd('fern',3,'Thank you for asking my name. You didn\'t need to know it. You asked anyway. That\'s different.',
+ ['Fern\'s a good name.','It is. I\'m keeping it. I just liked being asked.',6],
+ ['I\'ll ask again when you\'re ready.','I might be ready one day. I\'ll tell you in the garden. Under the lights.',5]);
+tqAdd('wren',1,'episode 44 is going to be about you. i\'m joking. it\'s going to be about nell. you\'re in it though. as "a hoodie".',
+ ['Credit me as "a hoodie".','You\'re credited. "And a hoodie, without whom." That\'s what it says. I\'ve written it.',5],
+ ['Can I hear it first?','Nobody hears it first. Nan hears it first. You can hear it second. That\'s a big honour.',4]);
+tqAdd('wren',3,'I took the chain off. In the shower. First time in two weeks. Put it back on after. But I took it off.',
+ ['That\'s a start.','It\'s a start. Don\'t make it a whole thing. It\'s a small thing. It\'s a whole thing.',6],
+ ['Proud of you.','Shut up. I\'m not crying in the pool hut. I am. Shut up.',5]);
+tqAdd('pia',1,'Played it on all four strings today. Gerald on the barriers stopped and listened to the whole thing. Gerald never stops for anything.',
+ ['Gerald has taste.','Gerald has a tea for me every morning at five. Gerald is my favourite person after you. Don\'t tell Gerald.',5],
+ ['Next time I\'ll stop too.','You always stop. That\'s why I play it when I see you coming.',5]);
+tqAdd('pia',3,'Rang my mum. Didn\'t tell her. Asked how she was. She said "how are your recitals". I said "good". Next time.',
+ ['Next time.','Next time. When I\'ve played on a real stage again. With my arm up.',5],
+ ['She loves you either way.','I know. That\'s the worst part. She\'d be so nice about it. I can\'t stand it.',5]);
+tqAdd('linda',1,'For the record, I fixed the printer for the fifth time this morning. Remotely. From a hotel bar. Don\'t tell Gary.',
+ ['Your secret\'s safe.','Is it. You\'re the only person at this conference I\'d believe that from.',5],
+ ['You\'re wasted in insurance.','I know. I\'ve known for eleven years. It\'s been a very comfortable waste.',4]);
+tqAdd('linda',2,'I\'ve told you more this week than I\'ve told anybody in twenty years. Don\'t make a document of it.',
+ ['No document.','Good. I\'d have to read it. I read everything with my name on it. It\'s a curse.',5],
+ ['Just a short one.','One page. Single-spaced. No bullet points. I\'ll allow one bullet point.',4]);

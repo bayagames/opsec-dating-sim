@@ -129,10 +129,9 @@ $('bAch').onclick=()=>achScreen();
 $('bPost').onclick=()=>{PGV.fit=true;postgame('map','title')};
 $('bGo').onclick=()=>{
  const h=($('hIn').value||'').trim().replace(/[<>&"{}]/g,'')||'n00b';
+ if(typeof hauntName==='function'&&hauntName(h))return;
  titleCamOn(false);
  S=fresh(h);META.lastH=h;saveMeta();if(META.runs)ach('newgame');
- // the loop: once you know, you can say the word at the very start
- if(META.secret)S.f.canrewind=1;
  S.resume='pro';startPrologue();
 };
 $('hIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bGo').click()}else if(e.key==='Escape'){e.preventDefault();$('hIn').blur();titleBack()}else if(e.key==='ArrowDown'){e.preventDefault();$('hIn').blur();titleFocus($('bGo'))}});

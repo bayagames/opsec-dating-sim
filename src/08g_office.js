@@ -43,7 +43,7 @@ function officeTextures(){
 }
 function buildOffice(){
  officeTextures();
- region('office',{fog:[.74,.8,.88],fr:[90,420],day:1});const RG=G.regions.office;RG.amb=[.62,.64,.7];RG.lmCap=18;RG.lmPages={high:4,medium:3,low:2};
+ region('office',{fog:[.74,.8,.88],fr:[90,420],day:1});const RG=G.regions.office;RG.amb=[.62,.64,.7];RG.sky=1;RG.skyK=.8;RG.lmCap=18;RG.lmPages={high:4,medium:3,low:2};
  const SUN=[.78,.46,.42];G.sun.office={d:SUN,c:[1,.88,.72],k:4.4,c0:[518,0,10],half:46,res:4096};
  const M={paint:mt('plasterF','#f2f0ec',.35,0,{r:.9}),core:mt('plasterF','#d8dee6',.35,0,{r:.9}),carpet:mt('carpetTile',0,.8,0,{r:.95}),vinyl:mt('vinyl',0,.55,0,{r:.5}),
   stone:mt('tileDark','#c8c4bc',.35,0,{r:.25}),ceil:mt('ceilTile',0,.83,0,{r:.95}),white:MT.plain('#f2f2ee'),desk:mt('wood','#e8dcc8',.6,0,{r:.5}),oak:mt('wood','#c8a070',.6,0,{r:.5}),

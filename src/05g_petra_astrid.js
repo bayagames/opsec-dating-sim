@@ -1,226 +1,185 @@
-/* ============ ROUTES: PETRA, ASTRID ============ */
+/* ============ PETRA and ASTRID ============ */
+/* Petra: car hacker. Logs every car in the car park for fun. Stole cars at fifteen for a man her dad owed. */
 SC.petra0=`
 [bg carhack]
-~ The Car Hacking Village on Village Row. Half a car on a stand, its dashboard torn out and wired to three laptops. A row of steering wheels bolted to a bench. Somebody is making a car door unlock and lock by typing.
-~ Under the half-car, a pair of boots, a grubby set of coveralls tied at the waist, and a voice swearing beautifully in what you think is Czech.
-petra.a: Kurva! Okay. Okay. Come on, you little... there.
-~ The car's hazard lights start flashing in time to a song. She rolls out from under it on a creeper board: black hair in a high ponytail, an earring, a smear of grease across her cheek like warpaint.
-petra.h: Ha! Did you see? Hazards on the beat! I've been trying for an hour. Hello! You're standing in my light.
-? "How did you do that?"
- [fx petra:8 skill:2]
- petra.n: Cars are just computers with wheels and anxiety. Inside every car there's a network called the CAN bus. Every part shouts what it's doing to every other part. "I'm the brake!" "I'm the indicator!" And everyone listens.
- petra.h: So if you plug in and shout "I'm the indicator!" at the right time, the car believes you. Nobody checks who's shouting. Fifty years of cars, and nobody checks.
-? "Is that legal?"
- [fx petra:5 skill:1]
- petra.s: It's MY car. Well. It's this car's front half, which I bought from a scrapyard for forty quid. I can do what I like to my own front half.
-? "Sorry. I'll move."
- [fx petra:4]
- petra.h: No, stay! Hold this. Don't lick it.
-petra.n: Petra. Petra Novak. I rebuilt my dad's Škoda from scrap when I was sixteen. Then I started wondering what it was thinking. Now I wonder what every car's thinking. Most of them are thinking about where you are.
+~ The Car Hacking Village: three cars with their bonnets up and their dashboards out, laptops wired into their guts, and a woman in burnt-orange overalls lying under one of them with only her boots showing.
+petra.n: If you're here to ask if I can hack your Tesla, the answer's yes and the price is your dignity.
+~ She rolls out on a creeper, grease on her cheek, a spanner in her teeth, and takes the spanner out to grin.
+[meet petra]
+petra.h: Petra. Cars. Cars are just computers with wheels and anxiety. Come here. Listen to this one's anxiety.
+~ She plugs a cable into the car and turns a laptop round. Lines of hex, scrolling. The car, talking to itself: the door's shut, the door's shut, the door's shut, the tyre's a bit low.
+? "It never stops talking."
+ [fx petra:4 skill:2]
+ petra.n: Never. Everything in it is shouting at everything else, all day, and nobody checks who's shouting. That's the whole problem with cars. And people.
+? "Can you make the horn go?"
+ [fx petra:6]
+ ~ She can. She does. Four people in the village jump and one swears and the whole room claps.
+ petra.h: Every time. Every time. Never gets old.
+petra.n: I've got a scanner in the van down in the car park. Logs every car that comes in and out, by the noise it makes. For fun. I'm very fun.
+[sum Petra, in the Car Hacking Village: cars are computers with wheels and anxiety. She has a scanner in her van logging every car in the car park, for fun.]
 `;
 SC.petra1=`
 [bg carhack]
-petra.h: You're back! Good. Today we're going to make a car think it's going ninety while it's sitting on a stand. It's very funny. The dashboard gets so scared.
-~ She hands you a laptop with a cable running into the half-car's dashboard. A stream of numbers scrolls up the screen: every message on the CAN bus, in hex.
-petra.n: Each line is a message. The first bit says what it's about: speed, revs, doors, lights. The rest is the value. Find the speed one. It changes when I spin this wheel.
-[game pipe n=2 only=0,7 title="Listening to the car"]
-~ You find it. You change it. On the stand, the dashboard's speedometer swings to ninety, and an alarm pings, and Petra laughs so hard she has to sit on the floor.
-petra.h: Look at it! It's terrified! It thinks we're on the motorway! It's a front half in a convention centre!
-~ Then she goes serious.
-petra.n: This is the funny part. The not-funny part is that newer cars don't just talk to themselves. They talk to the manufacturer. Over the phone network. Where you drive, how fast, how hard you brake, when you're at the pub car park.
-petra.a: And then the manufacturer sells it. To data brokers. To insurers. Your car's a snitch, {h}. Every new car's a snitch.
-* Insurers. Gary's voice: "Underwriting can see where customers drive". LifeScore.
-? "My company's an insurer. They've got a dashboard called LifeScore."
- [fx petra:8 skill:3]
- [flag heard_lifescore]
- petra.o: LifeScore? Oh, I know LifeScore. LifeScore's the worst one. Where does LifeScore get its data, do you know?
- > I think I'm finding out.
-? "Can you stop a car snitching?"
- [fx petra:6 skill:2]
- petra.n: You can pull a fuse. The telematics box. Then it can't phone home. The manufacturer will send you angry letters. Frame them.
+~ Petra has you lying under a car on the second creeper, next to her, with a torch in your teeth.
+petra.n: That box. That's the gateway. Everything goes through it. Brakes, doors, radio, the bit that tells the insurance company how hard you brake. Your car grasses on you to your insurer. Did you know that?
+? "I work for an insurer."
+ [fx petra:4]
+ petra.s: You what? Get out from under my car.
+ petra.h: Joking. Stay. Tell me everything. I've always wanted to meet a grass.
+? "I didn't."
+ [fx petra:3 skill:2]
+ petra.n: Course you didn't. Nobody does. It's in the terms and conditions, page forty.
+[game pipe n=3 title="The gateway" who=petra mult=3]
+petra.n: My dad's car's a 1998 Škoda. It's got one computer and it's afraid of me. I rebuilt it from scrap after he died. Every bolt. That's my favourite car in the world and it's the only one I can't hack, because there's nothing in it to hack.
+[sum Under a car on a creeper, Petra showed you the gateway: the box that tells your insurer how hard you brake. Her favourite car is her dad's old Škoda, with nothing in it to hack.]
 `;
 SC.petra2=`
 [bg carpark]
-~ The car park. Petra's sitting in the open boot of a battered green Škoda estate with three hundred thousand miles on the clock and a single working speaker playing Czech punk.
-petra.n: Dad's car. Rebuilt it from a shell. Every bolt. The radio's original. The speaker isn't, it's from a washing machine. Long story.
-petra.n: Look at this. I was poking at car apps last night. The ones where you can unlock your car from your phone. Six of the big ones.
-~ Her laptop: the inside of a car app, decompiled, the way Rin does it.
-petra.a: Five of them have the same little library inside. A chunk of code that every one of them includes. Guess what it's called.
-~ libsafesphere_sdk. Version 2.1. "Lumen Analytics. Relationship and mobility insights."
-petra.n: SafeSphere. Inside the car apps. Your car's location, and your phone's contacts, going to the same company. They don't just know where you drive. They know who's in the car with you.
-* It's everywhere. The privacy shield is a fishing net, and they've hung it from everything.
-? "That's how LifeScore knows where people drive."
- [fx petra:8 skill:3]
- petra.o: ...Your insurer. Your actual insurer is buying this.
- > My actual employer.
- petra.a: Kurva.
-? "Can you write this up? Properly?"
- [fx petra:6 skill:2]
- petra.n: I'm writing it up so properly they'll frame it in the regulator's office. With a little drawing of a snitching car.
-[flag petra_sdk]
+~ Petra's van, back doors open, three screens on a camping table. She's scrolling through Monday night.
+if wit('petra')
+ petra.n: Every car in, every car out. By the noise its key fob makes. Monday night, after midnight, it's quiet. Then this.
+ ~ 01:40. A grey estate, registered to a car-sharing scheme the con uses for staff. Out. 02:31. In.
+ petra.a: That's the con's pool car. The one with the stupid CTRL+ALT+CON wrap on the doors. Owen Pryce has had the fob all week. I've seen him. He parks like a coward.
+ [clue estate]
+ petra.n: Fifty-one minutes. The river's twenty minutes away. Twenty there, twenty back, eleven minutes of something.
+else
+ petra.d: Nothing. Monday night, nothing. I'd unplugged the scanner to charge my phone. The one night. The one night of the whole week.
+ petra.n: I've been logging cars in this car park every year for four years and I unplugged it to charge my phone.
+ ~ She bangs her forehead very gently against the van door, three times.
+petra.n: Do you know what makes me angry? People think machines are the ones that lie. Machines don't lie. People make machines say things.
+[sum Petra went through her car park logs for Monday night.]
 `;
 SC.petra3=`
-[bg carpark]
-~ Midnight. Petra's in the driver's seat of the Škoda with the engine running and the passenger door open.
-petra.h: Get in. Windows down. We're going for a drive.
-~ The Conference Quarter at night, slow, windows down, the washing-machine speaker playing something with a lot of accordion. Round the plaza. Down the boulevard, past the closed-off ends with their police tape and the city blocks with all their lights on. Round again.
-petra.n: When I was little, Dad would drive me round Brno at night when I couldn't sleep. Just round and round. He said the car was the only place nobody could phone him.
-petra.d: He drove a taxi. Twenty years. And then the taxi company put a box in every car that told the office where it was every second, and how fast it was going, and when it stopped. They fired him for a "pattern of unauthorised stops".
-petra.d: The unauthorised stops were me. Picking me up from school. Every day at three. The box didn't know that. The box just knew he stopped.
-* A box that knows where you stop and never asks why.
-? "That's why you do this. All of it."
- [fx petra:12]
- petra.n: That's why. Every car I take apart, I'm finding the box that fired my dad.
-? Put your hand on hers, on the gearstick
- [fx petra:12]
- ~ She doesn't say anything. She changes gear with your hand still on hers, very carefully, and laughs, and does it again.
-~ Back in the car park she sits with the engine off for a long time.
-petra.b: You're the first person I've driven round at night since Dad. Just so you know. It's a thing.
+[bg plaza]
+~ Petra's dad's car: a 1998 Škoda, dark green, one working speaker, a smell of oil and pine air freshener. She drives you round the Conference Quarter at one in the morning with the windows down, very fast, very well.
+petra.n: Do you want to know what I told the Moth? You're going to hear it on Sunday anyway, and I'd rather you heard it at fifty miles an hour.
+petra.n: My dad owed money to a man. Not a nice man. When I was fifteen the man came to me, not my dad, me, and said, "You're good with cars. Your dad can pay me back in cars."
+petra.d: Fourteen cars. Over a year. I was the best in the city at fifteen. My dad never knew. He thought the man just forgot about the money. He died thinking a bad man had been kind to him once.
+petra.n: I told the Moth when I was twenty-two. She said, "You paid a debt that wasn't yours." I said, "I stole fourteen cars." She said, "Yes. Both."
+? "You protected him."
+ [fx petra:8]
+ petra.h: I protected him. And I loved it. That's the bit I never said. I loved every single one of those cars.
+? Turn the speaker up
+ [fx petra:10]
+ ~ The one speaker crackles. Something from 1998, loud, terrible. Petra laughs and puts her foot down and the Quarter goes past in streaks of neon.
+[sum Petra drove you round the Quarter at one in the morning in her dad's old Škoda and told you about the fourteen cars she stole at fifteen to pay his debt. He never knew.]
 `;
 SC.petra4=`
-[bg carpark]
-~ Petra grabs your arm the second you come out of the lift.
-petra.a: Come. Look. Quietly. Car hacker quietly, not normal quietly.
-~ Level B, the far corner, behind a pillar. A long black car with tinted windows, foreign plates and a parking permit on the dash from "Corvid Holdings · Executive Transport".
-petra.n: It came in at six this morning. Nobody's got out. Then at nine a man with silver hair got out, and another man with a scar took him up in the service lift.
-petra.n: And look. It's a new one. Telematics. It's snitching right now, to its own company. And I know that company's API. Badly written. Anyone can ask it where the car's been, if you know the plate.
-? "Ask it."
- [fx petra:8 skill:3]
- [call riskRoll(1)]
- [game pipe n=2 only=11,7 title="Asking a car"]
- ~ The car's been to three places in the last day. The city airport's private terminal. This car park. And the back entrance of the Halcyon, by the service lift, four times.
- [flag heard_corvid]
- petra.a: Private terminal. Somebody flew in. Somebody important enough to have a jet and a car and a man with a scar.
-? "We shouldn't. That's not our car."
- [fx petra:6]
- petra.n: ...You're right. You're annoying, but you're right. We watch, then. We don't touch.
- ~ You watch. At noon the silver-haired man comes back with a leather folder, gets in, and the car doesn't move.
- [flag heard_corvid]
-petra.n: Corvid Holdings. Write that down. Somebody you know will know what it means.
-`;
-SC.petra7=`
-[bg carpark]
-~ The top deck of the car park, open to the sky. The Škoda's parked facing the city, engine off, all four windows down. Petra's sitting on the bonnet.
-petra.n: Come up. Bonnet's warm. Best seat in the Conference Quarter.
-~ From up here you can see everything: the hotel tower, the con's glass roof, the Lumen logo turning, the boulevard, the far shops, the city going on forever.
-petra.n: I practised this. Out loud. To the car. The car was very supportive. Its one speaker agreed with everything.
-petra.n: Okay. Here.
-petra.d: I don't trust people. I trust engines. Engines tell you what's wrong. People say "I'm fine" and then they fire your dad for picking you up from school.
-petra.b: But you... you're like an engine. You say what you mean. You show your workings. You asked before you looked at that car. Nobody asks before they look at anything.
-petra.h: I'm in love with you. Like a car in love with the open road. That's the line. I practised it. It's terrible. Is it terrible?
-? "It's perfect."
- [fx petra:15]
- petra.h: It's not perfect. It's from a song. A Czech one. About a tractor.
- > Still perfect.
-? Kiss her
- [fx petra:15]
- ~ The bonnet's warm. The city's loud. The one speaker plays the tractor song very quietly in the background, which she swears she didn't plan.
-? "I love you too. Drive me round at night? When I can't sleep?"
- [fx petra:15]
- petra.b: ...Every night. Round and round. No phones.
-~ She takes the spark plug keyring, if you gave her one, or her own, and hangs it from your finger.
-petra.n: Spare key. To the Škoda. Don't lose it. There's only two in the world, and the other one's in my boot.
-`;
-SC.astrid0=`
 [bg aero]
-~ The Aerospace Village. A satellite dish on a tripod, a model of the space station hanging from the ceiling, people with radios listening to things that aren't on Earth.
-~ A woman with a long platinum braid, round gold glasses and a starry cardigan is sitting cross-legged on a table with headphones on, smiling at nothing.
-astrid.n: Shh. Sorry. Listen. That's a satellite. It's saying hello.
-astrid.h: I'm Astrid. I listen to the sky. It's mostly weather and planes and satellites saying "I'm here". It's very honest, the sky. Everything up there announces itself.
-[fx astrid:5]
-astrid.n: Put these on.
-~ She puts the headphones on you. A hiss. Then a tick-tock, tick-tock, like a clock dreaming. A weather satellite, eight hundred kilometres up, drawing a picture of the clouds one line at a time.
-astrid.n: Everything with a radio talks. Satellites, planes, ships, phones, badges. Most of it you're not meant to listen to. Some of it you are. The trick is knowing which is which, and being polite.
+[meet astrid]
+~ The Aerospace Village. Petra and Astrid at Astrid's bench, with Astrid's radio, Petra's laptop and the con pool car's key fob, which Petra has, somehow, acquired.
+petra.n: Cars phone home. Every pool car does. Where it is, every minute. The scheme keeps it for a month. I can't get into the scheme.
+astrid.n: You don't need to get in. The car shouts it. Every minute, on a frequency. I've been recording that frequency all week by accident, because it's next to a weather satellite I like.
+~ Twenty minutes later they have it. Monday night, the pool car's own little shout, minute by minute. Out of the car park at 01:40. The ring road. The Quayside. Stopped on the Quayside bridge for ninety seconds at 01:58. Back by 02:31.
+[clue estate]
+petra.a: Ninety seconds on a bridge at two in the morning.
+astrid.d: You don't stop on a bridge at two in the morning to look at the view.
+~ They look at each other: the loudest person in the building and the quietest, with the same expression.
+astrid.h: That was very good. We should do that again. Not the murder part.
+petra.h: Not the murder part.
+[fx petra:4 astrid:4]
+[sum Petra and Astrid caught the con's pool car shouting its position on Monday night: out at 01:40, stopped on the Quayside bridge for ninety seconds at 01:58, back at 02:31.]
 `;
+SC.petra5=`
+[bg carpark]
+~ The top deck of the car park, open to the sky. The Škoda parked across three spaces because Petra doesn't believe in lines. Engine off. Windows down. The Halcyon's neon on the windscreen.
+petra.n: I've practised this. Out loud. In the van. To a spanner. So if it sounds rehearsed it's because it is.
+petra.n: I like you. You're the first person all week who's asked me what's wrong with a car instead of whether I can break into it. And you stay under the car with me when you could get out from under it.
+petra.d: That's the speech. The spanner liked it better.
+? "I liked it."
+ [fx petra:12]
+ petra.h: Yeah?
+ ~ She leans across the handbrake and kisses you with grease on her cheek and the smell of oil and pine, and the one working speaker plays something from 1998, badly.
+? "Say it again without the spanner."
+ [fx petra:12]
+ petra.s: Without the... you're horrible. Fine.
+ petra.n: I like you.
+ ~ She says it looking straight at you, and for once she isn't loud at all.
+[flag petra_ready]
+[sum On the top of the car park, engine off, Petra said something she'd practised on a spanner.]
+`;
+/* Astrid: radio and satellites. On the con roof every night with an antenna. Reported a colleague once; nobody spoke to her again. */
 SC.astrid1=`
-[bg aero]
-astrid.h: You came back! Good. Today I'm going to teach you to listen. Properly.
-~ She hands you a little USB stick with an antenna on it. A software-defined radio: a radio that's mostly a computer program, she explains, so it can tune to almost anything.
-astrid.n: It costs less than a pizza. It can hear planes, weather satellites, the space station, and anything with a little radio in it. Including...
-~ She tunes it. A waterfall of colour scrolls down her screen: the radio spectrum, live. One band is crowded with tiny bright dots, pulsing, constantly.
-astrid.n: ...badges.
-astrid.d: Every badge in the building. Every two seconds. And each one's saying a list of the others. Listen.
-[game pipe n=2 only=11,7 title="Listening to the badges"]
-[clue beacons]
-astrid.n: It's beautiful, in a horrible way. Like a flock of starlings, and each starling's telling on all the others.
-? "Can you tell who's next to who? From here?"
- [fx astrid:6 skill:3]
- astrid.a: If I wanted to. In about an hour. With a laptop and no conscience. That's what frightens me. It's so easy.
-? "It's still beautiful. The waterfall."
- [fx astrid:9]
- astrid.b: ...You think so? Most people see noise. I see the sky full of voices.
+[bg conroof]
+~ The convention centre roof at night. Astrid's big antenna on its tripod, pointing at a part of the sky that looks like nothing. A camping chair, a flask, a laptop with a waterfall of green on it.
+astrid.n: You came. Sit. That's the chair. I brought two. I always bring two. Nobody ever comes.
+astrid.n: Listen. Put these on.
+~ Static. And in the static, a whistle that rises and falls, and a sort of chirp, over and over.
+astrid.h: That's the space station. Going over now. Look up. There. The bright one moving. That's eight people, in a tin can, at seventeen thousand miles an hour, and they're saying hello to anyone who's listening.
+? "Can they hear us?"
+ [fx astrid:6]
+ astrid.n: If you had a licence and the right radio, you could talk to them. I did once. I said, "Hello, can you see my house?" He said, "It's cloudy, sorry."
+? "Do you do this every night?"
+ [fx astrid:5]
+ astrid.n: Every night of every con. It's the only time I'm somewhere high enough. And it's the only time I don't feel like there's nobody to talk to. There's always someone up there.
+[sum On the con roof, Astrid let you listen to the space station going over: eight people, saying hello to anyone listening.]
 `;
 SC.astrid2=`
 [bg conroof]
-~ The convention centre's roof, after dark. Astrid's set up a little telescope on a tripod and a camping mat, and a flask of hot chocolate. The Lumen logo turns thirty metres away, but she's turned her back to it.
-astrid.n: The best sky in the city. The hotel's in the way of the light from the east. Sit. Look up.
-~ You lie on the mat. She points.
-astrid.n: That's Jupiter. Not a star, a planet. Steady light. Stars twinkle, planets don't.
-astrid.n: That's Vega. Twenty-five light years. The light you're seeing left it when you were small.
-astrid.h: And that, moving, slowly, see it? That's not a star. That's a satellite. Pretending. It's catching the sun up there even though it's dark down here.
-~ You watch it cross the whole sky in four minutes, silent, steady.
-astrid.n: There are eight thousand of them now. Most of them looking down. Counting things. Cars, crops, ships, people.
-astrid.d: I used to think space was the one place nobody was watching. Turns out it's where all the watching happens from.
-? "Then why do you love it?"
- [fx astrid:10]
- astrid.n: Because it doesn't lie. A satellite says what it is, on a frequency anyone can hear. It's the people down here who hide what they are.
-? Hold her hand under the stars
- [fx astrid:10]
- ~ Her hand is cold from the telescope. She doesn't pull it away. She names constellations with your hands, tracing them across the sky.
+~ Astrid has her laptop on her knees and her headphones round her neck and a look you haven't seen on her before.
+if wit('astrid')
+ astrid.n: I record everything. All night. It's how I find the good bits afterwards. Monday night I was recording the whole band. The con's radios as well. I don't listen to those. They're boring. Who's got the gaffer tape, where's Gary.
+ astrid.d: I listened to Monday night this morning.
+ ~ She plays it. Channel four. Con Ops. 01:05. Wind, breathing, a man walking fast up stairs. "She's going up. I'll handle it."
+ [clue radio]
+ astrid.n: That's him. Pryce. I've heard him on channel four all week asking where the gaffer tape is. That's his voice.
+ astrid.d: I've had it since Tuesday and I didn't listen till today. I didn't want to know what I'd got.
+else
+ astrid.d: I've been through Monday night. All of it. I record everything. I had the antenna pointed at a satellite going over the sea at one o'clock. I recorded fourteen minutes of weather pictures of the Atlantic.
+ astrid.n: If I'd pointed it at the building I'd have heard everything. Every radio. I pointed it at the sea.
+ ~ She shows you one of the pictures. Grey swirls of cloud over grey water. 01:12. A beautiful picture of nothing.
+astrid.n: Radio's just light you can't see. It goes everywhere. People think a thing's private if they say it quietly. Nothing's private. It's just that nobody's listening.
+[sum Astrid went back through what she recorded on Monday night.]
 `;
 SC.astrid3=`
-[bg aero]
-~ Astrid's taken down the space station model to dust it, carefully, like an heirloom.
-astrid.n: I worked at the Swedish space agency. Ground station. In the north, above the Arctic Circle, where the satellites come down to talk. I was twenty-three. It was the best job in the world.
-astrid.d: And then they started selling the data. Pictures of people's fields to insurance companies. Pictures of fishing boats to whoever paid. Pictures of protests to... people who wanted pictures of protests.
-astrid.d: I asked who the protest pictures went to. Twice. In writing. The third time, they said my contract wasn't being renewed.
-* The same story. Every person here has the same story with a different logo on it.
-astrid.n: So now I listen. For free. To things that say what they are. And I teach people to listen too, because the more people can hear the sky, the harder it is for anyone to own it.
-? "You were right to ask."
- [fx astrid:12]
- astrid.b: I know. It still cost me the aurora. You can't see the aurora from here. Too much light.
-? "One day you'll go back north."
+[bg conroof]
+~ Astrid is lying on her back on the gravel next to the antenna, looking straight up. She pats the gravel beside her.
+astrid.n: I worked at the space agency for six years. Ground stations. I was very happy. Then a colleague faked some test results on a sensor. A small thing. It would probably have been fine.
+astrid.n: I reported it. Properly. With dates. And it wasn't fine, as it turned out. It would have failed in orbit. They fixed it.
+astrid.d: And nobody spoke to me again. He was popular. I wasn't anything. A year of people leaving the kitchen when I came in. I left.
+astrid.n: I told the Moth. Not because it was a secret. Because nobody else would listen to it. She said, "You were right." Three words. I'd waited a year for someone to say them.
+? "You were right."
  [fx astrid:10]
- astrid.h: One day. With someone. To show them the aurora. It looks like the sky's being played like a violin.
+ astrid.d: ...that's four words now. You've added one.
+ astrid.h: Thank you. I'm going to cry, but in a nice way, at the sky.
+? "Is that why you listen to satellites? Because they can't leave the kitchen?"
+ [fx astrid:8]
+ astrid.h: Yes. Exactly that. They have to come round again. Every ninety minutes. Whether they like you or not.
+[sum Lying on the gravel, Astrid told you why she left the space agency: she reported a colleague, she was right, and nobody spoke to her for a year.]
 `;
 SC.astrid4=`
-[bg aero]
-~ Astrid's got a map of the sky on one screen and a map of the city on the other, and they're both full of little moving aircraft.
-astrid.n: Every plane shouts where it is. Twice a second. Position, height, speed, an ID. It's called ADS-B, and anyone can hear it, on the radio you're holding. Planes are very honest.
-astrid.n: Including private jets. They can ask not to be shown on the public websites. But they still have to shout. The radio doesn't care what they asked.
-if f('heard_corvid')
- > Can you find a plane belonging to Corvid Holdings?
- astrid.h: Can I? Watch.
-else
- astrid.n: I've been playing a game. Finding interesting jets. Look at this one: registered to a company called Corvid Holdings. Arrived this morning.
-[game pipe n=2 only=11,1 title="Listening to a jet"]
-~ A Gulfstream. Registered to Corvid Holdings via a trust in an island nobody can find on a map. Landed at the city airport's private terminal at 06:12 this morning. Before that: four trips this year to the same airport outside the capital, next door to a building with no name on it.
-astrid.n: That's Halberd's building. Everyone in my old job knew it. The private intelligence people. The ones who bought the protest pictures.
-[clue jet]
-[flag heard_corvid]
-astrid.d: They're here. The people I wouldn't sell pictures to. They're here, at a hacker con, for something.
+[bg station]
+[meet pia]
+~ Central Station, the concourse after the evening rush. Pia with her violin case. Astrid with her laptop and a pair of headphones with a splitter so two people can listen at once.
+astrid.n: I collect old radio. Local programmes, the kind nobody keeps. I've got eleven thousand hours. There's one from 2005. "Buskers of Central Station". Twenty minutes, on a station that doesn't exist any more.
+pia.s: 2005?
+~ Astrid puts the headphones on Pia and presses play.
+~ The station's noise, twenty years ago, the same and different. A presenter with a terrible jingle. Then a violin. The tune. "Lacewing". Played faster than Pia plays it, more joyful, with one bar she plays differently.
+~ And then a voice, a girl's, a bit out of breath: "I'm Nell. I'm nineteen. I play here Thursdays. This one's mine. It's called Lacewing, because they're tiny, and they're green, and nobody ever notices them, and they eat all the aphids."
+[clue song]
+~ Pia takes the headphones off. She's holding them in both hands.
+pia.d: That bar. The seventh bar. I've been playing it wrong for two years. The moth lady hummed it wrong. She must have remembered it wrong.
+pia.n: Twenty years and she remembered one bar wrong.
+astrid.d: I'll send you the file. I'll send it to her sister. I'll send it to everyone who should have it.
+[fx pia:6 astrid:6]
+[sum In Astrid's archive of old radio: a 2005 programme about buskers at Central Station, and Nell, nineteen, playing "Lacewing" and saying it was hers.]
 `;
-SC.astrid7=`
+SC.astrid5=`
 [bg conroof]
-~ The con roof, the night before. Astrid's checked a forecast. It's the peak of a meteor shower, and the sky's clear, and she's laid out two camping mats and one very large blanket.
-astrid.n: The Perseids. Well, not the Perseids, it's the wrong month. These are much smaller. But they're here. Lie down. Look north-east.
-~ You lie down. For a while, nothing. Then one: a thin bright scratch across the dark. Then another.
-astrid.h: That's dust from a comet. Burning up a hundred kilometres above your face. Nobody owns it. Nobody's watching it. It's just beautiful and then gone.
-~ You count them together. Eleven. Twelve. At fifteen she stops counting.
-astrid.n: I've spent years listening to everything up there that says what it is. And I met someone who says what they are too.
-astrid.b: You said, on the train, "is that legal? Listening?" And I thought: oh. He worries about the right things.
-astrid.n: I'd like to take you north. To the ground station. Not to work. To see the aurora. The sky played like a violin. I've never wanted to show it to anyone before.
-? "Yes. Show me the aurora."
- [fx astrid:15]
- astrid.b: ...Yes? Really?
- > Really.
- astrid.h: In February. It's best in February. It's minus thirty. You'll hate it. You'll love it.
-? Kiss her
- [fx astrid:15]
- ~ Meteor sixteen goes past while neither of you is counting.
-? "I'm in love with you."
- [fx astrid:15]
- astrid.b: Oh. That's... louder than a satellite. I heard it on every frequency.
-~ She takes a tiny glass vial out of her cardigan pocket, with a fleck of dark rock inside. If you gave her a meteorite, it's that one. If you didn't, it's her own.
-astrid.n: Something that fell from the sky. So you've got a bit of it, down here.
+~ The con roof at two in the morning. The antenna's packed away. Astrid's laid two blankets on the gravel and a flask between them.
+astrid.n: The meteor shower peaks at two-fourteen. I'm not going to count them. I always count them. I'm not going to.
+~ The first one goes over at 02:09, a scratch of white across the black, there and gone.
+astrid.h: One. Sorry. Sorry, I said I wouldn't.
+~ Then another. Then three at once. You lie there on the gravel side by side and the sky does what it's done every May for ten thousand years.
+? Take her hand
+ [fx astrid:12]
+ astrid.n: Oh.
+ ~ She stops counting at nine.
+? "Tell me about the next satellite."
+ [fx astrid:10]
+ astrid.h: The next one's a very old weather satellite. It goes over at 02:31. It sends pictures of clouds to anybody who asks. I told you about it on the train.
+ astrid.d: That was the first thing I ever told you. I'd been practising it since Linden Street.
+~ At 02:31 the weather satellite goes over, faint, steady, giving its pictures away. Astrid doesn't look up. She's looking at you.
+[flag astrid_ready]
+[sum A meteor shower on the con roof. Astrid stopped counting.]
 `;

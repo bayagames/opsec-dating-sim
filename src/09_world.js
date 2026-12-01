@@ -4,7 +4,13 @@ const WD={x:0,y:0,z:0,yaw:0,pit:0,vx:0,vz:0,vy:0,eye:1.62,ground:true,reg:'home'
 /* the most specific area wins: 'sub' areas first, then the smallest rectangle (a café inside a lobby, a food court inside the courtyard) */
 function areaAt(reg,x,z,y){let best=null,bs=1e18;for(const k in AREAS){const a=AREAS[k];if(a.reg!==reg)continue;const r=a.r;if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]&&y>=a.y0&&y<=a.y1){const sz=(r[2]-r[0])*(r[3]-r[1])/(a.sub?1e6:1);if(sz<bs){bs=sz;best=k}}}return best}
 function teleport(reg,x,z,yaw,y){WD.tpAt=performance.now();if(WD.cut){WD.cut=null;if(typeof cutClass==='function')setTimeout(cutClass,0)}if(reg!=='train'&&typeof S!=='undefined'&&S&&S.trip)S.trip=null;G.poolReg=null;G.atmoInit=false;WD.reg=reg;WD.x=x;WD.z=z;WD.yaw=yaw;WD.pit=0;WD.y=y||0;WD.vy=0;WD.vx=WD.vz=0;WD.eye=WD.y+1.62}
-function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0)}
+function teleportArea(k){const a=AREAS[k];if(!a)return;teleport(a.reg,a.sp[0],a.sp[1],openYaw(a.reg,a.sp[0],a.sp[1],a.sp[2],a.sp[3]||0),a.sp[3]||0)}
+/* arriving somewhere, don't stand with your nose to a wall: if the authored facing is blocked within two metres,
+   turn to the most open direction (the nearest one to the authored facing, among the open ones) */
+function openYaw(reg,x,z,yaw,y){try{if(!G.regions[reg]||!G.regions[reg].hash)return yaw;
+ const run=a=>{const fx=-Math.sin(a),fz=-Math.cos(a);let d=0;while(d<6&&!blockedAt(reg,x+fx*(d+.3),z+fz*(d+.3),y,.15))d+=.25;return d};
+ if(run(yaw)>=3.5)return yaw;let best=yaw,bd=run(yaw);
+ for(let i=1;i<24;i++){const a=yaw+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/12,d=run(a);if(d>bd+.5){bd=d;best=a}}return best}catch(e){return yaw}}
 const bgArea=k=>BG2AREA[k]||(typeof AREAS!=='undefined'&&AREAS[k]?k:null);
 /* are you in (or right at the edge of) this area? talking over a counter or through a doorway counts */
 function nearArea(k,m){const a=AREAS[k];if(!a||!S||a.reg!==WD.reg)return false;m=m===undefined?3:m;const r=a.r;return WD.x>=r[0]-m&&WD.x<=r[2]+m&&WD.z>=r[1]-m&&WD.z<=r[3]+m&&WD.y>=a.y0-1.5&&WD.y<=a.y1+1.5}
@@ -128,6 +134,7 @@ function update(dt){
  if(K.w||K.arrowup||K.z)f+=1;if(K.s||K.arrowdown)f-=1;if(K.a||K.arrowleft||K.q)r-=1;if(K.d||K.arrowright)r+=1;
  let run=K.shift;
  if(WD.joy){const R=52,d=Math.hypot(WD.joy.dx,WD.joy.dy);if(d>7){const mag=Math.min(1,(d-7)/(R-7)),c=mag*mag*.35+mag*.65;f=-WD.joy.dy/d*c;r=WD.joy.dx/d*c;if(d>R*.92)run=true}}
+ if(typeof hzOn==='function'&&hzOn()){if(HZ.hide||HZ.dead){f=0;r=0}if(HZ.stam<=0||HZ.tired>0)run=false}
  const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
@@ -147,7 +154,7 @@ function update(dt){
  const gh=heightAt(reg,WD.x,WD.z,WD.y);let gy=gh===null?WD.y:gh;if(WD.y>gy+.25){const pt=propTopAt(reg,WD.x,WD.z,WD.y,R*.7);if(pt!==null&&pt>gy)gy=pt}
  if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-4){stepSound(.3,'land');WD.land=Math.min(.09,-WD.vy*.012)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
  else{WD.y=gy;WD.vy=0;WD.ground=true}
- const target=WD.y+1.62;WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
+ const target=WD.y+(typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
  const sp=Math.hypot(WD.vx,WD.vz);
  // one gentle dip per footstep, timed to a real stride (longer when sprinting); no side-to-side sway
  WD.bobAmp=(WD.bobAmp||0)+((WD.ground&&sp>.6?Math.min(1,sp/5.1):0)-(WD.bobAmp||0))*Math.min(1,dt*8);
@@ -156,7 +163,7 @@ function update(dt){
  WD.land=(WD.land||0)*Math.exp(-dt*9);
  WD.fovk+=((run&&sp>6?1:0)-WD.fovk)*Math.min(1,dt*5);
  // npc wander
- for(const n of WD.npcs){if(n.reg!==WD.reg||n.still)continue;
+ for(const n of WD.npcs){if(n.reg!==WD.reg||n.still||S.hz)continue;
   if(n.wait>0){n.wait-=dt;continue}
   const ddx=n.tx-n.x,ddz=n.tz-n.z,d=Math.hypot(ddx,ddz);
   if(d<.2){n.wait=2+rnd()*6;const ar=AREAS[n.ar].r;for(let t=0;t<6;t++){const tx=n.hx+(rnd()-.5)*6,tz=n.hz+(rnd()-.5)*6;if(tx>ar[0]+.6&&tx<ar[2]-.6&&tz>ar[1]+.6&&tz<ar[3]-.6&&!blockedAt(n.reg,tx,tz,n.y,.3)&&Math.abs((heightAt(n.reg,tx,tz,n.y)??-9)-n.y)<.05){n.tx=tx;n.tz=tz;break}}continue}
@@ -166,10 +173,10 @@ function update(dt){
  }
  // area
  const a=areaAt(WD.reg,WD.x,WD.z,WD.y);
- if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
-  S.visited=S.visited||{};if(!S.visited[a]&&!A.hide){S.visited[a]=1;if(S.day>0){toast('Discovered: '+A.n,'var(--butter)');sfx('discover')}}}
+ if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=S.hz&&typeof hzAreaName==='function'?hzAreaName(A.n):A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
+  S.visited=S.visited||{};if(!S.visited[a]&&!A.hide){S.visited[a]=1;if(S.day>0&&!S.hz){toast('Discovered: '+A.n,'var(--butter)');sfx('discover')}}}
  if(S&&!S.ending&&performance.now()-(WD.bcT||0)>300){WD.bcT=performance.now();beatCheck()}
- if(performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
+ if(!S.hz&&performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
 }
 /* ---------- interaction ---------- */
 const ACTIV={ctf:['Practise a CTF challenge',()=>ctfPractice()],hallB:['Catch a talk in Hall B',()=>attendTalk()],hallC:['Catch a talk in Hall C',()=>attendTalk()],workshopA:['Join the workshop',()=>attendTalk()],workshop:['Join the workshop',()=>attendTalk()],lounge:['Take a breather',()=>restSlot()],naps:['Borrow a nap pod',()=>restSlot()],quiet:['Sit in the quiet for a while',()=>restSlot()]};
@@ -180,6 +187,7 @@ function lockedAt(reg,x,z,y){const a=areaAt(reg,x,z,y);if(!a||a===WD.area)return
  if(performance.now()-(WD.lockT||0)>2500){WD.lockT=performance.now();toast(m,'var(--coral)')}return true}
 function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&c.when())}
 function candidates(){
+ if(typeof hzOn==='function'&&hzOn())return hzCandidates();
  const L=[];
  for(const c of visibleChars()){const nm=CH[c.id].name;const st=beatStep(curBeat());
   let lbl=stepIs(c.id)?(st.lbl||'Talk to '+nm):(ROM.includes(c.id)&&!met(c.id)?'Talk to '+(UNMET[c.id]||'the stranger'):'Talk to '+nm);
@@ -213,17 +221,18 @@ function interactCheck(){
  if(best){p.style.display='flex';$('promptT').textContent=best.label;p.style.borderColor=best.col||'var(--butter)';$('actBtn').style.borderColor=best.col||'var(--butter)';$('actL').textContent=best.kind==='talk'?'Talk':'Use';$('cross').classList.add('hot')}else{p.style.display='none';$('cross').classList.remove('hot')}
 }
 function doInteract(){if(!worldLive()||!WD.near)return;const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
-function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.ch]||[],CHLINES[S.ch]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
+function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
 /* ---------- objective ---------- */
 function objective(){
  if(!S)return null;
+ if(S.hz)return{t:HZ.answered>=7?(WD.reg==='under'?'The box. Keep your eyes on them.':'Go down. The steel door behind the boilers.'):(7-(HZ.answered||0))+' phones ringing · T torch · Shift run · hide'};
  if(S.ending)return null;
  const b=curBeat();let o=null;
  if(b){const st=beatStep(b),tg=beatTarget(b);o=Object.assign({t:st.t||b.t},tg||{})}
  else if(isFree()){const n=ROM.filter(sceneReady).length;o={t:`Free time: the ${SLOTN[S.slot].toLowerCase()} is yours. ${n?n+' '+(n>1?'people have':'person has')+' a scene for you (yellow on the minimap). ':''}Spend it with someone, on a lead, or at a talk. Or call it ${S.slot===5?'a night':'a '+SLOTN[S.slot].toLowerCase()} from your phone.`}}
  if(o&&o.reg&&o.reg!==WD.reg){
-  const H={f13:{reg:'f13',x:243,z:-9.4,y:0},conlift:{reg:'con',x:-212,z:-27,y:WD.y>8?L2:WD.y>3?L1:0},taxi:{reg:'con',x:-136,z:98.6,y:0},train:{reg:'station',x:734,z:4.4,y:0},stationexit:{reg:'station',x:736,z:46.6,y:0},homedoor:{reg:'home',x:-302.6,z:10.9,y:0},officelift:{reg:'office',x:497.7,z:12,y:0}};
-  const via={con:{f13:'conlift',station:'taxi',home:'taxi',office:'taxi'},f13:{con:'f13',station:'f13',home:'f13',office:'f13'},station:{con:'train',home:'stationexit',office:'stationexit',f13:'train'},train:{},home:{station:'homedoor',con:'homedoor',f13:'homedoor',office:'homedoor'},office:{station:'officelift',con:'officelift',home:'officelift',f13:'officelift'}}[WD.reg];
+  const H={f13:{reg:'f13',x:243,z:-9.4,y:0},conlift:{reg:'con',x:-212,z:-27,y:WD.y>8?L2:WD.y>3?L1:0},taxi:{reg:'con',x:-136,z:98.6,y:0},train:{reg:'station',x:734,z:4.4,y:0},stationexit:{reg:'station',x:736,z:46.6,y:0},homedoor:{reg:'home',x:-302.6,z:10.9,y:0},officelift:{reg:'office',x:497.7,z:12,y:0},undstairs:{reg:'under',x:1001.6,z:12.6,y:0},cellar:{reg:'con',x:-262.6,z:-18,y:BY}};
+  const via={con:{f13:'conlift',station:'taxi',home:'taxi',office:'taxi',under:'cellar'},f13:{con:'f13',station:'f13',home:'f13',office:'f13'},station:{con:'train',home:'stationexit',office:'stationexit',f13:'train'},train:{},home:{station:'homedoor',con:'homedoor',f13:'homedoor',office:'homedoor'},office:{station:'officelift',con:'officelift',home:'officelift',f13:'officelift'},under:{con:'undstairs',f13:'undstairs',station:'undstairs',home:'undstairs',office:'undstairs'}}[WD.reg];
   const k=via&&via[o.reg];if(k)o=Object.assign({},o,H[k],{far:1})}
  return o;
 }
@@ -236,15 +245,15 @@ function storyMark(c){return stepIs(c.id)}
 function worldLook(id){if(!S||!G.ok)return id;const c=WCH.find(c=>c.id===id&&c.reg===WD.reg&&c.when());return c?charSVGKey(c):id}
 function charSVGKey(c){return lookOf(c.id)}
 /* time of day for the con, the hotel and the station: sky, the fog outdoors, and how much daylight reaches outside and
-   through the glass. Home and the office have their own baked morning. */
+   through the glass. Home, the office and the station bake their sun apart from their lamps, so it follows the clock too. */
 const TODP=[
- {hz:[.86,.74,.68],zn:[.32,.52,.86],st:0,fog:[.62,.6,.66],amb:[.62,.6,.64],sun:3.2,inside:1.25},
- {hz:[.74,.82,.92],zn:[.22,.48,.9],st:0,fog:[.66,.72,.82],amb:[.7,.72,.78],sun:3.8,inside:1.35},
- {hz:[.92,.78,.6],zn:[.28,.45,.82],st:0,fog:[.7,.62,.54],amb:[.68,.62,.56],sun:3.2,inside:1.25},
- {hz:[.96,.5,.36],zn:[.2,.14,.38],st:.25,fog:[.42,.26,.3],amb:[.46,.32,.34],sun:1.8,inside:1.1},
- {hz:[.1,.06,.16],zn:[.012,.012,.05],st:1,fog:[.1,.06,.16],amb:[.3,.3,.35],sun:1,inside:1},
- {hz:[.06,.04,.1],zn:[.008,.008,.03],st:1,fog:[.06,.04,.1],amb:[.24,.24,.3],sun:.85,inside:.95}];
-function todNow(){if(TT.on)return TODP[TITLESHOTS[TT.i].slot];if(!S||S.day<1||!['con','f13','station','train'].includes(WD.reg))return null;return TODP[clamp(S.slot,0,5)]}
+ {hz:[.86,.74,.68],zn:[.32,.52,.86],st:0,fog:[.62,.6,.66],amb:[.62,.6,.64],sun:3.2,inside:1.25,day:.8,sky:[.86,.84,.9]},
+ {hz:[.74,.82,.92],zn:[.22,.48,.9],st:0,fog:[.66,.72,.82],amb:[.7,.72,.78],sun:3.8,inside:1.35,day:1,sky:[.84,.9,1]},
+ {hz:[.92,.78,.6],zn:[.28,.45,.82],st:0,fog:[.7,.62,.54],amb:[.68,.62,.56],sun:3.2,inside:1.25,day:.85,sky:[1,.9,.78]},
+ {hz:[.96,.5,.36],zn:[.2,.14,.38],st:.25,fog:[.42,.26,.3],amb:[.46,.32,.34],sun:1.8,inside:1.1,day:.38,sky:[1,.64,.52]},
+ {hz:[.1,.06,.16],zn:[.012,.012,.05],st:1,fog:[.1,.06,.16],amb:[.3,.3,.35],sun:1,inside:1,day:0,sky:[0,0,0]},
+ {hz:[.06,.04,.1],zn:[.008,.008,.03],st:1,fog:[.06,.04,.1],amb:[.24,.24,.3],sun:.85,inside:.95,day:0,sky:[0,0,0]}];
+function todNow(){if(TT.on)return TODP[TITLESHOTS[TT.i].slot];const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return TODP[clamp(S.slot,0,5)]}
 function render(dt){
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
  // resolution (adaptive)
@@ -253,7 +262,7 @@ function render(dt){
  if(key!==G.sizeKey){G.sizeKey=key;r.setPixelRatio(dpr);r.setSize(w,h,false);if(G.composer){G.composer.setPixelRatio(dpr);G.composer.setSize(w,h)}if(G.fxaa)G.fxaa.material.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));cam.aspect=w/h}
  for(const k in G.regions){const o=G.regions[k].obj;if(o)o.visible=k===WD.reg}
  // atmosphere: fog + hemisphere ease towards the current area's values
- const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fr=(A&&A.fr)||R.fr,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
+ const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog0=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fog=TOD&&R.day&&R.sunSep&&fog0===R.fog?fog0.map((v,i)=>TOD.fog[i]+(v-TOD.fog[i])*TOD.day):fog0,fr=(A&&A.fr)||R.fr,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
  const ease=G.atmoInit?Math.min(1,dt*2.5):1;G.atmoInit=true;
  G.fogT=G.fogT||new T.Color();G.fogT.setRGB(fog[0],fog[1],fog[2],T.SRGBColorSpace);G.fog.color.lerp(G.fogT,ease);
  G.fog.near+=(fr[0]-G.fog.near)*ease;G.fog.far+=(fr[1]-G.fog.far)*ease;
@@ -261,13 +270,25 @@ function render(dt){
  G.gT=G.gT||new T.Color();G.gT.setRGB(amb[0]*.55,amb[1]*.5,amb[2]*.5,T.SRGBColorSpace);G.hemi.groundColor.lerp(G.gT,ease);
  // with baked light the sources do the work: only a faint fill remains (more outdoors and in daylight)
  const fillK=G.baked?(A&&A.out?.36:LOOK.bakeFill*(R.day?1:1.6)):(QUALITY[G.q].env?LOOK.fill:1);
- G.hemi.intensity=(A&&A.out?1.2*(TOD?TOD.sun:1):1)*G.HK*fillK*(TOD&&!(A&&A.out)?TOD.inside:1);
+ // where the sky is baked, daylight on outdoor surfaces comes from it (the same from inside and out), so the fill
+ // outdoors only has to carry the things without a lightmap (people, sprites)
+ const skyB=!!(R.skyTex&&TOD&&TOD.day>0);
+ G.hemi.intensity=(A&&A.out?1.2*(TOD?TOD.sun:1)*(skyB?LOOK.skyHemi:1):1)*G.HK*fillK*(TOD&&!(A&&A.out)?TOD.inside:1);
  // reflections + directional fill from the region's environment (medium/high); outdoors leans on the sky instead
  if(QUALITY[G.q].env){const env=buildEnv(WD.reg);if(G.scene.environment!==env)G.scene.environment=env;const ek=(LOOK.env[WD.reg]||.7)*(A&&A.out?.55:1)*(A&&A.envk||1)*(G.baked&&!(A&&A.out)?LOOK.bakeEnv:1);
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
  if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);u.sat.value=LOOK.sat;u.con.value=LOOK.con;u.vig.value=LOOK.vig;
   u.sh.value=u.sh.value||new T.Vector3(.55,.25,.9);u.hi.value=u.hi.value||new T.Vector3(1.04,1.,.95)}
+ if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
  G.scene.background=G.fog.color;
+ // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
+ if(G.skyU){const SU=G.sun&&G.sun[WD.reg],sk=TOD?Math.min(1,Math.pow(TOD.day,1.4)*1.1):0;G.sunT=G.sunT||new T.Color();
+  // a separately baked sun (the station): full at midday, warm and low at dusk, gone at night
+  if(SU&&R.sunSep)G.sunT.setRGB(lin(SU.c[0])*SU.k*LOOK.bake*sk,lin(SU.c[1])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.8:1),lin(SU.c[2])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.6:1));else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
+  const k=TOD?TOD.day*LOOK.sky*(R.skyK||1):0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();
+  if(TOD)G.skyT.setRGB(TOD.sky[0]*k,TOD.sky[1]*k,TOD.sky[2]*k,T.SRGBColorSpace);else G.skyT.setRGB(0,0,0);sc.lerp(G.skyT,ease);
+  G.skyU.day.value+=((TOD?TOD.day:0)-G.skyU.day.value)*ease;
+  if(TOD&&TOD.day>0){G.skyF=G.skyF||new T.Color();G.skyF.setRGB(TOD.fog[0],TOD.fog[1],TOD.fog[2],T.SRGBColorSpace);sf.lerp(G.skyF,ease)}else sf.lerp(G.fog.color,ease)}
  // camera
  const sp=Math.hypot(WD.vx,WD.vz),bamp=(WD.bobAmp||0)*(sp>6.5?.024:.016)*(SETTINGS.bob===false?0:1),bob=-bamp*(1-Math.cos(WD.bob*2))*.5-(WD.land||0);
  const asp=w/h,vf=clamp(2*Math.atan(Math.tan(.75+WD.fovk*.045)/asp),1.05,1.8);
@@ -278,6 +299,7 @@ function render(dt){
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
  const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st}
  else{su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
+ if(S&&S.hz&&typeof hzSky==='function')hzSky(su);
  updLights(dt);
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
@@ -326,7 +348,7 @@ function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
  for(const c of WCH){
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&c.when();
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,.98,2.45);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
   const sk=charSVGKey(c);if(c.objKey!==sk){c.objKey=sk;const t=artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+sk,fullSVG(sk));const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
@@ -337,11 +359,12 @@ function updSprites(dt){
   if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+2.62+Math.sin(tt*3)*.07,c.z)}
  }
  for(const n of WD.npcs){
-  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90;
+  if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
+  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
   if(!n.obj){if(!vis)continue;const v=n.role?7:n.v;n.obj=cutout(spriteTex('anon'+v,anonSVG(v)),.94,2.3);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=!n.still&&n.wait<=0;const ph=tt*6.5+n.hx;
-  n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;
+  n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;b.material.color.setRGB(...(S&&S.hz?[.1,.08,.09]:[1,1,1]));
   b.position.y=moving?Math.abs(Math.sin(ph))*.035:0;b.rotation.z=moving?Math.sin(ph)*.025:Math.sin(tt*.8+n.hx)*.008;
  }
  for(const d of DYN){const vis=!TT.on&&d.reg===WD.reg&&d.when()&&d.spr;
@@ -453,6 +476,7 @@ function loop(t){
  if(!G.ok||G.baking||$('gl').style.display==='none')return;
  const live=worldLive();
  if(live)update(dt);
+ if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function')hauntTick(dt,live);
  // behind a conversation the world is blurred: a few frames a second is plenty
  const behind=!live&&!cutOn()&&($('vn').classList.contains('on')||$('ov').classList.contains('on'));
  G.skip=(G.skip||0)+1;

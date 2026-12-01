@@ -37,7 +37,7 @@ function lineNode(t,id){
  if(t[0]==='['){const e=t.lastIndexOf(']');const body=t.slice(1,e).trim(),sp=body.indexOf(' ');return{k:'cmd',c:sp<0?body:body.slice(0,sp),a:sp<0?'':body.slice(sp+1).trim()}}
  if((m=t.match(/^"([^"]+)":\s*(.*)$/)))return{k:'say',s:{w:m[1],np:1,t:m[2]}};
  if((m=t.match(/^sms ([^:]+):\s*(.*)$/)))return{k:'say',s:{w:'sms',from:m[1],t:m[2]}};
- if((m=t.match(/^([a-z0-9_]+)(?:\.([a-z]))?:\s*(.*)$/))){const w=m[1];if(w==='whisper'||w==='wh1sper')return{k:'say',s:{w,t:m[3]}};
+ if((m=t.match(/^([a-z0-9_]+)(?:\.([a-z]))?:\s*(.*)$/))){const w=m[1];if(w==='whisper'||w==='wh1sper'||w==='moth')return{k:'say',s:{w,t:m[3]}};
   if(!CH[w])console.warn('script '+id+': unknown speaker '+w);return{k:'say',s:{w,x:m[2]||'n',t:m[3]}}}
  return{k:'say',s:{t}};
 }
@@ -96,6 +96,6 @@ function scLint(){const bad=[];for(const id in SC){try{const t=scParse(SC[id],id
   if(n.k==='cmd'&&n.c==='item'&&!ITEMS[n.a])bad.push(id+': no item '+n.a);
   if(n.k==='cmd'&&n.c==='ach'&&!ACH[n.a])bad.push(id+': no achievement '+n.a);
   if(n.k==='cmd'&&n.c==='bg'&&!BG[n.a]&&typeof AREAS!=='undefined'&&Object.keys(AREAS).length&&!AREAS[n.a])bad.push(id+': no bg '+n.a);
-  if(n.k==='say'&&n.s.w&&!['think','me','sms','whisper','wh1sper'].includes(n.s.w)&&!n.s.np&&!CH[n.s.w])bad.push(id+': speaker '+n.s.w);
+  if(n.k==='say'&&n.s.w&&!['think','me','sms','whisper','wh1sper','moth'].includes(n.s.w)&&!n.s.np&&!CH[n.s.w])bad.push(id+': speaker '+n.s.w);
   for(const e of [].concat(n.k==='if'?n.br.map(b=>b.cond):[],n.k==='choice'?n.opts.map(o=>o.cond).filter(Boolean):[]))try{eval('()=>('+e+')')}catch(x){bad.push(id+': expr '+e)}
   if(n.k==='choice')n.opts.forEach(o=>walk(o.body));if(n.k==='if'){n.br.forEach(b=>walk(b.body));if(n.els)walk(n.els)}}})(t)}catch(e){bad.push(String(e.message||e))}}return bad}

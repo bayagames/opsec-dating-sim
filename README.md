@@ -40,28 +40,32 @@ Serve the folder (`python3 -m http.server 8123`), then with Playwright installed
     node tools/storytest.js ends
     node tools/storytest.js routes
 
-The first plays twelve whole runs with no 3D (`?test`) and reports endings, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner. The third plays the secret route, the crew's heist and the loop to the true ending. In game, F9 or the backtick key opens the debug menu.
+The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). In game, F9 or the backtick key opens the debug menu.
 
 ## Source map
-- `01_engine.js`   portraits, VN engine, tutorials
-- `03c_economy.js` money, shops, gifts and what everyone thinks of them, shifts, PEOPLEFINDR
-- `04q_loop.js`   the Big Score, Zero Day (secret), the loop (true route), people stepping into the story
-- `06c_postgame.js` the postgame: the week as a tree, endings and versions, hints, replay, the week after
-- `09c_cut.js`    cutscenes (camera moves, close-ups on whoever's speaking, establishing pans) and the title screen's camera
-- `06e_title.js`   the title screen: boot, press any key, the menu, files, load
+- `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
-- `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `?` choices, `if`, `[commands]`) and parsed on first use
-- `02_games.js`    minigames (quiz, phishing, terminal, timing, code review)
-- `03_data.js`     clues, the twelve mysteries, leads, items, achievements, endings
+- `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use
+- `02_games.js`    minigames (quiz, phishing, terminal pipelines, timing, spot-the-difference)
+- `03_data.js`     clues, the thirteen mysteries (one hidden), the witnesses, leads, texts, achievements, the fifteen endings
+- `03b_flow.js`    story beats, free time, hangouts, leads, the case board, Sunday's jobs and who is best at each
+- `03c_economy.js` money, shops, gifts and what everyone thinks of them, shifts, PEOPLEFINDR
 - `03d_chapters.js` the chapters: one a day, which version you get by your choices, their banners (drawn in code)
-- `03b_flow.js`    story beats, free time, hangouts, leads, the case board, the final act's positions
-- `04_days.js`     the calendar: which part of which day belongs to the story
-- `04a`-`04h`      the prologue and Days 1 to 7; `04i_endings.js` endings; `04j` con events; `04o` the week's branches; `04p` new keynotes and endings; `04k` extra beats; `04l` final nights; `04m`/`04n` ending aftermaths
-- `05_routes.js`   the twenty-one routes' requirements and small talk; `05a`-`05j` and `05l`-`05n` their scenes; `05k_leads.js` investigations; `05o_texts.js` texts that want a reply; `05p`/`05q` crossovers; `05r_merge.js` six-scene routes and the dating rules
-- `06_finale.js`   hub, shop, Room 1337, positions, choosing the ending, title
-- `docs/STORY_BIBLE.md` the cast, the conspiracy, the mysteries, the calendar and the endings (spoilers)
+- `04_days.js`     the calendar: which part of which day belongs to the story, and where the story moves with your choices
+- `04a`-`04h`      the prologue and Days 1 to 7 (Pam at the bar, the booth, the noon broadcasts, the burglary, the frame, the offer, the wake, the council, the Mothbox, the roof)
+- `04i_endings.js` the fifteen endings and everyone's last night
+- `04j_events.js`  the con's timetabled events (quiz, vigil, lockpicking, karaoke, film night, the parade and more)
+- `04o_system.js`  the seven keys and who holds them, Pam's seven phone messages, what happens overnight, story injections, who is gone from the week
+- `05_routes.js`   the twenty-two routes' requirements, small talk and the dating rules; `05a`-`05k` their scenes (`05k` has Pia and Linda, your boss)
+- `05l_leads.js`   investigations, Pam's messages and Dave
+- `05o_texts.js`   texts that want a reply
+- `06_finale.js`   hub, shop, Room 1337, Sunday's positions, choosing the ending, the end card
+- `06c_postgame.js` the postgame: the week as a tree, endings and how you get them, riddles and plain hints, the week after
+- `06d_pgui.js`    the postgame screens
+- `06e_title.js`   the title screen: boot, press any key, the menu, files, load
+- `docs/STORY_BIBLE.md` the cast, the true history, the keys, the mysteries, the calendar and the endings (spoilers)
 - `07_gl.js`       three.js renderer: level builder API, chunked geometry, glass, light pool, per-region environment maps, lightmap packing, bump relief, AO, bloom, colour grade, sky. `LOOK` holds every lighting knob in one place
-- `07c_bake.js`    baked lighting, one place at a time: the first visit to a place renders a cube shadow map per light and accumulates them into its lightmaps (soft shadows, falloff, fill, RGBM), caches them in IndexedDB, and frees the previous place's GPU memory. Moving things are lit by `probeAt`
+- `07c_bake.js`    baked lighting, one place at a time (places with a clock also bake how much sky each texel sees, and keep their sun in its own channel, so daylight follows the time of day from either side of the glass): the first visit to a place renders a cube shadow map per light and accumulates them into its lightmaps (soft shadows, falloff, fill, RGBM), caches them in IndexedDB, and frees the previous place's GPU memory. Moving things are lit by `probeAt`
 - `07b_chars.js`   full-body character and crowd art
 - `08_level.js`    textures and materials
 - `08b_level.js`   level helpers + home (flat and bakery)
@@ -72,6 +76,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, how 
 - `08m_east.js`    the Expo Hall, the south-east concourse, Village Row (two storeys of villages and workshops)
 - `08n_south.js`   food court and Sky Garden, cosplay hall, chill-out, nap pods, quiet room, the plaza, the boulevard and the city blocks round the site, the Halcyon Garden, and the outside of the buildings
 - `08o_under.js`   car park, NOC, plant room and laundry, hotel basement, service tunnel, the con roof, and the named areas
+- `08q_undercroft.js` the Confessional booth on Ring South, the Undercroft (the sealed 2006 function room under the hotel, with the Mothbox), the steel door in the plant room, Fern's potting shed and the cellar steps
 - `08d_tower.js`   hotel 13th floor + hotel roof
 - `08a_kit.js`     shared props (desks, chairs, monitors, plants, lamps, beams) sized in metres
 - `08g_office.js`  Brindle & Co: the third floor of an office tower, with the street below
@@ -80,14 +85,18 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, how 
 - `09d_train.js`   the train moving: scenery sliding past the windows (fields, terraces, the city, bridges, tunnels, a train the other way), the 16:12 pulling out of Platform 4, the ride itself and arriving
 - `08f_home.js`    Proof: a five-level corner building (bakery, Flat 1A, two locked floors, roof terrace) on Linden Street, with the street, square, rear terraces, viaduct and city around it; morning sun baked through real windows
 - `09_world.js`    movement, collision, interaction, sprites, minimap, main loop
-- `09a_place.js`   who stands where, interactions, crowd, story gates, lifts, train and taxi
-- `10_phone.js`    phone UI and apps (Messages, Calendar, Hearts, Case board, Stats, Story, Achievements, Bag, Saves, Log, Settings)
+- `09a_place.js`   who stands where, interactions (phones, the booth, the steel door), crowd, story gates, lifts, train and taxi
+- `09b_vfx.js`     cheap GPU effects that make places feel alive: dust, steam, smoke, sunbeams, birds
+- `09c_cut.js`    cutscenes (camera moves, close-ups on whoever's speaking, establishing pans) and the title screen's camera
+- `10_phone.js`    phone UI and apps (Messages, Calendar, Hearts, Case board, Moth, Stats, Story, Achievements, Bag, Saves, Log, Settings)
+- `10c_debug.js`   the debug menu (F9): jump to any day, give keys, clues or Pam's messages, force chapters
 - `10b_map.js`     the full-screen map: pan and zoom, level tabs, fast travel grouped by building, search and recents
 - `10d_world.js`   the city map: Linden Street, Central Station, Brindle & Co and the Conference Quarter, in three versions (phone, the departures board, the taxi rank)
 - `11_saves.js`    save slots, export/import
 - `12_input.js`    keyboard + device detection
 - `12b_cursor.js`  virtual cursor, so the mouse stays captured through conversations
 - `13_audio.js`    procedural music, ambience, UI sounds and surface-aware footsteps (carpet, marble, wood, metal, concrete, grass, gravel)
+- `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
 - `99_boot.js`     startup
 
 ## Map
@@ -99,7 +108,9 @@ between its glass front and the Foyer. The Convention Centre is east: the Foyer,
 the Ring around an open courtyard, Hall A and Hall B, the Expo Hall, Village Row, Food Court, Cosplay
 Hall, Chill-out, back of house (service corridor, security, MDF, loading dock) and Level 1 (gallery,
 workshops, hardware hacking, Creator Corner, Retro Arcade, Con Ops, press, quiet room). Underneath:
-the car park, network ops, the plant room and the service tunnel. Areas open as the story needs them
+the car park, network ops, the plant room and the service tunnel, and below the hotel the Undercroft,
+sealed since 2006, reached through a steel door in the plant room or the cellar steps behind Fern's
+potting shed in the Halcyon Garden. The Confessional, the Moth's booth, stands on Ring South. Areas open as the story needs them
 (`GATES` in `09a_place.js`).
 
 ## Controls

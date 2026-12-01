@@ -38,7 +38,7 @@ function homeTextures(){
 }
 function buildHome(){
  homeTextures();
- region('home',{fog:[.86,.76,.68],fr:[80,360],day:1});const RG=G.regions.home;RG.amb=[.6,.58,.6];RG.lmCap=20;RG.lmPages={high:4,medium:3,low:2};
+ region('home',{fog:[.86,.76,.68],fr:[80,360],day:1});const RG=G.regions.home;RG.amb=[.6,.58,.6];RG.sky=1;RG.skyK=1;RG.lmCap=20;RG.lmPages={high:4,medium:3,low:2};
  // morning sun from the east-south-east, low and warm, over Linden Square and in through the Mill Lane windows
  const SUN=[.86,.42,.3];G.sun.home={d:SUN,c:[1,.86,.7],k:2.5,c0:[-298,6,0],half:58,res:4096};
  const M={brick:mt('brick',0,.7,0,{r:.9}),plaster:mt('plasterF','#fbf2e4',.35,0,{r:.9}),paint:mt('plasterF',0,.35,0,{r:.9}),green:MT.gloss('#24493a'),

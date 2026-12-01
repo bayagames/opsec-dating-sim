@@ -1,275 +1,248 @@
-/* ============ DAY 2 · TUESDAY: Capture the Flag, Rin, the badges, Lumen's reception, WHISPER's DM ============ */
-SC.d2_ctf=`
-[bg hallC]
+/* ============ DAY 2, TUESDAY: Misadventure ============
+   Sirens in the garden; Fern; DS Hart; Marge. A note under your door: Wren, at the pool. Tilly sees your badge.
+   Victor's tribute in the Lumen Lounge. Midnight at the booth: Pam's first message. ⚑ A: who do you tell? */
+SC.d2_wake=`
+[bg hotel]
 [hide]
-~ Hall C, Track 3. Nine in the morning, which at a hacker con is the middle of the night. Three hundred people, two hundred coffees, one projector showing a black screen with a blinking cursor.
-~ Across the top of the screen, in green: CTRL+ALT+CON 20 · CAPTURE THE FLAG · QUALIFIERS OPEN.
-"CTF organiser": Morning, nerds. If you're new: hands up. Don't be shy. Everyone was new once, except Ada, who was born at a keyboard.
-~ A few hands go up. Yours goes up halfway, which is the hacker way.
-"CTF organiser": Capture the Flag. It's a competition. We hide secrets, called flags, inside puzzles. Broken websites. Locked files. Programs that lie. Radio signals. A photo with something hidden in it.
-"CTF organiser": Every flag looks like this. CTRL{some_text_here}. Find one, paste it into the scoreboard, get points. Most points by Saturday wins. Teams or solo, your choice.
-"CTF organiser": It's legal because we built every target to be broken. That's the whole point. You practise breaking things here, so that in real life you know how they break, and you can fix them first.
-* A game where the rules say: break it. Somewhere in your chest, the fourteen-year-old who chose the handle {h} sits up very straight.
-"CTF organiser": The board opens now. First blood on each challenge gets a bonus. Go.
-~ Three hundred laptops open at once with a sound like a flock of birds taking off.
-~ Two seats along, a young woman with her hair in two big puffs, round glasses and an orange hoodie is already typing. She types the way some people play piano: without looking, a little bit angry.
-~ The scoreboard updates. "FIRST BLOOD · warmup_01 · ada". Eleven seconds after it opened.
-~ She doesn't look up. She mutters, to her screen:
-ada.n: That was a bad challenge. That was a bad challenge and I'm a bad person for enjoying it.
-? "How did you do that so fast?"
- [meet ada]
- [fx ada:6]
- ada.o: Oh. Hi. You're... a person. Talking to me.
- ada.n: It was an HTML comment. The flag was in the page source. You right-click, you view source, it's there. They do it to make beginners feel good. I'm not a beginner. I feel terrible.
- * You would not have thought to right-click.
-? "Do you want a teammate? I'm... learning."
- [meet ada]
- [fx ada:8 skill:2]
- ada.o: A teammate. Me? People don't usually... ask.
- ada.n: I usually play solo. Teams have meetings. Meetings are where joy goes to die.
- ada.b: But you said "learning". Not "I'm basically elite". You said learning. Okay. Sit. Don't touch anything until I say.
-? Say nothing. Watch her screen.
- [meet ada]
- [fx ada:3 skill:1]
- ~ She notices you watching after about a minute. She doesn't seem to mind. She tilts the laptop slightly towards you, like sharing a menu.
- ada.n: You're shoulder surfing. It's fine. It's a CTF. Watch this one, it's cute.
-ada.n: Ada. Ada Mensah. I study computer science, which mostly means I study the ceiling of a lecture hall. I'm here to win, or to find out I'm a fraud. One of those.
-~ She swings the laptop round. Challenge two: "Hidden in Plain Sight · 50 points". A photo of a cat.
-ada.n: Here. Your first flag. Photos have metadata. Data about the data. When it was taken, on what phone, sometimes exactly where, GPS coordinates. Most people never look. Look.
-[game pipe n=2 only=12,4 title="Your first flag"]
-~ The metadata scrolls up the screen. Camera model. Date. And in the "comment" field, where nobody looks: CTRL{m3tadata_1s_d4ta}.
-ada.h: There! That's a flag! Paste it! Paste it, paste it!
-~ You paste it. The scoreboard updates. "{h} · 50". Your name, on a wall, in a room full of people who know what they're doing.
-* Fifty points. It's nothing. It's the best nothing you've ever had.
-[fx skill:6]
-ada.b: First flag. I remember my first flag. I was twelve. I cried. You don't have to cry. You can if you want.
-ada.n: The CTF runs all week. Qualifiers till Friday, finals on Saturday, in Hall A, in front of everyone. I need a team of two to enter the finals. That's a rule.
-ada.a: I don't need a teammate. I need a... second name on the form. That's all. But if the second name could find a flag sometimes, that would be... fine. Nice. Fine.
-? "I'm in. I'll be the second name."
- [fx ada:8]
- [flag ctf_team]
- ada.h: Okay. Okay! Team name. We need a team name. I've had one ready for six years. Null Pointers.
- > Why haven't you used it?
- ada.n: Nobody asked to be on my team.
-? "I'll think about it."
- [fx ada:2]
- ada.n: That's fair. Think. I'll be here. I'm always here. The CTF Arena on Village Row has the real scoreboard. I'll be at the end table by the window, being a fraud.
-ada.n: One more thing. A rule. Don't do CTF challenges on the con Wi-Fi. Or any Wi-Fi. Phone hotspot only. Somebody's always listening.
-* Somebody's always listening. Everyone here says it the way normal people say "mind the step".
-[unlock clues]
-[sum CTF 101 in Hall C. Ada Mensah took first blood in eleven seconds, and showed you your first flag, hidden in a photo's metadata.]
+~ 06:20. Sirens. Not passing: arriving. They stop somewhere below your window and keep going, the blue coming up the wall of the room in slow sweeps.
+~ Your phone has forty-one notifications. The con's chat: "ambulance in the hotel garden??" "someone fell" "is it a speaker" "don't post photos ffs".
+* Don't go up on the roof.
+~ You're dressed and in the lift before you've decided anything.
 `;
-SC.d2_rin=`
-[bg lounge]
-[cut pan lounge]
+SC.d2_sirens=`
+[bg garden]
+[cut pan garden]
+~ The Halcyon Garden, behind the lobby, under the hotel's north-east wall. Blue and white tape round a flowerbed. A white tent over the hydrangeas. Two police cars parked on the lawn, which nobody is going to forgive.
+~ A woman in a gardener's apron is sitting on an upturned terracotta pot by the tool shed, mud to the knees, a hose still running at her feet. Nobody has turned it off.
+[cut off]
+? Turn off the hose
+ [fx fern:6]
+ ~ You find the tap. The water stops. She looks up at you as though you've done something enormous.
+? Go to the tape
+ ~ The tent. A shoe on the grass outside it: a sensible brown lace-up, the kind nobody your age buys.
+fern.n: I come out at five. To water before the guests are up. Every day.
+[meet fern]
+fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minute. Her glasses were on the path. I picked them up. I shouldn't have picked them up. I just didn't want anyone to step on them.
+~ Fern. The name's stitched on the apron. She's holding her own hands as if they belong to someone else.
+? "Who was it?"
+ fern.n: The lady with the moth. She came up every year to see the bees. She knew all their names. I'd made the names up and she learned them anyway.
+? Sit down next to her on the edge of the bed
+ [fx fern:5]
+ ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird lands on the path, pulls a worm out of the lawn and leaves.
+* Pam. The brown shoe is Pam's.
+~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
+"DS Hart": ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
+marge.d: She wasn't well. She told me last night. She wasn't well.
+"DS Hart": So we understand. I'm sorry.
+~ Owen Pryce arrives at a jog, in the same brown cardigan as last night, and stops dead at the tape. He doesn't go any closer. He puts his hands in his pockets and takes them straight out again.
+owen.d: Oh, God. Oh, Pam. Oh, God.
+marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything. Tell them it's a medical thing. Tell them we'll say something at ten.
+? Tell DS Hart you were with Pam last night
+ [fx exp:6 skill:2]
+ [flag told_hart]
+ ~ He writes your name in a notebook and your room number under it, and looks at you a beat longer than he looks at anything else.
+ "DS Hart": Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
+ * Across the tape, Owen is looking at you too.
+? Say nothing. Not here, not yet
+ [fx skill:1]
+ * She said midnight. Tomorrow at midnight. She can't have meant tonight. She can't have meant this.
+[unlock clues]
+[sum Pam was found at five in the hotel garden by Fern, the gardener. She'd fallen from the plant deck on the roof. The police say she was unwell, and there was a note in her pocket.]
+`;
+SC.d2_note=`
+[bg hotel]
 [hide]
-~ You need ten minutes away from four thousand people. The Chill-out Lounge: lava lamps, bean bags, carpet in a colour you'd call "nap", and ambient music that sounds like a modem having a nice dream.
-~ Behind the biggest bean bag, someone in a lilac hoodie, a pleated skirt and pink thigh-highs is hunched over a laptop covered in stickers, eating gummy worms with the focus of a surgeon.
-~ They look up at you. Then at your lanyard. Then at your face again, very quickly, like a deer checking a road.
-rin.o: Are you with Lumen? You're not wearing a navy lanyard. Lumen people wear navy lanyards. You're red. Red is attendee. Red is fine.
-? "No. Are you hiding from them?"
- [fx rin:6]
- rin.s: I prefer "strategically positioned behind soft furniture".
-? "Who's asking?"
- [fx rin:2 clout:2]
- rin.s: Oh, a mysterious one. Very cool. Very "I watched a hacker film on the train".
-? "I'm not with anyone. I'm barely with myself."
- [fx rin:5]
- rin.h: Relatable. Sit. There's a bean bag. It has a dent in it shaped like a stranger. You'll fit.
-[meet rin]
-rin.n: Rin. Rin Takahashi. He/him. I'm a malware analyst at Bastion Security. I take apps apart to see what they're really doing, instead of what they say they're doing.
-rin.n: It's like... you know when an app asks for your contacts "to find your friends"? I'm the person who checks whether it only finds your friends, or whether it also sends all of them to a server in a country you can't pronounce.
-* An app is a thing you trust. Rin is the person who checks whether you should.
-rin.d: A man from Lumen keeps finding me to ask how my research is going. He knows which bean bag I sit on. My research is not going. My research has been asked to stop going.
-? "Asked by who?"
- [fx rin:4 skill:2]
- rin.d: My boss. Graham Pike. CEO of Bastion. Bastion does "independent security audits". Companies pay us to check their apps and say they're safe.
- rin.n: Bastion audits SafeSphere. It's on their website. "Independently audited by Bastion Security." Little badge. Green tick.
- rin.a: And Lumen is our biggest client. They pay Bastion. To independently check Lumen. Do you see the shape of the problem?
- [clue bastion]
-? "What were you researching?"
- [fx rin:3 skill:1]
- rin.n: SafeSphere. Obviously. Everyone's favourite free shield. I was supposed to sign off the audit. I read the code instead.
- rin.d: Bastion audits it. Lumen pays Bastion. Lumen is our biggest client. I wrote down what I found and my boss told me to delete it.
- [clue bastion]
-rin.n: ...Sorry. I don't know you. I'm oversharing. That's very ironic, given my job.
-rin.h: Come back later, if you want. It's nice to talk to someone who isn't on a payroll. Have a worm. It's a sour one. Brace.
-[fx rin:3]
-* The worm is extremely sour. You make a noise. Rin smiles for the first time, small and quick, like something escaping.
-[sum In the Chill-out Lounge you met Rin Takahashi, a malware analyst at Bastion Security. Bastion "independently" audits SafeSphere, and Lumen pays Bastion.]
+~ There's a note under your door when you get back. Biro on a hotel notepad, the letters pressed so hard they've come through the page.
+~ "You were the last person she sat with. I've watched the bar camera. Pool, midday. I'm the one with the whistle. W."
+~ Under it, a phone number. Under that, underlined twice: "Come alone. I'm not joking. I don't joke. (I do joke. Not about this.)"
+`;
+SC.d2_wren=`
+[bg pool]
+~ The Halcyon's pool is on Level 2: blue light, wet tiles, a glass wall looking over the garden. Down there, the white tent is still up.
+~ The lifeguard's chair is empty. The lifeguard is standing at the glass with her arms folded and a whistle round her neck. Red hoodie, fair hair cut short and badly, freckles. Twenty-five, maybe.
+wren.n: You came. Good. Sit. Don't go near the deep end, I've just mopped.
+[meet wren]
+wren.n: Wren Calloway. Lifeguard. Also I host a true-crime podcast called The Shallow End, which has forty-one listeners, one of whom is my nan, so let's say forty.
+wren.n: You sat with her for forty-three minutes last night. She bought you tea. She put something on the table and you took it. Then she went to dinner, and at one-twelve she was dead.
+? "You watched me on the bar camera?"
+ wren.o: Gary on hotel security owes me for not reporting him asleep in the pool hut. Twice. I've seen everything that camera's seen since Sunday.
+? "Who are you?"
+ wren.n: Somebody who's been waiting twenty years for one of them to fall off that roof. Just not her. I wanted it to be one of the others.
+? "I didn't do anything to her."
+ wren.h: I know. You'd have to be a genius to fake that face you made when she touched your head. You're not a genius. No offence.
+wren.n: Here's the thing nobody's going to tell you. Twenty years ago this week, at the very first one of these, a girl went off that roof. Same deck. Same side. No railing then either. Nineteen. They said she was drunk. They said she went up for some air.
+~ She slides her phone across the wet bench. A photograph: a girl on the steps of Central Station with a violin case and a truly terrible fringe, laughing at whoever's holding the camera.
+wren.n: Nell. My sister. I was five. I don't remember her face. I remember that.
+[clue wrenphoto]
+wren.a: And now the moth lady. Same roof. Same week. Same story about being ill and leaving a note. You think that's a coincidence? I don't believe in coincidences. I have a podcast.
+? Tell her what Pam told you
+ [fx wren:8 exp:3]
+ [flag told_wren_bar]
+ ~ Not all of it. That Pam was the Moth. That something happened at the first con. That it was going out on Sunday. Wren doesn't interrupt once, which you'll learn later is the most unusual thing she ever does.
+ wren.d: Sunday. She was going to say it on Sunday.
+ wren.n: Then somebody made sure she didn't.
+? "She told me to keep it to myself."
+ [fx wren:2]
+ wren.o: Course she did. Fine. Keep it. I'll find out. I always find out. It just takes me longer and I'm ruder about it.
+? "Tell me about Nell."
+ [fx wren:6]
+ wren.n: She played the violin at the station for money and spent all the money on more violin strings. She let me sleep in her bed when there was thunder. She was nineteen. That's the whole list. Twenty years and that's the whole list.
+wren.n: Got a weird parcel two weeks ago, as well. No return address. I'll tell you about that when I decide whether I like you.
+~ Someone cannonballs into the shallow end. Wren blows the whistle without looking.
+wren.n: I'm here every day till four and then I'm everywhere. Text the number. Don't tell anyone in a cardigan.
+[sum Wren Calloway, the hotel lifeguard, found you: she'd watched you with Pam on the bar camera. Her sister Nell, nineteen, fell from the same roof at the first con, twenty years ago this week.]
 `;
 SC.d2_badge=`
 [bg badgelab]
-[cut pan badgelab]
-[hide]
-~ Your badge has been doing something weird since breakfast. The eight little lights round the edge, which yesterday did a happy rainbow, now pulse dim blue. Slowly. Like breathing. And the screen says "SPONSOR UPDATE INSTALLED · THANKS FOR BEING SAFE!"
-~ You didn't install anything. You've had it round your neck all night.
-~ The Badge Lab is a corner of Hall C with long tables, solder fumes, magnifying lamps, and a hand-painted sign: "BADGE LAB · BROKEN BADGES · BAD IDEAS · FREE HELP". There's a queue. Everyone in it has a pulsing blue badge.
-~ At the front, a young woman with pastel green hair in two long braids, brass-rimmed magnifier goggles pushed up on her head and dungarees covered in burn marks is holding a badge up to a lamp. Her face is doing something complicated.
-tilly.d: That's not mine. That's not my firmware. My firmware does a rainbow. I spent three months on the rainbow.
+~ The Badge Lab, on the Foyer's top floor: long benches, soldering irons in their stands, a microscope with a queue, and four thousand blue LEDs reflected in the windows.
+~ At the end bench, a short woman with seafoam braids and goggles pushed up on her head is sitting very still in front of an iron that's been left on. The tip has gone black.
+"Volunteer": That's Tilly. She made all of them. Every badge. She's been sat like that since nine. Pam was... Pam taught her. Years ago.
+~ Tilly looks up as you go past, at your chest, at the black badge clipped next to your con one, and her face goes white.
+tilly.s: Where did you get that?
 [meet tilly]
-tilly.o: Oh, hello. Sorry. Hi. Is yours blue too? Everyone's is blue. Nobody's should be blue.
-? "I didn't install anything. It just changed overnight."
- [fx tilly:5 skill:1]
- tilly.n: Nobody did. That's the thing. Over the air. Every badge in the building. Four thousand of them, at three in the morning.
-? "Are you T. Marsh? From the back of the badge?"
- [fx tilly:7]
- tilly.b: You read the back? Nobody reads the back. Yes. Tilly. Tilly Marsh. I designed it. All of it. I soldered the first hundred myself. My eyebrows grew back.
-~ She plugs your badge into a little programmer board on the table. Numbers pour down her laptop.
-tilly.n: My firmware is signed. That means I sign it with a secret key, like a wax seal, and the badge checks the seal before it'll run anything. Nobody can put new code on a badge without my key.
-tilly.d: Except this is signed with... a different key. One I've never seen. And the badge accepted it. Which means someone changed which keys it trusts, before the badges ever left the factory.
-* Somebody got to Tilly's badges before she did. Four thousand of them.
-[clue fwhash]
-~ A voice behind you, clipped and very calm.
-priya.n: It's beaconing.
-~ A woman in a dark blazer with headphones round her neck, a long black ponytail, and a phone in each hand. One of the phones has a little antenna plugged into it.
-[meet priya]
-priya.n: Priya. Blue team. I defend things for a living. Sorry to interrupt, but I've been listening to the badges since breakfast, and yours is talking.
-tilly.o: Talking?
-priya.n: Bluetooth Low Energy. A little radio, short range, ten metres or so. Every few seconds, every badge broadcasts its own ID. And the IDs of every badge it can hear near it.
-priya.a: Which means if something in this building is listening to all of them, it knows who was standing next to whom, every few seconds, all week. Who you talk to. For how long.
-[clue beacons]
-tilly.d: That's... no. No, no. My badge was supposed to say hello to other badges. For a game. You find people, your lights light up. It was supposed to be nice.
-* A friendship game, turned into a list of everyone's friendships. That's not a badge. That's a map of the con's relationships, built by four thousand necks.
-? "Can we switch it off?"
- [fx skill:2 priya:4]
- priya.n: Pull the coin battery and it stops. But you'd be the only dark badge in a building full of blue ones. Someone would notice that, too.
- priya.a: The absence of a signal is also a signal. Welcome to my world.
-? "Who sent the update?"
- [fx skill:2 tilly:4]
- tilly.n: Updates go through the con's systems. The sponsor wanted to "add features". I said no. I said no in an email. I said no in capitals.
- tilly.d: Someone said yes over my head.
-priya.n: Here's my advice, both of you. Don't panic. Write everything down. Times, versions, who said what. Evidence doesn't care how angry you are.
-priya.h: And Tilly. Your rainbow was lovely. I saw it yesterday. It made me happy, and nothing makes me happy.
-tilly.b: ...Thank you.
-[flag badges_blue]
-[sum The badges all went blue overnight. Tilly Marsh, who designed them, found a firmware she never wrote. Priya, from the blue team, found they're broadcasting who stands next to whom.]
+? "Pam gave it to me. Last night."
+ tilly.d: Last night. She gave it to you last night.
+? "It's mine."
+ tilly.a: It's not. I made it. I made seven of them. Look. Look at the back.
+~ She turns it over. In the solder mask, tiny: tm.
+tilly.n: Tilly Marsh. That's me. She asked me in March. Seven boards, black, a white moth, a secure element on each, she wanted the expensive ones. She wouldn't tell me what for. She said "for the people who were there."
+[clue seven]
+tilly.d: I asked where. She said "you know where, Tils." And I did. And I didn't say anything else, because I never do.
+~ She takes something out of the front of her dungarees: a black board, a white moth. The same.
+tilly.n: She gave me one. In April. She said I'd know what to do with it on Sunday. I don't. I don't know what to do with it.
+[call knowKey('pam','tilly')]
+? "Where was 'there', Tilly?"
+ tilly.n: The first one. In the basement. I was eighteen. I'm not... I can't, not today. Ask me something else.
+ [flag asked_tilly_there]
+? "Did she tell you what's happening on Sunday?"
+ tilly.n: No. She said I'd want to be sitting down. She said, "You'll want to be sitting down, Tils, but you won't be."
+? Turn her iron off
+ [fx tilly:6]
+ ~ You reach over and click the switch. The tip ticks as it cools. She looks at it, and then at you.
+ tilly.h: Thanks. I'd have burned the building down. Pam would have killed me.
+ tilly.d: Pam would have...
+ ~ She stops.
+tilly.n: Keep it on you. That's what she said to me. Keep it on you. If someone asks for it...
+> That's how you'll know.
+tilly.s: She said that to you as well.
+[sum In the Badge Lab, Tilly Marsh, who designed every badge at the con, recognised yours: she made seven of them for Pam in March, "for the people who were there". She has one. She was at the first con. She was eighteen.]
 `;
-SC.d2_reception=`
+SC.d2_tribute=`
 [bg lumenlounge]
 [cut pan lumenlounge]
-[hide]
-~ The Lumen Lounge, on the Halcyon's mezzanine. Invite only. Your invite arrived at noon by email: "Lumen welcomes you. 7 PM. Drinks and canapés." You weren't sure whether to come. Free canapés decided for you.
-~ Low lights, velvet booths, a baby grand piano, a bar lit from underneath. Glass walls look down into the hotel lobby. Lumen's blue shield glows on everything: the napkins, the coasters, the ice.
-~ It's mostly suits. A few hackers, looking like cats that have wandered into a dentist's office.
-~ On a little stage, a woman is singing. Dark red hair in long waves, a black velvet dress, pearls, a voice like smoke curling round a lamp. An old jazz song, slower than you've ever heard it.
-~ She watches the room while she sings. Not the way performers do. The way Priya watches a network.
-~ Her eyes reach you, and stop, and stay.
-vesper.s: ...And this one is for the new face by the bar. Who looks like he's waiting to be found out.
-* Everyone looks at you. You hold a canapé. It is the only thing you have.
-~ After the song, she steps down, takes a glass from a tray without asking, and arrives beside you like she was always going to.
+~ The Lumen Lounge on the hotel mezzanine: dark blue velvet, low brass lamps, the Lumen logo glowing on the wall behind the bar like a moon that's been given a budget.
+~ It was supposed to be a sponsor reception. Someone has put a framed photograph of Pam on an easel by the piano and a vase of white roses in front of it, and now it's something else.
+~ At the piano a woman in a long black dress is singing an old song, slowly, in a voice like something poured. She watches the room while she sings. She watches you come in.
+[cut off]
 [meet vesper]
-vesper.n: Vesper. Vesper Lane. I sing in the Lounge this week. I'm told I'm "brand-aligned". I've no idea what that means, and I've decided not to ask.
-? "That was beautiful."
- [fx vesper:6]
- vesper.h: It was a sad song sung slowly. That's the whole trick, darling. Everyone thinks it's about them.
-? "Why me? The song."
- [fx vesper:4 skill:1]
- vesper.s: You were the only one in the room who checked where the exits were before you checked where the food was. I like a person who knows the way out.
-? "Do you work for Lumen?"
- [fx vesper:3 clout:2]
- vesper.a: I work for whoever books the room. This week it's Lumen. Next week, a wedding in Bath. I'm very loyal for exactly one week at a time.
-vesper.n: Tell me, new face. Everyone here's talking about the man who took over the bar last night. WHISPER. Do you know who it is?
-* She asks it lightly. A bit too lightly. Like someone checking a door handle in passing.
-? "No idea. Do you?"
- [fx vesper:3]
- vesper.s: Oh, I only know songs. But I'd love to meet them. Anyone who can make a whole room go quiet is a fellow professional.
-? "Why do you want to know?"
- [fx vesper:2 skill:2]
- [flag vesper_wary]
- vesper.h: Curiosity. I'm terribly curious. It's my only vice. Apart from all the others.
- * She didn't blink. Most people blink when they're asked a question back.
-~ A sharp voice behind her, low and amused.
-delphine.n: Vesper, you're needed for the second set. And you are monopolising our only guest who isn't wearing a suit.
-~ The woman in the navy suit from the stage, and the bar. Up close: a sleek blond chignon, pearl studs, cool grey eyes, a Lumen lanyard, and a phone she doesn't look at but never puts down.
+~ Near the photograph, a tall blonde woman in a steel-blue suit is murmuring into her phone. "...a private, tragic loss to our whole community, not 'death', 'loss'... no, Marge doesn't want the word 'roof' anywhere..."
 [meet delphine]
-delphine.n: Delphine Vos. VP of Communications at Lumen. I write the words. Victor says them. Occasionally he improves them, and I spend the night fixing it.
-? "You mouthed his lines last night. At the ceremony."
- [fx delphine:6 skill:2]
- delphine.o: You noticed that.
- delphine.s: Nobody notices that. I've done it for six years. You're dangerous.
- delphine.h: I like dangerous at a party. It makes the canapés taste better.
-? "Privacy is a human right. Nice line."
- [fx delphine:4 clout:2]
- delphine.s: Thank you. I wrote it on a train. Nobody ever asks the second half of the sentence.
- > What's the second half?
- delphine.n: Rights are things people have to claim. Products are things people are given. We give it away free. Draw your own conclusions.
-? "What does SafeSphere actually do?"
- [fx delphine:3 skill:1]
- delphine.n: It protects you. That's the answer. I'm paid to give it.
- delphine.s: Ask me again when I'm off the clock. I'm never off the clock.
-~ Victor's voice, booming, from the middle of the room: "Ladies and gentlemen, our hosts with the most!"
-~ He spreads his hands. Behind him, a screen lights up: a sparkling constellation of dots, lines between them, slowly rotating. "LANTERN · Connecting what matters. Coming Sunday."
-victor.h: This week, we're all connected. Literally. Your badges, your phones, your friendships. On Sunday, you'll see just how connected.
-* Dots and lines. People and who they talk to. Badges beaconing who stands next to whom. You're suddenly very aware of your own badge, pulsing blue against your chest.
-[flag saw_lantern]
-~ Near the door, the tall man with the scar is talking quietly to the bearded man in the cardigan, Owen Pryce, the deputy chair. Owen is nodding too much. The tall man isn't nodding at all.
-delphine.n: Silas Krall. Head of Trust and Safety. If he ever asks to have a word with you, have the word somewhere with witnesses.
-* She says it to her glass, not to you, and then she's gone across the room with her phone up and her smile on, as if she never said it.
-~ Behind you, at the piano, Vesper begins the second set. She doesn't look at you once. You're fairly sure she knows exactly where you are anyway.
-[sum Lumen's reception in the Lumen Lounge. Vesper Lane, the singer, asked very lightly about WHISPER. Delphine Vos writes Victor's words, and warned you about Silas Krall. Victor showed a glowing map of dots and lines: LANTERN, coming Sunday.]
-`;
-SC.d2_late=`
-[bg hotel]
-[hide]
-~ Room 1337. Midnight. The bed is suspiciously crunchy. You've just turned off the light when your phone buzzes. Unknown sender. No number. No name.
-whisper: HELLO, {H}.
-[flag whisper_dm]
-if f('leak_name')
- whisper: YOUR BADGE TOLD ME YOUR NAME. THANK YOU FOR MAKING IT EASY.
-if f('leak_photo')
- whisper: YOUR SELFIE. ROOM 1337. THE KEY CARD WAS A NICE TOUCH.
-if f('posted_ticket')
- whisper: YOUR TICKET POST. YOUR TRAVEL DATES. YOUR FORUM HANDLE. SAME AS YOUR BADGE.
-if f('rewards')
- whisper: HALCYON REWARDS, REALLY? YOUR DATE OF BIRTH IS NOW IN THREE DATABASES.
-if f('joined_twin')
- whisper: AND YOU JOINED THE FAKE WI-FI. I KNOW BECAUSE SO DID THE MAN WHO RUNS IT.
-if S.foot<=12
- whisper: I LOOKED. I FOUND ALMOST NOTHING. INTERESTING.
- [fx mira:5 skill:3]
- [flag whisper_respect]
-whisper: YOU HELPED THE BAKER. THAT WAS KIND. NOW HELP YOURSELF. DON'T INSTALL THE SHIELD. AND DON'T TRUST THE BLUE LIGHTS.
-* Your badge, on the bedside table, pulsing blue. Breathing.
-? Reply: "who is this"
- whisper: SOMEONE WHO READS WHAT YOU POST.
-?(met('priya')) Screenshot it and send it to Priya
- [fx priya:6 skill:2]
- ~ Priya replies in nine seconds: "Don't reply. Don't click anything. Leave it with me. I'll try to trace it tomorrow. Sleep."
- ~ Then, a minute later: "That was a good instinct. Most people reply."
- [flag priya_dm]
-? Put the badge in the bathroom and close the door
+~ Victor Hale taps a glass, twice, and the room goes quiet on the first tap.
+victor.n: I've known Pam Teague for twenty years. She was the conscience of this community. She was the one who told us when we were being idiots, which was often, and she was usually right, which was annoying.
+victor.n: She'd been unwell. Some of us knew. She bore it like she bore everything: quietly, and with a cup of tea that had gone cold. To Pam.
+~ Two hundred glasses go up. Owen's glass goes up a second late and comes down a second early. He doesn't drink from it.
+~ Then Victor is at your elbow, with that smile that arrives before the rest of him.
+victor.n: You were the last person she had a drink with. I saw you at the bar. I'm sorry. That's a hell of a first night.
+victor.n: Victor. I'd say call me Victor but you were going to anyway.
+~ His eyes go down to your chest. To the black badge with the white moth.
+victor.n: Oh. She gave you one of those, did she. May I?
+~ He holds his hand out, palm up. A nice, warm, reasonable hand.
+* If anyone asks you for it, that's how you'll know.
+? Keep your hand over it. "I'd rather not, if that's all right."
+ [fx skill:3]
+ [flag refused_victor]
+ victor.h: Of course. Of course. Sentimental value. Pam would've approved. She always did like a person who says no.
+ * His hand stays out a moment too long before it goes back in his pocket.
+? Let him hold it
+ [fx clout:2 exp:4]
+ [flag victor_held]
+ ~ He turns it over. He reads the tm on the back, moving his lips. Then he hands it back, warm from his hand.
+ victor.n: Beautiful work. Tilly Marsh. She always did beautiful work. Look after it.
+? "Why? Have you got one?"
  [fx skill:2]
- ~ You put your badge in the bathroom, on the marble, and close the door. The blue light glows under the gap.
- * It's still talking. It's just talking to the bathroom now.
-* You're still holding the phone. WHISPER is waiting. Somewhere in this building, so is everyone who'd like to know what you do next.
-~ ⚑ This choice will change your week.
-? Write back: "I'm listening."
- [flag path_whisper]
- [fx mira:6]
- whisper: GOOD. TOMORROW AFTERNOON. CHILL-OUT LOUNGE. THIRD BEAN BAG FROM THE LEFT. DON'T BE LATE. I WON'T WAIT.
- * A dead drop. Tomorrow afternoon. Only tomorrow afternoon.
-? Forward it to Con Ops. This is their job, not yours.
- [flag path_report]
- ~ You screenshot it and send it to the Con Ops safety address. A reply arrives in under a minute: "Thanks so much, passing this to the right people. Owen."
- * The right people. That's reassuring. Probably.
-? Tell nobody. Delete it. Sleep.
+ victor.o: You're quick. She'd have liked that. I might have one. Somewhere. In a drawer. Pam gave out a lot of things.
+ [call knowKey('victor')]
+victor.n: If there's anything you need while you're here, anything at all, you ask for me. I mean that.
+~ He moves on. He touches three shoulders on the way to the door and remembers the name of every person he touches.
+~ At the piano, the singer has finished her song. She's looking at you over the lid, with an expression you can't read and aren't sure you're meant to.
+[sum At the Lumen Lounge, Victor Hale gave a tribute to Pam: "unwell". Then he asked to hold your moth badge.]
+`;
+SC.d2_booth=`
+[bg con]
+[hide]
+[cut booth]
+~ Midnight. The Ring is nearly empty: a cleaner, a couple asleep against each other on a bench, the courtyard dark beyond the glass.
+~ The booth is on the south side, against the wall. A box of dark wood the size of an old phone box, a velvet curtain, a little brass sign: TELL THE MOTH. Someone has started a pile of flowers in front of it. Garage carnations. A paper moth. A candle in a jar, guttering.
+~ Inside: a stool, and on a shelf a telephone, cream and heavy, from about 1975. The wallpaper is printed with moths. It smells of old wood and other people's breath.
+[cut off]
+~ At 00:00 on your phone, the telephone rings.
+* It can't. It's not plugged into anything you can see.
+~ It rings four times. On the fifth you pick it up.
+[call S.calls[1]=1]
+~ A click. The hiss of tape. Then her voice, very close, as though she's leaning on the other side of the wall.
+moth: If you're hearing this, it's midnight on Tuesday and I didn't come. Which means I can't. So I didn't fall, love. Whatever they've told you. Whatever there's a note saying. I didn't fall.
+moth: I've known for a while someone might try to stop Sunday. I've told them tonight, at dinner. So if anything's happened to me, it happened because of what I told them.
+[clue ididnt]
+moth: Here's the rest. There are seven badges. One for each of us who stood on that stair twenty years ago. And one for her sister, because she's got more right than any of us.
+[clue onefor]
+moth: Any four make a key. The key opens the box. The box is where we started. Ellie has a map.
+moth: From Wednesday, at noon, the box will start telling everyone what we did. A part a day. Initials only. On Sunday at four it says the names.
+moth: And then it says everything else.
+~ A pause. On the tape, she breathes out, and you hear a teacup touch a saucer.
+moth: Everything else is everyone. Everything anybody ever told the Moth. I recorded it, love. All of it. Nineteen years. I'm sorry. I'm so sorry. I thought if I knew everything, nobody would ever fall again.
+moth: I couldn't decide what to do with it. That's why you've got my key. Find three more. Decide better than I did.
+moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old ones.
+~ Click. Dial tone. You stand in the booth with the receiver against your ear long after there's nothing in it.
+[unlock keys]
+[call knowKey('pam')]
+* Seven badges. You have one. Tilly has one. Linda has one, in a drawer at Brindle. Somebody's sister has one.
+* Somebody made sure Pam didn't get to Sunday. And now you're the only person who knows she said so.
+~ Who do you tell?
+? Call DS Hart. Now. He left a card in the garden || ⚑ Changes the week
+ [flag path_police]
+ [fx skill:3]
+ ~ He answers on the ninth ring and sounds as if he's been asleep in a chair.
+ "DS Hart": You're telling me a recording in a phone box says she was murdered.
+ > I'm telling you she knew someone might.
+ "DS Hart": Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
+ * He sounds like a man who'd like to believe you and can see his whole week getting longer if he does.
+? Find Marge. It's her con. She'll know what to do || ⚑ Changes the week
+ [flag path_marge]
+ ~ Con Ops is lit at midnight. Marge is in there alone, in a chair with her shoes off, looking at the wall.
+ marge.d: Pet. What are you doing up? What is it?
+ ~ You tell her. Her face does a lot of things in about a second, and then she puts it away.
+ marge.n: Right. Right. Leave it with me. Have you got her badge?
+ * If anyone asks you for it.
+ ? Give it to her. She's the chair. It's safer with her
+  [call giveKey('pam','marge')]
+  [flag gave_marge]
+  marge.h: Good. Good lad. Good girl. Good... you know what I mean. I'll keep it with mine.
+  ~ She clips it next to a black moth on her own lanyard, the one she keeps turned to face her chest.
+  [clue margepin]
+  [call knowKey('marge')]
+ ? Keep it. "She told me to keep it on me."
+  [fx skill:2]
+  marge.o: Did she. Did she now. Then you keep it, pet. You keep it on you.
+  ~ As she says it, her hand goes to her own lanyard, where something black is turned to face her chest.
+  [clue margepin]
+  [call knowKey('marge')]
+ marge.n: Come and find me tomorrow afternoon. I want you where I can see you.
+? Text Wren. It's her sister || ⚑ Changes the week
+ [flag path_wren]
+ [fx wren:10]
+ ~ She's at the booth in six minutes, in pyjama bottoms and the red hoodie, with a torch. She doesn't ask you to repeat it. She makes you repeat it twice.
+ wren.n: "One for her sister."
+ ~ She pulls a chain out from under the hoodie. On it: a black board, a white moth.
+ wren.d: It came in the post. "For Nell." No return address. I thought it was some sick... I thought it was a joke. I've worn it every day.
+ [clue wrenpin]
+ [call knowKey('wren')]
+ wren.a: She knew. The moth lady knew. She sat in that bakery and she knew, and she sent me a badge.
+ wren.n: Right. I'm not sleeping. Are you sleeping? You're not sleeping either.
+? Tell nobody. Not yet || ⚑ Changes the week
  [flag path_alone]
- ~ You delete it. You don't sleep. At 2 AM you check, and the message is gone from your trash too, which isn't possible, and you lie awake thinking about who can do that.
-~ Ten minutes later, the phone buzzes again. This time it's Ellie.
-sms Ellie: ok. so. I closed the bakery tomorrow. I booked a day pass. then I booked a room. I'm coming to your conference. is that weird. don't answer that. I'm bringing pastries
-? Reply: "Not weird. I'd love that."
- [fx ellie:8]
- sms Ellie: !!!! ok. 48 pastries. is that enough for hackers. how much do hackers eat
- > More than you'd think. Less than the yoga studio emails you.
- sms Ellie: I unsubscribed from those!! you made me!! train gets in at 9. meet me in the lobby?? I'll be the one with the bags
-? Reply: "Bring cinnamon knots or don't come."
- [fx ellie:5]
- sms Ellie: rude. bringing 20. train gets in at 9, meet me in the lobby
-? Reply: "Are you sure? It's a bit intense here."
- [fx ellie:3]
- sms Ellie: I bake bread at 4am for a living. I'm intense. lobby, 9am. I'll be the one with the bags
-* Ellie. Here. Tomorrow. In a building where every badge is a radio, every screen can be taken over, and someone sends you messages in the dark.
-* You should probably tell her not to come. You don't. You lie there and find you're smiling at the ceiling.
-[sum Back in Room 1337, WHISPER messaged you directly: "Don't install the shield. And don't trust the blue lights." Then Ellie said she's coming to the con tomorrow.]
+ [fx skill:4 foot:-2]
+ ~ You sit down on the stool in the booth and stay there, with the curtain drawn and the moths on the wallpaper, until the candle outside goes out.
+ * Somebody at this con killed her, and somebody at this con knows you sat with her. Until you know which, you know nothing.
+ * Pick up the old ones.
+[sum At midnight the booth's phone rang. Pam, recorded: "I didn't fall." Seven badges, any four make a key; from Wednesday noon the box tells everyone what the founders did, a part a day, and on Sunday at four the names, and every confession the Moth ever heard. She recorded them all. "Pick up the old ones."]
 `;

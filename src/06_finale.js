@@ -29,7 +29,7 @@ function roomMenu(){
   {t:'Hunt a bug bounty',hint:isFree()?'Terminal minigame · money · uses the '+SLOTN[S.slot].toLowerCase():curBeat()?blockedMsg():'Not now',then:()=>{bugBounty();Q=[];onDone=null;return[]}},
   {t:'Triage your inbox',hint:S.room['inbox'+S.day]?'Done today':'Free · phishing minigame · a clean run lowers Exposure',if:()=>!S.room['inbox'+S.day],then:()=>{S.room['inbox'+S.day]=1;return[{game:'phish'}]}},
   {t:S.slot===5?'Go to bed':'Lie down for a while',hint:S.slot===5?'Ends the day':isFree()?'Uses the '+SLOTN[S.slot].toLowerCase()+' · Exposure −10':'',if:()=>S.day>=1&&(isFree()||S.slot===5&&!curBeat()),then:()=>{if(S.slot===5){Q=[];onDone=null;endDay();return[]}restSlot();Q=[];onDone=null;return[]}},
-  {t:'Look out of the window',then:()=>[N(pick(['The city glitters. Somewhere out there, Proof is closed for the night, and a tiny croissant is drawn on a stack of empty paper bags.','A pigeon on the ledge stares at you. You stare back. Neither of you blinks.','From up here, four thousand glowing badges look like fireflies.','The Lumen logo on the con\'s roof turns and turns. From here it looks like an eye.']))]},
+  {t:'Look out of the window',then:()=>[N(pick(['The city glitters. Somewhere out there, Proof is closed for the night and the proving cabinet is humming to itself in the dark.','A pigeon on the ledge stares at you. You stare back. Neither of you blinks.','From up here, four thousand glowing badges look like fireflies.','Thirteen floors down, the garden. You don\'t look for long.']))]},
   {t:'Leave',then:[]})],hub);
 }
 /* ---- the plan: who does what at the keynote ---- */
@@ -40,7 +40,7 @@ GAMES.plan=(st,done)=>{
   const used=Object.values(as);
   ov(`<div class="card"><h3>Positions</h3><p class="small">One person per job, and everyone can only be in one place. The right person in the right job holds; someone you love holds harder. An empty job falls to you${rank('skill')>=3?', and your Skill can just about carry one':''}.</p>
   ${allies.length?'':'<p class="small" style="color:var(--coral)">Nobody is close enough to you yet to trust with this. You\'ll be doing it alone.</p>'}
-  <div class="plan">${TASKS.map(t=>{const a=as[t.k];const sc=taskScore(t,a);return`<div class="task ${sc>=3?'ok':''}"><b>${t.n} · <span class="term" style="color:${sc>=3?'var(--mint)':sc>=2?'var(--butter)':'var(--coral)'}">${a?(sc>=3?'Strong':sc>=2?'Solid':'Shaky'):(sc?'You, just about':'Nobody')}</span></b><small>${t.d}</small><div class="chips">${allies.map(g=>`<button class="chip ${a===g?'on':''}" data-t="${t.k}" data-g="${g}" ${used.includes(g)&&a!==g?'disabled':''}><span class="hd">${head(lookOf(g),'n')}</span>${CH[g].name}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="plan">${TASKS.map(t=>{const a=as[t.k];const sc=taskScore(t,a);return`<div class="task ${sc>=3?'ok':''}"><b>${t.n} · <span class="term" style="color:${sc>=3?'var(--mint)':sc>=2?'var(--butter)':'var(--coral)'}">${a?(sc>=3?'Strong':sc>=2?'Solid':'Shaky'):(sc?'You, just about':'Nobody')}</span></b><small>${t.d}</small>${taskPlus(t.k)?`<small style="color:var(--mint)">+ ${taskPlus(t.k)}</small>`:''}<div class="chips">${allies.map(g=>`<button class="chip ${a===g?'on':''}" data-t="${t.k}" data-g="${g}" ${used.includes(g)&&a!==g?'disabled':''}><span class="hd">${head(lookOf(g),'n')}</span>${CH[g].name}</button>`).join('')}</div></div>`}).join('')}</div>
   <div class="row"><button class="btn pri" id="pgo">Lock it in</button></div></div>`);
   $('ov').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t,g=b.dataset.g;if(as[t]===g)delete as[t];else as[t]=g;draw()});
   $('pgo').onclick=()=>{S.assign={...as};S.pscore=TASKS.reduce((s,t)=>s+taskScore(t,as[t.k]),0);closeOv();done()};
@@ -48,45 +48,37 @@ GAMES.plan=(st,done)=>{
 };
 const taskOf=k=>S.assign&&S.assign[k];
 const taskOK=k=>{const t=TASKS.find(t=>t.k===k);return taskScore(t,taskOf(k))>=2};
-/* how strong the keynote is: positions, plus what you actually know */
-function keynoteScore(){let s=S.pscore||0;
- for(const m of['m3','m4','m5','m7','m8'])if(S.solved[m])s+=2;
- if(!S.solved.m6)s-=3;
- if(S.f.mira_data)s+=2;if(clue('locker'))s+=2;if(S.f.dave_inside)s+=1;if(clue('lifescore'))s+=1;
+/* how well Sunday holds: positions, plus what you actually know */
+function finaleScore(){let s=S.pscore||0;
+ for(const m of['m1','m5','m6','m7','m8'])if(S.solved[m])s+=2;
+ if(S.f.marge_turned)s+=2;if(S.f.linda_stage)s+=2;if(S.f.tilly_stage)s+=1;if(S.f.dave_told)s+=1;
  return s}
+const keynoteScore=finaleScore;
+/* the ending: early exits and the roof set S.f.end; otherwise what happened at the box, or didn't */
 function endingKey(){
- if(haremReady())return'harem';
  if(S.f.end)return S.f.end;
- if(S.plan==='soldout')return'soldout';
- if(S.plan==='walk')return'lasttrain';
- if(S.f.scapegoat)return'scapegoat';
- if(S.f.larp)return'larp';
- if(S.plan==='kill')return S.f.ghost?'ghost':'killswitch';
- if(S.f.double)return'double';
- const sc=keynoteScore();
- if(S.f.blackout)return'blackout';
- if(S.f.signal)return'signal';
- if(sc<10)return'graph';
- if(S.f.jonah_stage)return'found';
- if(S.f.delphine_stage)return'whistle';
- if(S.plan==='front')return'frontpage';
- if(S.plan==='inj')return'injunction';
- if(sc<18)return'half';
- if(!romCount())return ROM.filter(g=>scn(g)>=2).length>=6?'opensource':'notfound';
- return'disclosure'}
+ if(S.f.sold)return'acquired';
+ const c=S.f.box;
+ if(c)return{keep:'newmoth',let:'release'}[c]||c;
+ if(S.f.box_wiped)return S.f.owen_taken?'testimony':'buried';
+ return'release'}
+/* the ending's scenes: what happened, then the night with whoever you love, then the card */
+function goEnd(){const k=endingKey();S.endK=k;return scr('end_'+k)}
+/* who you love most, for the ending card's face */
+function choosePartner(){const L=ROM.filter(loved);if(!L.length)return null;return L.sort((a,b)=>aff(b)-aff(a))[0]}
 function finishEnding(k){
  S.ending=k;S.inWorld=0;WD.active=false;if(typeof vcShow==='function')vcShow(false);if(typeof updBlur==='function')updBlur();META.ends[k]=1;META.runs=(META.runs||0)+1;saveMeta();const learned=typeof recordEnding==='function'&&!S.replay?recordEnding(k):[];ach('end_'+k);if(!S.fails)ach('survivor');if(S.foot<=5)ach('ghostfoot');
  LS.set(slotKey('auto'),'');
  const E=ENDINFO[k],seen=Object.keys(META.ends).length;
- const who=ROM.filter(loved);const face=k==='harem'?null:(S.partner||who[0]);
+ const who=ROM.filter(loved);const face=S.partner||choosePartner();
  const tierN={true:'The true ending',good:'Ending',mixed:'Ending',bad:'Bad ending',secret:'Secret ending'}[E[2]];
  ov(`<div class="endc">${face?`<div class="endface">${head(lookOf(face),'h')}</div>`:''}<p class="endk">${tierN} · ${String(ENDORDER.indexOf(k)+1).padStart(2,'0')} of ${ENDORDER.length}</p><h2>${esc(E[0])}</h2><p class="endd">${esc(E[1])}</p>
- <div class="endstats"><span><b>${seen}</b> of ${ENDORDER.length} endings found</span><span><b>${who.length}</b> in love</span><span><b>${Object.keys(S.solved).length}</b>/12 mysteries</span><span><b>${S.clues.length}</b> clues</span><span>${RANKS.skill[rank('skill')]} · ${RANKS.clout[rank('clout')]}</span></div>
+ <div class="endstats"><span><b>${seen}</b> of ${ENDORDER.length} endings found</span><span><b>${who.length}</b> in love</span><span><b>${baseMyst().filter(m=>S.solved[m]).length}</b>/${baseMyst().length} mysteries</span><span><b>${myKeys()}</b>/7 keys</span><span><b>${S.clues.length}</b> clues</span><span>${RANKS.skill[rank('skill')]} · ${RANKS.clout[rank('clout')]}</span></div>
  ${learned.length?`<div class="ehints"><p class="small"><b>You learned something</b></p>${learned.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${h.riddle?'<b>?</b> ':''}${esc(h.t)}</p>`).join('')}<p class="small">All your hints are in the Postgame, on the title screen.</p></div>`:''}
  <div class="row"><button class="btn pri" id="eT">Title screen</button></div></div>`);
  {const o=$('ov');o.classList.add('endov');o.style.setProperty('--ec',typeof TIERC!=='undefined'&&TIERC[E[2]]||'#ff5d73')}
  $('eT').onclick=()=>{$('ov').classList.remove('endov');closeOv();titleScreen()};
- if(k==='harem'){META.loopClosed=1;saveMeta()}
+ if(k==='sender'||k==='source'){META.loopClosed=1;saveMeta()}
 }
 /* ---- title: choose a file, then play ---- */
 function achPct(m){m=m||META;const all=Object.keys(ACH).length;return all?Math.round(Object.keys(m.ach||{}).filter(k=>ACH[k]).length/all*100):0}

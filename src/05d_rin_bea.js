@@ -1,241 +1,221 @@
-/* ============ ROUTES: RIN, BEA ============ */
-SC.rin1=`
-[bg lounge]
-~ Rin's bean bag. Two bean bags, actually: he's pulled a second one round for you. Gummy worms in a bowl between them like a peace offering.
-rin.h: You came back. People don't usually come back. I'm a lot. Worm?
-rin.n: Okay. Lesson. You want to know how I take an app apart? It's called static analysis. You don't run the app. You read it. Like reading the recipe instead of eating the cake.
-~ He opens SafeSphere's installer on his laptop and unzips it like it's a parcel. Inside: thousands of files. He scrolls to one.
-rin.n: Every app has a list of permissions. What it's allowed to touch. This is SafeSphere's. Read it with me. Tell me which ones a "privacy shield" actually needs.
-[game spot keys=sponsor,onboard title="Reading the recipe"]
-rin.h: You're good at this! You found the microphone. Everyone misses the microphone. "Always-on voice tips." Nobody needs always-on voice tips.
-~ Then he goes quieter. He pulls up another document.
-rin.n: And this. This is Bastion's invoice to Lumen. For the SafeSphere audit. I'm not supposed to have it. It was in the shared drive. Nobody in finance knows how shared drives work.
-~ "Two-day review of SafeSphere privacy controls · £1,200,000."
-[clue pikeinv]
-rin.d: Two days. One point two million. My salary for thirty years, for two days. You don't pay that for an audit. You pay that for a signature.
-? "Rin, this is evidence. Keep it safe."
- [fx rin:8 skill:2]
- rin.n: It's in four places. None of them the cloud. One of them is a microSD card inside a gummy worm packet. Nobody steals gummy worms. Well. Everybody steals gummy worms. Nobody steals the empty packet.
-? "Aren't you scared?"
+/* ============ RIN and BEA ============ */
+/* Rin: malware analyst at Bastion (he/him). Bastion is hired "for the family" to break Pam's laptop; Rin's assigned. */
+SC.rin0=`
+[bg chill]
+~ The Chill-out Lounge: bean bags, lava lamps, a projector showing a fish tank screensaver on a loop. From behind the biggest bean bag, a cloud of lilac hair and a laptop covered in cat stickers.
+rin.n: Hi. Sorry. Hi. I'm not hiding. I'm working remotely. From behind a bean bag.
+[meet rin]
+rin.h: Rin. Rin Takahashi. He, him. I take malware apart for a living, at Bastion, which is a very serious company, which is why I'm hiding behind a bean bag. Worm?
+~ He holds out a gummy worm the length of your forearm.
+? Take the worm
  [fx rin:6]
- rin.d: All the time. I'm scared all the time. I'm scared in this bean bag right now.
- rin.h: But I'm less scared when people come back.
+ rin.h: Oh, a worm person. Thank God. I can't be friends with people who refuse a worm.
+? "Why are you hiding?"
+ [fx rin:3]
+ rin.d: My boss rang. They've got a job for me this week. A special one. "Discreet." I hate discreet. Discreet means somebody's going to cry.
+rin.n: Come back if you want to see something horrible taken apart. I've got a lava lamp I'm suspicious of.
+[sum Rin Takahashi, malware analyst at Bastion, behind a bean bag with a metre-long gummy worm. His boss has a "discreet" job for him this week.]
+`;
+SC.rin1=`
+[bg chill]
+~ Rin's laptop is closed. That's never happened before. He's sitting on top of it on the bean bag, as though it might get out.
+rin.n: The job. They sent it this morning. A laptop. A woman's laptop. "On behalf of the family, recovery of personal data, deceased." Lumen are paying. Lumen are always paying. Bastion does all of Lumen's security work.
+[clue bastion]
+rin.d: It's got a moth sticker on the lid. It's hers. It's the lady from the garden. They've given me a dead woman's laptop and told me to get into it by Saturday.
+rin.n: The family. She's got a daughter. I looked it up. The daughter hasn't signed anything. Nobody from the family has signed anything. My boss said, "Don't worry about the paperwork, Rin."
+? "Don't do it."
+ [fx rin:4]
+ rin.a: Then I lose my job, and they give it to someone at Bastion who'll do it without the face I'm making.
+? "Who actually asked for it? Not the family."
+ [fx rin:6 skill:2]
+ rin.n: Victor Hale. Through our CEO. Graham Pike's been on the phone to him four times today. I know because Graham does a special voice for Victor. It's very sad.
+? "Do it slowly."
+ [fx rin:7]
+ rin.s: ...oh. Oh, that's clever. Slowly. Very, very slowly. "Rin's adequate, sir. Rin's doing his best."
+ rin.h: I can be extremely adequate.
+[sum Rin's discreet job: Bastion has been hired, "for the family", to break into Pam's laptop by Saturday. Lumen is paying. Victor Hale asked for it.]
 `;
 SC.rin2=`
-[bg lounge]
-~ Rin's phone is buzzing on the bean bag. He's staring at it like it's a wasp. The screen says "GRAHAM PIKE".
-rin.d: My boss. He's called six times. If I answer, he'll ask where the audit draft is. If I don't answer, he'll know.
-? "Don't answer. Put it face down."
+[bg hotel]
+~ Rin's room on the 11th floor. On the bed, laid out like evidence: a grey suit, a white shirt, a navy tie. On the back of the door, on a hanger: a pleated lilac skirt and a cardigan with a cat on the pocket.
+rin.n: These are the two Rins. Mr Takahashi, Bastion, grey. And Rin. Who only exists four days a year, in this building.
+rin.n: At work nobody's ever seen the second one. I've been there six years. They think I'm "a bit quiet".
+? "Which one's you?"
+ [fx rin:6]
+ rin.d: That's the question, isn't it. I think the skirt one. I think the skirt one's me and the suit one's a costume. But I spend three hundred and sixty-one days a year in the costume.
+? "They're both you."
  [fx rin:8]
- ~ He puts it face down. It keeps buzzing against the bean bag, muffled, like something trapped. Then it stops.
-? "Answer it. Find out what he knows."
- [fx rin:4 skill:2]
- ~ He answers, on speaker, very quietly. A smooth voice: "Rin. Just checking in. Lumen are a little concerned you've been... sharing. You haven't been sharing, have you?" Rin says no. His voice doesn't shake. His hands do.
-rin.n: I want to show you something. Then you'll understand why I'm scared of him.
-~ Two documents, side by side. On the left: Bastion's published audit of SafeSphere, glossy, with a green tick. On the right: Rin's draft of the same audit, written three months ago.
-rin.n: Same app. Same version. Same tests. On every finding, they disagree. Mine says "uploads full contact list without consent". Theirs says "contact handling meets industry standards". Mine says "location every 60 seconds". Theirs says "location is used responsibly".
-[clue auditcopy]
-rin.d: He rewrote my audit. Every line. Put my name in the acknowledgements. I'm in the acknowledgements of a lie.
-* An audit is supposed to be the one honest voice. Somebody bought it.
-rin.a: And there's something else. A year ago Bastion did a "forensic report" on a researcher who said bad things about Lumen. Jonah Reyes. It said he stole code. He disappeared. Everyone at Bastion knows not to mention his name.
-[flag heard_jonah]
-rin.d: I think about Jonah Reyes a lot. I think about whether I'm next.
-? "You're not next. You've got us."
- [fx rin:10]
- rin.n: "Us." I like "us". I haven't had an "us" since uni.
-? "We'll find out what happened to Jonah."
- [fx rin:8 skill:2]
- rin.n: ...You'd do that?
+ rin.h: That's the kind thing to say. Nobody's ever said the kind thing.
+rin.n: There's something else. It's in the box. On Sunday it goes out with my name on it.
+rin.d: When I was twenty I wrote ransomware for money. Once. I needed the rent. Somebody bought it and used it on a hospital trust in the north. Their systems were down for three days. Nobody died. Probably. I've never been able to find out for sure.
+rin.n: I told the Moth in 2019 and the Moth said, "Then spend the rest of your life taking it apart." I've been taking it apart ever since. That's what my job is. Penance with a payslip.
+? "That's why you're good at it."
+ [fx rin:6]
+ rin.n: That's why I'm good at it. Yes. I hate that that's why.
+? Sit on the bed between the two Rins
+ [fx rin:9]
+ ~ He laughs and sits down next to you, on the grey suit, on purpose.
+ rin.h: Look at that. Creased. Mr Takahashi's going to be furious.
+[sum In his room, Rin showed you the two Rins: a grey suit for three hundred and sixty-one days a year, a lilac skirt for four. And what's in the box with his name on it.]
 `;
 SC.rin3=`
-[bg corridor]
-~ Rin asked you to his room on the 13th floor. Room 1322. He opens the door in a soft pink jumper and a black skirt, and has clearly changed three times.
-rin.n: Hi. Come in. Sorry about the... everything. I don't usually let people in. It's very me in here.
-[bg hotel]
-~ It's very him. A laptop on the desk, two more on the bed. A clothes rail with skirts and hoodies in pastels. A mirror with photos tucked round the frame: Rin at uni, Rin at a con, Rin with a cat.
-rin.n: Can I tell you something? It's not about malware. It's going to be the least technical thing I've ever said.
-rin.n: At work I wear navy. Every day. Navy trousers, navy jumper, navy lanyard. Like everyone at Bastion. I look like a Lumen intern. I look like nobody.
-rin.d: And here, I wear this. And people look. Some of them are nice about it. Some of them aren't. But they look at me, not through me.
-rin.n: I've been thinking that if I'm going to stand up on Sunday and say Bastion lied, I want to be in this. In me. Not in navy.
-* He's not asking permission. He's telling you something he's decided, and seeing whether you'll still be standing there.
-? "You should. Be you on that stage."
- [fx rin:12]
- rin.b: You really think so?
- > They'll remember the person who told the truth. Let them remember you.
-? "You look really good, by the way."
- [fx rin:12]
- rin.o: ...I changed three times.
- > It shows. In a good way.
- rin.b: Shut up. Thank you. Shut up.
-? "Is that what you're scared of? Not Pike. Being looked at."
- [fx rin:10 skill:1]
- rin.n: ...Both. Being looked at, and being found. They're the same thing in my job.
-rin.n: Do you want a worm? I've got the good ones in here. The ones I don't share.
-~ He shares them.
+[bg chill]
+~ Rin is sitting cross-legged on the bean bag, holding a USB stick up to the lava lamp's light, turning it like a jeweller.
+rin.n: I'm in. I got in this morning. She was very good. I was better, which I'm not proud of.
+rin.n: I've made the image. Every file. It's on this. Bastion's copy is on the server, and they're giving it to Victor tonight.
+rin.d: There's a log on it. A text file. Twenty years. moth.log. Everything she ever noticed about everyone. And at the bottom, the last thing she wrote, at five past one on Tuesday.
+? "Give me a copy."
+ [fx rin:4]
+ rin.s: That's... that's a fireable offence. That's a prisonable offence, probably, I'd have to look it up.
+ rin.d: Okay.
+ ~ He puts the stick in your hand.
+ [flag rin_image]
+ [clue mothlog]
+? "What do you want to do with it?"
+ [fx rin:10]
+ rin.n: Nobody's ever asked me that at work.
+ rin.n: I want it to go to the person it belongs to. And that's you, isn't it. The lawyer says you're the executor.
+ ~ He puts the stick in your hand.
+ [flag rin_image]
+ [clue mothlog]
+? "Wipe it. Bastion's copy too."
+ [fx rin:2]
+ rin.a: I can't wipe their server. They'd know in a minute. And then there'd be no copy anywhere except Victor's.
+ ~ He thinks. Then he gives you the stick anyway.
+ [flag rin_image]
+ [clue mothlog]
+~ You read the last line on his laptop before he closes it.
+~ "01:05 · going up. O. asked to talk. said I would. he's frightened. so am I. last entry. sorry, {h}. you were the right choice."
+[sum Rin broke into Pam's laptop, and gave you a copy of everything on it, including moth.log: twenty years of what she noticed. Her last entry, at 01:05 on Tuesday: "O. asked to talk."]
 `;
 SC.rin4=`
-[bg lounge]
-~ The Chill-out Lounge at closing time. The lava lamps are slowing down. Rin's sitting very upright on his bean bag with his hands in his lap.
-rin.n: I've decided. I'm going to do it. Sunday. On the stage. In front of everyone. With Victor in the room.
-rin.d: I'm going to lose my job. Bastion will sue me. Pike will say I stole their client data. My mum will see it on the news. My mum doesn't know I wear skirts.
-rin.n: But if I don't, SafeSphere 2 ships on Monday, and everyone who's ever met a journalist gets a score next to their name. And the next Jonah Reyes doesn't get to disappear quietly, because the graph already knew who he was talking to.
-? Hold his hand
- [fx rin:12]
- ~ His hand's cold. He grips yours so hard it hurts, then laughs at himself and loosens it, and then doesn't let go.
-? "You won't be on your own up there."
- [fx rin:10]
- rin.n: Promise?
- > Promise.
- rin.b: Okay. Then I can do it. I can do anything with someone within ten metres. That's been scientifically tested. By me.
-? "You don't have to. We can find another way."
- [fx rin:6]
- rin.n: There isn't one. Not a good one. I've thought about it for three months. This is the good one. It's just the scary one.
-[flag rin_testify]
-rin.n: Will you help me practise? I've written it out. It's twenty minutes long. Marge says I've got four.
-~ You practise until the lava lamps turn off. By the end, it's four minutes long, and his voice only shakes on the first sentence.
+[bg plantdeck]
+[meet mira]
+~ The plant deck, late. Mira on her air-con unit. Rin standing about four metres away from her, holding a tablet in both hands like a tray of drinks, too frightened to come closer.
+rin.n: Hello. Hi. I'm Rin. I'm the person who broke into your mum's laptop. I'm sorry. I've got something for you. I didn't look at them. Well, I had to look at them to know what they were. I didn't look at them after that.
+mira.a: You broke into my mother's laptop.
+rin.d: Yes. For a man you'd hate. I'm sorry. But I kept something back.
+~ He holds out the tablet. A folder. "M." Four hundred photographs. A baby in a hospital blanket. A girl of five with a violin bow, furious. A girl of ten on the steps of a basement, eating a lolly, with a nineteen-year-old in a terrible fringe. A girl of seventeen, silver streak just starting, refusing to smile. And then nothing, for twelve years. And then a photo of a train ticket to the Conference Quarter, for Sunday, bought three weeks ago.
+mira.d: She bought a ticket for me. In my name. She was going to send it.
+~ Mira doesn't cry. She looks at every photo, one at a time, swiping slowly. It takes twenty minutes. Rin stands there holding the tablet the whole time and doesn't move his arms once.
+mira.n: Thank you. I don't say that.
+rin.h: That's okay. I don't usually do anything worth saying it for.
+[fx mira:6 rin:6]
+[sum Rin gave Mira the photographs from her mother's laptop: twelve years of her, then nothing, then a train ticket in her name.]
 `;
-SC.rin7=`
+SC.rin5=`
 [bg naps]
-~ The nap pods. A row of white capsules with sliding doors, humming softly, glowing faint blue inside. Rin's lying in one with the door open, a metre-long gummy worm draped across his chest like a sash.
-rin.h: Hi. Get in. There's room. There's not really room. Get in anyway.
-~ There's not really room. You get in anyway. The pod hums. It's very small and very warm and smells faintly of strawberry.
-rin.n: Tomorrow at four. I keep running it in my head like a test suite. Every possible failure.
-rin.n: But there's one test I haven't run. I keep not running it, because if it fails, I don't think I can stand up tomorrow.
-> What's the test?
-rin.d: ...This.
-~ He turns his head on the tiny pillow so he's looking at you, about four centimetres away.
-rin.n: I like you. A lot. More than a lot. More than gummy worms, which you know is a big number.
-rin.b: I don't know if you see me that way. In the skirt. Or out of it. Or at all. That's the test.
-? "Test passed."
- [fx rin:15]
- rin.o: ...Passed?
- > Every case.
- rin.b: Oh. Oh no. I'm going to cry in a nap pod. That's so undignified.
-? Kiss him
- [fx rin:15]
- ~ It's four centimetres. It doesn't take long to close.
- rin.h: Test passed. Definitely passed. I'm writing it up.
-? "I see you. Exactly the way you are."
- [fx rin:15]
- rin.b: ...That's the nicest thing anyone's ever said to me in a capsule.
-~ He bites the gummy worm in half and gives you the other half. Then he falls asleep, very suddenly, the way people do after they stop being scared, with his head on your shoulder and half a worm in his hand.
+~ The nap pods: a row of white capsules with sliding doors, booked in half-hours. Rin has booked two next to each other and then, apparently, given up and got into one with you, with a metre-long gummy worm across both of your laps.
+rin.n: I've got something brave to say and I can only say it lying down in a capsule. That's just who I am.
+rin.n: On Monday I'm going to go into Bastion in the skirt.
+rin.d: No statement. I'm just tired of the grey one. And if they fire me I'll find somewhere that doesn't. And if I can't, I'll take malware apart for a charity for no money, and eat a lot of worms.
+rin.n: That's not the brave thing. That's the practice brave thing.
+rin.d: The brave thing is I like you. A lot. Too much for a capsule. I've been taking you apart all week to see how you work and you just... work.
+? "I like you too. Both Rins."
+ [fx rin:12]
+ rin.h: Both. Both! Okay. Okay. Mr Takahashi's going to be insufferable.
+? Bite the other end of the worm
+ [fx rin:12]
+ ~ It's a long worm. It takes a while to meet in the middle. Rin is laughing too much to do it properly and does it anyway.
+[flag rin_ready]
+[sum In the nap pods, with a metre-long gummy worm, Rin said the bravest thing he's ever said.]
 `;
+/* Bea: hotel bartender. She drew Monday night. Owen gets her suspended if he finds out what's in the sketchbook. */
 SC.bea1=`
 [bg bar]
-~ After closing. The chairs are up on the tables. The jukebox is off. Bea's sitting on the wrong side of the bar with her shoes off and a sketchbook open, drawing the empty room.
-bea.n: Bar's shut, hoodie. Unless you're here to mop. You're not here to mop.
-> I can mop.
-bea.s: Ha. Nobody can mop like me. Sit down. Water? On the house. Don't tell anyone the house has water.
-~ She keeps drawing. Quick lines. The bottles behind the bar, the lamps, the beer taps, all slightly too tall, like a dream of a bar.
-? "You're really good."
+~ After closing. Chairs up on tables. Bea's cashing up with a pencil behind her ear and her sketchbook open on the bar, and she slides a napkin across to you without looking up.
+~ It's you, in biro, at the corner table on Monday night. And Pam, across from you, her hand on the moth badge. Bea's caught the exact moment Pam's hand let go of it and yours hadn't quite taken it.
+bea.n: Drew it while I was pouring. I draw everyone. It's a sickness. You can have it.
+? "This is really good."
+ [fx bea:6]
+ bea.o: I know it's good. I did three years at art school before I ran out of money. Everybody says "this is really good" like I'm a dog that's learned to open a door.
+? "You caught her hand."
  [fx bea:8]
- bea.a: Don't. I'm not. I'm a bartender who doodles.
- > That's not a doodle.
- bea.d: ...Shut up.
-? Watch her draw, without saying anything
- [fx bea:9]
- ~ It's comfortable. The pen scratching. The fridges humming. After a while she turns a page and starts on something new, and keeps glancing up at you.
-bea.n: Do you know what it's like back here? Behind the bar? People forget you're there. They tell each other everything. Affairs. Debts. Passwords. I've heard eleven people say their PIN out loud this week. Eleven. To each other. While I'm standing right there.
-bea.s: Bartenders are the best spies in the world. We're furniture with ears.
-~ She tears a napkin off the stack, draws on it for about two minutes, folds it in half and slides it into your top pocket.
-bea.n: Don't look till you're in the lift.
-~ In the lift you look. It's you, at the bar, in about thirty lines. You look more tired than you thought. You also look kinder than you thought.
+ bea.n: Yeah. That's the only bit that matters. The hands. People do their faces for you. They forget their hands.
+bea.n: She'd come in every year. Monday night. Pot of tea for two, no sugar, sit in the corner with her back to the wall. Tip me a tenner and ask what I'd been drawing.
+bea.d: Nobody else ever asked. Six years behind this bar and she was the only one.
+[sum After closing, Bea gave you a napkin: you and Pam on Monday night, the moment Pam's hand let go of the badge.]
 `;
 SC.bea2=`
 [bg bar]
-~ Bea's polishing glasses that don't need polishing, which you've learned means she's thinking.
-bea.n: Sit. I've got something. I don't know what it is. You'll know what it is.
-bea.n: The end of the bar. The Lumen lot. Every night. They talk like I'm a coat stand. Last night, the tall one with the scar and the man in the nice suit with the silver hair. Never seen him before. Got off a plane, by the look of him.
-bea.a: Scar says: "Proof of concept's on track. Badge telemetry's at ninety-four per cent." Silver hair says: "And the sources feature?" Scar says: "Best in the industry. You'll have a list of every journalist's friend in the building by Sunday."
-* Sources. Journalists' friends. Saoirse, at the con. Everyone who's talked to her.
-bea.n: And then silver hair asks for "the singer's bill to go to Corvid, as usual". The singer. The one upstairs in the Lounge. Corvid. That's the name on the tab.
-[flag heard_corvid]
-if met('vesper')
- [clue booking]
-? "Bea, this is huge. Write it down. Times, words, everything."
- [fx bea:8 skill:2]
- bea.h: Already did. On napkins. I'm a professional.
- ~ She slides over a stack of napkins, every one with a date, a time and a quote in neat capitals, and a tiny sketch of whoever said it.
-? "Be careful. If they think you're listening..."
- [fx bea:6]
- bea.s: They don't think I'm listening. That's the whole trick. They think I'm the bar.
-bea.d: The scar one snapped his fingers at me again tonight. Twice. Like Victor. They learn it off each other.
-bea.a: I've been snapped at for six years. I'm good at it. I'm sick of being good at it.
+~ Bea's sketchbook, open on the bar between you. Monday night, page after page. People at the bar. People at the tables. The Grill through the glass, four people at a table for five.
+if wit('bea')
+ ~ And one page she turns quickly and then turns back to. Pam at the corner table at twelve-something, after dinner, alone, two cups. And at the end of the bar, in a cardigan, a man with a beard holding a glass he isn't drinking, watching her. Bea's put the bar clock in the corner of the drawing, because she always does: 00:47.
+ [clue sketch]
+ bea.n: That's him. The deputy one. Pryce. He sat there forty minutes and didn't drink. I nearly asked him if he was all right. I drew him instead.
+ bea.d: Somebody from Con Ops came round this morning asking if I'd "seen anything unusual". He looked at my sketchbook. He asked if he could borrow it.
+ ? "Photograph every page. Now. Send it to DS Hart."
+  [fx bea:6 skill:2]
+  [flag sketch_safe]
+  ~ You do it together, page by page, on the bar, with Bea holding the book open and the light from the till behind it.
+  bea.n: Done. Now if they want it they'll have to want it off the police.
+ ? "Hide it."
+  [fx bea:4]
+  ~ She puts it in the ice machine, in a freezer bag, under the ice. Nobody ever looks in the ice machine.
+else
+ ~ Pam on her own, at the corner table, at twelve-something. Two cups. Her hand flat on the table next to the second one.
+ bea.n: That's the last one I've got of her. After dinner she came back in for twenty minutes and sat there on her own. Then she went off towards the con. To the arcade, she said. She played the arcade every year.
+ bea.d: She left the second cup full. She always did.
+bea.n: You want to know what's worse than drawing someone the night they die? Not knowing you were doing it.
+[sum Bea's sketchbook: Monday night, page after page. Pam at the corner table after dinner, alone, two cups.]
 `;
 SC.bea3=`
 [bg terrace]
-~ The bar terrace, between shifts. Fairy lights, heaters, a planter of herbs Bea's been quietly growing for cocktails nobody orders. She's sitting on the low wall with a cigarette she isn't smoking and an old sketchbook, bigger than the one she usually carries, with a cracked spine.
-bea.n: You asked once. If I'd ever done anything with the drawing. This is what I did with it.
-~ She hands it over. It's full. Life drawings, buildings, portraits, a whole series of hands. The pages have a stamp in the corner: a school of art, a year, a student number.
-bea.n: Two years. I got in on a scholarship. I was good. Proper good. And then my mum got ill, and somebody had to pay the rent, and bar work pays cash on the night.
-bea.d: I was going to go back. I told myself every year I'd go back. That was six years ago.
-? "You could still go back."
+~ The bar's terrace in the lane, fairy lights and an outdoor heater that works on one side. Bea's on her break, her feet up on the railing, sketchbook shut for once.
+bea.n: Do you want to know what I told the Moth? You're going to find out on Sunday anyway, so you might as well hear it from someone with a nice voice.
+bea.n: Art school. Third year. I couldn't pay the rent. A man I met in a pub paid me to paint something "in the style of". A small landscape. Nineteenth century. I did it in nine days.
+bea.d: It hangs in a gallery now. A public one. Room fourteen. It's got a little card next to it with somebody else's name on it, and a date two hundred years before I was born.
+bea.n: I go and look at it on my birthday. It's the best thing I've ever done and nobody can ever know I did it.
+? "That's the saddest thing I've ever heard."
+ [fx bea:6]
+ bea.o: You've had a week, you've heard sadder.
+? "That's incredible. Two hundred years."
  [fx bea:8]
- bea.s: At thirty? With a bar tab and a back that hurts?
- > Yes.
- bea.d: ...You say that like it's simple.
- > It's not simple. It's just still true.
-? "These are better than anything in the hotel."
- [fx bea:10]
- bea.h: The hotel has a painting of a horse in a hat.
- > These are better than a horse in a hat.
- bea.b: High praise. I'll put it on my CV.
-? "Your mum must be proud of you."
- [fx bea:9]
- bea.d: She was. She's better now. She keeps asking when I'm going back to "the drawing". Like it's a holiday I'm on.
-~ She takes the sketchbook back and, without asking, turns to a clean page and starts drawing you. Not on a napkin this time. Properly. Twenty minutes.
-bea.n: Don't move. You've got a good face for keeping still. That's not a compliment. It's an observation.
-~ It's a compliment.
+ bea.h: I know. I know! The varnish was the hard bit. You have to bake it.
+bea.n: Here's the thing. If you need something that looks like something it isn't, this week, I'm the person. A lanyard. A pass. A badge.
+? "Can you make a moth badge? Black, white moth. That would fool someone for a minute."
+ [fx bea:6]
+ [flag decoy]
+ bea.s: A fake key. For the man in the cardigan.
+ bea.h: Give me one night and Tilly's photo of the back.
+? "A Con Ops pass."
+ [fx bea:4]
+ [flag keycard]
+ bea.n: Easy. They laminate them at a print shop on the corner. I've got a laminator under the bar. Don't ask why.
+[sum On the terrace, Bea told you about the painting in Room 14 with somebody else's name on it. She offered to make you something that looks like something it isn't.]
 `;
 SC.bea4=`
-[bg terrace]
-~ Bea's on the terrace in her coat, not her waistcoat. Her name badge is in her hand.
-bea.a: Suspended. Pending "a review". A guest complained I was "overly familiar" and "eavesdropping on private business". Guess which guest.
-bea.d: Six years. Never had a complaint. One week with Lumen in the building.
-? "That's on me. They saw you talking to me."
- [fx bea:4]
- bea.s: Don't. Don't make it about you. They did it because they know I hear things. You just gave me a reason to write them down.
-? "We'll make them regret it."
- [fx bea:6 clout:2]
- bea.h: Oh, I already started.
-~ She takes a folded document from inside her coat. Glossy. "LUMEN · CLOSING KEYNOTE · RUN-SHEET · CONFIDENTIAL".
-bea.n: Left it on the Lounge bar. Victor's assistant. While I was "eavesdropping" on my last shift. I didn't steal it. I picked it up to give it back. And then I got suspended before I could. Shame.
-~ The run-sheet: Victor's keynote to the minute. 4:00 welcome. 4:06 "the room's own graph". 4:10 LANTERN reveal. And at the bottom, in Victor's handwriting: "Then we sign. 1313. Ashgrove has the pen."
-[clue runsheet]
-bea.n: 4:10. That's when he shows them the graph. If anyone was going to interrupt, I'd do it at 4:09.
-? "Bea, you're incredible."
- [fx bea:12]
- bea.b: I'm a suspended bartender with a stolen run-sheet.
- > Like I said.
-? "Are you going to be okay? Without the job?"
- [fx bea:10]
- bea.n: I've got savings. I've got a sketchbook. I've got a man who keeps saying "you could still go back".
- bea.d: Maybe I'll listen to him. Don't tell him.
+[bg garden]
+[meet fern]
+~ Behind the hotel, by the bins and the kitchen door, the only place staff can smoke. Bea and Fern on two upturned crates, Bea smoking, Fern not, both of them in their aprons.
+bea.n: Six years we've worked in the same building and we've never sat down.
+fern.n: You're always in the bar. I'm always in the garden. Different weather.
+~ They compare Monday night like two people laying out a jigsaw on a table. Bea: Pam at the corner table at 00:47, the man in the cardigan at the end of the bar. Fern: the hose at five, the shoe on the grass, the glasses on the path.
+fern.n: And Pryce at the garden tap at six. Washing his hands. They were scratched. He said "roses".
+bea.a: The roses are on the other side.
+fern.n: I know where the roses are. I planted the roses.
+[clue scratches]
+if wit('bea')
+ [clue sketch]
+~ They sit in silence for a bit. Bea starts drawing Fern on the back of a delivery note, without asking. Fern lets her.
+bea.n: You're easy to draw. You don't move your face.
+fern.h: I'm told that a lot.
+[fx bea:4 fern:4]
+[sum Bea and Fern, by the bins on their break, put Monday night together: the man at the end of the bar at 00:47, and the same man washing scratched hands at the garden tap at six.]
 `;
-SC.bea7=`
+SC.bea5=`
 [bg bar]
-~ The bar, after midnight. Bea's suspension hasn't stopped her having a key. The chairs are up, the lights are down to one green lamp, and there's an easel set up where the jukebox should be.
-bea.n: Sit there. On the stool. No, the other stool. The light's better. Don't smile. Don't not smile. Just be.
-~ She paints you. Actual paint, a little travel set, on a board the size of a menu. Forty minutes. She doesn't talk. You've never been looked at so hard by anyone, or so gently.
-* You think about the first night. "You're blocking the bar, hoodie." You think about how far it is from there to here.
-~ She puts the brush down.
+~ The bar, closed, the chairs up, one lamp on. Bea has set up an easel in the middle of the floor and a chair in front of it, and she points at the chair without a word.
+bea.n: Sit. Don't move. Don't talk. Don't look at me like that. Look at the door.
+~ It takes two hours. The only sound is the brush and, once, the ice machine. She paints the way she pours: no wasted movement, total concentration, no apology.
+~ At the end of it she puts the brush down in a jar of water and doesn't pick it up again.
 bea.n: Done. Don't look yet.
-bea.d: I haven't painted anyone in six years. I've drawn a thousand people on napkins. But I haven't painted anyone, because painting's for people you want to look at for longer than a drink.
-bea.n: I wanted to look at you for longer than a drink.
-? "Can I see it?"
+bea.d: That's the first thing I've made in six years with my own name on it.
+~ She turns the easel round. It's you. It's very good. It's better than you. It's how she sees you, and you're not ready for how that feels.
+? "Bea."
  [fx bea:12]
- ~ She turns the board round. It's you, on a bar stool, in green light. You look like someone who stopped pretending. You don't know how she saw that.
- bea.b: Well? Say something. I'm dying.
- > It's the best thing anyone's ever made of me.
- bea.h: It's the only thing anyone's ever made of you.
- > Still true.
-? "I want to look at you for longer than a drink too."
- [fx bea:15]
- bea.b: ...Oh, you smooth idiot.
- ~ She comes round from behind the easel, and from behind the bar, which she never does, and kisses you with paint on her fingers.
-? Kiss her
- [fx bea:15]
- ~ She has paint on her fingers. You'll find blue on your jaw tomorrow and never wash it off on purpose.
-bea.n: I've applied. To go back. I did it this afternoon. The deadline's Friday. If I get in, I'll be thirty-one, in a room full of nineteen-year-olds, drawing hands.
-bea.h: You said I could still go back. You said it like it was simple. So I did the simple thing.
+ bea.h: Shut up. Don't. I know.
+~ She kisses you with paint on her hands and doesn't care, and leaves a blue thumbprint on your jaw that you find in the mirror the next morning and don't wash off till lunch.
+[flag bea_ready]
+[sum The bar was closed. Bea painted you, signed it with her own name, and then put the brush down.]
 `;

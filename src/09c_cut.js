@@ -28,6 +28,12 @@ const CUTS={
  hallA_wing:{reg:'con',marks:[[-6,-127.2,SY_A],[-6.5,-123.2,SY_A],[-9,-125.6,SY_A],[-3.5,-121.2,SY_A]],
   moves:[{eye:[-21,3.6,-119],at:[-6,2.9,-124.5],to:{eye:[-18,3.2,-123],at:[-6,2.8,-124.8]},dur:8,fov:44}]},
  // the whole arena from the back of the stands, craning down
+ // the Confessional at midnight: a slow push down the Ring towards the curtain, the flowers and the candle
+ booth:{reg:'con',marks:[[14.3,30.2,0],[12.6,30.4,0]],
+  moves:[{eye:[14.6,1.75,22.5],at:[14.3,1.25,33],to:{eye:[14.35,1.55,28.2],at:[14.3,1.2,33]},dur:12,fov:46,fov1:40}]},
+ // the Mothbox on the DJ booth, low and close, drifting round it
+ mothbox:{reg:'under',marks:[[1018.4,-6.4,0],[1021.6,-6.2,0]],
+  moves:[{eye:[1016.4,1.6,-4.4],at:[1020.2,1.15,-9.2],to:{eye:[1022.6,1.45,-5],at:[1020.2,1.2,-9.3]},dur:14,fov:44,fov1:38}]},
  hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,11,-80],at:[-5,3,-122],to:{eye:[-5,6,-96],at:[-5,2.6,-124]},dur:10,fov:50,fov1:44,ease:'io'}]}
 };
@@ -131,7 +137,7 @@ function camSafe(reg,p){const a=p.at,e=p.eye,dx=e[0]-a[0],dy=e[1]-a[1],dz=e[2]-a
 const TT={on:false,i:0,t0:0,cast:{}};
 function titleCamOn(on){TT.on=!!on&&G.ok&&!/[?&]nopre\b/.test(location.search);if(TT.on&&!TT.t0){TT.i=Math.floor(Math.random()*TITLESHOTS.length);TT.t0=performance.now();titleShotIn()}if(!TT.on)TT.t0=0}
 function titleNeed(){if(typeof regionNeed==='function')regionNeed('con',false)}
-function titleShotIn(){const s=TITLESHOTS[TT.i];if(typeof titlePlace==='function')titlePlace(s.area,s.slot);TT.cast={};for(const c of s.cast||[])TT.cast[c[0]]=c.slice(1);WD.reg='con';WD.area=s.area;G.atmoInit=false;const f=$('tfade');if(f){f.classList.remove('on')}}
+function titleShotIn(){const s=TITLESHOTS[TT.i];if(typeof titlePlace==='function')titlePlace(s.area,s.slot);TT.cast={};for(const c of s.cast||[])TT.cast[c[0]]=c.slice(1);WD.reg='con';WD.area=s.area;G.atmoInit=false;if(typeof hauntTitle==='function')hauntTitle(s);const f=$('tfade');if(f){f.classList.remove('on')}}
 function titleCam(cam){const s=TITLESHOTS[TT.i],now=performance.now(),t=(now-TT.t0)/1000,D=movesDur(s.moves);
  // a dip to black a moment before the end, then the next place
  const f=$('tfade');if(f)f.classList.toggle('on',t>D-1.1);

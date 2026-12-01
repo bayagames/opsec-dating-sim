@@ -45,7 +45,7 @@ function stationTextures(){
 }
 function buildStation(){
  stationTextures();
- region('station',{fog:[.78,.8,.86],fr:[120,560],day:1});const RG=G.regions.station;RG.amb=[.6,.6,.64];RG.lmCap=12;RG.lmPages={high:4,medium:3,low:2};
+ region('station',{fog:[.78,.8,.86],fr:[120,560],day:1});const RG=G.regions.station;RG.amb=[.6,.6,.64];RG.sky=1;RG.skyK=.3;RG.lmCap=12;RG.lmPages={high:4,medium:3,low:2};
  const SUN=[.42,.74,.52];G.sun.station={d:SUN,c:[1,.9,.74],k:2.6,c0:[736,6,-14],half:68,res:4096};
  const M={brick:mt('brick','#c88a6a',.7,0,{r:.9}),stone:mt('stoneFloor',0,1/2.4,0,{r:.35}),plat:mt('platSurf',0,.5,0,{r:.85}),cope:mt('concrete','#e8e4dc',.5,0,{r:.7}),tact:mt('tactile',0,2.5,0,{r:.8}),
   yellow:MT.plain('#ffd166'),iron:mt('metal','#3a4a5a',.5,0,{r:.45,m:.5}),green:mt('metal','#24493a',.5,0,{r:.45,m:.4}),steel:mt('metal','#d8dce4',.5,0,{r:.3,m:.7}),cream:mt('ashlar',0,1/2.4,0,{r:.85}),

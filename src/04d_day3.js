@@ -1,205 +1,242 @@
-/* ============ DAY 3 · WEDNESDAY: Ellie arrives, two whispers, Saoirse, the roof ============ */
+/* ============ DAY 3, WEDNESDAY ============
+   Ellie and the envelope. Pam's memorial in Hall A, interrupted at noon by Part One. The afternoon depends on who
+   you told (Hart, Marge, Wren, nobody). Noor and the will. The roof at night: Mira. ⚑ B: help her, give her up, walk away. */
 SC.d3_ellie=`
 [bg lobby]
-[cut pan lobby]
-[hide]
-[flag ellie_here]
-~ The Halcyon lobby at nine in the morning: marble, palms, a glass wall onto the garden, and a man dressed as a cardboard robot asking the concierge where the nearest charging point is.
-~ A woman in a cream cardigan, a red beret and a stripy scarf is holding three enormous paper bags and staring at the robot with deep suspicion.
-~ It takes you a second. You've never seen Ellie without her apron. You've never seen her in a beret. She looks like someone from a film about a nicer city.
-ellie.h: {h}! You're real! You're here! I brought forty-eight pastries!
-ellie.o: Is that a robot? Is he allowed to be a robot? Is everyone here like this?
-? "Everyone here is exactly like this. Welcome."
- [fx ellie:4]
- ellie.h: I love it. I'm terrified. I love it.
-? Hug her
- [fx ellie:7]
- ~ She smells of butter and train. The pastry bags crunch between you.
- ellie.b: Oh! Hi. Okay. Hello. Careful of the croissants. Hello.
-? "You look different."
- [fx ellie:5]
- ellie.b: I'm wearing clothes! Normal clothes! I own normal clothes, I'll have you know. I just don't let them near the ovens.
- ellie.s: Mrs Okafor said I should "look like a person who goes places". So I'm a person who goes places. In a beret. Is the beret too much? Tell me the truth. No. Don't.
-[adv ellie 2]
-ellie.n: Okay. Rules. You're the expert. Tell me the rules before I embarrass you.
-* The expert. Two days ago you didn't know what a beacon was. But she's looking at you like you'll know.
-? "Phone on mobile data. No Wi-Fi, no Bluetooth, all week."
- [fx ellie:3 skill:2]
- ellie.n: Mobile data. No Wi-Fi. No Bluetooth. That's three things. I can do three things.
- [flag ellie_rules]
-? "Don't put your name on your badge. Draw something instead."
- [fx ellie:4 skill:1]
- ellie.h: I'm drawing a croissant. Obviously.
- [flag ellie_rules]
-? "Just be yourself. People here will love you."
- [fx ellie:4]
- ellie.b: That's not a rule, that's a fridge magnet. But okay.
-~ She takes her day pass from her coat pocket. Blank badge. She draws a croissant on it with the volunteer's marker, quickly, perfectly, like she's done it a thousand times on paper bags.
-~ The badge lights blink: blue, blue, blue.
-ellie.n: Why is it blue? The one on the poster's a rainbow.
-> That's... a long story. I'll tell you later. Leave it in your bag when you can.
-ellie.a: You've got your serious face on. You've got your "I found a forwarding rule" face on.
-* She can read you. That's either very good or very dangerous, and you're not sure it isn't both.
-ellie.n: Okay. I'm going to set up in the café, the nice manager said I can sell from a table until lunch. Hackers will follow the smell. You go and do your thing. Come and find me.
-~ She picks up her bags, then puts them down again, and looks over at the lifts, at the stairwell door beside them.
-ellie.o: {h}. That door. It says roof access. A woman with long silver hair just went up it. Like a ghost. A ghost with great hair.
-* Silver hair. The flash in the stairwell on the first night.
-[flag roof_known]
-ellie.n: Is that normal? People going on the roof?
-> At this con? Nothing's normal.
-ellie.h: I'm going to sell pastries to scared hackers. You go and do... whatever this is. Be careful.
-[sum Ellie arrived, in a beret, with forty-eight pastries. She saw a silver-haired woman go up the stairwell to the hotel roof.]
+~ Ellie's in the lobby with a tote bag and a cake tin, standing in the middle of all that marble like somebody who's been dropped off at the wrong school.
+ellie.d: It was on the news. Her name. They said "a woman, 54, attending a technology event". Like that's all she was.
+~ She doesn't hug you so much as walk into you and stay there.
+ellie.n: I got the first train. I left Mr Demir's nephew in charge of the till. He's fifteen. Everything's going to be free by lunch.
+? "I'm glad you came."
+ [fx ellie:6]
+ ellie.h: Are you? Good. I didn't know if I was being weird. I was being a bit weird. I cried on the train next to a man eating a pasty.
+? "You didn't have to come."
+ [fx ellie:2]
+ ellie.o: She stopped coming in. You know what she said. I brought it.
+~ She takes the cream envelope out of the cake tin, where she's put it under a layer of cinnamon knots so that nobody on the train would think to steal it.
+ellie.n: "For upstairs. If I ever stop coming in." She's stopped coming in. So.
+~ Inside: two sheets. A letter in blue ink. And a map, hand-drawn, of somewhere underground.
+~ "Dear upstairs. If Ellie's given you this, I've stopped coming in. I'm sorry. She makes the best tea in the city and I never once told her so. Tell her for me."
+~ "The box is under the Halcyon, in the room where we started. They bricked it up in 2010 and made a poor job of it, because I paid the builder to. There are two ways in: a door behind the boilers in the plant room, and the old cellar steps in the garden. Fern has the key to the steps. She doesn't know what it's for."
+~ "Four keys. Not three. Three is a committee. Four is a decision. Don't let anyone make you hold it alone. P."
+[flag map]
+~ The map is the hotel's basement, in careful pencil, with an X in a room that isn't on any floor plan you've seen. Written in the room: UNDERCROFT. And in tiny writing under that: where we started.
+ellie.n: Is it bad? Your face is doing the thing.
+? Read her the line about the tea
+ [fx ellie:8]
+ ~ You read it. Ellie puts both hands over her mouth and laughs and cries at the same time, which you didn't know people actually did outside of films.
+ ellie.d: She never said. Three years. She never even said "nice tea".
+ ellie.h: Oh, she's so annoying. I'm going to miss her so much.
+? "It's a map. I'll explain later. Not here."
+ [fx ellie:3 skill:1]
+ ellie.n: Not here. Okay. I can do not here. I'm good at not here. Ask anyone who's ever asked me how I am.
+ellie.n: I've got to go back tonight. Somebody has to make tomorrow's bread, and it isn't Mr Demir's nephew.
+ellie.n: But I'm here till the last train. If you want me.
+[sum Ellie came up on the first train with Pam's envelope: a letter, and a map of a room under the Halcyon that isn't on any plan. The Undercroft: "where we started". Fern has the key to the garden steps. "Four keys. Not three."]
 `;
-SC.d3_whispers=`
-[bg hallA]
+SC.d3_memorial=`
+[bg stage]
 [hide]
-[cut hallA_stage]
-~ Midday. Hall A is packed for the day's big talk: "The State of Privacy", given by a professor with an enormous beard and a nervous laugh. Two thousand people. Ten minutes in, he's explaining cookies.
-~ Then every screen in the hall goes black. The house lights dip. A hush, the way a room goes quiet before a storm.
-[bg void]
-whisper: GOOD AFTERNOON. TODAY'S CONTESTANT: VICTOR HALE, CEO, LUMEN ANALYTICS.
-whisper: HOME ADDRESS: [REDACTED. I'M NOT AN ANIMAL.]
-whisper: INSTEAD, HERE IS WHAT HIS APP SENDS HOME. YOUR CONTACTS. YOUR LOCATION, EVERY SIXTY SECONDS. EVERY WEBSITE YOU VISIT, THROUGH ITS "PRIVACY VPN".
-whisper: TEN MILLION PEOPLE. ASK HIM. I'LL WAIT.
-[bg hallA]
-[cut hallA_front victor delphine]
-~ A spotlight swings. Victor Hale is in the front row, in a reserved seat. Two thousand faces turn to him.
-~ He stands. He buttons his jacket. He smiles. Delphine, two seats along, has gone very still.
-victor.a: Fabricated. Defamatory. SafeSphere is independently audited by Bastion Security. Lumen's lawyers will be in touch with this... WHISPER.
-[cut hallA_stage marge]
-~ From the side of the stage, Marge, who wasn't on the programme, takes the professor's microphone.
-marge.n: Victor. Is any of it true?
-victor.s: Marge. Please. Would a privacy company lie about privacy?
-~ A ripple through the hall: half laughter, half something nastier. The professor is holding his beard.
+[cut hallA_crane marge]
+~ Hall A at noon. They've put her photo on the big wall: Pam at some con years ago, laughing, a mug in each hand, too much of her own face on show to be anybody's idea of a good picture. She'd have hated it. That's probably why someone chose it.
+~ Four thousand people, and it's the quietest you've heard the building.
+marge.n: I've known Pam Teague since before most of you were born. She came to the first one of these with a carrier bag full of cables and a flask. She came to every one since.
+marge.d: She'd been unwell. She hadn't told many of us. She...
+~ The wall flickers. Pam's photo blinks and goes, and in its place a single line in white on black: TELL THE MOTH · PART ONE OF FIVE.
+~ The clock in the corner of the screen says 12:00:00.
+moth: Hello, all. It's Pam. If you're hearing this in Hall A, I'm sorry for the shock. If you're hearing it on your phone, I'm sorry for that as well.
+~ Four thousand phones light up at once. The same voice comes out of all of them, a half-second behind, like an echo in a cathedral.
+moth: This is the first of five. I'll be quick. I've had twenty years to make it short.
+moth: In May two thousand and six, forty of us met in a basement under the Halcyon Hotel. We called it a con, as though we were in on something. Five of us organised it. I'll call them M, O, V, L and P. P is me.
+moth: On the last night we played a game. You had to find out something true about somebody else in that room and put it on the projector. We called it Own the Room. We thought we were very clever.
+moth: There was a girl there. Nineteen. She played the violin. At one in the morning she went up onto the roof of this hotel, and she didn't come down. You were told she'd gone up for some air.
+moth: Tomorrow I'll tell you why she went up.
+~ Then the hall goes black. Not the screen. Everything. The house lights, the stage, the exit signs for a heartbeat before the emergency lights come up green and weak.
+~ Somewhere at the back, a man's voice on a radio, very loud in the dark: "...I said all of it, cut all of it..."
+[clue part1]
+~ Phones stay lit in the dark like a field of candles. On every one of them, the same address: tellthemoth.net. A countdown. 4 days, 3 hours, 59 minutes.
+~ On the stage, Marge hasn't moved. She's holding the lectern with both hands, the way she held the police tape.
+if met('tilly')
+ ~ In the third row, Tilly is on her feet. She's looking at the stage as if she's eighteen and it's 2006 and she's just understood something. Then she's pushing her way out along the row.
+if met('wren')
+ ~ Down by the barrier, a red hoodie. Wren isn't looking at the screen. She's looking along the front row, face by face, and her lips are moving, like she's counting.
+~ In the front row, Victor Hale is completely still. His phone is in his hand and he isn't looking at it.
 [cut off]
-~ In the crowd you spot a lilac hoodie. Rin has gone completely white.
-* Every sixty seconds. Astrid said that number on the train. Everyone who looks knows.
-~ The screens come back. The professor tries to restart. Nobody's listening.
-~ Forty minutes later, in the Foyer, phones start buzzing. Everyone's. Yours. A new post, on every con channel and every social feed at once. Same black background. Same capitals. But the name at the top is different.
-[bg void]
-wh1sper: WH1SPER HERE. WHISPER WAS TOO SOFT. HERE'S A REAL LESSON.
-wh1sper: CONTESTANT: "PACKET_PAM". REAL NAME. HOME ADDRESS. A PHOTO OF HER FRONT DOOR. HER DAUGHTER'S SCHOOL.
-wh1sper: SHE WORKS ON PRIVACY TOOLS. SHE SHOULD HAVE BEEN MORE CAREFUL. INSTALL SAFESPHERE. SHIELD MODE PROTECTS YOU FROM PEOPLE LIKE ME.
-[bg foyer]
-* packet_pam. The person who replied "source?" to your forum post. Real. Here. Somewhere in this building, finding out her daughter's school is on four thousand phones.
-* And the post ends with an advert.
-[clue realaddr]
-[sum Midday: WHISPER exposed what SafeSphere really collects, live, in front of Victor. Forty minutes later a copycat, "WH1SPER", posted a real person's home address and her daughter's school, and told everyone to install SafeSphere.]
-~ The Foyer has changed key. People are in clumps. A volunteer is crying. Somebody's pulling the battery out of their badge with a screwdriver. Lumen staff in navy lanyards are handing out SafeSphere cards: "Shield Mode: protect yourself from doxxers. Free."
-~ A woman with a mass of auburn curls, a long camel trench coat, a notebook in one hand and a pencil behind her ear is moving through the crowd the wrong way, towards the trouble instead of away from it.
-~ She stops in front of you, looks at your badge, then at your face.
-saoirse.n: You were in Hall A. Third row of block C, on the aisle. You didn't take a photo when the screens went black. Everyone else took a photo.
-[meet saoirse]
-saoirse.n: Saoirse Quinn. The Ledger. I'm a journalist. Investigations. I've got four minutes before my editor asks why I haven't filed, and I'd like to spend two of them on you.
-? "Why me?"
- [fx saoirse:4]
- saoirse.s: Because you didn't take a photo. People who don't take photos are thinking. I like talking to people who are thinking.
-? "I don't talk to journalists."
- [fx saoirse:3 skill:2]
- saoirse.h: Good. Hold on to that. Most people would kill to be quoted. Most people shouldn't be.
- saoirse.n: Then don't talk. Listen. I'll do the talking.
-? "Off the record?"
- [fx saoirse:6 skill:2]
- saoirse.o: You know what that means. Good. Off the record means I can't print it or say who said it. Background means I can use it but not your name. On the record means everything. Always ask which one you're in.
- saoirse.n: Off the record. Go.
-saoirse.n: Two different people did those two posts. Look at them side by side.
-saoirse.n: The first one, WHISPER: capitals, no address, "I'm not an animal", aimed at a company. It's showing what's already public. A lesson. Cruel, maybe, but careful.
-saoirse.a: The second one: a real address, a child's school, aimed at a private person, and it ends with an advert. "Install SafeSphere." That's not a lesson. That's a sales pitch with a body count.
-* She's right. You saw it, but you didn't see it.
-? "Someone wants people scared, so they install the shield."
- [fx saoirse:8 skill:3]
- [flag copycat_idea]
- saoirse.h: There it is. Thinking. You'd be wasted in insurance.
- > How do you know I work in insurance?
- saoirse.s: Your lanyard's from last year's Brindle & Co charity fun run. It's in your back pocket. I notice lanyards.
-? "Maybe WHISPER just got angrier."
- [fx saoirse:3]
- saoirse.n: Maybe. People do. But people change their minds. They don't usually change their spelling, and their politics, and their business model, overnight.
-saoirse.n: I'm in the press room, Con Ops corridor, upstairs off the north-east concourse. If you see anything, anything at all, you come to me before you post it. Posting it gets it buried. Bringing it to me gets it checked.
-saoirse.d: I learned that the hard way. Once.
-~ Her phone rings. She looks at it like it owes her money.
-saoirse.n: Editor. Four minutes. Told you. Think, {h}. Keep thinking.
-* She knew your handle. She never looked at your badge after the first glance. She'd read it in one.
-[call inject('d3_copycat')]
-[sum In the chaos, Saoirse Quinn, an investigative journalist from The Ledger, found you. Two different people wrote those posts, she said: one is a lesson, the other is a sales pitch with a body count.]
+[sum At Pam's memorial in Hall A, at noon exactly, the screens played Part One of five, in Pam's voice: forty people in a basement in 2006, a game called Own the Room, a nineteen-year-old who went up to the roof and didn't come down. Somebody cut the power. It's online anyway, with a countdown to Sunday.]
+`;
+SC.d3_hart=`
+[bg meeting]
+~ Meeting Room 2: a long table, a jug of water, a flipchart someone has drawn a duck on. DS Hart, with a fresh coffee he's already given up on.
+~ And Owen Pryce, in a grey jumper, sitting at the end of the table with a notebook open.
+"DS Hart": Mr Pryce is here at the con's request. Liaison. Is that all right?
+owen.h: Just to help. Make sure the con's doing everything it should. I'll be quiet as a mouse.
+? "No. I'd like to talk to you on your own."
+ [fx skill:3]
+ [flag owen_out]
+ "DS Hart": Fair enough. Mr Pryce?
+ owen.n: Of course. Of course! Completely understand. Room's all yours.
+ ~ He goes. He leaves the notebook on the table, open, and then comes back for it, smiling, before the door's shut.
+? "That's fine."
+ [fx exp:6]
+ [flag owen_knows]
+ ~ Owen writes the date at the top of a clean page and underlines it twice.
+~ You tell Hart about the booth. The phone ringing at midnight. "I didn't fall."
+"DS Hart": I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
+"DS Hart": Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
+[clue note]
+"DS Hart": And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
+[clue hospice]
+"DS Hart": Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
+"DS Hart": Keep your head down. If anyone at this con asks you for anything, you tell me.
+[sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for July. Her phone is missing.]
+`;
+SC.d3_marge=`
+[bg conops]
+~ Con Ops on Level 2: radios charging in a row, a wall of rotas, a kettle that's been on all week, and Marge in the middle of it at a desk covered in other people's problems.
+marge.n: There you are. Sit down, pet. Owen, the door.
+~ Owen shuts it. He's in a grey jumper today. He smiles at you with his whole face, which is more face than the moment needs.
+owen.h: Sorry. Sorry, everybody's been through the wringer. Marge says Pam left you a message. Must have been a shock. Was it a shock?
+? Tell him what it said
+ [fx exp:8]
+ [flag owen_knows]
+ ~ You tell him. "I didn't fall." Owen nods all the way through, as though he's agreeing with something.
+ owen.n: She wasn't well, you know. In herself. In her head, toward the end. I loved her. We all did. But she wasn't well.
+? "It was private. She left it for me."
+ [fx skill:2]
+ owen.n: Course. Course it was. Private. Good.
+ * He writes the word "private" on his notebook, and you watch him do it.
+marge.n: I want you on the team this week. Volunteer. Proper lanyard, staff doors, the lot. I want you where I can see you, and I want you safe.
+~ She hangs a red STAFF lanyard round your neck with both hands, like a medal.
+[flag keycard]
+[flag owen_knows]
+marge.n: Whatever she told you. Whatever's on that website. She was poorly, and she was sad for a long time, and sad people say things. You understand me?
+? "Marge. What happened in 2006?"
+ marge.d: We were young. I wasn't young. I should have been the grown-up. That's all I'll say about 2006 in this room.
+ ~ Owen goes and puts the kettle on, although it's already on.
+? "I understand."
+ [fx clout:3]
+ marge.h: Good. Good. You're a sensible one. She always did pick the sensible ones.
+if f('gave_marge')
+ ~ On Marge's lanyard, two black moths now, side by side, both turned to face her chest.
+[sum Marge put a red STAFF lanyard round your neck: staff doors, and somewhere she can see you. Owen Pryce knows what Pam's message said, or wants to.]
+`;
+SC.d3_wren=`
+[bg pool]
+~ The pool's closed: a chain across the door, a sign that says MAINTENANCE in Wren's handwriting. Wren is sitting on the lifeguard chair with a laptop on her knees and four hotel keycards fanned out like a poker hand.
+wren.n: Don't say it. I know. I've been up all night. I've also been busy.
+wren.n: Housekeeping keeps a master key in the linen room on thirteen and nobody signs it out. I've known that for two years. I just never had a good enough reason. Now I do.
+~ A list on hotel notepaper. Owen Pryce, 1308. Marge, 1302. Victor Hale, Suite 1313. L. Ashworth, 1306, arriving Thursday.
+wren.n: I've done Owen's room. Nothing. Clean. A suit bag and seven identical grey jumpers.
+wren.o: He's worn the same brown cardigan every day for two years. I've seen him in it four hundred times. Today he's in a grey jumper. Tell me that's nothing.
+* It isn't nothing. It isn't proof.
+wren.n: Tonight I'm doing Victor's. Thirteen-thirteen. You coming?
+? Talk her out of it. "If they catch you, you're no use to Nell."
+ [fx wren:6]
+ [flag wren_calm1]
+ wren.a: Don't do that. Don't use her name to make me be sensible.
+ ~ She doesn't say anything. The fan in the laptop spins up and down. Then she shuts it.
+ wren.d: Fine. Fine. Not tonight. You're annoying, you know that? Nell would have liked you.
+? "I'm coming."
+ [fx wren:8 exp:6]
+ [flag wren_suite]
+ ~ At two in the morning the 13th floor is a long carpet and a lot of silence. Wren's master key opens 1313 on the second try.
+ [call riskRoll(2,'Krall\\'s voice in the corridor, close: "Who\\'s in there?" You\\'re out through the connecting door with your heart in your mouth and the carpet burning under your socks.')]
+ ~ A suite the size of your flat. On the desk, a laptop with a sticker of a moth on the lid, plugged into a grey forensics box with BASTION stencilled on the side.
+ [clue laptop]
+ wren.d: That's hers. That's her laptop. In his room.
+? Let her go on her own
+ [fx wren:-4]
+ [flag wren_alone]
+ wren.o: Fine. I'm used to it.
+ ~ At three in the morning your phone buzzes: "Got caught by a man with a scar. Suspended. Don't. I'm fine. I'm not fine. W."
+ [flag wren_suspended]
+[sum Wren has the founders' room numbers and a housekeeping master key. Owen has stopped wearing his brown cardigan.]
+`;
+SC.d3_tail=`
+[hide]
+~ It takes you until the Ring to notice. A woman in a black leather jacket, a hot pink streak through dark hair, who stops at the noticeboard when you stop at the noticeboard and walks when you walk.
+~ She's good. She's very good. She's in every reflection you look for her in.
+? Turn round and walk straight up to her
+ [fx skill:2]
+ [meet nyx]
+ nyx.h: Oh, well done. Most people take an hour. You took twenty minutes. I'm almost insulted.
+ nyx.n: Nyx. I pick locks. I was admiring your badge. The black one. Where'd you get it?
+ ? "A friend."
+  nyx.o: Lucky you. Lot of people would like a friend like that this week.
+ ? "Why do you want to know?"
+  nyx.n: Professional interest. I'm a collector.
+ * She smiles. It doesn't go anywhere near her eyes, which are on your chest.
+ [flag nyx_seen]
+? Lose her: through the food court, out by the kitchens
+ [game timing kind=pins n=3 title="Lose the tail"]
+ [fx skill:3 foot:-1]
+ ~ Out through the food court, through a door that says STAFF, round a trolley of trays and out by the bins. When you look back she isn't there. When you get to your room, a business card has been slid under the door. On it, a lock, drawn in pen, and: "Nicely done. N."
+ [flag nyx_seen]
+? Let her follow. See where it goes
+ [fx exp:8]
+ ~ She follows you all afternoon. At four she peels off at the Lockpick Village and sits down at a bench of practice locks as though she's been there all along.
+ [flag nyx_seen]
+* Somebody's interested in who has a black moth badge. Pam said: if anyone asks.
+[sum Someone followed you all afternoon: a woman in a leather jacket with a pink streak in her hair, very interested in your black badge.]
+`;
+SC.d3_noor=`
+[bg library]
+~ The hotel library on the mezzanine: green lamps, leather chairs, a terminal nobody uses and a lot of books nobody reads. A woman in a jade headscarf and a dark blazer is sitting with a laptop and a box file, and stands up when you come in.
+noor.n: Noor Haddad. I'm a solicitor. I was Pam Teague's solicitor. Thank you for coming. Please sit.
+[meet noor]
+noor.n: I'll be direct, because I've had a very long two days. Pam made a will in March. Most of it is ordinary. Her flat, her savings, her books, to her daughter, Mira, who I have been trying to reach since Tuesday morning.
+[clue will]
+noor.n: One clause is not ordinary. "My digital estate, meaning all my devices, accounts and data, wherever they are held, I leave to the holder of my moth badge, whom I appoint my digital executor."
+~ She looks at your chest.
+noor.h: Which, I'm told, is you.
+? "What does that mean?"
+ noor.n: It means that whatever Pam kept, wherever she kept it, you have the legal right to deal with it. Nobody else does. Not the police without a warrant, not the con, and not, for example, a company that rang me at seven this morning claiming to act "for the family".
+ noor.o: The family is one daughter who hasn't spoken to her mother in twelve years. I don't think she hired Lumen's lawyers.
+? "I didn't ask for this."
+ noor.n: Very few executors do. It isn't a prize. It's a job. You read everything, and then you do what the person would have wanted, which is never quite what they wrote down.
+noor.n: She also left me a sealed letter "for the executor, to be opened on Saturday". I'll give it to you then. She was very particular about Saturday.
+noor.n: If anyone tries to take anything from you that was hers, you call me. Here. That's my mobile. I answer it.
+[sum Noor Haddad, Pam's solicitor: Pam's will leaves everything to her daughter, Mira, except her "digital estate", which goes to whoever holds her moth badge. You. Lumen's lawyers have already rung, "for the family".]
 `;
 SC.d3_roof=`
-[bg stairwell]
-[hide]
-~ The thirteenth floor. The fire stairs at the end of the corridor, past Room 1337, go up one more flight to a door marked ROOF · STAFF ONLY. The door's propped open with a folded beer mat.
-* Someone wanted to be able to get back in.
 [bg plantdeck]
-~ The roof. Wind, city lights in every direction, the hum of the big air-con units and, far below, the con: the courtyard tree lit like a lantern, the glass Foyer, the Lumen logo turning slowly on the convention centre's roof.
-~ On top of the biggest air-con unit, legs crossed, laptop open, perfectly calm, sits a woman with long silver hair.
-mira.s: You followed the breadcrumbs. Most people just eat them.
+[cut pan plantdeck]
+~ Up the housekeeping stairs on thirteen, through a door somebody's wedged open with a folded towel. The plant deck: gravel, humming steel boxes, a low wall on three sides. On the fourth side there's no wall. Just the edge, and the dark, and thirteen floors.
+~ Somebody's on top of an air-con unit near that side, knees up, arms round them. Silver hair, very long, lifting in the wind.
+[cut off]
+mira.n: If you've come to tell me to come away from the edge, I'm nowhere near it. If you've come to look at where she went over, it's there. The gravel's different. They've raked it.
 [meet mira]
-mira.n: Call me Mira. It isn't my name. That's rather the point.
-* Silver hair. The stairwell. The roof. The DM from the top floor.
-mira.n: Everyone at this con thinks they're invisible. They post boarding passes, room keys, their dog's name. Then they act surprised.
-if f('leak_hometown')
- mira.s: Lovely hometown, by the way. You told fifty thousand strangers on a livestream. I was one of them.
- [flag mira_tell]
-elif f('leak_photo')
- mira.s: Your selfie had Room 1337 in the reflection of your key card. Cute.
- [flag mira_tell]
-elif f('leak_name')
- mira.s: You wrote your legal name on your badge. Badges are for handles, {h}. Handles are for exactly this.
- [flag mira_tell]
-elif f('posted_ticket')
- mira.s: You posted your ticket two weeks ago. Forum, three in the morning. You should sleep more.
- [flag mira_tell]
-else
- mira.s: You, on the other hand, are almost boring. Almost. I had to work for you. I don't usually have to work.
+? "I'm sorry. Did you know her?"
+ mira.a: Did I know her.
+ ~ She laughs, without any of the laugh in it.
+? Sit down on the unit next to her
  [fx mira:6]
-[clue mirasays]
-mira.n: So. A question. What is privacy, to you?
-? "Control. Choosing what you share, and with whom."
- [fx mira:10 skill:3]
- mira.h: Good answer. Most people think it's hiding.
-? "If you've got nothing to hide, you've got nothing to fear."
- [fx mira:-6]
- mira.s: Oh, sweet summer packet. Everyone has something to hide. Their salary. Their diagnosis. Their ex. Their vote. That's not guilt. That's being a person.
-? "I'm untraceable. Seven proxies."
- [fx mira:-3 clout:3]
- mira.s: Seven. Wow. I counted four.
-mira.n: Today, in Hall A, somebody told two thousand people what SafeSphere sends home. That was a public service. And then, at 12:47, somebody posted a woman's front door.
-mira.a: Those are not the same. Do you understand? They are not the same.
-* She says it to the city, not to you. Her hands have stopped on the keyboard.
-? "I know. The first one never posts addresses."
- [fx mira:8]
- [flag told_mira_copycat]
- mira.o: ...You noticed.
- mira.n: The second one wants a monster. Monsters sell shields. And whoever WHISPER is just got a twin they never asked for.
-? "Are you WHISPER?"
- [fx mira:4 skill:1]
- mira.s: I'm a woman on a roof with a laptop. There are six of us in this building at any given moment. It's that kind of week.
- mira.n: But if I were WHISPER, I'd be furious today. Somebody's wearing my face to sell the thing I hate.
-if f('path_report')
- mira.a: One more thing. You forwarded my message to Owen Pryce. Owen gave it to Silas Krall in four minutes. I know because I was watching Krall's phone.
- mira.d: I can't talk to someone who hands me to them. Not tonight. Maybe not again.
- [flag mira_burned]
- * Owen. Con Ops. "The right people."
-elif f('drop_got')||f('path_whisper')||f('told_mira_copycat')
- if f('drop_missed')
-  mira.d: You didn't pick up the drop. I waited. I said I wouldn't wait, and I waited anyway. Don't tell anyone that.
-  [fx mira:-4]
- mira.n: The box is called LANTERN-01. It's in the MDF closet under the con. Everything the badges hear goes into it.
- mira.n: Thursday night. Two in the morning. I need ten minutes with it, and someone who can get me past the NOC. Someone the cameras already know.
- ~ ⚑ This choice will change your week.
- ? "Yes. Thursday night."
-  [flag heist_yes]
-  [fx mira:8]
-  mira.h: Service tunnel. Two AM. Wear something boring.
- ? "No. We do this the slow way."
-  [flag heist_no]
-  mira.s: The slow way. Fine. It's yours. I'll be up here when it fails.
- ?(f('informant')) Say yes. Then text Krall.
-  [flag heist_yes betray_mira]
-  mira.h: Service tunnel. Two AM. Wear something boring.
-  * You smile at her. Then, in the stairwell on the way down, you take out your phone.
-mira.n: Come back, if you want. Bring a better question. I'm up here most nights. The wind can't be logged.
-~ You look down at the con for a moment. When you look back, the air-con unit is empty. Only a folded beer mat left on top of it, with three words written on it in neat pencil.
-~ "DON'T TRUST BLUE."
-[flag roof_open]
-[sum On the hotel roof you met Mira: silver hair, a laptop, and a better question. She was furious about the copycat. "Somebody's wearing my face to sell the thing I hate."]
+ ~ She shifts up an inch to make room. It's not an invitation. It's not not one.
+? "You're Mira."
+ [fx mira:4 skill:2]
+ mira.s: Who told you that? Noor. Of course it was Noor.
+mira.n: She was my mother. I hadn't spoken to her for twelve years. She wrote to me three weeks ago and said "come on Sunday, I'm going to put it right." I got on a train. I got here. I thought, tomorrow, I'll find her tomorrow. Tomorrow I'll be brave.
+mira.d: And then she did this. Or somebody did. And now I'll never know which version of her I'd have got.
+mira.n: Do you know what she did? What she really did? She sat in a cupboard and she recorded people. Every one of them. I found the tapes under her bed when I was eighteen. Four hundred tapes, then. I listened to all of them in one summer.
+mira.a: Everyone at this con thinks the Moth is a priest. My mother was a microphone.
+~ She turns her head and looks at you properly for the first time. Her eyes are grey and very tired.
+mira.n: You've got her badge. And you've got something else, because you keep touching your pocket like it's going to bite you. A map.
+mira.n: It's under here somewhere, isn't it. "Where we started." She used to say it at Christmas. "Where we started", and then she'd go quiet.
+mira.n: Help me find it. Tomorrow night. Late. I'm the only family she's got left, and I want to see what she was before somebody else decides for me.
+? "Tomorrow night. I'll meet you." || ⚑ Changes the week
+ [flag mira_yes]
+ [fx mira:10]
+ mira.h: Plant room. Hotel basement. Half past midnight. Wear something dark. Don't tell Noor.
+? Say yes. Then go down and tell DS Hart she was on the roof || ⚑ Changes the week
+ [flag mira_hart]
+ [fx skill:2]
+ mira.h: Plant room. Half past midnight, tomorrow.
+ ~ Downstairs, you ring the number on the card. Hart listens, and sighs, and says, "The daughter. On the roof. Right." Then: "Did you know she checked in on Monday? Not Tuesday. Monday. Room 1322."
+ * Monday. She was in the building the night her mother died.
+ [clue miraname]
+? "I can't. I'm sorry." || ⚑ Changes the week
+ [flag mira_no]
+ mira.o: No. Course not. Nobody ever can. That's the family business.
+~ Below, the city goes on doing what it does at night: lit windows, a night bus, a siren a long way off going somewhere that isn't here.
+[sum On the roof, where Pam went over, you met Mira: Pam's daughter. Twelve years without a word, then a letter, "come on Sunday". At eighteen she found her mother's tapes and listened to every one.]
 `;

@@ -13,7 +13,7 @@ const WLOC={
   d:'A Victorian train shed: iron ribs, glass, pigeons, a departures board that clatters. Platform 4 for the Conference Quarter.',how:'Walk from Linden Street or from Brindle & Co. A taxi from the Conference Quarter.'},
  office:{n:'Brindle & Co',sub:'Work · the printer',x:575,y:150,reg:['office'],area:'office',ic:'work',
   d:'Insurance, third floor, the IT helpdesk you run. Linda made you promise not to come in this week.',how:'A short walk from Central Station, or one stop on the Quarterline.'},
- con:{n:'Conference Quarter',sub:'CTRL+ALT+CON · the Halcyon',x:835,y:250,reg:['con','f13'],area:'plaza',ic:'con',
+ con:{n:'Conference Quarter',sub:'CTRL+ALT+CON · the Halcyon',x:835,y:250,reg:['con','f13','under'],area:'plaza',ic:'con',
   d:'The convention centre, the Halcyon Hotel and its tower, the plaza and the boulevard. Four thousand hackers for seven days.',how:'The Quarterline from Central Station, twenty minutes. A taxi back to the station from the rank on the plaza.'}};
 const WRAIL=[['station','home','M500 345 C 420 360 330 420 205 455'],['station','office','M500 345 C 520 270 560 210 575 150'],['station','con','M500 345 C 600 330 700 280 835 250']];
 const WV={mode:'phone',sel:null,from:'phone'};
