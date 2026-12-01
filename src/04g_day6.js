@@ -43,11 +43,11 @@ moth: L. knew. L. was told, at four in the morning, by the other one. L. said no
 moth: V. paid. For the lawyer, when Nell's mother wrote to us. For the second con. For all of it after that.
 moth: And I built a booth.
 moth: I put a phone in a box, and I asked all of you to tell me your worst thing, and I promised you nobody was listening. I was listening. I recorded every one. Nineteen years. Three thousand and eleven of you.
-moth: On Sunday at four, with our names, I'm going to let them all go. Every one. Because I don't think we get to keep secrets in the dark any more. Not us. Not after what we did with one.
+moth: On Sunday at four, with our names, I'm going to let them all go. Every one. People like us gave up the right to secrets the night we made one up about a girl.
 moth: Unless four of the seven decide otherwise. You know who you are.
 [clue part4]
 ~ For a second Hall A is completely silent.
-~ Then four thousand people who've told the Moth something, or know someone who has, or aren't sure, all make the same sound at once. It isn't a scream. It's worse. It's the sound of people remembering.
+~ Then four thousand people who've told the Moth something, or know someone who has, or aren't sure, all breathe in at once, and for a second the hall is so quiet you can hear the projector fan.
 ~ Somebody near the front is sick. Somebody is crying in a way that isn't crying. A man in a speaker's lanyard walks straight out of the fire exit and keeps going. Three rows back, someone says, very clearly, "I was nineteen. I was nineteen when I told it that."
 ~ In the front row, Marge is on her feet with her hands out, palms down, the way Owen does it. Nobody is looking at her.
 [call inject('part4')]
@@ -183,6 +183,7 @@ if f('marge_owen')
 `;
 SC.d6_council=`
 [bg library]
+[cut pan library]
 ~ The hotel library after hours. Green lamps. Everyone you trust, or everyone who turned up, which isn't always the same.
 if ROM.filter(g=>met(g)&&scn(g)>=3).length>=3
  ~ The room's fuller than you expected. People you've sat with this week, on chairs pulled into a rough circle, with tea Bea's smuggled up from the bar. It looks like the first night of a book club for very tired people.
@@ -228,7 +229,7 @@ elif myKeys()>=4
   [call S.plan='hold']
   ~ You put the badges back in your pocket. Four in your pocket and you're not going to use them. Pam would understand that. Maybe.
 else
- ~ Not four. Not enough to open it. Enough to argue about.
+ ~ Fewer than four. Enough to argue about, and not enough to open anything.
  ? "Then we hold the Undercroft. Owen doesn't get to the box. Whatever it says at four, it says." || ⚑ The plan
   [call S.plan='hold']
  ? "Then we get Owen. If we can't stop the box, we can stop him." || ⚑ The plan

@@ -1,7 +1,7 @@
 /* ============ LEADS, PAM'S MESSAGES, DAVE, SOLVED CASES ============ */
 SC.lead_flowerbed=`
 [bg garden]
-~ The tape's gone. Somebody's raked the soil in the bed under the hydrangeas and put the fallen heads in a neat pile by the path, the way you'd tidy a room after a guest.
+~ The tape's gone. Somebody's raked the soil in the bed under the hydrangeas and put the fallen heads in a neat pile by the path. It's the neatest bed in the garden.
 ~ You get down on your knees and go through the bed with your fingers, the way Fern would, slowly, the bit the police didn't bother with because the police were looking for a fall.
 ~ Under the lowest leaves, pressed into the soil, something round and brown, with a bit of thread still through the holes. A button. A cardigan button, the leather kind.
 [clue button]

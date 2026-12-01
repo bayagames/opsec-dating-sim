@@ -59,7 +59,7 @@ moth: Tomorrow I'll tell you why she went up.
 if met('tilly')
  ~ In the third row, Tilly is on her feet. She's looking at the stage as if she's eighteen and it's 2006 and she's just understood something. Then she's pushing her way out along the row.
 if met('wren')
- ~ Down by the barrier, a red hoodie. Wren isn't looking at the screen. She's looking along the front row, face by face, the way you'd look along a row of suspects.
+ ~ Down by the barrier, a red hoodie. Wren isn't looking at the screen. She's looking along the front row, face by face, and her lips are moving, like she's counting.
 ~ In the front row, Victor Hale is completely still. His phone is in his hand and he isn't looking at it.
 [cut off]
 [sum At Pam's memorial in Hall A, at noon exactly, the screens played Part One of five, in Pam's voice: forty people in a basement in 2006, a game called Own the Room, a nineteen-year-old who went up to the roof and didn't come down. Somebody cut the power. It's online anyway, with a countdown to Sunday.]
@@ -134,7 +134,7 @@ wren.n: Tonight I'm doing Victor's. Thirteen-thirteen. You coming?
  [fx wren:6]
  [flag wren_calm1]
  wren.a: Don't do that. Don't use her name to make me be sensible.
- ~ She's quiet for a long time. Then she shuts the laptop.
+ ~ She doesn't say anything. The fan in the laptop spins up and down. Then she shuts it.
  wren.d: Fine. Fine. Not tonight. You're annoying, you know that? Nell would have liked you.
 ? "I'm coming."
  [fx wren:8 exp:6]

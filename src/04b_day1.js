@@ -55,7 +55,7 @@ SC.d1_concourse=`
 [bg station]
 [hide]
 [cut pan station]
-~ Central Station: an iron roof like a ribcage, a departures board that clacks, two hundred people walking as though they've been told not to touch each other.
+~ Central Station: an iron roof like a ribcage, a departures board that clacks, two hundred people walking fast and not touching.
 ~ Your train is the 16:12 to the Conference Quarter, Platform 4. You have forty minutes and a cinnamon knot.
 ~ Somebody on the concourse is playing the violin, and the tune does something to the back of your neck. It's not sad, exactly. It's the shape of something sad, with the sadness taken out and kept for later.
 [unlock map]
@@ -229,7 +229,7 @@ SC.d1_pam=`
 [bg bar]
 ~ Pam has the corner table, the one with its back to the wall and a view of the door. A pot of tea, two cups, and her phone face down at the far end of the table, as far from her as the table goes.
 pam.h: You came. Sit. Not there. There. Back to the room. Good.
-~ You sit. She pours. She doesn't ask how you take it. She already knows.
+~ You sit. She pours: milk first, one sugar. That's how you take it. You've never told her.
 pam.n: Phone?
 ? Show her it's switched off, then put it away
  [fx skill:2]
@@ -252,7 +252,7 @@ pam.n: I'm the Moth.
  pam.n: Gary from your work has a cousin. Christmas cake. A lay-by on the A34. Twenty fourteen.
  * Gary told you that two weeks ago, by the printer. Pam heard it twelve years ago through a wall.
 pam.n: I'm dying, love. Pancreas. They give me until the autumn, and they're usually generous.
-~ She says it the way you'd say the bus is late.
+~ She says it in the same voice she used for the weather.
 ? "I'm sorry."
  pam.h: Don't be. I've had a long time to be sorry. I've nearly finished.
 ? Say nothing. Pour her more tea
@@ -272,20 +272,20 @@ pam.n: I want you to have mine.
  * Nineteen years of a booth. You start doing the arithmetic and stop.
 ? Push it back across the table
  pam.n: I'll leave it there, then. It's a public table. Anyone could pick it up.
- ~ She waits. In the end you pick it up. She knew you would.
+ ~ She drinks her tea. After a minute you pick it up, mostly so nobody else will, and she nods as if that settles it.
 [call giveKey('pam','me')]
 [flag pam_said_seven]
 pam.n: Keep it on you. Don't let anyone hold it. Not someone nice. Not someone official. Not someone you love. Especially not someone you love. That's how they get you.
 pam.a: I mean it. If anyone asks you for it, that's how you'll know.
 pam.n: One more thing, and then I'll let you go and enjoy your con. It's a tradition.
 pam.n: What's the worst thing you've ever done?
-~ She doesn't lean in. She doesn't need to. She's been asking that question for nineteen years and she knows exactly how to wait.
+~ She asks it lightly, like asking for the salt, and then drinks her tea and waits. She's had nineteen years of practice at waiting.
 ? Tell her the truth
- ~ You tell her. It isn't dramatic. It's small and specific and yours, and you've never said it out loud, and she listens to the end without moving.
+ ~ You tell her. Out loud it's smaller than it's been in your head for years, and she listens to the end without moving.
  pam.n: Thank you. I'll keep that.
  [flag confessed]
  [ach confess]
- * You know, the way you know a floor is wet, that she will.
+ * She will, too. You can tell from how she says it.
 ? Lie. Tell her something that sounds bad and isn't
  pam.o: Hm. That's a story, not a secret. Never mind. It's a good instinct, lying to me. Keep it.
  [flag lied_pam]
@@ -303,7 +303,7 @@ pam.n: Tomorrow. Midnight. The booth. I'll tell you the rest, and you can tell m
  ~ For a moment Pam looks at the tablecloth and doesn't say anything at all.
  pam.h: Tell her thank you, love. Tell her I'll be there Thursday.
  [flag pam_pia]
-~ She stands, puts on her coat, and for a second rests her hand flat on top of your head, the way you'd touch something to check it's real.
+~ She stands, puts on her coat, and for a second rests her hand flat on top of your head. Her palm is very cold.
 pam.n: Midnight. Don't be late. And {h}? Don't go up on the roof.
 ~ Then she's gone between the tables, small and grey and slow, the moth brooch catching the light once at the door.
 ~ Through the glass wall between the bar and the Grill you can see a table laid for five. Marge. Owen. Victor Hale. Pam takes the fourth chair. The fifth stays empty all evening.

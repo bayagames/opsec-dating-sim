@@ -39,7 +39,7 @@ const CLUE={
  // m6 The Cover
  part4:{s:'Part Four',t:'"M. wrote the story before the ambulance came, and we all learned it. L. knew and said nothing. V. paid. And then I built a booth and asked you all for your secrets."',m:['m6']},
  margehand:{s:'The incident sheet',t:'A 2006 incident sheet from the Con Ops archive box, in Marge\'s round handwriting: "went up for some air". The phrase is underlined twice.',m:['m6']},
- margetape:{s:'Marge, 2009',t:'Mira: in 2009 Marge went into the booth, sat down and said, "I made them say it. I\'d make them say it again." Then she walked out. That\'s the whole tape.',m:['m6']},
+ margetape:{s:'Marge, 2009',t:'Mira: in 2009 Marge went into the booth, sat down and said, "I made them say it. I\'d make them say it again." Then she walked out. Eleven seconds of tape.',m:['m6']},
  lindasilence:{s:'"Marge told us"',t:'Linda: "Marge sat us down at half two in the morning and told us what we\'d seen. By the time the police came, we had."',m:['m6']},
  lawyer:{s:'Who paid',t:'The Calloway family\'s complaint in 2006 was answered by a very expensive firm. The invoice went to a company that later became Lumen.',m:['m6','m9']},
  // m7 The Killer

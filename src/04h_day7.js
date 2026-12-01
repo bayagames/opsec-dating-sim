@@ -4,7 +4,7 @@
 SC.d7_positions=`
 [bg hotel]
 [hide]
-~ Sunday. The light comes up over the con's glass roof the way it has every morning, as if it hasn't heard.
+~ Sunday. The light comes up over the con's glass roof at ten to six, same as every morning this week.
 ~ Eight hours. Your phone is full of people asking where they should stand.
 if f('victor_owen')
  if met('vesper')
@@ -22,7 +22,7 @@ else
 `;
 SC.d7_arrest=`
 [hide]
-~ 08:02. A knock. Not Ellie's knock. Not anyone's knock you know. Three, flat, official.
+~ 08:02. A knock you don't recognise. Three, flat, official.
 "DS Hart": It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
 "DS Hart": I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
@@ -50,21 +50,21 @@ if owenKeys()>=4&&!taskOK('cellar')
  ~ He opens one hand off the axe handle. Four black moths in his palm, one with a corner chipped where somebody prised it out of a locked drawer.
  owen.d: I put them on it at nine o'clock. It said hello. It said hello, Owen, and then it asked me what I'd like to do, and I stood here for three hours and I couldn't say it out loud. Not to her.
  owen.d: So I got the axe. I thought hitting it would be easier than telling it. There's a sticker. In her writing. "Hitting it won't help, Owen."
- ~ He laughs. It's the worst sound you've heard all week.
+ ~ He laughs, high and short, and then puts the back of his hand against his mouth like he's embarrassed by it.
 else
  owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
- ~ He laughs. It's the worst sound you've heard all week.
+ ~ He laughs, high and short, and then puts the back of his hand against his mouth.
  owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
 if taskOK('cellar')
  [call inject('owen')]
  if taskOf('cellar')
-  ~ {=CH[taskOf('cellar')].name} is between him and the box. Not doing anything. Just there. Owen looks at them for a long time, and then he puts the axe down on the bar as carefully as a glass.
+  ~ {=CH[taskOf('cellar')].name} is between him and the box, arms by their sides. Owen looks at them, and at the axe, and then puts the axe down on the bar as carefully as a pint.
  [flag owen_stopped]
  owen.n: I only wanted the phone.
  ~ He says it to the photographs on the wall.
  owen.n: Both times. Nell had her phone and she was going to tell the police about the game, and I only wanted the phone. And Pam had her phone, with all of it on it, and she wouldn't stop, she just wouldn't, she said "I'm giving you till Sunday, Owen, say it yourself", and I only wanted the phone.
  owen.d: I didn't mean the first time. I want you to know that. I didn't mean the first time.
- * He doesn't say anything about the second time. He doesn't have to.
+ * He doesn't say he didn't mean the second time.
  [clue lindasaid]
  if taskOK('proof')||solved('m7')
   ~ Feet on the stairs. DS Hart, out of breath, with two officers behind him and a folder under his arm that someone has put together very carefully, in order.
@@ -93,7 +93,7 @@ elif owenKeys()>=4
   ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
 else
  owen.n: Give them to me.
- ~ He doesn't lift the axe. He doesn't need to. He's between you and the stairs, and the room's very small, and there's nobody else in it.
+ ~ He doesn't lift the axe. He's between you and the stairs, the room's very small, and there's nobody else in it.
  if myKeys()>=1&&romCount()>=1
   ~ Feet on the stairs. Fast. Someone who didn't wait to be told.
   ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
@@ -112,7 +112,7 @@ else
   [ach decoy]
  elif myKeys()>=1
   ~ You could fight him. You think about it. He's a frightened man with an axe, and you're a person with a hoodie and a lanyard.
-  ~ He takes them out of your pocket himself, one by one, very gently, the way you'd take a plaster off a child.
+  ~ He takes them out of your pocket himself, one at a time, and says "sorry" each time, like a man taking change out of a tip jar.
   * Not someone nice. Not someone official. Not someone you love.
   [call keysGo('me','owen')]
   [flag owen_robbed]
@@ -134,11 +134,13 @@ else
 SC.d7_box=`
 [bg undercroft]
 [hide]
-~ 15:40. The Undercroft is quiet. Up above, four thousand people are walking into Hall A, and the room under the hotel ticks and hums as though it's breathing for all of them.
+~ 15:40. The Undercroft is quiet. Up above, four thousand people are walking into Hall A, and the room under the hotel ticks and hums, and the box's little fan comes on and goes off again.
+[cut mothbox]
 ~ The Mothbox. The little screen: TELL THE MOTH · 4 OF 5 SENT · FINAL: 16:00 · KEYS PRESENT: {=myKeys()} OF 4.
 ~ You put them against the reader one at a time. Pam's. Then the others, whoever's they were. Each one clicks, like a lock, like a tongue against teeth.
 ~ The screen goes white. Then black. Then, in her font, the one she used on the badges:
 ~ KEY ACCEPTED. HELLO, {h}. YOU HAVE TWENTY MINUTES. WHAT WOULD YOU LIKE TO DO?
+[cut off]
 if S.plan==='seven'&&myKeys()>=7&&callsHeard()>=7&&solved('m13')
  ~ And under that, smaller, a line that wasn't on the screen a moment ago: 7 OF 7. THERE IS AN EIGHTH FILE. YOU ASKED FOR A SOURCE.
 * Three thousand and eleven people. One girl on a roof. One woman in a garden.
@@ -164,7 +166,7 @@ if S.plan==='seven'&&myKeys()>=7&&callsHeard()>=7&&solved('m13')
  ~ You ring her. She's at the top of the stairs before you've finished saying it, notebook out, already asking the right questions.
 ?(scn('mira')>=3) Give it to Mira. It's her mother's || And go with her
  [call S.f.box='ghost']
- ~ Mira comes down the stairs as though she's been waiting at the top of them all afternoon. She has.
+ ~ Mira comes down the stairs before you've finished ringing. She's been sitting on the top step all afternoon.
 ? Stop it. Burn everything. Even hers || Every secret safe, everyone safe
  [call S.f.box='burn']
  ~ The box asks you if you're sure. You say yes. It asks you again. You say yes. It doesn't say "good".
@@ -220,7 +222,7 @@ else
  if !S.f.box
   moth: And now everything else. Everyone. I'm sorry. I'm sorry. I don't know how else to stop.
   ~ On every phone in the hall a new link. tellthemoth.net/archive. Three thousand and eleven files. A search box. By name, by year, by badge.
-  ~ You can hear it start. Not a noise. The opposite of a noise. Four thousand people going very still, and then one by one, starting to type.
+  ~ Four thousand people go quiet. Then, here and there across the hall, the little blue light of a phone screen, then dozens, as people start to type their own names into the box.
  [cut off]
 if f('kit_wings')
  ~ At the side of the stage, in the dark, somebody is standing in a pair of silver wings. Kit. Not posing. Just standing there, like a person at a graveside.
@@ -236,6 +238,7 @@ if f('pia_stage')
 SC.d7_roof=`
 [bg plantdeck]
 [hide]
+[cut pan plantdeck]
 if f('owen_taken')
  ~ The plant deck at dusk. Nobody's up here. The gravel's been raked again. Pam's tartan flask is still on the air-con unit where she left it on Monday night, and the two cups, and nobody's moved them because nobody's been told they're allowed to.
  ~ You pour what's left into the cups. It's stone cold. You drink one and leave the other.
@@ -249,13 +252,13 @@ else
  ~ The housekeeping stairs, two at a time. The door wedged open with a folded towel. The plant deck, the gravel, the wind.
  ~ Owen is on the side with no wall. Not on the edge: near it. He's holding something in his hand. A phone, in a tartan case. Pam's phone. He's had it all week.
  if !taskOK('wren')&&met('wren')&&!f('wren_gone')&&!(hasKey('wren')||aff('wren')>=38)
-  ~ And Wren is between you and him. She's got the whistle in one hand and nothing in the other. She doesn't need anything in the other. Owen's a step from the edge and he's looking at her as though she's a ghost.
+  ~ And Wren is between you and him. She's got the whistle in one hand and nothing in the other. She doesn't need anything in the other. Owen's a step from the edge and he's looking at her face, which is her sister's face, twenty years older.
   wren.a: Say it. Say her name. Say it, and then you can go however you want to go.
   owen.d: Nell. Nell Calloway. I only wanted the phone.
   wren.a: Say it again.
   ? "Wren. Don't. It's what he did. It's not what you do."
    if aff('wren')>=26
-    ~ She looks at you over her shoulder for a long moment. Then she blows the whistle, very loud, three times, the way you'd clear a pool.
+    ~ She looks at you over her shoulder for a long moment. Then she blows the whistle three times, loud enough to hurt, which is what you do to clear a pool.
     wren.d: Out of the water, Owen. Everyone out of the water.
     ~ He sits down in the gravel. When Hart comes up the stairs a minute later, Owen's still sitting there, and Wren's standing over him with her arms folded like a lifeguard, which is what she is.
     [flag owen_taken]
@@ -286,7 +289,7 @@ else
     ~ The gravel moves. The way it does when two people move their feet at once.
     [call S.f.end='lastlogin']
    ? "Sit down, Owen. Hart's on his way. Just sit down."
-    ~ He looks at you as though you've spoken in a language he used to know.
+    ~ He looks at you and blinks, slowly, like you've said his name in a crowd.
     ~ Then he sits down. He puts the phone on the gravel. He puts his face in his hands. When Hart comes up the stairs he doesn't look up.
     [flag owen_taken]
     [fx skill:5]

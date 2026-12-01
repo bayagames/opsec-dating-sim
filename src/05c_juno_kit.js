@@ -128,7 +128,7 @@ juno.d: This is the other one. It's very quiet. Sorry.
  juno.h: Oh. Oh, no. Okay. Nobody's ever... chat likes the other one. Chat would hate this one. Chat can get stuffed.
 ? Kiss her
  [fx juno:12]
- ~ She kisses you as if she's trying to remember how to do something without an audience. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
+ ~ She kisses you, and halfway through her hand goes to her pocket for a phone that isn't there, and then she gives up looking for it. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
  juno.n: That's never getting clipped. That's mine. That's ours.
 ~ Somewhere under the bench, her phone buzzes forty times. She doesn't look.
 [flag juno_ready]
@@ -192,7 +192,7 @@ else
  ? Tell her
   [fx kit:2 exp:3]
   kit.d: ...oh.
-  ~ She's quiet for a long time inside her armour.
+  ~ The armour creaks. She doesn't say anything for a bit.
   kit.n: Then there's a copy. Of the night she saved my life. That's... I don't know what that is.
  ? Don't. Not tonight
   [fx kit:6]

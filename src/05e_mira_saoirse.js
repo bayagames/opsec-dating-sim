@@ -40,7 +40,7 @@ mira.n: I could tell you one. About someone you care about. I know who you've be
  [fx mira:-2 exp:4]
  [flag mira_told]
  mira.o: Course you do. Everybody does, when it comes to it.
- mira.n: Marge went into the booth in 2009. She sat down and said, "I made them say it. I'd make them say it again." Then she got up and walked out. That's all. That's the whole tape.
+ mira.n: Marge went into the booth in 2009. She sat down and said, "I made them say it. I'd make them say it again." Then she got up and walked out. Eleven seconds, the whole tape.
  [clue margetape]
 ? "No. It's theirs."
  [fx mira:10]
@@ -52,7 +52,7 @@ mira.n: Owen's the only founder who never went in the booth. Twenty years. I che
 SC.mira3=`
 [bg plantdeck]
 ~ Mira isn't on her unit. She's standing on the side with no wall, a metre back from the edge, looking down. When she hears you she doesn't turn round.
-mira.n: I haven't told anyone this. Not Noor. Not the police. Not in the six hours. You'll understand why in a minute.
+mira.n: I haven't told anyone this. Not Noor, not the police, not in six hours of questions. You'll see why in a minute.
 mira.n: I got here on Sunday. Not Tuesday. Sunday. I booked a room on thirteen in my old name. 1322. It's right under here. I watched her for two days. In the lobby. At the arcade. At the bar with you. I couldn't do it. Twelve years, and I couldn't walk up to my mother and say hello.
 mira.d: On Monday night I was lying on the bed in 1322 with the window open. I heard her come up. I know her footsteps. And then someone else's.
 mira.d: And at eleven minutes past one, through the window, I heard her say, "Owen. Don't."
@@ -64,7 +64,7 @@ mira.n: I was asleep when Fern found her. I was asleep.
  mira.a: I could've gone up. That's the only sentence. Twelve years and two days and one flight of stairs.
 ? Stand next to her, a metre from the edge, and say nothing
  [fx mira:10]
- ~ You stand there. After a while her hand finds your sleeve and holds it, very tightly, the way you'd hold a rail.
+ ~ You stand there. After a while her hand finds your sleeve and holds on, hard enough to stretch the cuff.
 mira.n: Now you know why I didn't tell the police. The estranged daughter, in the building, under the roof, who didn't go up. They'd have stopped looking.
 [sum Mira was in Room 1322, under the plant deck, on Monday night. At 01:11, through the open window, she heard her mother say, "Owen. Don't." She didn't go up.]
 `;
@@ -81,7 +81,7 @@ mira.d: She used my name. Nobody's used my name in twelve years.
 noor.n: I'll be honest with you both, because I'm too tired not to be. Legally, the box is the executor's. Morally, I've no idea. I'm a lawyer. We don't do morally after six.
 mira.n: If you wanted to, could you give it to me? The box?
 noor.n: The executor could. An executor can give anything to a beneficiary. It would be entirely legal and entirely their decision.
-~ Mira looks at you. She doesn't ask. She very carefully doesn't ask.
+~ Mira looks at you and opens her mouth and shuts it again.
 [fx mira:4 noor:4]
 [clue will]
 [sum Noor read Mira the will, and gave her a letter in her mother's handwriting addressed to "Miranda". The executor could give her the box, if the executor chose to.]
@@ -100,7 +100,7 @@ mira.n: I'm tired of looking.
  mira.h: ...say it again.
 ? Kiss her
  [fx mira:12]
- ~ She kisses you as though she's deciding something, slowly, and then as though she's decided.
+ ~ She kisses you. It's slow and a bit clumsy, and the whole time she keeps one hand pressed flat over the letter inside her jumper.
 ~ Below you, the city's windows go out one by one. The wind can't be recorded. She's always said so.
 [flag mira_ready]
 [sum Mira opened her mother's letter: four true things. Then she told you her real name.]

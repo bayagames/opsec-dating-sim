@@ -29,7 +29,7 @@ SC.ev_vigil=`
 [ach vigil]
 ~ The courtyard at night, the glass walls of the Ring all round it lit from inside like a lantern. Somebody's put out four hundred tea lights in jars, and people have brought more. Candles on the fountain's edge. Candles on the benches. A paper moth, folded from a con programme, on every one.
 ~ Nobody organised it. It just happened, the way things happen at cons: one person lit a candle and four thousand followed.
-~ Marge stands at the fountain with her hands round a jar. She doesn't say anything. She doesn't need to.
+~ Marge stands at the fountain with her hands round a jar and doesn't say anything. The candle in it keeps going out, and she keeps lighting it.
 ~ Owen lights a candle with a plaster across the back of his hand, and stands with his head bowed for exactly as long as everyone else.
 if met('wren')
  ~ At the edge, by the glass, a red hoodie, not lighting anything. Watching the founders, one at a time.
@@ -72,7 +72,7 @@ if met('juno')
 SC.ev_doxtalk=`
 [bg hallC]
 ~ Hall C, Track 3. A quiet woman at the lectern who works for a harassment helpline. No slides. Just her.
-"Speaker": I'm going to tell you what happened to six people after somebody posted something about them as a joke. I won't use their names. That's the whole point.
+"Speaker": I'm going to tell you what happened to six people after somebody posted something about them as a joke. I won't use their names. You'll see why.
 ~ For forty minutes nobody looks at their phone. Number four is a teenager who was told a game had "picked her". Number six is a woman who lost her job because of a screenshot of something she said at nineteen.
 "Speaker": Every one of them said the same thing to me. "It was everyone at once." Not one person. Everyone. That's what doxxing is. It's not a hack. It's a crowd.
 * Forty people in a basement. A projector. Everyone at once.
@@ -110,7 +110,7 @@ SC.ev_poolparty=`
 ~ Lumen's pool party: inflatable flamingos, a DJ, a free bar, and Victor Hale in a linen shirt at the deep end, shaking hands.
 ~ It's supposed to be "a celebration of community, in Pam's honour". There's a banner. Everybody's drinking the free drinks and nobody's looking at the banner.
 if met('wren')
- ~ Wren's on the lifeguard chair with her whistle in her mouth, watching Victor the way you'd watch a man who might go under.
+ ~ Wren's on the lifeguard chair with her whistle in her mouth, watching Victor and nobody else.
 if met('vesper')
  ~ Vesper sings two songs by the pool and then puts the microphone down in the middle of the third one and walks out. The DJ doesn't notice for a full minute.
 ? Get in the pool

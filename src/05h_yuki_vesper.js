@@ -165,7 +165,7 @@ vesper.s: Twenty?
 ~ Bea turns the sketchbook round. Page after page of Vesper at Victor's table. In every one, Bea has drawn her hands. Clenched, in all of them. Under the table, where Victor can't see.
 vesper.d: ...nobody's ever drawn my hands.
 bea.n: I always draw the hands. People do their faces for you.
-~ Vesper looks at the drawings for a long time. Then she takes off the earpiece she wears when she sings, the one Victor's security talks to her through, and drops it in Bea's ice bucket.
+~ Vesper turns the pages back to the first one and goes through them again. Then she takes off the earpiece she wears when she sings, the one Victor's security talks to her through, and drops it in Bea's ice bucket.
 vesper.h: Pour me something, darling. Something I choose.
 [flag vesper_free]
 [fx vesper:6 bea:6]
@@ -182,7 +182,7 @@ vesper.n: I've sung for six years for rooms full of people who were looking at t
  vesper.h: Darling. Who else is up here.
 ? Kiss her
  [fx vesper:12]
- ~ She kisses you as though she's been waiting through a very long set to get to the end of it.
+ ~ She kisses you. Her feet are freezing on the tiles, so she stands on yours, and she's laughing before it's over, at herself, at the coat, at six years.
 vesper.n: I gave notice. Tonight. In writing. My lawyer says it's a disaster. I've never been happier about a disaster.
 [flag vesper_ready]
 [sum On the roof, no microphone, no earpiece, Vesper sang one song for nobody but you. She'd given Victor her notice that night.]

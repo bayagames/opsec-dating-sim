@@ -88,13 +88,13 @@ ellie.n: Teach me something. Not the green numbers. Something real. Something I 
  ~ You search her name together. Her address is on a people-finder site, next to the word "relatives" and a guess at her age that's four years out. She reads it twice and then asks how to make them take it down, and does it herself, form by form.
  ellie.o: Thirty-one, it says. I'm twenty-six. That's the most offensive thing anyone's done all week, including the burglary.
 ellie.n: Better. I feel better. Isn't that stupid? Someone was in your flat and I feel better because I've got a code that changes every thirty seconds.
-* It isn't stupid. It's the whole thing. It's all anyone can do.
+* It's not stupid. A code that changes every thirty seconds is most of what anyone's got.
 [sum The night after the burglary, Ellie decided not to be scared in her own building, and you taught her how to lock her doors on the internet.]
 `;
 SC.ellie4=`
 [call ellieBG()]
 if ellieHome()
- ~ Bea comes down on the train. She's suspended, or she's off, or she just wanted to see the bakery she's heard about all week; she won't say which. She stands in the doorway of Proof and looks at it the way you'd look at a painting.
+ ~ Bea comes down on the train. She's suspended, or she's off, or she just wanted to see the bakery she's heard about all week; she won't say which. She stands in the doorway of Proof and reads the menu board out loud to herself, every line, prices included.
  [meet bea]
 else
  ~ Closing time in the hotel bar. Ellie's on a stool at the end of the counter with a hot chocolate Bea made her, the proper kind, with the cream and the dusting.
@@ -172,7 +172,7 @@ else
 nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and not a crime. Mostly.
 ? "Show me."
  [game timing kind=pins n=3 title="Pins" who=nyx mult=3]
- nyx.o: Huh. You've got patient hands. That's the whole trick. Everyone thinks it's clever. It's patience and a good ear.
+ nyx.o: Huh. You've got patient hands. Most of it's that. Everyone thinks it's clever. It's patience and a good ear.
 ? "Is it legal?"
  [fx nyx:-2]
  nyx.a: Ask me if I've got a contract. The answer's yes. Ask me if I've read it. The answer's also yes. Ask me anything else and you can find another bench.
@@ -266,7 +266,7 @@ if f('nyx_knows')
 SC.nyx4=`
 [bg soc]
 [meet priya]
-~ The Blue Team SOC: a wall of dashboards, three people in headphones, and Priya at the main desk with her arms folded, looking at Nyx the way a cat looks at another cat in its garden.
+~ The Blue Team SOC: a wall of dashboards, three people in headphones, and Priya at the main desk with her arms folded, looking at Nyx like Nyx has walked mud across her carpet.
 priya.n: You brought a red teamer into my SOC.
 nyx.h: Hello, blue team. Love what you've done with the place. Very defensive.
 priya.a: Don't touch anything. Don't plug anything in. Don't look at my screens.
@@ -307,7 +307,7 @@ nyx.d: I'm not going to change them this time. That's all. That's the whole spee
  nyx.h: Don't lose it. If you lose it I'll have to break in. Into my own flat. Again.
 ? Kiss her
  [fx nyx:12]
- ~ She kisses you back as though she's picking a lock: patient, unhurried, completely certain it's going to open.
+ ~ She kisses you back slowly, with one hand flat on your chest, and when she stops she's grinning, which you didn't expect from Nyx.
 [flag nyx_ready]
 [sum On the roof terrace, Nyx offered to lift the badge Owen sleeps next to, and gave you the only key to her flat.]
 `;

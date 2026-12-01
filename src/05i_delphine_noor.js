@@ -59,7 +59,7 @@ vesper.n: You write his words.
 delphine.n: You sing his songs.
 vesper.o: He chooses the songs.
 delphine.o: He chooses the words. I just make them sound like a gift.
-~ They look at each other the way you'd look at a mirror in a strange hotel, the half second before you recognise yourself.
+~ They look at each other: two women who've laughed at the same man's stories for six years, at the same tables, at the right moments.
 vesper.d: Do you know what he says about you? When you're not there? "Delphine could make a funeral sound like a product launch."
 delphine.d: He says you're "the best investment I ever made".
 ~ A long pause. Vesper plays one chord on the piano, very softly, a sad one.
@@ -83,7 +83,7 @@ delphine.n: I've wanted to do that since Tuesday.
  delphine.h: That's the nicest thing anyone's ever said to me and I'm going to pretend I wrote it.
 ? Kiss her
  [fx delphine:12]
- ~ She kisses you as if she's been rehearsing it and has decided at the last second to improvise.
+ ~ She kisses you, and gets her lipstick on your chin, and says "oh, for God's sake" and wipes it off with her thumb, and kisses you again.
 delphine.n: No press release. Nothing. Nobody gets told. This one's mine.
 [flag delphine_ready]
 [sum In the empty private dining room, after sending her resignation and every document she'd kept for six years, Delphine took her hair down.]
@@ -104,7 +104,7 @@ noor.n: Lesson two. "What she wanted" and "what she wrote down" are never the sa
  noor.n: You can renounce. It's a form. Then it falls to a court to appoint someone, and the court takes months, and the box goes off on Sunday at four either way.
  noor.h: So yes. You can say no. It just doesn't do anything.
 noor.n: Lesson three. Eat something. Executors always forget to eat.
-[sum Noor told you what an executor is: a very well-dressed postman. "Decide better than I did" isn't an instruction. It's a prayer.]
+[sum Noor told you what an executor is: a very well-dressed postman. Pam's "decide better than I did" reads to her like a prayer.]
 `;
 SC.noor2=`
 [bg library]
@@ -150,7 +150,7 @@ fern.d: My husband's name is on everything I used to be. My old name. My old job
 noor.n: Then we'll make it so he can't. Properly. Not a name off a list. A name on a court order, with your address sealed, and a non-molestation order with a power of arrest attached.
 fern.s: Can you do that?
 noor.n: I can do that by Wednesday. For free, before you ask. I'm owed a great deal of goodwill by a great many judges.
-~ Fern doesn't cry. She looks at the lights in the trees for a long time.
+~ Fern doesn't cry. She counts the lights in the trees under her breath and loses her place twice.
 fern.n: I'd like to keep Fern. As the name. I've grown into it.
 noor.h: Then Fern it is. On the order. On everything.
 [flag fern_safe]

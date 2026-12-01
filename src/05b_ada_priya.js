@@ -50,7 +50,7 @@ ada.n: And the flag format isn't FLAG. It's LACEWING. LACEWING{...}. I thought t
 ? "It's a person. Was."
  [fx ada:5]
  ada.d: Oh.
- ~ She takes her glasses off and cleans them on her hoodie for a long time.
+ ~ She takes her glasses off and cleans them on her hoodie, both lenses, and then both lenses again.
 ? "She was leaving notes for someone who'd ask the right question."
  [fx ada:4 skill:2]
  ada.h: That's the most Pam thing I've ever heard.
@@ -158,7 +158,7 @@ priya.n: Most people do this for their phone and their bank. You're going to do 
  [fx priya:4 skill:3]
  priya.n: Fine. Fine. Vague is a threat model too. It's a bad one. Here's the general advice: everything you love is an attack surface.
 priya.n: You know what my threat model is? Mine personally?
-priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's the whole model. Everything I do is in that sentence.
+priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's my threat model. Everything I do is in that sentence.
 [sum Priya made you write your threat model down: what you're protecting, who from, and what it costs if you fail. Hers is one man in Leeds.]
 `;
 SC.priya2=`

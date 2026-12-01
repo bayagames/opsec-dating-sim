@@ -60,7 +60,7 @@ rin.n: I told the Moth in 2019 and the Moth said, "Then spend the rest of your l
 `;
 SC.rin3=`
 [bg chill]
-~ Rin is sitting cross-legged on the bean bag, holding a USB stick up to the lava lamp's light, turning it, the way you'd look at a gem.
+~ Rin is sitting cross-legged on the bean bag, holding a USB stick up to the lava lamp's light, turning it like a jeweller.
 rin.n: I'm in. I got in this morning. She was very good. I was better, which I'm not proud of.
 rin.n: I've made the image. Every file. It's on this. Bastion's copy is on the server, and they're giving it to Victor tonight.
 rin.d: There's a log on it. A text file. Twenty years. moth.log. Everything she ever noticed about everyone. And at the bottom, the last thing she wrote, at five past one on Tuesday.
@@ -108,7 +108,7 @@ SC.rin5=`
 ~ The nap pods: a row of white capsules with sliding doors, booked in half-hours. Rin has booked two next to each other and then, apparently, given up and got into one with you, with a metre-long gummy worm across both of your laps.
 rin.n: I've got something brave to say and I can only say it lying down in a capsule. That's just who I am.
 rin.n: On Monday I'm going to go into Bastion in the skirt.
-rin.d: Not to make a point. Not to start a thing. Just because I'm tired of the grey one. And if they fire me I'll find somewhere that doesn't. And if I can't, I'll take malware apart for a charity for no money, and eat a lot of worms.
+rin.d: No statement. I'm just tired of the grey one. And if they fire me I'll find somewhere that doesn't. And if I can't, I'll take malware apart for a charity for no money, and eat a lot of worms.
 rin.n: That's not the brave thing. That's the practice brave thing.
 rin.d: The brave thing is I like you. A lot. Too much for a capsule. I've been taking you apart all week to see how you work and you just... work.
 ? "I like you too. Both Rins."

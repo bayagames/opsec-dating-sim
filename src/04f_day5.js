@@ -57,13 +57,13 @@ SC.d5_proof=`
 ~ Inside Proof, Ellie is baking. Of course she is. The trays are coming out of the oven as if it's any Friday. Her eyes are red, and her hands are completely steady.
 ellie.d: Don't. If you're nice to me I'll stop, and if I stop I won't start again. Here. Coffee. Drink it.
 ~ Upstairs: every drawer out, every cushion opened, the rack in the box room empty, cables hanging out of the wall like veins. They took the laptop and every drive in the flat. They left the monitors. They left the plastic plant.
-~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth. Just that.
+~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth, and nothing else written anywhere.
 * They were telling you they know what you've got.
 ellie.n: The police said "opportunistic". I said, "they left the telly". They wrote that down.
 ~ Ellie looks at Linda. Linda looks at Ellie.
 ellie.s: You're Linda. From work. The one with the document.
 linda.o: You're Ellie. From downstairs. The one with the croissants on the bags. I've seen them. They're very good.
-~ Something passes between them, two people taking each other's measure across a counter, and settles.
+~ Ellie pushes a coffee across the counter at her. Linda takes it. That seems to be that.
 if f('ellie_knows')
  ellie.n: I know what it is now. You told me. I can't stop thinking about her sitting in that corner every morning knowing all of that.
 ellie.n: Stay. Please. Just stay here. Let them do their Sunday. You've done enough, you've done more than enough, Pam wouldn't want...
@@ -94,7 +94,7 @@ SC.d5_part3=`
 moth: Part three. The roof.
 moth: I followed her up. I told myself I was going to say sorry. I think I wanted to make sure she wasn't going to tell anybody what I'd done. I still don't know which. Twenty years, and I don't know which.
 moth: It was raining. She was on the plant deck, on the side with no wall, on the phone to somebody. She said, "I'm telling them about the game. All of it. Tonight."
-moth: There were two of us on that roof when she went over. I was one. The other has never said so. Not once. Not to anybody.
+moth: There were two of us on that roof when she went over. I was one. The other one has never told a soul.
 moth: I'm giving them until Sunday.
 [clue part3]
 ~ The radio goes back to the traffic. A lorry's shed its load on the ring road.
@@ -166,6 +166,7 @@ function alibiSays(){const g=S.alibi;if(!g||!CH[g])return[];addClue('alibi');
  return[L_(g,'a',lines[g]||'They were with me at ten past one. I\'ll say it to anyone. I\'m saying it to all of you.'),FX({exp:-10})]}
 SC.d5_offer=`
 [bg grill]
+[cut pan pdining]
 ~ The Grill's private dining room: dark panelling, a table for twelve set for two, a man with a scar through one eyebrow standing just inside the door as though he's part of it.
 ~ Victor Hale stands up when you come in, which nobody important ever does.
 victor.n: Thank you for coming. I know what kind of day you've had. I hear you've had an afternoon.
@@ -189,7 +190,7 @@ victor.n: Two million, and a job where you'd actually matter, for one moth badge
  if f('wanted')
   [flag cleared]
  victor.h: Good. Good. You'll see. This is the kind thing. This is the grown-up thing.
- ~ He takes the badge off your shirt himself, gently, the way you'd take a plaster off somebody who's scared of it.
+ ~ He takes the badge off your shirt himself. His fingers are shaking and he still manages not to touch you.
  * Not someone nice. Not someone official. Not someone you love.
 ? "Let me see what I'd be working with first. Tomorrow." || ⚑ This changes the week
  [flag inside]

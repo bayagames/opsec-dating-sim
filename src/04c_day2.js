@@ -28,7 +28,7 @@ fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minut
  fern.n: The lady with the moth. She came up every year to see the bees. She knew all their names. I'd made the names up and she learned them anyway.
 ? Sit down next to her on the edge of the bed
  [fx fern:5]
- ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird goes on with its morning as if nothing has happened, because for the blackbird nothing has.
+ ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird lands on the path, pulls a worm out of the lawn and leaves.
 * Pam. The brown shoe is Pam's.
 ~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
 "DS Hart": ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
@@ -137,7 +137,7 @@ SC.d2_tribute=`
 [meet vesper]
 ~ Near the photograph, a tall blonde woman in a steel-blue suit is murmuring into her phone. "...a private, tragic loss to our whole community, not 'death', 'loss'... no, Marge doesn't want the word 'roof' anywhere..."
 [meet delphine]
-~ Victor Hale taps a glass. He doesn't need to. The room was waiting for him.
+~ Victor Hale taps a glass, twice, and the room goes quiet on the first tap.
 victor.n: I've known Pam Teague for twenty years. She was the conscience of this community. She was the one who told us when we were being idiots, which was often, and she was usually right, which was annoying.
 victor.n: She'd been unwell. Some of us knew. She bore it like she bore everything: quietly, and with a cup of tea that had gone cold. To Pam.
 ~ Two hundred glasses go up. Owen's glass goes up a second late and comes down a second early. He doesn't drink from it.
@@ -156,7 +156,7 @@ victor.n: Oh. She gave you one of those, did she. May I?
 ? Let him hold it
  [fx clout:2 exp:4]
  [flag victor_held]
- ~ He turns it over. He looks at the chip for a long time. He reads the tm on the back as though he's memorising it. Then he hands it back, warm from his hand.
+ ~ He turns it over. He reads the tm on the back, moving his lips. Then he hands it back, warm from his hand.
  victor.n: Beautiful work. Tilly Marsh. She always did beautiful work. Look after it.
 ? "Why? Have you got one?"
  [fx skill:2]
@@ -170,9 +170,11 @@ victor.n: If there's anything you need while you're here, anything at all, you a
 SC.d2_booth=`
 [bg con]
 [hide]
+[cut booth]
 ~ Midnight. The Ring is nearly empty: a cleaner, a couple asleep against each other on a bench, the courtyard dark beyond the glass.
 ~ The booth is on the south side, against the wall. A box of dark wood the size of an old phone box, a velvet curtain, a little brass sign: TELL THE MOTH. Someone has started a pile of flowers in front of it. Garage carnations. A paper moth. A candle in a jar, guttering.
 ~ Inside: a stool, and on a shelf a telephone, cream and heavy, from about 1975. The wallpaper is printed with moths. It smells of old wood and other people's breath.
+[cut off]
 ~ At 00:00 on your phone, the telephone rings.
 * It can't. It's not plugged into anything you can see.
 ~ It rings four times. On the fifth you pick it up.
@@ -208,7 +210,7 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_marge]
  ~ Con Ops is lit at midnight. Marge is in there alone, in a chair with her shoes off, looking at the wall.
  marge.d: Pet. What are you doing up? What is it?
- ~ You tell her. Her face does a lot of things and then does nothing at all, very carefully.
+ ~ You tell her. Her face does a lot of things in about a second, and then she puts it away.
  marge.n: Right. Right. Leave it with me. Have you got her badge?
  * If anyone asks you for it.
  ? Give it to her. She's the chair. It's safer with her

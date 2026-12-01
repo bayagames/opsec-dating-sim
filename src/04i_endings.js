@@ -64,7 +64,7 @@ SC.end_source=`
 ~ Pam's voice, older, tired, very calm, in four thousand earpieces and four thousand phones. "In 2005 I was arrested. I gave the police names to go home the same afternoon. Victor's crew. Victor spent a year trying to find out who."
 ~ "At the first con he was getting close. And Tilly told me her friend had been arrested once. And I gave Victor a name that wasn't mine."
 ~ "Nell was never a narc. I was."
-~ In the third row, Tilly Marsh stands up. She doesn't make a sound. She just stands there, as though she's been sitting down for twenty years and has forgotten what standing is for.
+~ In the third row, Tilly Marsh stands up. She doesn't make a sound. She just stands there, with her hands at her sides, until the people around her stand up too.
 ~ "Tilly didn't kill her. Tell Tilly. Tell her before anything else."
 ~ Then the confession, with the names. Then, to three thousand and eleven people, one at a time: their own file, their own key. "This is yours. Nobody else has a copy."
 ~ It takes the con a long time to understand what it's heard. The gentle woman with the stickers and the tea and the booth. The Moth wasn't the conscience of the community. She was where it went wrong. And she spent twenty years building a church so she'd never have to say so, and then she said so, to you, at the very end, because you asked her for a source.
@@ -88,7 +88,7 @@ SC.end_edit=`
 ~ And nothing else. Three thousand and eleven people sit in Hall A, or on trains, or at desks all over the world, waiting for their worst thing to arrive on a stranger's phone, and it doesn't. It's gone. Burned in a box under a hotel by someone they'll never meet.
 ~ For a week the con argues about whether you had the right. A man in a speaker's lanyard writes four thousand words about consent and executorship. Someone writes a song. Most people just go home and sleep for the first time in days.
 if f('marge_turned')
- ~ Marge says it herself, on the stage, a minute before four. When her name comes out of the speakers, the hall already knows. That turns out to matter more than anyone expected.
+ ~ Marge says it herself, on the stage, a minute before four, so when her name comes out of the speakers the hall already knows. Later, the papers write about the founder who confessed first, and give the others a paragraph each.
 else
  ~ Marge hears her name come out of the speakers and sits down on the floor of the stage, and nobody helps her up for a long time.
 ~ {=owenFate()}
@@ -100,7 +100,7 @@ else
 SC.end_frontpage=`
 [bg press]
 [hide]
-~ You give the key to Saoirse at 15:52, at the top of the cellar steps, in the rain. She looks at it in her hand for a long time.
+~ You give the key to Saoirse at 15:52, at the top of the cellar steps, in the rain. She closes her hand round it and puts the hand in her pocket.
 ~ 16:00 comes and goes in Hall A with nothing, because the box is hers now, and she's switched it off, and she's taken what's inside it to a room at The Ledger with two lawyers and a very strong kettle.
 ~ The story runs on Monday. The founders, with names. The first con, the game, the projector, the chant, the roof, the story they all learned. Nell, properly, with Wren's photographs and her diary and her violin. It's the best thing The Ledger's ever printed. It's the best thing Saoirse's ever written.
 ~ Then, over six weeks, a series. "The Moth Files." Not all of them. Saoirse decides. The bank's head of security who left a baby in a car. A minister's adviser. A judge. "Public interest", every time, argued line by line with the lawyers.
@@ -131,7 +131,7 @@ SC.end_burn=`
 ~ Four thousand people breathe out at once. The con survives. Every one of the three thousand and eleven goes home with their worst thing still theirs. You did that. You'll never know which of them it saved.
 ~ Marge stays chair. She thanks you, privately, with tears in her eyes, and you understand that she's thanking you for the thing she's been doing for twenty years.
 if met('wren')
- ~ Wren finds out what you did from the website, which says ERROR 404 where the countdown used to be. She doesn't speak to you again. She doesn't need to. You saw her face on the plaza on Sunday night.
+ ~ Wren finds out what you did from the website, which says ERROR 404 where the countdown used to be. She doesn't speak to you again. The last you see of her is a red hoodie on the plaza on Sunday night, walking away from the hotel and not looking back at it.
 ~ {=owenFate()}
 ~ Victor Hale gives a very moving speech at CON 21 about community and trust. Nobody in the room knows. You do.
 [call finalNight()]
@@ -156,7 +156,7 @@ SC.end_release=`
 [bg stage]
 [hide]
 ~ 16:00. The wall goes white.
-~ Pam's voice, saying the names. Then the archive: three thousand and eleven files, on a website, searchable by name, by year, by badge number. In Hall A, four thousand people go very still, and then, one by one, start typing.
+~ Pam's voice, saying the names. Then the archive: three thousand and eleven files, on a website, searchable by name, by year, by badge number. In Hall A, phone screens light up across the seats, one, then dozens, as people search for their own names.
 ~ By six o'clock it's on every news site in the country. By midnight it's in eleven languages.
 ~ A woman who runs security for a bank, who once left her baby in a car for an hour on a hot day in 2010, is on leave by Tuesday. A man who sold password managers on the Expo floor is divorced by the summer. A speaker who stole her whole PhD is stripped of it. A man who stole fourteen cars for his father's debt at fifteen is somebody's headline.
 if met('nyx')

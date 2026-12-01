@@ -1887,7 +1887,7 @@ const CLUE={
  // m6 The Cover
  part4:{s:'Part Four',t:'"M. wrote the story before the ambulance came, and we all learned it. L. knew and said nothing. V. paid. And then I built a booth and asked you all for your secrets."',m:['m6']},
  margehand:{s:'The incident sheet',t:'A 2006 incident sheet from the Con Ops archive box, in Marge\'s round handwriting: "went up for some air". The phrase is underlined twice.',m:['m6']},
- margetape:{s:'Marge, 2009',t:'Mira: in 2009 Marge went into the booth, sat down and said, "I made them say it. I\'d make them say it again." Then she walked out. That\'s the whole tape.',m:['m6']},
+ margetape:{s:'Marge, 2009',t:'Mira: in 2009 Marge went into the booth, sat down and said, "I made them say it. I\'d make them say it again." Then she walked out. Eleven seconds of tape.',m:['m6']},
  lindasilence:{s:'"Marge told us"',t:'Linda: "Marge sat us down at half two in the morning and told us what we\'d seen. By the time the police came, we had."',m:['m6']},
  lawyer:{s:'Who paid',t:'The Calloway family\'s complaint in 2006 was answered by a very expensive firm. The invoice went to a company that later became Lumen.',m:['m6','m9']},
  // m7 The Killer
@@ -2678,11 +2678,11 @@ linda.n: You're the IT person. What is that?
 ? "It's a con badge. CTRL+ALT+CON does fancy ones."
  linda.o: Does it.
 [clue lindapin]
-~ She takes it back, gently, the way you'd take a photograph back from someone who has held it too long.
+~ She takes it back and puts it in the inside pocket of her blazer, and does the button up over it.
 linda.n: That conference of yours. Do they still do the booth? With the telephone.
 > Tell the Moth? It's famous. People queue for an hour.
 linda.n: People queue for an hour.
-~ She says it the way you'd repeat a diagnosis.
+~ She says it flatly, like something she's had to say to a lot of people this month.
 ? "Linda, have you been to CTRL+ALT+CON?"
  linda.a: I've been to a great many conferences, {h}. They blur. Like motorways.
  * That isn't a no. Linda answers questions. It's the main thing about her.
@@ -2849,7 +2849,7 @@ SC.d1_concourse=`
 [bg station]
 [hide]
 [cut pan station]
-~ Central Station: an iron roof like a ribcage, a departures board that clacks, two hundred people walking as though they've been told not to touch each other.
+~ Central Station: an iron roof like a ribcage, a departures board that clacks, two hundred people walking fast and not touching.
 ~ Your train is the 16:12 to the Conference Quarter, Platform 4. You have forty minutes and a cinnamon knot.
 ~ Somebody on the concourse is playing the violin, and the tune does something to the back of your neck. It's not sad, exactly. It's the shape of something sad, with the sadness taken out and kept for later.
 [unlock map]
@@ -3023,7 +3023,7 @@ SC.d1_pam=`
 [bg bar]
 ~ Pam has the corner table, the one with its back to the wall and a view of the door. A pot of tea, two cups, and her phone face down at the far end of the table, as far from her as the table goes.
 pam.h: You came. Sit. Not there. There. Back to the room. Good.
-~ You sit. She pours. She doesn't ask how you take it. She already knows.
+~ You sit. She pours: milk first, one sugar. That's how you take it. You've never told her.
 pam.n: Phone?
 ? Show her it's switched off, then put it away
  [fx skill:2]
@@ -3046,7 +3046,7 @@ pam.n: I'm the Moth.
  pam.n: Gary from your work has a cousin. Christmas cake. A lay-by on the A34. Twenty fourteen.
  * Gary told you that two weeks ago, by the printer. Pam heard it twelve years ago through a wall.
 pam.n: I'm dying, love. Pancreas. They give me until the autumn, and they're usually generous.
-~ She says it the way you'd say the bus is late.
+~ She says it in the same voice she used for the weather.
 ? "I'm sorry."
  pam.h: Don't be. I've had a long time to be sorry. I've nearly finished.
 ? Say nothing. Pour her more tea
@@ -3066,20 +3066,20 @@ pam.n: I want you to have mine.
  * Nineteen years of a booth. You start doing the arithmetic and stop.
 ? Push it back across the table
  pam.n: I'll leave it there, then. It's a public table. Anyone could pick it up.
- ~ She waits. In the end you pick it up. She knew you would.
+ ~ She drinks her tea. After a minute you pick it up, mostly so nobody else will, and she nods as if that settles it.
 [call giveKey('pam','me')]
 [flag pam_said_seven]
 pam.n: Keep it on you. Don't let anyone hold it. Not someone nice. Not someone official. Not someone you love. Especially not someone you love. That's how they get you.
 pam.a: I mean it. If anyone asks you for it, that's how you'll know.
 pam.n: One more thing, and then I'll let you go and enjoy your con. It's a tradition.
 pam.n: What's the worst thing you've ever done?
-~ She doesn't lean in. She doesn't need to. She's been asking that question for nineteen years and she knows exactly how to wait.
+~ She asks it lightly, like asking for the salt, and then drinks her tea and waits. She's had nineteen years of practice at waiting.
 ? Tell her the truth
- ~ You tell her. It isn't dramatic. It's small and specific and yours, and you've never said it out loud, and she listens to the end without moving.
+ ~ You tell her. Out loud it's smaller than it's been in your head for years, and she listens to the end without moving.
  pam.n: Thank you. I'll keep that.
  [flag confessed]
  [ach confess]
- * You know, the way you know a floor is wet, that she will.
+ * She will, too. You can tell from how she says it.
 ? Lie. Tell her something that sounds bad and isn't
  pam.o: Hm. That's a story, not a secret. Never mind. It's a good instinct, lying to me. Keep it.
  [flag lied_pam]
@@ -3097,7 +3097,7 @@ pam.n: Tomorrow. Midnight. The booth. I'll tell you the rest, and you can tell m
  ~ For a moment Pam looks at the tablecloth and doesn't say anything at all.
  pam.h: Tell her thank you, love. Tell her I'll be there Thursday.
  [flag pam_pia]
-~ She stands, puts on her coat, and for a second rests her hand flat on top of your head, the way you'd touch something to check it's real.
+~ She stands, puts on her coat, and for a second rests her hand flat on top of your head. Her palm is very cold.
 pam.n: Midnight. Don't be late. And {h}? Don't go up on the roof.
 ~ Then she's gone between the tables, small and grey and slow, the moth brooch catching the light once at the door.
 ~ Through the glass wall between the bar and the Grill you can see a table laid for five. Marge. Owen. Victor Hale. Pam takes the fourth chair. The fifth stays empty all evening.
@@ -3143,7 +3143,7 @@ fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minut
  fern.n: The lady with the moth. She came up every year to see the bees. She knew all their names. I'd made the names up and she learned them anyway.
 ? Sit down next to her on the edge of the bed
  [fx fern:5]
- ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird goes on with its morning as if nothing has happened, because for the blackbird nothing has.
+ ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird lands on the path, pulls a worm out of the lawn and leaves.
 * Pam. The brown shoe is Pam's.
 ~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
 "DS Hart": ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
@@ -3252,7 +3252,7 @@ SC.d2_tribute=`
 [meet vesper]
 ~ Near the photograph, a tall blonde woman in a steel-blue suit is murmuring into her phone. "...a private, tragic loss to our whole community, not 'death', 'loss'... no, Marge doesn't want the word 'roof' anywhere..."
 [meet delphine]
-~ Victor Hale taps a glass. He doesn't need to. The room was waiting for him.
+~ Victor Hale taps a glass, twice, and the room goes quiet on the first tap.
 victor.n: I've known Pam Teague for twenty years. She was the conscience of this community. She was the one who told us when we were being idiots, which was often, and she was usually right, which was annoying.
 victor.n: She'd been unwell. Some of us knew. She bore it like she bore everything: quietly, and with a cup of tea that had gone cold. To Pam.
 ~ Two hundred glasses go up. Owen's glass goes up a second late and comes down a second early. He doesn't drink from it.
@@ -3271,7 +3271,7 @@ victor.n: Oh. She gave you one of those, did she. May I?
 ? Let him hold it
  [fx clout:2 exp:4]
  [flag victor_held]
- ~ He turns it over. He looks at the chip for a long time. He reads the tm on the back as though he's memorising it. Then he hands it back, warm from his hand.
+ ~ He turns it over. He reads the tm on the back, moving his lips. Then he hands it back, warm from his hand.
  victor.n: Beautiful work. Tilly Marsh. She always did beautiful work. Look after it.
 ? "Why? Have you got one?"
  [fx skill:2]
@@ -3285,9 +3285,11 @@ victor.n: If there's anything you need while you're here, anything at all, you a
 SC.d2_booth=`
 [bg con]
 [hide]
+[cut booth]
 ~ Midnight. The Ring is nearly empty: a cleaner, a couple asleep against each other on a bench, the courtyard dark beyond the glass.
 ~ The booth is on the south side, against the wall. A box of dark wood the size of an old phone box, a velvet curtain, a little brass sign: TELL THE MOTH. Someone has started a pile of flowers in front of it. Garage carnations. A paper moth. A candle in a jar, guttering.
 ~ Inside: a stool, and on a shelf a telephone, cream and heavy, from about 1975. The wallpaper is printed with moths. It smells of old wood and other people's breath.
+[cut off]
 ~ At 00:00 on your phone, the telephone rings.
 * It can't. It's not plugged into anything you can see.
 ~ It rings four times. On the fifth you pick it up.
@@ -3323,7 +3325,7 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_marge]
  ~ Con Ops is lit at midnight. Marge is in there alone, in a chair with her shoes off, looking at the wall.
  marge.d: Pet. What are you doing up? What is it?
- ~ You tell her. Her face does a lot of things and then does nothing at all, very carefully.
+ ~ You tell her. Her face does a lot of things in about a second, and then she puts it away.
  marge.n: Right. Right. Leave it with me. Have you got her badge?
  * If anyone asks you for it.
  ? Give it to her. She's the chair. It's safer with her
@@ -3421,7 +3423,7 @@ moth: Tomorrow I'll tell you why she went up.
 if met('tilly')
  ~ In the third row, Tilly is on her feet. She's looking at the stage as if she's eighteen and it's 2006 and she's just understood something. Then she's pushing her way out along the row.
 if met('wren')
- ~ Down by the barrier, a red hoodie. Wren isn't looking at the screen. She's looking along the front row, face by face, the way you'd look along a row of suspects.
+ ~ Down by the barrier, a red hoodie. Wren isn't looking at the screen. She's looking along the front row, face by face, and her lips are moving, like she's counting.
 ~ In the front row, Victor Hale is completely still. His phone is in his hand and he isn't looking at it.
 [cut off]
 [sum At Pam's memorial in Hall A, at noon exactly, the screens played Part One of five, in Pam's voice: forty people in a basement in 2006, a game called Own the Room, a nineteen-year-old who went up to the roof and didn't come down. Somebody cut the power. It's online anyway, with a countdown to Sunday.]
@@ -3496,7 +3498,7 @@ wren.n: Tonight I'm doing Victor's. Thirteen-thirteen. You coming?
  [fx wren:6]
  [flag wren_calm1]
  wren.a: Don't do that. Don't use her name to make me be sensible.
- ~ She's quiet for a long time. Then she shuts the laptop.
+ ~ She doesn't say anything. The fan in the laptop spins up and down. Then she shuts it.
  wren.d: Fine. Fine. Not tonight. You're annoying, you know that? Nell would have liked you.
 ? "I'm coming."
  [fx wren:8 exp:6]
@@ -3767,7 +3769,7 @@ ellie.d: There's someone upstairs. In your flat. I'm in the bakehouse, I came do
 ~ A door. A van. Gone.
 [call S.f.burgled=1]
 [ach nightcall]
-~ For a long time Ellie doesn't say anything. Then she says your name, very small, the way you'd say it to check someone's still in the room.
+~ Ellie doesn't say anything. Down the line you can hear the proving cabinet humming. Then she says your name, very small, to check you're still there.
 ellie.d: They said "the kid's got it on him". What have you got on you? What's going on? What have you got on you?
 ? Tell her the truth. All of it
  [fx ellie:8]
@@ -3816,7 +3818,7 @@ mira.s: That's me. That's... she used to babysit me. Nell. I'd forgotten. How do
 ~ Mira sits down on the edge of the little stage, under the projector, and puts her face in her hands, and doesn't make a sound.
 ? Sit down next to her
  [fx mira:8]
- ~ You sit. Up close the server hums, and the old projector ticks above you as it cools from nothing, as though it remembers being hot.
+ ~ You sit. Up close the server hums, and the old projector bolted to the vault above you ticks now and then, though nobody's switched it on in twenty years.
 ? Go and look at the box
  [fx skill:3]
  ~ A sealed case, no ports you can see, a keyhole-shaped reader the size of a moth's wing on the front. A sticker in Pam's handwriting: "Four. Not three."
@@ -3886,13 +3888,13 @@ SC.d5_proof=`
 ~ Inside Proof, Ellie is baking. Of course she is. The trays are coming out of the oven as if it's any Friday. Her eyes are red, and her hands are completely steady.
 ellie.d: Don't. If you're nice to me I'll stop, and if I stop I won't start again. Here. Coffee. Drink it.
 ~ Upstairs: every drawer out, every cushion opened, the rack in the box room empty, cables hanging out of the wall like veins. They took the laptop and every drive in the flat. They left the monitors. They left the plastic plant.
-~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth. Just that.
+~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth, and nothing else written anywhere.
 * They were telling you they know what you've got.
 ellie.n: The police said "opportunistic". I said, "they left the telly". They wrote that down.
 ~ Ellie looks at Linda. Linda looks at Ellie.
 ellie.s: You're Linda. From work. The one with the document.
 linda.o: You're Ellie. From downstairs. The one with the croissants on the bags. I've seen them. They're very good.
-~ Something passes between them, two people taking each other's measure across a counter, and settles.
+~ Ellie pushes a coffee across the counter at her. Linda takes it. That seems to be that.
 if f('ellie_knows')
  ellie.n: I know what it is now. You told me. I can't stop thinking about her sitting in that corner every morning knowing all of that.
 ellie.n: Stay. Please. Just stay here. Let them do their Sunday. You've done enough, you've done more than enough, Pam wouldn't want...
@@ -3923,7 +3925,7 @@ SC.d5_part3=`
 moth: Part three. The roof.
 moth: I followed her up. I told myself I was going to say sorry. I think I wanted to make sure she wasn't going to tell anybody what I'd done. I still don't know which. Twenty years, and I don't know which.
 moth: It was raining. She was on the plant deck, on the side with no wall, on the phone to somebody. She said, "I'm telling them about the game. All of it. Tonight."
-moth: There were two of us on that roof when she went over. I was one. The other has never said so. Not once. Not to anybody.
+moth: There were two of us on that roof when she went over. I was one. The other one has never told a soul.
 moth: I'm giving them until Sunday.
 [clue part3]
 ~ The radio goes back to the traffic. A lorry's shed its load on the ring road.
@@ -3995,6 +3997,7 @@ function alibiSays(){const g=S.alibi;if(!g||!CH[g])return[];addClue('alibi');
  return[L_(g,'a',lines[g]||'They were with me at ten past one. I\'ll say it to anyone. I\'m saying it to all of you.'),FX({exp:-10})]}
 SC.d5_offer=`
 [bg grill]
+[cut pan pdining]
 ~ The Grill's private dining room: dark panelling, a table for twelve set for two, a man with a scar through one eyebrow standing just inside the door as though he's part of it.
 ~ Victor Hale stands up when you come in, which nobody important ever does.
 victor.n: Thank you for coming. I know what kind of day you've had. I hear you've had an afternoon.
@@ -4018,7 +4021,7 @@ victor.n: Two million, and a job where you'd actually matter, for one moth badge
  if f('wanted')
   [flag cleared]
  victor.h: Good. Good. You'll see. This is the kind thing. This is the grown-up thing.
- ~ He takes the badge off your shirt himself, gently, the way you'd take a plaster off somebody who's scared of it.
+ ~ He takes the badge off your shirt himself. His fingers are shaking and he still manages not to touch you.
  * Not someone nice. Not someone official. Not someone you love.
 ? "Let me see what I'd be working with first. Tomorrow." || ⚑ This changes the week
  [flag inside]
@@ -4079,11 +4082,11 @@ moth: L. knew. L. was told, at four in the morning, by the other one. L. said no
 moth: V. paid. For the lawyer, when Nell's mother wrote to us. For the second con. For all of it after that.
 moth: And I built a booth.
 moth: I put a phone in a box, and I asked all of you to tell me your worst thing, and I promised you nobody was listening. I was listening. I recorded every one. Nineteen years. Three thousand and eleven of you.
-moth: On Sunday at four, with our names, I'm going to let them all go. Every one. Because I don't think we get to keep secrets in the dark any more. Not us. Not after what we did with one.
+moth: On Sunday at four, with our names, I'm going to let them all go. Every one. People like us gave up the right to secrets the night we made one up about a girl.
 moth: Unless four of the seven decide otherwise. You know who you are.
 [clue part4]
 ~ For a second Hall A is completely silent.
-~ Then four thousand people who've told the Moth something, or know someone who has, or aren't sure, all make the same sound at once. It isn't a scream. It's worse. It's the sound of people remembering.
+~ Then four thousand people who've told the Moth something, or know someone who has, or aren't sure, all breathe in at once, and for a second the hall is so quiet you can hear the projector fan.
 ~ Somebody near the front is sick. Somebody is crying in a way that isn't crying. A man in a speaker's lanyard walks straight out of the fire exit and keeps going. Three rows back, someone says, very clearly, "I was nineteen. I was nineteen when I told it that."
 ~ In the front row, Marge is on her feet with her hands out, palms down, the way Owen does it. Nobody is looking at her.
 [call inject('part4')]
@@ -4219,6 +4222,7 @@ if f('marge_owen')
 `;
 SC.d6_council=`
 [bg library]
+[cut pan library]
 ~ The hotel library after hours. Green lamps. Everyone you trust, or everyone who turned up, which isn't always the same.
 if ROM.filter(g=>met(g)&&scn(g)>=3).length>=3
  ~ The room's fuller than you expected. People you've sat with this week, on chairs pulled into a rough circle, with tea Bea's smuggled up from the bar. It looks like the first night of a book club for very tired people.
@@ -4264,7 +4268,7 @@ elif myKeys()>=4
   [call S.plan='hold']
   ~ You put the badges back in your pocket. Four in your pocket and you're not going to use them. Pam would understand that. Maybe.
 else
- ~ Not four. Not enough to open it. Enough to argue about.
+ ~ Fewer than four. Enough to argue about, and not enough to open anything.
  ? "Then we hold the Undercroft. Owen doesn't get to the box. Whatever it says at four, it says." || ⚑ The plan
   [call S.plan='hold']
  ? "Then we get Owen. If we can't stop the box, we can stop him." || ⚑ The plan
@@ -4303,7 +4307,7 @@ function liftRes(ok,n){if(ok>=2)S.f.lift_ok=1}
 SC.d7_positions=`
 [bg hotel]
 [hide]
-~ Sunday. The light comes up over the con's glass roof the way it has every morning, as if it hasn't heard.
+~ Sunday. The light comes up over the con's glass roof at ten to six, same as every morning this week.
 ~ Eight hours. Your phone is full of people asking where they should stand.
 if f('victor_owen')
  if met('vesper')
@@ -4321,7 +4325,7 @@ else
 `;
 SC.d7_arrest=`
 [hide]
-~ 08:02. A knock. Not Ellie's knock. Not anyone's knock you know. Three, flat, official.
+~ 08:02. A knock you don't recognise. Three, flat, official.
 "DS Hart": It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
 "DS Hart": I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
@@ -4349,21 +4353,21 @@ if owenKeys()>=4&&!taskOK('cellar')
  ~ He opens one hand off the axe handle. Four black moths in his palm, one with a corner chipped where somebody prised it out of a locked drawer.
  owen.d: I put them on it at nine o'clock. It said hello. It said hello, Owen, and then it asked me what I'd like to do, and I stood here for three hours and I couldn't say it out loud. Not to her.
  owen.d: So I got the axe. I thought hitting it would be easier than telling it. There's a sticker. In her writing. "Hitting it won't help, Owen."
- ~ He laughs. It's the worst sound you've heard all week.
+ ~ He laughs, high and short, and then puts the back of his hand against his mouth like he's embarrassed by it.
 else
  owen.d: It won't break. I've hit it eleven times. It doesn't even dent. There's a sticker on it. In her writing. "Hitting it won't help, Owen."
- ~ He laughs. It's the worst sound you've heard all week.
+ ~ He laughs, high and short, and then puts the back of his hand against his mouth.
  owen.d: She knew me so well. Twenty years. She knew I'd come down here with an axe.
 if taskOK('cellar')
  [call inject('owen')]
  if taskOf('cellar')
-  ~ {=CH[taskOf('cellar')].name} is between him and the box. Not doing anything. Just there. Owen looks at them for a long time, and then he puts the axe down on the bar as carefully as a glass.
+  ~ {=CH[taskOf('cellar')].name} is between him and the box, arms by their sides. Owen looks at them, and at the axe, and then puts the axe down on the bar as carefully as a pint.
  [flag owen_stopped]
  owen.n: I only wanted the phone.
  ~ He says it to the photographs on the wall.
  owen.n: Both times. Nell had her phone and she was going to tell the police about the game, and I only wanted the phone. And Pam had her phone, with all of it on it, and she wouldn't stop, she just wouldn't, she said "I'm giving you till Sunday, Owen, say it yourself", and I only wanted the phone.
  owen.d: I didn't mean the first time. I want you to know that. I didn't mean the first time.
- * He doesn't say anything about the second time. He doesn't have to.
+ * He doesn't say he didn't mean the second time.
  [clue lindasaid]
  if taskOK('proof')||solved('m7')
   ~ Feet on the stairs. DS Hart, out of breath, with two officers behind him and a folder under his arm that someone has put together very carefully, in order.
@@ -4392,7 +4396,7 @@ elif owenKeys()>=4
   ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
 else
  owen.n: Give them to me.
- ~ He doesn't lift the axe. He doesn't need to. He's between you and the stairs, and the room's very small, and there's nobody else in it.
+ ~ He doesn't lift the axe. He's between you and the stairs, the room's very small, and there's nobody else in it.
  if myKeys()>=1&&romCount()>=1
   ~ Feet on the stairs. Fast. Someone who didn't wait to be told.
   ~ {=CH[choosePartner()].name}, at the bottom of the steps, breathing hard, with the look of somebody who's come down thirteen floors of fire stairs in one go and will be doing it again if they have to.
@@ -4411,7 +4415,7 @@ else
   [ach decoy]
  elif myKeys()>=1
   ~ You could fight him. You think about it. He's a frightened man with an axe, and you're a person with a hoodie and a lanyard.
-  ~ He takes them out of your pocket himself, one by one, very gently, the way you'd take a plaster off a child.
+  ~ He takes them out of your pocket himself, one at a time, and says "sorry" each time, like a man taking change out of a tip jar.
   * Not someone nice. Not someone official. Not someone you love.
   [call keysGo('me','owen')]
   [flag owen_robbed]
@@ -4433,11 +4437,13 @@ else
 SC.d7_box=`
 [bg undercroft]
 [hide]
-~ 15:40. The Undercroft is quiet. Up above, four thousand people are walking into Hall A, and the room under the hotel ticks and hums as though it's breathing for all of them.
+~ 15:40. The Undercroft is quiet. Up above, four thousand people are walking into Hall A, and the room under the hotel ticks and hums, and the box's little fan comes on and goes off again.
+[cut mothbox]
 ~ The Mothbox. The little screen: TELL THE MOTH · 4 OF 5 SENT · FINAL: 16:00 · KEYS PRESENT: {=myKeys()} OF 4.
 ~ You put them against the reader one at a time. Pam's. Then the others, whoever's they were. Each one clicks, like a lock, like a tongue against teeth.
 ~ The screen goes white. Then black. Then, in her font, the one she used on the badges:
 ~ KEY ACCEPTED. HELLO, {h}. YOU HAVE TWENTY MINUTES. WHAT WOULD YOU LIKE TO DO?
+[cut off]
 if S.plan==='seven'&&myKeys()>=7&&callsHeard()>=7&&solved('m13')
  ~ And under that, smaller, a line that wasn't on the screen a moment ago: 7 OF 7. THERE IS AN EIGHTH FILE. YOU ASKED FOR A SOURCE.
 * Three thousand and eleven people. One girl on a roof. One woman in a garden.
@@ -4463,7 +4469,7 @@ if S.plan==='seven'&&myKeys()>=7&&callsHeard()>=7&&solved('m13')
  ~ You ring her. She's at the top of the stairs before you've finished saying it, notebook out, already asking the right questions.
 ?(scn('mira')>=3) Give it to Mira. It's her mother's || And go with her
  [call S.f.box='ghost']
- ~ Mira comes down the stairs as though she's been waiting at the top of them all afternoon. She has.
+ ~ Mira comes down the stairs before you've finished ringing. She's been sitting on the top step all afternoon.
 ? Stop it. Burn everything. Even hers || Every secret safe, everyone safe
  [call S.f.box='burn']
  ~ The box asks you if you're sure. You say yes. It asks you again. You say yes. It doesn't say "good".
@@ -4519,7 +4525,7 @@ else
  if !S.f.box
   moth: And now everything else. Everyone. I'm sorry. I'm sorry. I don't know how else to stop.
   ~ On every phone in the hall a new link. tellthemoth.net/archive. Three thousand and eleven files. A search box. By name, by year, by badge.
-  ~ You can hear it start. Not a noise. The opposite of a noise. Four thousand people going very still, and then one by one, starting to type.
+  ~ Four thousand people go quiet. Then, here and there across the hall, the little blue light of a phone screen, then dozens, as people start to type their own names into the box.
  [cut off]
 if f('kit_wings')
  ~ At the side of the stage, in the dark, somebody is standing in a pair of silver wings. Kit. Not posing. Just standing there, like a person at a graveside.
@@ -4535,6 +4541,7 @@ if f('pia_stage')
 SC.d7_roof=`
 [bg plantdeck]
 [hide]
+[cut pan plantdeck]
 if f('owen_taken')
  ~ The plant deck at dusk. Nobody's up here. The gravel's been raked again. Pam's tartan flask is still on the air-con unit where she left it on Monday night, and the two cups, and nobody's moved them because nobody's been told they're allowed to.
  ~ You pour what's left into the cups. It's stone cold. You drink one and leave the other.
@@ -4548,13 +4555,13 @@ else
  ~ The housekeeping stairs, two at a time. The door wedged open with a folded towel. The plant deck, the gravel, the wind.
  ~ Owen is on the side with no wall. Not on the edge: near it. He's holding something in his hand. A phone, in a tartan case. Pam's phone. He's had it all week.
  if !taskOK('wren')&&met('wren')&&!f('wren_gone')&&!(hasKey('wren')||aff('wren')>=38)
-  ~ And Wren is between you and him. She's got the whistle in one hand and nothing in the other. She doesn't need anything in the other. Owen's a step from the edge and he's looking at her as though she's a ghost.
+  ~ And Wren is between you and him. She's got the whistle in one hand and nothing in the other. She doesn't need anything in the other. Owen's a step from the edge and he's looking at her face, which is her sister's face, twenty years older.
   wren.a: Say it. Say her name. Say it, and then you can go however you want to go.
   owen.d: Nell. Nell Calloway. I only wanted the phone.
   wren.a: Say it again.
   ? "Wren. Don't. It's what he did. It's not what you do."
    if aff('wren')>=26
-    ~ She looks at you over her shoulder for a long moment. Then she blows the whistle, very loud, three times, the way you'd clear a pool.
+    ~ She looks at you over her shoulder for a long moment. Then she blows the whistle three times, loud enough to hurt, which is what you do to clear a pool.
     wren.d: Out of the water, Owen. Everyone out of the water.
     ~ He sits down in the gravel. When Hart comes up the stairs a minute later, Owen's still sitting there, and Wren's standing over him with her arms folded like a lifeguard, which is what she is.
     [flag owen_taken]
@@ -4585,7 +4592,7 @@ else
     ~ The gravel moves. The way it does when two people move their feet at once.
     [call S.f.end='lastlogin']
    ? "Sit down, Owen. Hart's on his way. Just sit down."
-    ~ He looks at you as though you've spoken in a language he used to know.
+    ~ He looks at you and blinks, slowly, like you've said his name in a crowd.
     ~ Then he sits down. He puts the phone on the gravel. He puts his face in his hands. When Hart comes up the stairs he doesn't look up.
     [flag owen_taken]
     [fx skill:5]
@@ -4671,7 +4678,7 @@ SC.end_source=`
 ~ Pam's voice, older, tired, very calm, in four thousand earpieces and four thousand phones. "In 2005 I was arrested. I gave the police names to go home the same afternoon. Victor's crew. Victor spent a year trying to find out who."
 ~ "At the first con he was getting close. And Tilly told me her friend had been arrested once. And I gave Victor a name that wasn't mine."
 ~ "Nell was never a narc. I was."
-~ In the third row, Tilly Marsh stands up. She doesn't make a sound. She just stands there, as though she's been sitting down for twenty years and has forgotten what standing is for.
+~ In the third row, Tilly Marsh stands up. She doesn't make a sound. She just stands there, with her hands at her sides, until the people around her stand up too.
 ~ "Tilly didn't kill her. Tell Tilly. Tell her before anything else."
 ~ Then the confession, with the names. Then, to three thousand and eleven people, one at a time: their own file, their own key. "This is yours. Nobody else has a copy."
 ~ It takes the con a long time to understand what it's heard. The gentle woman with the stickers and the tea and the booth. The Moth wasn't the conscience of the community. She was where it went wrong. And she spent twenty years building a church so she'd never have to say so, and then she said so, to you, at the very end, because you asked her for a source.
@@ -4695,7 +4702,7 @@ SC.end_edit=`
 ~ And nothing else. Three thousand and eleven people sit in Hall A, or on trains, or at desks all over the world, waiting for their worst thing to arrive on a stranger's phone, and it doesn't. It's gone. Burned in a box under a hotel by someone they'll never meet.
 ~ For a week the con argues about whether you had the right. A man in a speaker's lanyard writes four thousand words about consent and executorship. Someone writes a song. Most people just go home and sleep for the first time in days.
 if f('marge_turned')
- ~ Marge says it herself, on the stage, a minute before four. When her name comes out of the speakers, the hall already knows. That turns out to matter more than anyone expected.
+ ~ Marge says it herself, on the stage, a minute before four, so when her name comes out of the speakers the hall already knows. Later, the papers write about the founder who confessed first, and give the others a paragraph each.
 else
  ~ Marge hears her name come out of the speakers and sits down on the floor of the stage, and nobody helps her up for a long time.
 ~ {=owenFate()}
@@ -4707,7 +4714,7 @@ else
 SC.end_frontpage=`
 [bg press]
 [hide]
-~ You give the key to Saoirse at 15:52, at the top of the cellar steps, in the rain. She looks at it in her hand for a long time.
+~ You give the key to Saoirse at 15:52, at the top of the cellar steps, in the rain. She closes her hand round it and puts the hand in her pocket.
 ~ 16:00 comes and goes in Hall A with nothing, because the box is hers now, and she's switched it off, and she's taken what's inside it to a room at The Ledger with two lawyers and a very strong kettle.
 ~ The story runs on Monday. The founders, with names. The first con, the game, the projector, the chant, the roof, the story they all learned. Nell, properly, with Wren's photographs and her diary and her violin. It's the best thing The Ledger's ever printed. It's the best thing Saoirse's ever written.
 ~ Then, over six weeks, a series. "The Moth Files." Not all of them. Saoirse decides. The bank's head of security who left a baby in a car. A minister's adviser. A judge. "Public interest", every time, argued line by line with the lawyers.
@@ -4738,7 +4745,7 @@ SC.end_burn=`
 ~ Four thousand people breathe out at once. The con survives. Every one of the three thousand and eleven goes home with their worst thing still theirs. You did that. You'll never know which of them it saved.
 ~ Marge stays chair. She thanks you, privately, with tears in her eyes, and you understand that she's thanking you for the thing she's been doing for twenty years.
 if met('wren')
- ~ Wren finds out what you did from the website, which says ERROR 404 where the countdown used to be. She doesn't speak to you again. She doesn't need to. You saw her face on the plaza on Sunday night.
+ ~ Wren finds out what you did from the website, which says ERROR 404 where the countdown used to be. She doesn't speak to you again. The last you see of her is a red hoodie on the plaza on Sunday night, walking away from the hotel and not looking back at it.
 ~ {=owenFate()}
 ~ Victor Hale gives a very moving speech at CON 21 about community and trust. Nobody in the room knows. You do.
 [call finalNight()]
@@ -4763,7 +4770,7 @@ SC.end_release=`
 [bg stage]
 [hide]
 ~ 16:00. The wall goes white.
-~ Pam's voice, saying the names. Then the archive: three thousand and eleven files, on a website, searchable by name, by year, by badge number. In Hall A, four thousand people go very still, and then, one by one, start typing.
+~ Pam's voice, saying the names. Then the archive: three thousand and eleven files, on a website, searchable by name, by year, by badge number. In Hall A, phone screens light up across the seats, one, then dozens, as people search for their own names.
 ~ By six o'clock it's on every news site in the country. By midnight it's in eleven languages.
 ~ A woman who runs security for a bank, who once left her baby in a car for an hour on a hot day in 2010, is on leave by Tuesday. A man who sold password managers on the Expo floor is divorced by the summer. A speaker who stole her whole PhD is stripped of it. A man who stole fourteen cars for his father's debt at fifteen is somebody's headline.
 if met('nyx')
@@ -4904,7 +4911,7 @@ SC.ev_vigil=`
 [ach vigil]
 ~ The courtyard at night, the glass walls of the Ring all round it lit from inside like a lantern. Somebody's put out four hundred tea lights in jars, and people have brought more. Candles on the fountain's edge. Candles on the benches. A paper moth, folded from a con programme, on every one.
 ~ Nobody organised it. It just happened, the way things happen at cons: one person lit a candle and four thousand followed.
-~ Marge stands at the fountain with her hands round a jar. She doesn't say anything. She doesn't need to.
+~ Marge stands at the fountain with her hands round a jar and doesn't say anything. The candle in it keeps going out, and she keeps lighting it.
 ~ Owen lights a candle with a plaster across the back of his hand, and stands with his head bowed for exactly as long as everyone else.
 if met('wren')
  ~ At the edge, by the glass, a red hoodie, not lighting anything. Watching the founders, one at a time.
@@ -4947,7 +4954,7 @@ if met('juno')
 SC.ev_doxtalk=`
 [bg hallC]
 ~ Hall C, Track 3. A quiet woman at the lectern who works for a harassment helpline. No slides. Just her.
-"Speaker": I'm going to tell you what happened to six people after somebody posted something about them as a joke. I won't use their names. That's the whole point.
+"Speaker": I'm going to tell you what happened to six people after somebody posted something about them as a joke. I won't use their names. You'll see why.
 ~ For forty minutes nobody looks at their phone. Number four is a teenager who was told a game had "picked her". Number six is a woman who lost her job because of a screenshot of something she said at nineteen.
 "Speaker": Every one of them said the same thing to me. "It was everyone at once." Not one person. Everyone. That's what doxxing is. It's not a hack. It's a crowd.
 * Forty people in a basement. A projector. Everyone at once.
@@ -4985,7 +4992,7 @@ SC.ev_poolparty=`
 ~ Lumen's pool party: inflatable flamingos, a DJ, a free bar, and Victor Hale in a linen shirt at the deep end, shaking hands.
 ~ It's supposed to be "a celebration of community, in Pam's honour". There's a banner. Everybody's drinking the free drinks and nobody's looking at the banner.
 if met('wren')
- ~ Wren's on the lifeguard chair with her whistle in her mouth, watching Victor the way you'd watch a man who might go under.
+ ~ Wren's on the lifeguard chair with her whistle in her mouth, watching Victor and nobody else.
 if met('vesper')
  ~ Vesper sings two songs by the pool and then puts the microphone down in the middle of the third one and walks out. The DJ doesn't notice for a full minute.
 ? Get in the pool
@@ -5361,13 +5368,13 @@ ellie.n: Teach me something. Not the green numbers. Something real. Something I 
  ~ You search her name together. Her address is on a people-finder site, next to the word "relatives" and a guess at her age that's four years out. She reads it twice and then asks how to make them take it down, and does it herself, form by form.
  ellie.o: Thirty-one, it says. I'm twenty-six. That's the most offensive thing anyone's done all week, including the burglary.
 ellie.n: Better. I feel better. Isn't that stupid? Someone was in your flat and I feel better because I've got a code that changes every thirty seconds.
-* It isn't stupid. It's the whole thing. It's all anyone can do.
+* It's not stupid. A code that changes every thirty seconds is most of what anyone's got.
 [sum The night after the burglary, Ellie decided not to be scared in her own building, and you taught her how to lock her doors on the internet.]
 `;
 SC.ellie4=`
 [call ellieBG()]
 if ellieHome()
- ~ Bea comes down on the train. She's suspended, or she's off, or she just wanted to see the bakery she's heard about all week; she won't say which. She stands in the doorway of Proof and looks at it the way you'd look at a painting.
+ ~ Bea comes down on the train. She's suspended, or she's off, or she just wanted to see the bakery she's heard about all week; she won't say which. She stands in the doorway of Proof and reads the menu board out loud to herself, every line, prices included.
  [meet bea]
 else
  ~ Closing time in the hotel bar. Ellie's on a stool at the end of the counter with a hot chocolate Bea made her, the proper kind, with the cream and the dusting.
@@ -5445,7 +5452,7 @@ else
 nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and not a crime. Mostly.
 ? "Show me."
  [game timing kind=pins n=3 title="Pins" who=nyx mult=3]
- nyx.o: Huh. You've got patient hands. That's the whole trick. Everyone thinks it's clever. It's patience and a good ear.
+ nyx.o: Huh. You've got patient hands. Most of it's that. Everyone thinks it's clever. It's patience and a good ear.
 ? "Is it legal?"
  [fx nyx:-2]
  nyx.a: Ask me if I've got a contract. The answer's yes. Ask me if I've read it. The answer's also yes. Ask me anything else and you can find another bench.
@@ -5539,7 +5546,7 @@ if f('nyx_knows')
 SC.nyx4=`
 [bg soc]
 [meet priya]
-~ The Blue Team SOC: a wall of dashboards, three people in headphones, and Priya at the main desk with her arms folded, looking at Nyx the way a cat looks at another cat in its garden.
+~ The Blue Team SOC: a wall of dashboards, three people in headphones, and Priya at the main desk with her arms folded, looking at Nyx like Nyx has walked mud across her carpet.
 priya.n: You brought a red teamer into my SOC.
 nyx.h: Hello, blue team. Love what you've done with the place. Very defensive.
 priya.a: Don't touch anything. Don't plug anything in. Don't look at my screens.
@@ -5580,7 +5587,7 @@ nyx.d: I'm not going to change them this time. That's all. That's the whole spee
  nyx.h: Don't lose it. If you lose it I'll have to break in. Into my own flat. Again.
 ? Kiss her
  [fx nyx:12]
- ~ She kisses you back as though she's picking a lock: patient, unhurried, completely certain it's going to open.
+ ~ She kisses you back slowly, with one hand flat on your chest, and when she stops she's grinning, which you didn't expect from Nyx.
 [flag nyx_ready]
 [sum On the roof terrace, Nyx offered to lift the badge Owen sleeps next to, and gave you the only key to her flat.]
 `;
@@ -5637,7 +5644,7 @@ ada.n: And the flag format isn't FLAG. It's LACEWING. LACEWING{...}. I thought t
 ? "It's a person. Was."
  [fx ada:5]
  ada.d: Oh.
- ~ She takes her glasses off and cleans them on her hoodie for a long time.
+ ~ She takes her glasses off and cleans them on her hoodie, both lenses, and then both lenses again.
 ? "She was leaving notes for someone who'd ask the right question."
  [fx ada:4 skill:2]
  ada.h: That's the most Pam thing I've ever heard.
@@ -5745,7 +5752,7 @@ priya.n: Most people do this for their phone and their bank. You're going to do 
  [fx priya:4 skill:3]
  priya.n: Fine. Fine. Vague is a threat model too. It's a bad one. Here's the general advice: everything you love is an attack surface.
 priya.n: You know what my threat model is? Mine personally?
-priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's the whole model. Everything I do is in that sentence.
+priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's my threat model. Everything I do is in that sentence.
 [sum Priya made you write your threat model down: what you're protecting, who from, and what it costs if you fail. Hers is one man in Leeds.]
 `;
 SC.priya2=`
@@ -5955,7 +5962,7 @@ juno.d: This is the other one. It's very quiet. Sorry.
  juno.h: Oh. Oh, no. Okay. Nobody's ever... chat likes the other one. Chat would hate this one. Chat can get stuffed.
 ? Kiss her
  [fx juno:12]
- ~ She kisses you as if she's trying to remember how to do something without an audience. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
+ ~ She kisses you, and halfway through her hand goes to her pocket for a phone that isn't there, and then she gives up looking for it. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
  juno.n: That's never getting clipped. That's mine. That's ours.
 ~ Somewhere under the bench, her phone buzzes forty times. She doesn't look.
 [flag juno_ready]
@@ -6019,7 +6026,7 @@ else
  ? Tell her
   [fx kit:2 exp:3]
   kit.d: ...oh.
-  ~ She's quiet for a long time inside her armour.
+  ~ The armour creaks. She doesn't say anything for a bit.
   kit.n: Then there's a copy. Of the night she saved my life. That's... I don't know what that is.
  ? Don't. Not tonight
   [fx kit:6]
@@ -6146,7 +6153,7 @@ rin.n: I told the Moth in 2019 and the Moth said, "Then spend the rest of your l
 `;
 SC.rin3=`
 [bg chill]
-~ Rin is sitting cross-legged on the bean bag, holding a USB stick up to the lava lamp's light, turning it, the way you'd look at a gem.
+~ Rin is sitting cross-legged on the bean bag, holding a USB stick up to the lava lamp's light, turning it like a jeweller.
 rin.n: I'm in. I got in this morning. She was very good. I was better, which I'm not proud of.
 rin.n: I've made the image. Every file. It's on this. Bastion's copy is on the server, and they're giving it to Victor tonight.
 rin.d: There's a log on it. A text file. Twenty years. moth.log. Everything she ever noticed about everyone. And at the bottom, the last thing she wrote, at five past one on Tuesday.
@@ -6194,7 +6201,7 @@ SC.rin5=`
 ~ The nap pods: a row of white capsules with sliding doors, booked in half-hours. Rin has booked two next to each other and then, apparently, given up and got into one with you, with a metre-long gummy worm across both of your laps.
 rin.n: I've got something brave to say and I can only say it lying down in a capsule. That's just who I am.
 rin.n: On Monday I'm going to go into Bastion in the skirt.
-rin.d: Not to make a point. Not to start a thing. Just because I'm tired of the grey one. And if they fire me I'll find somewhere that doesn't. And if I can't, I'll take malware apart for a charity for no money, and eat a lot of worms.
+rin.d: No statement. I'm just tired of the grey one. And if they fire me I'll find somewhere that doesn't. And if I can't, I'll take malware apart for a charity for no money, and eat a lot of worms.
 rin.n: That's not the brave thing. That's the practice brave thing.
 rin.d: The brave thing is I like you. A lot. Too much for a capsule. I've been taking you apart all week to see how you work and you just... work.
 ? "I like you too. Both Rins."
@@ -6348,7 +6355,7 @@ mira.n: I could tell you one. About someone you care about. I know who you've be
  [fx mira:-2 exp:4]
  [flag mira_told]
  mira.o: Course you do. Everybody does, when it comes to it.
- mira.n: Marge went into the booth in 2009. She sat down and said, "I made them say it. I'd make them say it again." Then she got up and walked out. That's all. That's the whole tape.
+ mira.n: Marge went into the booth in 2009. She sat down and said, "I made them say it. I'd make them say it again." Then she got up and walked out. Eleven seconds, the whole tape.
  [clue margetape]
 ? "No. It's theirs."
  [fx mira:10]
@@ -6360,7 +6367,7 @@ mira.n: Owen's the only founder who never went in the booth. Twenty years. I che
 SC.mira3=`
 [bg plantdeck]
 ~ Mira isn't on her unit. She's standing on the side with no wall, a metre back from the edge, looking down. When she hears you she doesn't turn round.
-mira.n: I haven't told anyone this. Not Noor. Not the police. Not in the six hours. You'll understand why in a minute.
+mira.n: I haven't told anyone this. Not Noor, not the police, not in six hours of questions. You'll see why in a minute.
 mira.n: I got here on Sunday. Not Tuesday. Sunday. I booked a room on thirteen in my old name. 1322. It's right under here. I watched her for two days. In the lobby. At the arcade. At the bar with you. I couldn't do it. Twelve years, and I couldn't walk up to my mother and say hello.
 mira.d: On Monday night I was lying on the bed in 1322 with the window open. I heard her come up. I know her footsteps. And then someone else's.
 mira.d: And at eleven minutes past one, through the window, I heard her say, "Owen. Don't."
@@ -6372,7 +6379,7 @@ mira.n: I was asleep when Fern found her. I was asleep.
  mira.a: I could've gone up. That's the only sentence. Twelve years and two days and one flight of stairs.
 ? Stand next to her, a metre from the edge, and say nothing
  [fx mira:10]
- ~ You stand there. After a while her hand finds your sleeve and holds it, very tightly, the way you'd hold a rail.
+ ~ You stand there. After a while her hand finds your sleeve and holds on, hard enough to stretch the cuff.
 mira.n: Now you know why I didn't tell the police. The estranged daughter, in the building, under the roof, who didn't go up. They'd have stopped looking.
 [sum Mira was in Room 1322, under the plant deck, on Monday night. At 01:11, through the open window, she heard her mother say, "Owen. Don't." She didn't go up.]
 `;
@@ -6389,7 +6396,7 @@ mira.d: She used my name. Nobody's used my name in twelve years.
 noor.n: I'll be honest with you both, because I'm too tired not to be. Legally, the box is the executor's. Morally, I've no idea. I'm a lawyer. We don't do morally after six.
 mira.n: If you wanted to, could you give it to me? The box?
 noor.n: The executor could. An executor can give anything to a beneficiary. It would be entirely legal and entirely their decision.
-~ Mira looks at you. She doesn't ask. She very carefully doesn't ask.
+~ Mira looks at you and opens her mouth and shuts it again.
 [fx mira:4 noor:4]
 [clue will]
 [sum Noor read Mira the will, and gave her a letter in her mother's handwriting addressed to "Miranda". The executor could give her the box, if the executor chose to.]
@@ -6408,7 +6415,7 @@ mira.n: I'm tired of looking.
  mira.h: ...say it again.
 ? Kiss her
  [fx mira:12]
- ~ She kisses you as though she's deciding something, slowly, and then as though she's decided.
+ ~ She kisses you. It's slow and a bit clumsy, and the whole time she keeps one hand pressed flat over the letter inside her jumper.
 ~ Below you, the city's windows go out one by one. The wind can't be recorded. She's always said so.
 [flag mira_ready]
 [sum Mira opened her mother's letter: four true things. Then she told you her real name.]
@@ -6620,7 +6627,7 @@ SC.tilly1=`
 ~ Tilly's bench. A con badge in pieces under the magnifier, like a patient. She's explaining it to you whether you asked or not, which is how Tilly says hello.
 tilly.n: Coin cell. Eight lights. A little chip that talks to the badges near it, so they can play a game, and so you can find your friends. That's all. That's all it's supposed to do.
 tilly.n: And the moth ones are different. Look.
-~ She plugs your moth badge into a programmer, very gently, the way you'd take someone's pulse. Lines of firmware scroll up a screen.
+~ She plugs your moth badge into a programmer with two fingers, holding her breath. Lines of firmware scroll up a screen.
 tilly.n: Secure element. A share. Not a key, a share of one. And this line here.
 ~ THRESHOLD 4 OF 7.
 [clue shamir]
@@ -6640,7 +6647,7 @@ SC.tilly2=`
 tilly.n: The first one. I made forty of these with a laminator in my mum's kitchen. I was eighteen. I thought it was the most important thing that had ever happened to anyone.
 tilly.n: There was a girl there called Nell. Nineteen. A violin case everywhere she went. She was the only other person my age in the whole building. We sat on the stage at the back and ate crisps and she laughed at everything. With her whole face. Nobody laughs with their whole face. She did.
 [clue tillynell]
-tilly.d: We were friends for three days. That's all. Three days. I've thought about her every day for twenty years.
+tilly.d: We were friends for three days. Three. I've thought about her every day for twenty years.
 ? "What happened to her, Tilly?"
  [fx tilly:4]
  tilly.d: You know what happened. You've heard the parts.
@@ -6689,7 +6696,7 @@ wren.n: You were eighteen.
 tilly.d: That's not...
 wren.a: You were eighteen. My mum was forty-four. Marge was forty-three. Pam was thirty-three. Victor was thirty-two. They were the grown-ups. You were the kid who sat on the stage eating crisps with my sister.
 ~ Tilly makes a noise you've never heard an adult make.
-~ Wren puts her arms round her. Awkwardly, all elbows, the way you'd lift somebody out of the water.
+~ Wren puts her arms round her. Awkwardly, all elbows, like nobody's hugged her back in a while either.
 wren.d: She wrote about you. In her diary. Mum's got it. "Met a girl called Tilly who makes badges. She's the best person here."
 [flag tilly_wren]
 [flag tilly_stage]
@@ -6855,7 +6862,7 @@ SC.astrid3=`
 astrid.n: I worked at the space agency for six years. Ground stations. I was very happy. Then a colleague faked some test results on a sensor. A small thing. It would probably have been fine.
 astrid.n: I reported it. Properly. With dates. And it wasn't fine, as it turned out. It would have failed in orbit. They fixed it.
 astrid.d: And nobody spoke to me again. He was popular. I wasn't anything. A year of people leaving the kitchen when I came in. I left.
-astrid.n: I told the Moth. Not because it was a secret. Because nobody else would listen to it. She said, "You were right." That's all. Three words. I'd waited a year for someone to say them.
+astrid.n: I told the Moth. Not because it was a secret. Because nobody else would listen to it. She said, "You were right." Three words. I'd waited a year for someone to say them.
 ? "You were right."
  [fx astrid:10]
  astrid.d: ...that's four words now. You've added one.
@@ -7069,7 +7076,7 @@ vesper.s: Twenty?
 ~ Bea turns the sketchbook round. Page after page of Vesper at Victor's table. In every one, Bea has drawn her hands. Clenched, in all of them. Under the table, where Victor can't see.
 vesper.d: ...nobody's ever drawn my hands.
 bea.n: I always draw the hands. People do their faces for you.
-~ Vesper looks at the drawings for a long time. Then she takes off the earpiece she wears when she sings, the one Victor's security talks to her through, and drops it in Bea's ice bucket.
+~ Vesper turns the pages back to the first one and goes through them again. Then she takes off the earpiece she wears when she sings, the one Victor's security talks to her through, and drops it in Bea's ice bucket.
 vesper.h: Pour me something, darling. Something I choose.
 [flag vesper_free]
 [fx vesper:6 bea:6]
@@ -7086,7 +7093,7 @@ vesper.n: I've sung for six years for rooms full of people who were looking at t
  vesper.h: Darling. Who else is up here.
 ? Kiss her
  [fx vesper:12]
- ~ She kisses you as though she's been waiting through a very long set to get to the end of it.
+ ~ She kisses you. Her feet are freezing on the tiles, so she stands on yours, and she's laughing before it's over, at herself, at the coat, at six years.
 vesper.n: I gave notice. Tonight. In writing. My lawyer says it's a disaster. I've never been happier about a disaster.
 [flag vesper_ready]
 [sum On the roof, no microphone, no earpiece, Vesper sang one song for nobody but you. She'd given Victor her notice that night.]
@@ -7153,7 +7160,7 @@ vesper.n: You write his words.
 delphine.n: You sing his songs.
 vesper.o: He chooses the songs.
 delphine.o: He chooses the words. I just make them sound like a gift.
-~ They look at each other the way you'd look at a mirror in a strange hotel, the half second before you recognise yourself.
+~ They look at each other: two women who've laughed at the same man's stories for six years, at the same tables, at the right moments.
 vesper.d: Do you know what he says about you? When you're not there? "Delphine could make a funeral sound like a product launch."
 delphine.d: He says you're "the best investment I ever made".
 ~ A long pause. Vesper plays one chord on the piano, very softly, a sad one.
@@ -7177,7 +7184,7 @@ delphine.n: I've wanted to do that since Tuesday.
  delphine.h: That's the nicest thing anyone's ever said to me and I'm going to pretend I wrote it.
 ? Kiss her
  [fx delphine:12]
- ~ She kisses you as if she's been rehearsing it and has decided at the last second to improvise.
+ ~ She kisses you, and gets her lipstick on your chin, and says "oh, for God's sake" and wipes it off with her thumb, and kisses you again.
 delphine.n: No press release. Nothing. Nobody gets told. This one's mine.
 [flag delphine_ready]
 [sum In the empty private dining room, after sending her resignation and every document she'd kept for six years, Delphine took her hair down.]
@@ -7198,7 +7205,7 @@ noor.n: Lesson two. "What she wanted" and "what she wrote down" are never the sa
  noor.n: You can renounce. It's a form. Then it falls to a court to appoint someone, and the court takes months, and the box goes off on Sunday at four either way.
  noor.h: So yes. You can say no. It just doesn't do anything.
 noor.n: Lesson three. Eat something. Executors always forget to eat.
-[sum Noor told you what an executor is: a very well-dressed postman. "Decide better than I did" isn't an instruction. It's a prayer.]
+[sum Noor told you what an executor is: a very well-dressed postman. Pam's "decide better than I did" reads to her like a prayer.]
 `;
 SC.noor2=`
 [bg library]
@@ -7244,7 +7251,7 @@ fern.d: My husband's name is on everything I used to be. My old name. My old job
 noor.n: Then we'll make it so he can't. Properly. Not a name off a list. A name on a court order, with your address sealed, and a non-molestation order with a power of arrest attached.
 fern.s: Can you do that?
 noor.n: I can do that by Wednesday. For free, before you ask. I'm owed a great deal of goodwill by a great many judges.
-~ Fern doesn't cry. She looks at the lights in the trees for a long time.
+~ Fern doesn't cry. She counts the lights in the trees under her breath and loses her place twice.
 fern.n: I'd like to keep Fern. As the name. I've grown into it.
 noor.h: Then Fern it is. On the order. On everything.
 [flag fern_safe]
@@ -7366,7 +7373,7 @@ fern.n: You can have it at night. If you want it.
  fern.s: What I'd call you? Like a plant?
  fern.h: Something hardy. Something that grows anywhere you put it. Something that comes back every spring when you've given up on it.
  fern.d: I'd call you by your name. That's what I'd do. I'd learn it and I'd use it.
-~ Under the lights, by the beehives' path, she kisses you. Carefully, as if you might sting, and then not carefully at all.
+~ Under the lights, by the beehives' path, she kisses you. She smells of lavender and soil, and her hands are cold.
 [flag fern_ready]
 [sum In the garden at night, under the lights she strung herself, Fern let you in.]
 `;
@@ -7425,7 +7432,7 @@ if f('wren_doxxed')||f('juno_pile')
  [flag wren_calm]
  wren.d: ...her name read out.
  wren.n: Eleanor Calloway. Nobody's said it out loud in a courtroom. It was "the deceased". For two hours. "The deceased."
- ~ She takes the chain off over her head. She looks at the black moth for a long time.
+ ~ She takes the chain off over her head and holds the black moth up to the light, as if it might have changed.
  wren.d: You hold it. I can't be trusted with it. I'd push every button on that box and then go and find him.
  [call giveKey('wren','me')]
 ? "I'll help you."
@@ -7456,7 +7463,7 @@ SC.wren5=`
 [bg pool]
 ~ The pool, after midnight, every light off. Only the exit signs, and the city through the glass wall, and the water black and flat like a road.
 wren.n: Night swim. Lifeguard's privileges. Don't tell the hotel. Don't run.
-~ She dives in. You get in the way you'd get into a cold bath. It's warmer than you thought. She surfaces next to you, hair flat, and for once, for the first time all week, she doesn't say anything.
+~ She dives in. You get in one step at a time, making a noise about it. It's warmer than you thought. She surfaces next to you, hair flat, and for once, for the first time all week, she doesn't say anything.
 ~ The two of you float on your backs in the dark, looking at the ceiling. There's nothing on the ceiling. That's the point.
 ? "You've stopped narrating."
  [fx wren:12]
@@ -7546,7 +7553,7 @@ mira.n: That's how it goes. That bar. Nell played it like that. I was ten. She u
 [clue babysat]
 pia.s: That's the bar I've been getting wrong.
 mira.h: My mother always sang it wrong. She had a terrible ear. She'd have hummed it wrong to you.
-~ Pia plays it again with Mira's seventh bar. It's better. It's obviously better, the way a key turning in a lock is obviously right.
+~ Pia plays it again with Mira's seventh bar. It's better. Even you can hear it. The tune stops sounding like it's looking for something.
 ~ Mira doesn't cry. She stands there with her eyes shut, by the bin, where her mother used to stand.
 [fx pia:6 mira:6]
 [sum At the station, Mira heard Pia playing "Lacewing" and hummed her the seventh bar the way Nell played it, the way Pam always hummed wrong.]
@@ -7554,7 +7561,7 @@ mira.h: My mother always sang it wrong. She had a terrible ear. She'd have humme
 SC.pia5=`
 [bg platform]
 ~ Platform 4 after the last train. The departure board says nothing. The pigeons are asleep. Pia has her violin out and nobody to play it to but you.
-pia.n: One more song. Not for money. Not for Pam, not for Nell. For you.
+pia.n: One more song. Not for money, and not for Pam or Nell either. This one's yours.
 ~ It's something she wrote. You can tell. It's not finished; it stops in the middle of a phrase and she laughs and starts it again from the top.
 pia.n: It hasn't got an ending yet. That's on purpose. I'm going to finish it when I know how this week ends.
 pia.n: And on Sunday. At the keynote. If you want. I'll play "Lacewing". On a stage. With my arm up.
@@ -7593,7 +7600,7 @@ SC.linda2=`
 linda.n: Here's the thing I've never said. Not on a train.
 linda.n: At four in the morning, that night, Owen came to my room. I was thirty-four, he was twenty-four, a kid who did our website. He was soaked to the skin. He sat on the floor with his back against my door and he said, "I only wanted the phone."
 linda.d: That's all he said. Over and over. "I only wanted the phone." I didn't ask what phone. I didn't ask what he meant. I put a towel round him and made him a tea and sat with him until it got light.
-linda.n: And at half past two the next afternoon, when the police came and asked if anyone had seen anything, I said "she went up for some air", like Marge told us to, and I never said a word about the floor or the towel or the phone. For twenty years.
+linda.n: And at three the next afternoon, when the police came and asked if anyone had seen anything, I said "she went up for some air", like Marge told us to, and I never said a word about the floor or the towel or the phone. For twenty years.
 [clue lindasaid]
 linda.d: "L. knew." That's what she'll say. She's right. That's all I am. I'm the one who knew.
 ? "You were frightened."
@@ -7637,7 +7644,7 @@ linda.n: Post that for me on Monday. Don't read it. There's a line about the pri
 /* ============ LEADS, PAM'S MESSAGES, DAVE, SOLVED CASES ============ */
 SC.lead_flowerbed=`
 [bg garden]
-~ The tape's gone. Somebody's raked the soil in the bed under the hydrangeas and put the fallen heads in a neat pile by the path, the way you'd tidy a room after a guest.
+~ The tape's gone. Somebody's raked the soil in the bed under the hydrangeas and put the fallen heads in a neat pile by the path. It's the neatest bed in the garden.
 ~ You get down on your knees and go through the bed with your fingers, the way Fern would, slowly, the bit the police didn't bother with because the police were looking for a fall.
 ~ Under the lowest leaves, pressed into the soil, something round and brown, with a bit of thread still through the holes. A button. A cardigan button, the leather kind.
 [clue button]
@@ -7954,12 +7961,12 @@ function tqFlush(){if(!S||!S.tqp||!S.tqp.length)return;const l=S.tqp.splice(0);f
 tqAdd('ellie',1,'I put her napkin up. The moth one. On the wall behind the till, in a little frame from the pound shop. Is that weird? A man asked what it was and I said "a regular".',
  ['Not weird. Perfect.','Good. Because I\'ve also kept her table. Indefinitely. Mr Demir says I\'m running a museum.',4],
  ['She\'d have hated being on a wall.','She would! She\'d have drawn a moth over it. I\'m keeping it anyway. She can haunt me about it.',3]);
-tqAdd('ellie',2,'The croissants this morning had 243 layers and I counted them in my head while I was folding and thought about you the entire time. That\'s all. That\'s the text.',
+tqAdd('ellie',2,'The croissants this morning had 243 layers and I counted them in my head while I was folding and thought about you the entire time. Anyway. Bye.',
  ['I thought about the layers too. Mostly the butter.','Correct. The butter is the point. Everything else is just there to hold the butter up.',4],
  ['That\'s the nicest text I\'ve ever had.','Then you\'ve had very boring texts. I\'m going to send you better ones. Prepare yourself.',5]);
 tqAdd('nyx',1,'Your staff card twin works on every door in this building except the one I actually wanted. Which is the gym. Who locks a gym.',
  ['Rich people who don\'t want to be seen on a treadmill.','Ha. Okay. That\'s good. That\'s the correct answer. You\'re learning.',4],
- ['Why do you want the gym?','I don\'t. I want to know why it\'s locked. That\'s the whole job. That\'s the whole personality.',3]);
+ ['Why do you want the gym?','I don\'t. I want to know why it\'s locked. Job, personality, same thing.',3]);
 tqAdd('nyx',3,'I rang Jamie. Didn\'t tell him anything. Just asked about the garden centre. He talked about compost for twenty minutes. Best phone call of my life.',
  ['Tell him one day.','Maybe. One day. When I\'m braver. You\'re a bad influence. Keep being one.',5],
  ['Twenty minutes of compost. Living the dream.','He\'s very passionate about mulch. I didn\'t know. Thirty years and I didn\'t know.',4]);
@@ -7968,7 +7975,7 @@ tqAdd('ada',1,'I\'ve made a challenge for you. It\'s in your inbox. It\'s a pict
  ['I\'m not falling for the duck.','You\'re no fun. You\'re correct, but you\'re no fun.',3]);
 tqAdd('ada',3,'Told my mum about 2022. On the phone. She said "I know, darling, you told me in your sleep in 2023." I have so many questions.',
  ['Mums know everything.','THEY DO. It\'s a security nightmare. Mums are the original Moth.',4],
- ['How did she take it?','She said "did you eat today". That was it. That was the whole response. I cried for an hour.',5]);
+ ['How did she take it?','She said "did you eat today". Nothing else. I cried for an hour.',5]);
 tqAdd('priya',1,'Your threat model is still on my desk. I\'ve added a line. "Rule four: let people help." I hate it. It\'s correct.',
  ['Does that rule apply to you?','No. Rules are for other people. ...that\'s a joke. It applies to me. I\'m working on it.',5],
  ['I\'ll frame it.','Don\'t frame it. Shred it. It\'s a threat model. Burn after reading. Then frame the ashes.',3]);
@@ -7984,7 +7991,7 @@ tqAdd('juno',3,'June. Not Juno. Thank you for calling me June in the arcade. Nob
 tqAdd('kit',1,'One of the LEDs you soldered is the brightest one on the left wing. I\'ve named it after you. I didn\'t ask. That\'s how naming works.',
  ['I\'m honoured.','You should be. The others are called things like "Left 14" and "Annoying".',4],
  ['What did you name it?','Your handle. In capitals. It\'s a very bright LED, it can take capitals.',4]);
-tqAdd('kit',3,'Wore the armour to breakfast. Took the helmet off to eat. A man at the next table said "you\'re very tall" and I said "yes" and that was the whole thing. Progress??',
+tqAdd('kit',3,'Wore the armour to breakfast. Took the helmet off to eat. A man at the next table said "you\'re very tall" and I said "yes" and he went back to his eggs. Progress??',
  ['Huge progress.','HUGE. I said one word to a stranger with my actual face. I\'m basically a public speaker now.',5],
  ['What did you have for breakfast?','Beans. In armour. Never again. The beans got everywhere. I mean everywhere.',4]);
 tqAdd('rin',1,'Update: I am being extremely adequate. I have been adequate at this laptop for four hours. My boss thinks I\'m struggling. I\'m eating worms.',
@@ -13402,6 +13409,12 @@ const CUTS={
  hallA_wing:{reg:'con',marks:[[-6,-127.2,SY_A],[-6.5,-123.2,SY_A],[-9,-125.6,SY_A],[-3.5,-121.2,SY_A]],
   moves:[{eye:[-21,3.6,-119],at:[-6,2.9,-124.5],to:{eye:[-18,3.2,-123],at:[-6,2.8,-124.8]},dur:8,fov:44}]},
  // the whole arena from the back of the stands, craning down
+ // the Confessional at midnight: a slow push down the Ring towards the curtain, the flowers and the candle
+ booth:{reg:'con',marks:[[14.3,30.2,0],[12.6,30.4,0]],
+  moves:[{eye:[14.6,1.75,22.5],at:[14.3,1.25,33],to:{eye:[14.35,1.55,28.2],at:[14.3,1.2,33]},dur:12,fov:46,fov1:40}]},
+ // the Mothbox on the DJ booth, low and close, drifting round it
+ mothbox:{reg:'under',marks:[[1018.4,-6.4,0],[1021.6,-6.2,0]],
+  moves:[{eye:[1016.4,1.6,-4.4],at:[1020.2,1.15,-9.2],to:{eye:[1022.6,1.45,-5],at:[1020.2,1.2,-9.3]},dur:14,fov:44,fov1:38}]},
  hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,11,-80],at:[-5,3,-122],to:{eye:[-5,6,-96],at:[-5,2.6,-124]},dur:10,fov:50,fov1:44,ease:'io'}]}
 };

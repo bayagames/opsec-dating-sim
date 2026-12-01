@@ -102,7 +102,7 @@ SC.tilly1=`
 ~ Tilly's bench. A con badge in pieces under the magnifier, like a patient. She's explaining it to you whether you asked or not, which is how Tilly says hello.
 tilly.n: Coin cell. Eight lights. A little chip that talks to the badges near it, so they can play a game, and so you can find your friends. That's all. That's all it's supposed to do.
 tilly.n: And the moth ones are different. Look.
-~ She plugs your moth badge into a programmer, very gently, the way you'd take someone's pulse. Lines of firmware scroll up a screen.
+~ She plugs your moth badge into a programmer with two fingers, holding her breath. Lines of firmware scroll up a screen.
 tilly.n: Secure element. A share. Not a key, a share of one. And this line here.
 ~ THRESHOLD 4 OF 7.
 [clue shamir]
@@ -122,7 +122,7 @@ SC.tilly2=`
 tilly.n: The first one. I made forty of these with a laminator in my mum's kitchen. I was eighteen. I thought it was the most important thing that had ever happened to anyone.
 tilly.n: There was a girl there called Nell. Nineteen. A violin case everywhere she went. She was the only other person my age in the whole building. We sat on the stage at the back and ate crisps and she laughed at everything. With her whole face. Nobody laughs with their whole face. She did.
 [clue tillynell]
-tilly.d: We were friends for three days. That's all. Three days. I've thought about her every day for twenty years.
+tilly.d: We were friends for three days. Three. I've thought about her every day for twenty years.
 ? "What happened to her, Tilly?"
  [fx tilly:4]
  tilly.d: You know what happened. You've heard the parts.
@@ -171,7 +171,7 @@ wren.n: You were eighteen.
 tilly.d: That's not...
 wren.a: You were eighteen. My mum was forty-four. Marge was forty-three. Pam was thirty-three. Victor was thirty-two. They were the grown-ups. You were the kid who sat on the stage eating crisps with my sister.
 ~ Tilly makes a noise you've never heard an adult make.
-~ Wren puts her arms round her. Awkwardly, all elbows, the way you'd lift somebody out of the water.
+~ Wren puts her arms round her. Awkwardly, all elbows, like nobody's hugged her back in a while either.
 wren.d: She wrote about you. In her diary. Mum's got it. "Met a girl called Tilly who makes badges. She's the best person here."
 [flag tilly_wren]
 [flag tilly_stage]

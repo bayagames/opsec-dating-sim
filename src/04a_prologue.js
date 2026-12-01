@@ -149,11 +149,11 @@ linda.n: You're the IT person. What is that?
 ? "It's a con badge. CTRL+ALT+CON does fancy ones."
  linda.o: Does it.
 [clue lindapin]
-~ She takes it back, gently, the way you'd take a photograph back from someone who has held it too long.
+~ She takes it back and puts it in the inside pocket of her blazer, and does the button up over it.
 linda.n: That conference of yours. Do they still do the booth? With the telephone.
 > Tell the Moth? It's famous. People queue for an hour.
 linda.n: People queue for an hour.
-~ She says it the way you'd repeat a diagnosis.
+~ She says it flatly, like something she's had to say to a lot of people this month.
 ? "Linda, have you been to CTRL+ALT+CON?"
  linda.a: I've been to a great many conferences, {h}. They blur. Like motorways.
  * That isn't a no. Linda answers questions. It's the main thing about her.

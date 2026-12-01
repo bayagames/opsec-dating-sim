@@ -73,7 +73,7 @@ mira.n: That's how it goes. That bar. Nell played it like that. I was ten. She u
 [clue babysat]
 pia.s: That's the bar I've been getting wrong.
 mira.h: My mother always sang it wrong. She had a terrible ear. She'd have hummed it wrong to you.
-~ Pia plays it again with Mira's seventh bar. It's better. It's obviously better, the way a key turning in a lock is obviously right.
+~ Pia plays it again with Mira's seventh bar. It's better. Even you can hear it. The tune stops sounding like it's looking for something.
 ~ Mira doesn't cry. She stands there with her eyes shut, by the bin, where her mother used to stand.
 [fx pia:6 mira:6]
 [sum At the station, Mira heard Pia playing "Lacewing" and hummed her the seventh bar the way Nell played it, the way Pam always hummed wrong.]
@@ -81,7 +81,7 @@ mira.h: My mother always sang it wrong. She had a terrible ear. She'd have humme
 SC.pia5=`
 [bg platform]
 ~ Platform 4 after the last train. The departure board says nothing. The pigeons are asleep. Pia has her violin out and nobody to play it to but you.
-pia.n: One more song. Not for money. Not for Pam, not for Nell. For you.
+pia.n: One more song. Not for money, and not for Pam or Nell either. This one's yours.
 ~ It's something she wrote. You can tell. It's not finished; it stops in the middle of a phrase and she laughs and starts it again from the top.
 pia.n: It hasn't got an ending yet. That's on purpose. I'm going to finish it when I know how this week ends.
 pia.n: And on Sunday. At the keynote. If you want. I'll play "Lacewing". On a stage. With my arm up.
@@ -120,7 +120,7 @@ SC.linda2=`
 linda.n: Here's the thing I've never said. Not on a train.
 linda.n: At four in the morning, that night, Owen came to my room. I was thirty-four, he was twenty-four, a kid who did our website. He was soaked to the skin. He sat on the floor with his back against my door and he said, "I only wanted the phone."
 linda.d: That's all he said. Over and over. "I only wanted the phone." I didn't ask what phone. I didn't ask what he meant. I put a towel round him and made him a tea and sat with him until it got light.
-linda.n: And at half past two the next afternoon, when the police came and asked if anyone had seen anything, I said "she went up for some air", like Marge told us to, and I never said a word about the floor or the towel or the phone. For twenty years.
+linda.n: And at three the next afternoon, when the police came and asked if anyone had seen anything, I said "she went up for some air", like Marge told us to, and I never said a word about the floor or the towel or the phone. For twenty years.
 [clue lindasaid]
 linda.d: "L. knew." That's what she'll say. She's right. That's all I am. I'm the one who knew.
 ? "You were frightened."

@@ -162,7 +162,7 @@ ellie.d: There's someone upstairs. In your flat. I'm in the bakehouse, I came do
 ~ A door. A van. Gone.
 [call S.f.burgled=1]
 [ach nightcall]
-~ For a long time Ellie doesn't say anything. Then she says your name, very small, the way you'd say it to check someone's still in the room.
+~ Ellie doesn't say anything. Down the line you can hear the proving cabinet humming. Then she says your name, very small, to check you're still there.
 ellie.d: They said "the kid's got it on him". What have you got on you? What's going on? What have you got on you?
 ? Tell her the truth. All of it
  [fx ellie:8]
@@ -211,7 +211,7 @@ mira.s: That's me. That's... she used to babysit me. Nell. I'd forgotten. How do
 ~ Mira sits down on the edge of the little stage, under the projector, and puts her face in her hands, and doesn't make a sound.
 ? Sit down next to her
  [fx mira:8]
- ~ You sit. Up close the server hums, and the old projector ticks above you as it cools from nothing, as though it remembers being hot.
+ ~ You sit. Up close the server hums, and the old projector bolted to the vault above you ticks now and then, though nobody's switched it on in twenty years.
 ? Go and look at the box
  [fx skill:3]
  ~ A sealed case, no ports you can see, a keyhole-shaped reader the size of a moth's wing on the front. A sticker in Pam's handwriting: "Four. Not three."

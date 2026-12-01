@@ -137,7 +137,7 @@ SC.astrid3=`
 astrid.n: I worked at the space agency for six years. Ground stations. I was very happy. Then a colleague faked some test results on a sensor. A small thing. It would probably have been fine.
 astrid.n: I reported it. Properly. With dates. And it wasn't fine, as it turned out. It would have failed in orbit. They fixed it.
 astrid.d: And nobody spoke to me again. He was popular. I wasn't anything. A year of people leaving the kitchen when I came in. I left.
-astrid.n: I told the Moth. Not because it was a secret. Because nobody else would listen to it. She said, "You were right." That's all. Three words. I'd waited a year for someone to say them.
+astrid.n: I told the Moth. Not because it was a secret. Because nobody else would listen to it. She said, "You were right." Three words. I'd waited a year for someone to say them.
 ? "You were right."
  [fx astrid:10]
  astrid.d: ...that's four words now. You've added one.

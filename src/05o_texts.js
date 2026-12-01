@@ -8,12 +8,12 @@ function tqFlush(){if(!S||!S.tqp||!S.tqp.length)return;const l=S.tqp.splice(0);f
 tqAdd('ellie',1,'I put her napkin up. The moth one. On the wall behind the till, in a little frame from the pound shop. Is that weird? A man asked what it was and I said "a regular".',
  ['Not weird. Perfect.','Good. Because I\'ve also kept her table. Indefinitely. Mr Demir says I\'m running a museum.',4],
  ['She\'d have hated being on a wall.','She would! She\'d have drawn a moth over it. I\'m keeping it anyway. She can haunt me about it.',3]);
-tqAdd('ellie',2,'The croissants this morning had 243 layers and I counted them in my head while I was folding and thought about you the entire time. That\'s all. That\'s the text.',
+tqAdd('ellie',2,'The croissants this morning had 243 layers and I counted them in my head while I was folding and thought about you the entire time. Anyway. Bye.',
  ['I thought about the layers too. Mostly the butter.','Correct. The butter is the point. Everything else is just there to hold the butter up.',4],
  ['That\'s the nicest text I\'ve ever had.','Then you\'ve had very boring texts. I\'m going to send you better ones. Prepare yourself.',5]);
 tqAdd('nyx',1,'Your staff card twin works on every door in this building except the one I actually wanted. Which is the gym. Who locks a gym.',
  ['Rich people who don\'t want to be seen on a treadmill.','Ha. Okay. That\'s good. That\'s the correct answer. You\'re learning.',4],
- ['Why do you want the gym?','I don\'t. I want to know why it\'s locked. That\'s the whole job. That\'s the whole personality.',3]);
+ ['Why do you want the gym?','I don\'t. I want to know why it\'s locked. Job, personality, same thing.',3]);
 tqAdd('nyx',3,'I rang Jamie. Didn\'t tell him anything. Just asked about the garden centre. He talked about compost for twenty minutes. Best phone call of my life.',
  ['Tell him one day.','Maybe. One day. When I\'m braver. You\'re a bad influence. Keep being one.',5],
  ['Twenty minutes of compost. Living the dream.','He\'s very passionate about mulch. I didn\'t know. Thirty years and I didn\'t know.',4]);
@@ -22,7 +22,7 @@ tqAdd('ada',1,'I\'ve made a challenge for you. It\'s in your inbox. It\'s a pict
  ['I\'m not falling for the duck.','You\'re no fun. You\'re correct, but you\'re no fun.',3]);
 tqAdd('ada',3,'Told my mum about 2022. On the phone. She said "I know, darling, you told me in your sleep in 2023." I have so many questions.',
  ['Mums know everything.','THEY DO. It\'s a security nightmare. Mums are the original Moth.',4],
- ['How did she take it?','She said "did you eat today". That was it. That was the whole response. I cried for an hour.',5]);
+ ['How did she take it?','She said "did you eat today". Nothing else. I cried for an hour.',5]);
 tqAdd('priya',1,'Your threat model is still on my desk. I\'ve added a line. "Rule four: let people help." I hate it. It\'s correct.',
  ['Does that rule apply to you?','No. Rules are for other people. ...that\'s a joke. It applies to me. I\'m working on it.',5],
  ['I\'ll frame it.','Don\'t frame it. Shred it. It\'s a threat model. Burn after reading. Then frame the ashes.',3]);
@@ -38,7 +38,7 @@ tqAdd('juno',3,'June. Not Juno. Thank you for calling me June in the arcade. Nob
 tqAdd('kit',1,'One of the LEDs you soldered is the brightest one on the left wing. I\'ve named it after you. I didn\'t ask. That\'s how naming works.',
  ['I\'m honoured.','You should be. The others are called things like "Left 14" and "Annoying".',4],
  ['What did you name it?','Your handle. In capitals. It\'s a very bright LED, it can take capitals.',4]);
-tqAdd('kit',3,'Wore the armour to breakfast. Took the helmet off to eat. A man at the next table said "you\'re very tall" and I said "yes" and that was the whole thing. Progress??',
+tqAdd('kit',3,'Wore the armour to breakfast. Took the helmet off to eat. A man at the next table said "you\'re very tall" and I said "yes" and he went back to his eggs. Progress??',
  ['Huge progress.','HUGE. I said one word to a stranger with my actual face. I\'m basically a public speaker now.',5],
  ['What did you have for breakfast?','Beans. In armour. Never again. The beans got everywhere. I mean everywhere.',4]);
 tqAdd('rin',1,'Update: I am being extremely adequate. I have been adequate at this laptop for four hours. My boss thinks I\'m struggling. I\'m eating worms.',

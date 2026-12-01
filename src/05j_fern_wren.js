@@ -94,7 +94,7 @@ fern.n: You can have it at night. If you want it.
  fern.s: What I'd call you? Like a plant?
  fern.h: Something hardy. Something that grows anywhere you put it. Something that comes back every spring when you've given up on it.
  fern.d: I'd call you by your name. That's what I'd do. I'd learn it and I'd use it.
-~ Under the lights, by the beehives' path, she kisses you. Carefully, as if you might sting, and then not carefully at all.
+~ Under the lights, by the beehives' path, she kisses you. She smells of lavender and soil, and her hands are cold.
 [flag fern_ready]
 [sum In the garden at night, under the lights she strung herself, Fern let you in.]
 `;
@@ -153,7 +153,7 @@ if f('wren_doxxed')||f('juno_pile')
  [flag wren_calm]
  wren.d: ...her name read out.
  wren.n: Eleanor Calloway. Nobody's said it out loud in a courtroom. It was "the deceased". For two hours. "The deceased."
- ~ She takes the chain off over her head. She looks at the black moth for a long time.
+ ~ She takes the chain off over her head and holds the black moth up to the light, as if it might have changed.
  wren.d: You hold it. I can't be trusted with it. I'd push every button on that box and then go and find him.
  [call giveKey('wren','me')]
 ? "I'll help you."
@@ -184,7 +184,7 @@ SC.wren5=`
 [bg pool]
 ~ The pool, after midnight, every light off. Only the exit signs, and the city through the glass wall, and the water black and flat like a road.
 wren.n: Night swim. Lifeguard's privileges. Don't tell the hotel. Don't run.
-~ She dives in. You get in the way you'd get into a cold bath. It's warmer than you thought. She surfaces next to you, hair flat, and for once, for the first time all week, she doesn't say anything.
+~ She dives in. You get in one step at a time, making a noise about it. It's warmer than you thought. She surfaces next to you, hair flat, and for once, for the first time all week, she doesn't say anything.
 ~ The two of you float on your backs in the dark, looking at the ceiling. There's nothing on the ceiling. That's the point.
 ? "You've stopped narrating."
  [fx wren:12]
