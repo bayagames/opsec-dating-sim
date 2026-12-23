@@ -5,7 +5,8 @@ const rnd=(()=>{let s=1337;return()=>(s=(s*16807)%2147483647)/2147483647})();
 function noise(c,w,h,n,col,a){c.globalAlpha=a;c.fillStyle=col;for(let i=0;i<n;i++)c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);c.globalAlpha=1}
 /* soft blobs of colour; the gradient fades to the same colour at zero alpha (fading to 'transparent', which is
    transparent black, draws a dark ring round every blob) */
-function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+// soft stains. They wrap round the edges, or the tile shows as a grid on a big wall
+function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;c.setTransform(1,0,0,1,ox,oy);c.fillRect(x-r,y-r,r*2,r*2)}c.setTransform(1,0,0,1,0,0);
  // wrap so the tile repeats without seams
  for(const[ox,oy]of[[w,0],[-w,0],[0,h],[0,-h]]){if(x+ox-r<w&&x+ox+r>0&&y+oy-r<h&&y+oy+r>0){c.save();c.translate(ox,oy);c.fillRect(x-r,y-r,r*2,r*2);c.restore()}}}c.globalAlpha=1}
 function grain(c,w,h,a){const d=c.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(rnd()-.5)*a;p[i]+=n;p[i+1]+=n;p[i+2]+=n}c.putImageData(d,0,0)}
@@ -29,8 +30,8 @@ function paintTextures(){
   c.fillStyle='#00000022';c.fillRect(0,0,w,2);c.fillRect(0,0,2,h);c.fillRect(0,255,w,1.5);c.fillRect(255,0,1.5,h);grain(c,w,h,8)});
  tex('wallCon',256,256,(c,w,h)=>{c.fillStyle='#4a3060';c.fillRect(0,0,w,h);blotch(c,w,h,16,'#3a2450',.5,20,60);for(let x=0;x<w;x+=64){c.fillStyle='#00000026';c.fillRect(x,0,2,h);c.fillStyle='#ffffff0d';c.fillRect(x+2,0,1,h)}c.fillStyle='#ff5d73';c.fillRect(0,200,w,6);c.fillStyle='#ff5d7344';c.fillRect(0,196,w,14);grain(c,w,h,12)});
  tex('wallHotel',256,256,(c,w,h)=>{c.fillStyle='#e7d9c3';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=i%2?'#e0d0b6':'#d9c6a6';c.fillRect(i*16,0,7,h)}c.fillStyle='#c9b18c';c.fillRect(0,150,w,4);c.fillStyle='#b89c74';c.fillRect(0,154,w,2);blotch(c,w,h,10,'#a08060',.08,20,60);grain(c,w,h,8)});
- tex('wallWarm',256,256,(c,w,h)=>{c.fillStyle='#f0d9b5';c.fillRect(0,0,w,h);blotch(c,w,h,24,'#d9b88c',.35,20,70);grain(c,w,h,10)});
- tex('wallPale',256,256,(c,w,h)=>{c.fillStyle='#c9cdd6';c.fillRect(0,0,w,h);blotch(c,w,h,20,'#aeb3c0',.35,20,70);grain(c,w,h,8)});
+ tex('wallWarm',256,256,(c,w,h)=>{c.fillStyle='#f0d9b5';c.fillRect(0,0,w,h);blotch(c,w,h,24,'#dcc096',.2,30,80);grain(c,w,h,10)});
+ tex('wallPale',256,256,(c,w,h)=>{c.fillStyle='#c9cdd6';c.fillRect(0,0,w,h);blotch(c,w,h,20,'#b8bcc8',.16,30,80);grain(c,w,h,8)});
  tex('panel',256,256,(c,w,h)=>{c.fillStyle='#2b2236';c.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){const g=c.createLinearGradient(0,y*128,0,y*128+128);g.addColorStop(0,'#3a2e48');g.addColorStop(1,'#241c2e');c.fillStyle=g;c.fillRect(x*128+6,y*128+6,116,116);c.strokeStyle='#00000088';c.lineWidth=3;c.strokeRect(x*128+4,y*128+4,120,120);c.strokeStyle='#ffffff10';c.lineWidth=1;c.strokeRect(x*128+7,y*128+7,114,114)}grain(c,w,h,10)});
  tex('ceil',256,256,(c,w,h)=>{c.fillStyle='#cfcbd6';c.fillRect(0,0,w,h);noise(c,w,h,1600,'#8a8496',.25);c.fillStyle='#a9a4b2';for(let i=0;i<=2;i++){c.fillRect(0,i*128-2,w,4);c.fillRect(i*128-2,0,4,h)}grain(c,w,h,8)});
  tex('metal',256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#9aa0aa');g.addColorStop(.5,'#7a808c');g.addColorStop(1,'#8a909a');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<220;i++){c.fillStyle=`rgba(255,255,255,${rnd()*.08})`;c.fillRect(0,rnd()*h,w,1)}grain(c,w,h,10)});

@@ -9505,12 +9505,14 @@ function zonesAt(reg,x,y,z,m){const Z=G.zones[reg],o=[];if(!Z)return o;for(let i
 function addLight(x,y,z,col,range,inten,dn){G.lights[BR].push([x+(G.ox||0),y,z,col[0],col[1],col[2],range,inten||1,dn?1:0])}
 function grp(m,cx,cz,cy,n,pts){
  const R=G.regions[BR],t=m.t||'white',kind=m.glass?'glass':m.e?'emit':(m.cut?'cut':'lit');
- const prof=m.e?'':(m.r!==undefined?m.r:.85)+':'+(m.m||0);
+ // plain surfaces have no texture, so their texture coordinates are free to carry roughness and metalness: every plain
+ // thing in a room, matt or chrome, is then one material and one draw
+ const plain=kind==='lit'&&t==='white',prof=m.e?'':plain?'rm':(m.r!==undefined?m.r:.85)+':'+(m.m||0);
  let zi=G.zones[BR]&&G.zones[BR].length?zoneOf(BR,cx+n[0]*.3,cy+n[1]*.3,cz+n[2]*.3):-1;
  // a big face that runs through more than one zone (one floor under three rooms) must not vanish from any of them
  if(zi>=0&&pts)for(const p of pts){const q=[cx+(p[0]-cx)*.9+n[0]*.3,cy+(p[1]-cy)*.9+n[1]*.3,cz+(p[2]-cz)*.9+n[2]*.3];if(zoneOf(BR,q[0],q[1],q[2])!==zi){zi=-1;break}}
- const cs=zi>=0?48:32,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
- return R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[]});
+ const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
+ const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
 function quad(a,b,c,d,m,uw,vh){
  if(G.ox){a=[a[0]+G.ox,a[1],a[2]];b=[b[0]+G.ox,b[1],b[2]];c=[c[0]+G.ox,c[1],c[2]];d=[d[0]+G.ox,d[1],d[2]]}
@@ -9534,7 +9536,7 @@ function quad(a,b,c,d,m,uw,vh){
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
  const nk=m.cut?2:1;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);g.u.push(uw*s,vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq)};
+ const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq)};
  for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
@@ -9547,7 +9549,7 @@ function tri(a,b,c,m,uw,vh){
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
- for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);g.u.push(uw*s,vh*t);g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq)}
+ for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
 function box(x0,y0,z0,x1,y1,z1,m,o){
@@ -9678,7 +9680,7 @@ function setQuality(q){
    // reversed depth: the AO and denoise shaders expect 0 = near, 1 = far
    if(G.revZ)for(const m of[ao.gtaoMaterial,ao.pdMaterial]){m.fragmentShader=m.fragmentShader.replace(/return (textureLod|texelFetch)\(tDepth/g,'return 1.0-$1(tDepth');m.needsUpdate=true}
    // cut-out characters, glass, the sky and markers would stamp rectangles into the AO buffer: leave them out
-   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.userData.noAO)o.visible=false})};
+   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);const u=o.userData;if(u.ao)o.visible=u.on!==false;else if(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)o.visible=false})};
    const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
   c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=c;}'}));
   if(Q.bloom){G.bloom=new T.UnrealBloomPass(new T.Vector2(size.x/2,size.y/2),LOOK.bloomStr,LOOK.bloomRad,LOOK.bloomThr);c.addPass(G.bloom)}
@@ -9747,7 +9749,7 @@ function getMat(mk,lmk){
     vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
  else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o)}
- else{const pr=prof.split(':'),rough=+pr[0],metal=+pr[1];
+ else{const pr=prof==='rm'?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1];
   const o={map,vertexColors:true};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
   if(QUALITY[G.q].std){o.roughness=Math.max(.3,rough);o.metalness=metal;
    // surface relief from the texture itself: grout lines, brick courses, wood grain, carpet pile catch the light
@@ -9756,6 +9758,9 @@ function getMat(mk,lmk){
  if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
   const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
    sh.uniforms.sunCol=G.skyU.sun;sh.fragmentShader='#define USE_SKYMAP\n'+(R.sunSep?'#define USE_SUNMAP\n':'')+'uniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>R.sunSep?'skysun':'sky'}}}
+ if(prof==='rm'&&m.isMeshStandardMaterial){const f0=m.onBeforeCompile,k0=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{f0.call(m,sh,r);sh.vertexShader='varying vec2 vRM;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvRM=uv;');
+   sh.fragmentShader='varying vec2 vRM;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.3,vRM.x);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.y;')};
+  const kk=k0===G.T.Material.prototype.customProgramCacheKey?'':k0.call(m);m.customProgramCacheKey=()=>'rm'+kk}
  return G.mats[key]=m;
 }
 function texObj(t){
@@ -9793,6 +9798,9 @@ function packLM(Q,reg){
 }
 function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
+// make a geometry stand for one slice of its (shared) buffers, with bounds of its own
+function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3();for(let i=start;i<start+count;i++){v.fromArray(a,i*3);B.expandByPoint(v)}
+ g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
  const T=G.T;buildAtlases();
  for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
@@ -9807,10 +9815,18 @@ function finishRegions(){
     for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);
      if(q)M.l.push((q.x+g.l[w*2]*q.cw)/LM.S,(q.y+g.l[w*2+1]*q.ch)/LM.S);else M.l.push(0,0)}}}
   G.qd[k]=null;
-  for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;
+  // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
+  // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
+  const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
+  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0;for(const M of L){M.start=n;M.count=M.p.length/3;n+=M.count;if(M.solid)ns+=M.count}
+   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Float32Array(n*2),'l',2]},ga={};
+   for(const k2 in at){const[arr,f,sz]=at[k2];for(const M of L){arr.set(M[f],M.start*sz);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz)}ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
+   if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
+  for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(M.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(M.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(M.u,2));g.setAttribute('color',new T.Float32BufferAttribute(M.c,3));if(M.pg>=0){const a=new T.Float32BufferAttribute(M.l,2);g.setAttribute('uv1',a);g.setAttribute('lmuv',a)}g.computeBoundingSphere();
+   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}sliceGeo(g,M.start,M.count);
    const mesh=new T.Mesh(g,null);mesh.userData.mk=M.mk;mesh.userData.pg=M.pg;mesh.userData.reg=k;mesh.userData.zone=+ck.split('~')[0];const kd=M.mk.split('|')[1];if(kd==='glass'||kd==='cut')mesh.userData.noAO=1;mesh.matrixAutoUpdate=false;root.add(mesh)}
+  for(const c in cells)if(cells[c].aoMesh)root.add(cells[c].aoMesh);
   R.groups=null;R.obj=root;G.scene.add(root);
   // zone visibility: names to indices (a zone always sees itself; 'see' is symmetric so a doorway works both ways)
   const Z=G.zones[k]||[],ix={};Z.forEach((q,i)=>ix[q.n]=i);for(const q of Z)q.vs=new Set();
@@ -9830,10 +9846,10 @@ function finishRegions(){
 }
 /* show only the zones visible from where the camera is (and anything outside every zone) */
 function zoneCull(reg,x,y,z){const R=G.regions[reg],Z=G.zones[reg];if(!R||!R.obj||!Z||!Z.length)return;
- if(window.__noCull){if(R.zkey!=='all'){R.zkey='all';for(const o of R.obj.children)o.visible=true}return}
+ if(window.__noCull){if(R.zkey!=='all'){R.zkey='all';for(const o of R.obj.children)if(o.userData.ao)o.userData.on=true;else o.visible=true}return}
  let at=zonesAt(reg,x,y,z,1.2);if(at.length>1)at=at.filter(i=>!Z[i].bg);const key=at.join(',');if(key===R.zkey)return;R.zkey=key;
  let vis=null;if(at.length){vis=new Set();for(const i of at)for(const j of Z[i].vs)vis.add(j)}
- for(const o of R.obj.children){const zi=o.userData.zone;o.visible=vis===null||zi<0||vis.has(zi)}}
+ for(const o of R.obj.children){const zi=o.userData.zone,on=vis===null||zi<0||vis.has(zi);if(o.userData.ao)o.userData.on=on;else o.visible=on}}
 /* ---- sky dome: gradient + stars, follows the camera, fog colour is the horizon ---- */
 function sky(){
  const T=G.T;
@@ -10007,7 +10023,7 @@ function bakeSetup(reg){
  for(let p=0;p<LM.pages;p++){R.bk.rt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt));R.bk.scn.push(new T.Scene())}
  // a place with a clock and a sun keeps its sunlight apart from its lamps, so the clock can turn it down at night
  R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sunSep){R.bk.srt=[];for(let p=0;p<LM.pages;p++)R.bk.srt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt))}
- for(const m of R.obj.children){if(!m.isMesh)continue;const pg=m.userData.pg,kd=m.userData.mk.split('|')[1];
+ for(const m of R.obj.children){if(!m.isMesh||m.userData.ao)continue;const pg=m.userData.pg,kd=m.userData.mk.split('|')[1];
   if(pg>=0){const b=new T.Mesh(m.geometry,BK.light);b.frustumCulled=false;b.userData.bs=m.geometry.boundingSphere;R.bk.scn[pg].add(b)}
   if(kd==='lit'||kd==='cut'){const s=new T.Mesh(m.geometry,BK.dist);s.matrixAutoUpdate=false;
    if(kd==='cut'){const map=texObj(m.userData.mk.split('|')[0]);s.userData.dm=cutMat(BK.dist,map);s.userData.sm=cutMat(BK.sdep,map);s.material=s.userData.dm}else{s.userData.dm=BK.dist;s.userData.sm=BK.sdep}
@@ -10099,7 +10115,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  get(k){return new Promise(res=>{if(!LMDB.db)return res(null);try{const q=LMDB.db.transaction('lm').objectStore('lm').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
- for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){verts+=o.geometry.attributes.position.count;const a=o.geometry.attributes.lmuv.array;for(let i=0;i<a.length;i+=97)add(a[i]*1e4)}});
+ for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange;verts+=d.count;for(let i=d.start*2,e=i+d.count*2;i<e;i+=97)add(a[i]*1e4)}});
  return['v9',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
 function lmApply(reg,all){const T=G.T,R=G.regions[reg],S=R.lm.S,pages=all.slice(0,R.lm.pages);R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sky)R.skyTex=all.slice(R.lm.pages).map(k=>skyTex(k,S));R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}})}
@@ -10135,7 +10151,7 @@ function regionRelease(reg){const R=G.regions[reg];if(!R||!R.obj)return;
  if(R.lmTex){for(const t of R.lmTex)t.dispose();R.lmTex=null}
  if(R.skyTex){for(const t of R.skyTex)t.dispose();R.skyTex=null}
  const rx=new RegExp('\\|'+reg+':\\d+$');for(const k in G.mats)if(rx.test(k)){G.mats[k].dispose();delete G.mats[k]}
- R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk){if(o.userData.lmk){o.userData.lmk=null;o.material=getMat(o.userData.mk)}o.geometry.dispose()}});
+ R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk){if(o.userData.lmk){o.userData.lmk=null;o.material=getMat(o.userData.mk)}o.geometry.dispose()}else if(o.userData.ao)o.geometry.dispose()});
  G.lmRes=(G.lmRes||[]).filter(r=>r!==reg)}
 /* one region at a time: the loop asks for the region the player is in; a prefetch at boot warms the likely one */
 function regionNeed(reg,show){
@@ -10176,7 +10192,8 @@ const rnd=(()=>{let s=1337;return()=>(s=(s*16807)%2147483647)/2147483647})();
 function noise(c,w,h,n,col,a){c.globalAlpha=a;c.fillStyle=col;for(let i=0;i<n;i++)c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);c.globalAlpha=1}
 /* soft blobs of colour; the gradient fades to the same colour at zero alpha (fading to 'transparent', which is
    transparent black, draws a dark ring round every blob) */
-function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+// soft stains. They wrap round the edges, or the tile shows as a grid on a big wall
+function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;c.setTransform(1,0,0,1,ox,oy);c.fillRect(x-r,y-r,r*2,r*2)}c.setTransform(1,0,0,1,0,0);
  // wrap so the tile repeats without seams
  for(const[ox,oy]of[[w,0],[-w,0],[0,h],[0,-h]]){if(x+ox-r<w&&x+ox+r>0&&y+oy-r<h&&y+oy+r>0){c.save();c.translate(ox,oy);c.fillRect(x-r,y-r,r*2,r*2);c.restore()}}}c.globalAlpha=1}
 function grain(c,w,h,a){const d=c.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(rnd()-.5)*a;p[i]+=n;p[i+1]+=n;p[i+2]+=n}c.putImageData(d,0,0)}
@@ -10200,8 +10217,8 @@ function paintTextures(){
   c.fillStyle='#00000022';c.fillRect(0,0,w,2);c.fillRect(0,0,2,h);c.fillRect(0,255,w,1.5);c.fillRect(255,0,1.5,h);grain(c,w,h,8)});
  tex('wallCon',256,256,(c,w,h)=>{c.fillStyle='#4a3060';c.fillRect(0,0,w,h);blotch(c,w,h,16,'#3a2450',.5,20,60);for(let x=0;x<w;x+=64){c.fillStyle='#00000026';c.fillRect(x,0,2,h);c.fillStyle='#ffffff0d';c.fillRect(x+2,0,1,h)}c.fillStyle='#ff5d73';c.fillRect(0,200,w,6);c.fillStyle='#ff5d7344';c.fillRect(0,196,w,14);grain(c,w,h,12)});
  tex('wallHotel',256,256,(c,w,h)=>{c.fillStyle='#e7d9c3';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=i%2?'#e0d0b6':'#d9c6a6';c.fillRect(i*16,0,7,h)}c.fillStyle='#c9b18c';c.fillRect(0,150,w,4);c.fillStyle='#b89c74';c.fillRect(0,154,w,2);blotch(c,w,h,10,'#a08060',.08,20,60);grain(c,w,h,8)});
- tex('wallWarm',256,256,(c,w,h)=>{c.fillStyle='#f0d9b5';c.fillRect(0,0,w,h);blotch(c,w,h,24,'#d9b88c',.35,20,70);grain(c,w,h,10)});
- tex('wallPale',256,256,(c,w,h)=>{c.fillStyle='#c9cdd6';c.fillRect(0,0,w,h);blotch(c,w,h,20,'#aeb3c0',.35,20,70);grain(c,w,h,8)});
+ tex('wallWarm',256,256,(c,w,h)=>{c.fillStyle='#f0d9b5';c.fillRect(0,0,w,h);blotch(c,w,h,24,'#dcc096',.2,30,80);grain(c,w,h,10)});
+ tex('wallPale',256,256,(c,w,h)=>{c.fillStyle='#c9cdd6';c.fillRect(0,0,w,h);blotch(c,w,h,20,'#b8bcc8',.16,30,80);grain(c,w,h,8)});
  tex('panel',256,256,(c,w,h)=>{c.fillStyle='#2b2236';c.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){const g=c.createLinearGradient(0,y*128,0,y*128+128);g.addColorStop(0,'#3a2e48');g.addColorStop(1,'#241c2e');c.fillStyle=g;c.fillRect(x*128+6,y*128+6,116,116);c.strokeStyle='#00000088';c.lineWidth=3;c.strokeRect(x*128+4,y*128+4,120,120);c.strokeStyle='#ffffff10';c.lineWidth=1;c.strokeRect(x*128+7,y*128+7,114,114)}grain(c,w,h,10)});
  tex('ceil',256,256,(c,w,h)=>{c.fillStyle='#cfcbd6';c.fillRect(0,0,w,h);noise(c,w,h,1600,'#8a8496',.25);c.fillStyle='#a9a4b2';for(let i=0;i<=2;i++){c.fillRect(0,i*128-2,w,4);c.fillRect(i*128-2,0,4,h)}grain(c,w,h,8)});
  tex('metal',256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#9aa0aa');g.addColorStop(.5,'#7a808c');g.addColorStop(1,'#8a909a');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<220;i++){c.fillStyle=`rgba(255,255,255,${rnd()*.08})`;c.fillRect(0,rnd()*h,w,1)}grain(c,w,h,10)});
@@ -13240,7 +13257,7 @@ function furnishBack(){
   quad([97,y+.013,-70],[105,y+.013,-70],[105,y+.013,-80],[97,y+.013,-80],MT.rug,3,4);sofa(101,-79,2.6,'n','#7a3a4a',y);sofa(98,-75.4,1,'w','#3a6a6a',y);sofa(104,-75.4,1,'e','#3a6a6a',y);table(101,-75.6,1.2,.7,MT.wood,.42,y);kPaper(101.2,y+.42,-75.5,2);kMug(100.7,y+.42,-75.7,'#ff8fc8');
   kDesk(92.7,-98,2.4,.6,'w',MT.woodDark,y);kOnWall('v',92.2,1,-98,2,y+.95,1.3,mt('white','#b9c6d4',.5,0,{r:.05,m:.9}));for(let i=0;i<14;i++){const e=i<5?[-1.05,.95+i*.32]:i<9?[-1.05+(i-4)*.42,2.3]:[1.05,.95+(13-i)*.32];kBox(92.27,y+e[1],-98+e[0],.08,.08,.08,MT.glow('#ffe2b0',2.4),{col:false})}addLight(93.2,y+1.7,-98,[1,.86,.66],6,.7);kStool(93.6,-98,.48,MT.fabric('#7a3a4a'),y);
   for(const z of[-91,-88])kBox(92.8,y,z,.05,1.65,.05,MT.chrome,{col:false});box(92.78,y+1.62,-91,92.82,y+1.66,-88,MT.chrome,{col:false});for(let i=0;i<9;i++)box(92.6,y+.7,-90.8+i*.3,93,y+1.58,-90.72+i*.3,MT.fabric(['#2a2a3a','#7a3a2a','#d8f04a','#3a5a6a','#1a1a22','#8a6a4a','#5a2a4a','#e9e3da','#2a4a3a'][i]),{col:false});colBox(92.6,-91,93,-88,y,y+1.66);
-  kOnWall('v',92.2,1,-80,5,y+1.2,1.6,MT.menuBoard);kOnWall('h',-110.8,1,101,7,y+1.3,1.3,PN('YOU ARE GOING TO BE FINE. YOUR SLIDES ARE ON THE STICK.','#fff4e0','#5a2a3a',7,1.3));
+  kOnWall('v',92.2,1,-80,5,y+1.2,1.6,signM('NEXT ON: YOU. AFTER THAT: ALSO YOU. SORRY.','#ffd98a','#1a1226',5,1.6));kOnWall('h',-110.8,1,101,7,y+1.3,1.3,PN('YOU ARE GOING TO BE FINE. YOUR SLIDES ARE ON THE STICK.','#fff4e0','#5a2a3a',7,1.3));
   for(const[x,z]of[[93,-110],[108.9,-65.2],[93.1,-65.2],[96.6,-104]])kPlant(x,z,1.35,y,'#e9e3da')}
  /* ---------- NETWORK OPS (x -64..-30, z -24..10) ---------- */
  {const y=BY;for(let i=0;i<7;i++){rack(-55+i*3,-14.4,i%2?'e':'w',y);rack(-55+i*3,-12.9,i%2?'e':'w',y)}for(const x of[-55.6,-49.6,-43.6,-37.6]){box(x,y+2.6,-18,x+.35,y+2.72,-1,MT.metal,{col:false,b:1});for(let k=0;k<3;k++)box(x+.06+k*.09,y+2.72,-18,x+.12+k*.09,y+2.77,-1,MT.plain(['#ff8a3a','#5ab4ff','#ffd166'][k]),{col:false,b:1})}

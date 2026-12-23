@@ -79,6 +79,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `08m_east.js`    the Expo Hall, the south-east concourse, Village Row (two storeys of villages and workshops)
 - `08n_south.js`   food court and Sky Garden, cosplay hall, chill-out, nap pods, quiet room, the plaza, the boulevard and the city blocks round the site, the Halcyon Garden, and the outside of the buildings
 - `08o_under.js`   car park, NOC, plant room and laundry, hotel basement, service tunnel, the con roof, and the named areas
+- `08r_back.js`    what's in the rooms attendees never see: Con Ops, the press room, the speaker lounge, network ops, the plant room and laundry
 - `08q_undercroft.js` the Confessional booth on Ring South, the Undercroft (the sealed function room under the hotel where the con began, with the Mothbox), the steel door in the plant room, Fern's potting shed and the cellar steps
 - `08d_tower.js`   hotel 13th floor + hotel roof
 - `08a_kit.js`     shared props sized in metres (desks, chairs, monitors, plants, lamps, beams, arcade cabinets, bean bags, gym machines, loungers) and turned shapes (`kLathe`)

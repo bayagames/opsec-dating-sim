@@ -84,7 +84,7 @@ function bakeSetup(reg){
  for(let p=0;p<LM.pages;p++){R.bk.rt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt));R.bk.scn.push(new T.Scene())}
  // a place with a clock and a sun keeps its sunlight apart from its lamps, so the clock can turn it down at night
  R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sunSep){R.bk.srt=[];for(let p=0;p<LM.pages;p++)R.bk.srt.push(new T.WebGLRenderTarget(LM.S,LM.S,opt))}
- for(const m of R.obj.children){if(!m.isMesh)continue;const pg=m.userData.pg,kd=m.userData.mk.split('|')[1];
+ for(const m of R.obj.children){if(!m.isMesh||m.userData.ao)continue;const pg=m.userData.pg,kd=m.userData.mk.split('|')[1];
   if(pg>=0){const b=new T.Mesh(m.geometry,BK.light);b.frustumCulled=false;b.userData.bs=m.geometry.boundingSphere;R.bk.scn[pg].add(b)}
   if(kd==='lit'||kd==='cut'){const s=new T.Mesh(m.geometry,BK.dist);s.matrixAutoUpdate=false;
    if(kd==='cut'){const map=texObj(m.userData.mk.split('|')[0]);s.userData.dm=cutMat(BK.dist,map);s.userData.sm=cutMat(BK.sdep,map);s.material=s.userData.dm}else{s.userData.dm=BK.dist;s.userData.sm=BK.sdep}
@@ -176,7 +176,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  get(k){return new Promise(res=>{if(!LMDB.db)return res(null);try{const q=LMDB.db.transaction('lm').objectStore('lm').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
- for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){verts+=o.geometry.attributes.position.count;const a=o.geometry.attributes.lmuv.array;for(let i=0;i<a.length;i+=97)add(a[i]*1e4)}});
+ for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange;verts+=d.count;for(let i=d.start*2,e=i+d.count*2;i<e;i+=97)add(a[i]*1e4)}});
  return['v9',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white].join('|')}
 function lmApply(reg,all){const T=G.T,R=G.regions[reg],S=R.lm.S,pages=all.slice(0,R.lm.pages);R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);if(R.sky)R.skyTex=all.slice(R.lm.pages).map(k=>skyTex(k,S));R.lmTex=pages.map(px=>{const t=new T.DataTexture(px,S,S,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.channel=1;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;t.onUpdate=()=>{t.image={width:S,height:S,data:null}};return t});
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0){o.userData.lmk=reg+':'+o.userData.pg;o.material=getMat(o.userData.mk,o.userData.lmk)}})}
@@ -212,7 +212,7 @@ function regionRelease(reg){const R=G.regions[reg];if(!R||!R.obj)return;
  if(R.lmTex){for(const t of R.lmTex)t.dispose();R.lmTex=null}
  if(R.skyTex){for(const t of R.skyTex)t.dispose();R.skyTex=null}
  const rx=new RegExp('\\|'+reg+':\\d+$');for(const k in G.mats)if(rx.test(k)){G.mats[k].dispose();delete G.mats[k]}
- R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk){if(o.userData.lmk){o.userData.lmk=null;o.material=getMat(o.userData.mk)}o.geometry.dispose()}});
+ R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk){if(o.userData.lmk){o.userData.lmk=null;o.material=getMat(o.userData.mk)}o.geometry.dispose()}else if(o.userData.ao)o.geometry.dispose()});
  G.lmRes=(G.lmRes||[]).filter(r=>r!==reg)}
 /* one region at a time: the loop asks for the region the player is in; a prefetch at boot warms the likely one */
 function regionNeed(reg,show){

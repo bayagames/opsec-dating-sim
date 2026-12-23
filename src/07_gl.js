@@ -48,12 +48,14 @@ function zonesAt(reg,x,y,z,m){const Z=G.zones[reg],o=[];if(!Z)return o;for(let i
 function addLight(x,y,z,col,range,inten,dn){G.lights[BR].push([x+(G.ox||0),y,z,col[0],col[1],col[2],range,inten||1,dn?1:0])}
 function grp(m,cx,cz,cy,n,pts){
  const R=G.regions[BR],t=m.t||'white',kind=m.glass?'glass':m.e?'emit':(m.cut?'cut':'lit');
- const prof=m.e?'':(m.r!==undefined?m.r:.85)+':'+(m.m||0);
+ // plain surfaces have no texture, so their texture coordinates are free to carry roughness and metalness: every plain
+ // thing in a room, matt or chrome, is then one material and one draw
+ const plain=kind==='lit'&&t==='white',prof=m.e?'':plain?'rm':(m.r!==undefined?m.r:.85)+':'+(m.m||0);
  let zi=G.zones[BR]&&G.zones[BR].length?zoneOf(BR,cx+n[0]*.3,cy+n[1]*.3,cz+n[2]*.3):-1;
  // a big face that runs through more than one zone (one floor under three rooms) must not vanish from any of them
  if(zi>=0&&pts)for(const p of pts){const q=[cx+(p[0]-cx)*.9+n[0]*.3,cy+(p[1]-cy)*.9+n[1]*.3,cz+(p[2]-cz)*.9+n[2]*.3];if(zoneOf(BR,q[0],q[1],q[2])!==zi){zi=-1;break}}
- const cs=zi>=0?48:32,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
- return R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[]});
+ const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
+ const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
 function quad(a,b,c,d,m,uw,vh){
  if(G.ox){a=[a[0]+G.ox,a[1],a[2]];b=[b[0]+G.ox,b[1],b[2]];c=[c[0]+G.ox,c[1],c[2]];d=[d[0]+G.ox,d[1],d[2]]}
@@ -77,7 +79,7 @@ function quad(a,b,c,d,m,uw,vh){
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
  const nk=m.cut?2:1;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);g.u.push(uw*s,vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq)};
+ const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq)};
  for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
@@ -90,7 +92,7 @@ function tri(a,b,c,m,uw,vh){
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
- for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);g.u.push(uw*s,vh*t);g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq)}
+ for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
 function box(x0,y0,z0,x1,y1,z1,m,o){
@@ -221,7 +223,7 @@ function setQuality(q){
    // reversed depth: the AO and denoise shaders expect 0 = near, 1 = far
    if(G.revZ)for(const m of[ao.gtaoMaterial,ao.pdMaterial]){m.fragmentShader=m.fragmentShader.replace(/return (textureLod|texelFetch)\(tDepth/g,'return 1.0-$1(tDepth');m.needsUpdate=true}
    // cut-out characters, glass, the sky and markers would stamp rectangles into the AO buffer: leave them out
-   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||o.userData.noAO)o.visible=false})};
+   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);const u=o.userData;if(u.ao)o.visible=u.on!==false;else if(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)o.visible=false})};
    const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
   c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=c;}'}));
   if(Q.bloom){G.bloom=new T.UnrealBloomPass(new T.Vector2(size.x/2,size.y/2),LOOK.bloomStr,LOOK.bloomRad,LOOK.bloomThr);c.addPass(G.bloom)}
@@ -290,7 +292,7 @@ function getMat(mk,lmk){
     vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
  else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o)}
- else{const pr=prof.split(':'),rough=+pr[0],metal=+pr[1];
+ else{const pr=prof==='rm'?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1];
   const o={map,vertexColors:true};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
   if(QUALITY[G.q].std){o.roughness=Math.max(.3,rough);o.metalness=metal;
    // surface relief from the texture itself: grout lines, brick courses, wood grain, carpet pile catch the light
@@ -299,6 +301,9 @@ function getMat(mk,lmk){
  if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
   const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
    sh.uniforms.sunCol=G.skyU.sun;sh.fragmentShader='#define USE_SKYMAP\n'+(R.sunSep?'#define USE_SUNMAP\n':'')+'uniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>R.sunSep?'skysun':'sky'}}}
+ if(prof==='rm'&&m.isMeshStandardMaterial){const f0=m.onBeforeCompile,k0=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{f0.call(m,sh,r);sh.vertexShader='varying vec2 vRM;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvRM=uv;');
+   sh.fragmentShader='varying vec2 vRM;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.3,vRM.x);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.y;')};
+  const kk=k0===G.T.Material.prototype.customProgramCacheKey?'':k0.call(m);m.customProgramCacheKey=()=>'rm'+kk}
  return G.mats[key]=m;
 }
 function texObj(t){
@@ -336,6 +341,9 @@ function packLM(Q,reg){
 }
 function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
+// make a geometry stand for one slice of its (shared) buffers, with bounds of its own
+function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3();for(let i=start;i<start+count;i++){v.fromArray(a,i*3);B.expandByPoint(v)}
+ g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
  const T=G.T;buildAtlases();
  for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
@@ -350,10 +358,18 @@ function finishRegions(){
     for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);
      if(q)M.l.push((q.x+g.l[w*2]*q.cw)/LM.S,(q.y+g.l[w*2+1]*q.ch)/LM.S);else M.l.push(0,0)}}}
   G.qd[k]=null;
-  for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;
+  // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
+  // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
+  const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
+  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0;for(const M of L){M.start=n;M.count=M.p.length/3;n+=M.count;if(M.solid)ns+=M.count}
+   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Float32Array(n*2),'l',2]},ga={};
+   for(const k2 in at){const[arr,f,sz]=at[k2];for(const M of L){arr.set(M[f],M.start*sz);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz)}ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
+   if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
+  for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(M.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(M.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(M.u,2));g.setAttribute('color',new T.Float32BufferAttribute(M.c,3));if(M.pg>=0){const a=new T.Float32BufferAttribute(M.l,2);g.setAttribute('uv1',a);g.setAttribute('lmuv',a)}g.computeBoundingSphere();
+   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}sliceGeo(g,M.start,M.count);
    const mesh=new T.Mesh(g,null);mesh.userData.mk=M.mk;mesh.userData.pg=M.pg;mesh.userData.reg=k;mesh.userData.zone=+ck.split('~')[0];const kd=M.mk.split('|')[1];if(kd==='glass'||kd==='cut')mesh.userData.noAO=1;mesh.matrixAutoUpdate=false;root.add(mesh)}
+  for(const c in cells)if(cells[c].aoMesh)root.add(cells[c].aoMesh);
   R.groups=null;R.obj=root;G.scene.add(root);
   // zone visibility: names to indices (a zone always sees itself; 'see' is symmetric so a doorway works both ways)
   const Z=G.zones[k]||[],ix={};Z.forEach((q,i)=>ix[q.n]=i);for(const q of Z)q.vs=new Set();
@@ -373,10 +389,10 @@ function finishRegions(){
 }
 /* show only the zones visible from where the camera is (and anything outside every zone) */
 function zoneCull(reg,x,y,z){const R=G.regions[reg],Z=G.zones[reg];if(!R||!R.obj||!Z||!Z.length)return;
- if(window.__noCull){if(R.zkey!=='all'){R.zkey='all';for(const o of R.obj.children)o.visible=true}return}
+ if(window.__noCull){if(R.zkey!=='all'){R.zkey='all';for(const o of R.obj.children)if(o.userData.ao)o.userData.on=true;else o.visible=true}return}
  let at=zonesAt(reg,x,y,z,1.2);if(at.length>1)at=at.filter(i=>!Z[i].bg);const key=at.join(',');if(key===R.zkey)return;R.zkey=key;
  let vis=null;if(at.length){vis=new Set();for(const i of at)for(const j of Z[i].vs)vis.add(j)}
- for(const o of R.obj.children){const zi=o.userData.zone;o.visible=vis===null||zi<0||vis.has(zi)}}
+ for(const o of R.obj.children){const zi=o.userData.zone,on=vis===null||zi<0||vis.has(zi);if(o.userData.ao)o.userData.on=on;else o.visible=on}}
 /* ---- sky dome: gradient + stars, follows the camera, fog colour is the horizon ---- */
 function sky(){
  const T=G.T;

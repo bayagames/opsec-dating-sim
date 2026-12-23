@@ -129,6 +129,18 @@ resolves gently: she resigns from Brindle and tells you to ask again when she is
 - **Gary** (34): Accounts. Comic. Knows nothing, says everything.
 - Unused looks kept in the code: Pike (Bastion's CEO, a cameo in Rin's route), Ashgrove, Jonah.
 
+## Small true things that have to stay true
+
+- **KERNEL is Pam.** Every cabinet in the Retro Arcade has KERNEL at the top. Her last game is Galaga, 412,880, at
+  00:31 on the Tuesday she died, forty minutes before she fell: nobody sets a personal best on the way to that.
+- **MOTHLIGHT**, the wooden cabinet by the arcade door, was in the hotel basement at the first con. You can play it.
+  Its table has never been cleared: KERNEL 61,050 (20 May 2019), LACEWING 40,400 (20 May 2006), KERNEL 33,800 (2011),
+  YUK 21,950, DAVE 12. LACEWING is Nell, and that score is from the evening before she died; reading it is a clue for
+  the third mystery. It took Pam thirteen years to pass her. Going in between the two, or over both, is worth seeing.
+- **"Lacewing"** is Nell's tune. Pam always hums one bar of it wrong; Nell's recording (2005, in Astrid's archive)
+  has the bar right. The score uses both, and which one you hear tells you who a scene belongs to.
+- Ada's CTF team is the **Segfault Sisters**. Nobody but Pam ever uses the name KERNEL.
+
 ## The week (S = story beat, F = free)
 Six parts a day: Morning 08:40, Midday 12:10, Afternoon 15:20, Evening 18:30, Night 21:40, Late 00:30.
 
