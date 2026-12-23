@@ -9,7 +9,7 @@ pia.n: She came every Thursday. Two years. She'd stand right there, by the bin, 
 pia.d: She never once told me her name. I called her the Thursday lady. In my head. To the pigeons.
 ? "Her name was Pam."
  [fx pia:6]
- pia.n: Pam. Pam. Okay. That's a nice name. It's a bit short for her. She felt like a longer name.
+ pia.n: Pam. Huh. That's a nice name. It's a bit short for her. She felt like a longer name.
 ? "She asked about your E string. The one that snapped."
  if f('pam_pia')
   [fx pia:10]
@@ -54,7 +54,7 @@ pia.n: I never went back. Couldn't pay the rent without the scholarship. Couldn'
 pia.d: I play for strangers because strangers don't mark you. They just walk past or they don't.
 ? "You can lift your arm now. Every day. I've watched you."
  [fx pia:10]
- pia.s: ...yeah. Yeah, I can. I hadn't thought of it like that.
+ pia.s: ...I can, can't I. I did it about four hundred times today.
 ? "Tell your mum."
  [fx pia:6]
  pia.d: Not yet. Maybe. When I've got something to tell her that isn't just the bad half.
@@ -68,12 +68,21 @@ SC.pia4=`
 mira.s: Where did you learn that?
 pia.n: A lady taught me. A Thursday lady. She hummed it.
 mira.d: My mother. That was my mother.
-~ Mira walks over. She stands in front of Pia, very close, and hums the seventh bar. Not the way Pia plays it. Slightly different. Higher, and then down.
-mira.n: That's how it goes. That bar. Nell played it like that. I was ten. She used to play it to get me to sleep. I learned it before I could read.
-[clue babysat]
-pia.s: That's the bar I've been getting wrong.
-mira.h: My mother always sang it wrong. She had a terrible ear. She'd have hummed it wrong to you.
-~ Pia plays it again with Mira's seventh bar. It's better. Even you can hear it. The tune stops sounding like it's looking for something.
+if f('bar7')
+ ~ Mira walks over. She stands in front of Pia, very close.
+ mira.n: You're playing the seventh bar right. She never sang it right. Who taught you it right?
+ pia.n: Nell. There's a tape.
+ mira.d: ...she used to play it to get me to sleep. I was ten. I knew that tune before I knew my times tables.
+ [clue babysat]
+ ~ Pia plays it again from the top. Mira hums the seventh bar with her, very quietly, a beat late, like somebody finding a light switch in a house they used to live in.
+else
+ ~ Mira walks over. She stands in front of Pia, very close, and hums the seventh bar. Not the way Pia plays it. Slightly different. Higher, and then down.
+ mira.n: That's how it goes. That bar. Nell played it like that. I was ten. She used to play it to get me to sleep. I knew it before I knew my times tables.
+ [clue babysat]
+ [flag bar7]
+ pia.s: That's the bar I've been getting wrong.
+ mira.h: My mother always sang it wrong. She had a terrible ear. She'd have hummed it wrong to you.
+ ~ Pia plays it again with Mira's seventh bar. It's better. Even you can hear it. The tune stops sounding like it's looking for something.
 ~ Mira doesn't cry. She stands there with her eyes shut, by the bin, where her mother used to stand.
 [fx pia:6 mira:6]
 [sum At the station, Mira heard Pia playing "Lacewing" and hummed her the seventh bar the way Nell played it, the way Pam always hummed wrong.]
@@ -87,7 +96,7 @@ pia.n: It hasn't got an ending yet. That's on purpose. I'm going to finish it wh
 pia.n: And on Sunday. At the keynote. If you want. I'll play "Lacewing". On a stage. With my arm up.
 ? "I want."
  [fx pia:12]
- pia.d: Okay. Okay. Oh, God. Okay.
+ pia.d: Okay. Oh, God. I'm going to need a dress. I'm going to need shoes.
  [flag pia_stage]
 ? Kiss her
  [fx pia:12]

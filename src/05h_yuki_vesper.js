@@ -32,7 +32,7 @@ if day()>=2
   yuki.d: I didn't know who she was. I just thought, that's a good score. That was all I thought.
 ? "People don't set personal bests on their way to kill themselves."
  [fx yuki:8]
- yuki.a: No. No, they don't. You don't go out on your best run. You go out on your worst.
+ yuki.a: No, they don't. You don't go out on your best run. You go out on your worst.
 ? "KERNEL was Pam."
  [fx yuki:6]
  yuki.d: Yeah. I know. I worked it out on Tuesday. I've been chasing a dead woman's scores for three years and she never once knew I was.
@@ -76,8 +76,12 @@ juno.h: Chat. CHAT. This is Yuki. Yuki is going to beat a world record. Live. No
 [game timing kind=pins n=3 title="Frame-perfect" who=yuki mult=4]
 ~ She doesn't choke. The frame trick goes. Then the next one. Nine minutes thirty-seven. One second under.
 ~ Juno screams. Chat screams. Yuki takes her headphones off and looks straight at you, not at the camera, and does the smallest smile anyone has ever done.
-juno.n: Chat, chat. While you're here. One more thing. That badge log Con Ops posted on Friday? Yuki can show you, frame by frame, how a log gets edited. Want to see?
-yuki.h: Yes. Yes I would love to show ninety thousand people how a log gets edited.
+if f('framed')
+ juno.n: Chat. While you're here. That badge log Con Ops posted on Friday? Yuki can show you, line by line, how a log gets edited. Want to see?
+ yuki.h: I would love to show ninety thousand people how a log gets edited.
+else
+ juno.n: Chat. While you're here. You know how the hotel says its stair camera "had a glitch" on Monday night? Yuki can show you what a glitch looks like, and what a cut looks like. Want to see?
+ yuki.h: I would love to show ninety thousand people what a cut looks like.
 [flag yuki_stream]
 [fx yuki:6 juno:4 clout:6]
 [sum Yuki played live on Juno's stream and beat the record by one second, looking at you the whole time, not the chat.]
@@ -111,7 +115,12 @@ vesper.n: I'll save us both some time, darling. Victor asked me to be nice to yo
  vesper.o: I'm telling you he asked me to. That's the opposite. That's the least nice thing I've done to Victor in six years.
 ? "Why tell me?"
  [fx vesper:8]
- vesper.n: Because I watched you say no to him on Tuesday. Nobody says no to him. I've been waiting six years to see somebody say no to him, and it was a kid in a hoodie with a badge.
+ if f('refused_victor')
+  vesper.n: Because I watched you say no to him on Tuesday. Nobody says no to him. Six years I've waited to see it done, and it was a kid in a hoodie with a badge.
+ elif f('victor_held')
+  vesper.n: Because I watched him hand your badge back on Tuesday. He didn't want to. I've seen him give away cars with less trouble. So now I'm curious, darling, and that's never been good for anybody.
+ else
+  vesper.n: Because on Tuesday he asked you a question and you asked him one back. I lost my place in the song. Six years, and I've never lost my place.
 vesper.n: I'm not on your side. I want that clear. I'm not on anyone's side. I'm a singer. I stand at the front and everyone looks at me and nobody listens.
 [sum After her second set, Vesper told you Victor had asked her to be nice to you, and find out what you've got. She's not on your side. She told you anyway.]
 `;

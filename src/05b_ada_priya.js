@@ -27,14 +27,23 @@ ada.h: You came! Sit. Okay. This one. Somebody's hidden a flag in an email clien
 [game pipe n=3 title="Inbox zero" who=ada mult=3]
 ada.n: See, you're good. You're better than you think you are. Everyone here is better than they think they are, except the ones who think they're brilliant. They're usually exactly as good as they think, which is the worst thing to be.
 ada.n: Pam used to sit right there. That chair. She'd bring a flask and pretend to read. She wasn't reading. She was watching who got stuck, and then she'd go and stand behind them, not saying anything, until they got unstuck.
-ada.d: I didn't know she was the Moth. Nobody did. I told that booth something when I was nineteen. I keep thinking: she was sitting in that chair, every year, knowing.
-? "Did she treat you any differently?"
- [fx ada:5]
- ada.n: No. That's the thing. She knew the worst thing I ever did and she still asked if I'd eaten.
-? "What did you tell it?"
- [fx ada:-1]
- ada.a: Not yet. Not tonight. I'm not... I'll tell you. Not tonight.
-[sum Ada and you stayed in the CTF Arena until the scoreboard was the only light. Pam used to sit in the chair behind her, every year, knowing.]
+if clue('part1')
+ ada.d: I didn't know she was the Moth. Nobody did. I told that booth something when I was nineteen. I keep thinking: she was sitting in that chair, every year, knowing.
+ ? "Did she treat you any differently?"
+  [fx ada:5]
+  ada.n: No. That's the thing. She knew the worst thing I ever did and she still asked if I'd eaten.
+ ? "What did you tell it?"
+  [fx ada:-1]
+  ada.a: Not yet. I'm not... I'll tell you. Not tonight.
+else
+ ada.d: I put my bag on it this morning so nobody would sit there. Then I felt stupid. Then I left the bag.
+ ? Move the bag and sit in the chair
+  [fx ada:6]
+  ~ You hold her bag on your knees and don't say anything. After a minute the typing starts again, faster than before.
+ ? "Leave the bag."
+  [fx ada:4]
+  ada.n: Yeah? Okay. It's got my lunch in it, though. So at some point there'll have to be a system.
+[sum Ada and you stayed in the CTF Arena until the scoreboard was the only light. Every year, Pam used to sit in the chair behind her.]
 `;
 SC.ada2=`
 [bg ctf]
@@ -60,6 +69,9 @@ SC.ada3=`
 [bg ctf]
 ~ Ada isn't at her table. She's in the corridor outside the Arena, sitting on the floor with her back to the wall and her knees up and her laptop shut.
 ada.n: Sit with me. On the floor. I can't do this standing up.
+if !clue('part4')
+ ~ You tell her about the tapes first. It doesn't seem fair to let her say it without knowing. She nods for quite a long time.
+ ada.d: Okay. So it's on a tape. Then I'd rather you got it from me than from the tape.
 ada.n: 2022. The final. I was nineteen. Somebody messaged me the last flag at four in the morning. No name. Just the flag. I don't know who. I didn't ask.
 ada.d: I could've not used it. I sat looking at it for nine minutes. And then I submitted it, and I won by four points, and everyone said "genius", and I went into that booth on the Sunday and told a telephone.
 ada.n: That's what's in the box about me. On Sunday everyone finds out I'm the fraud I always said I was. At least I'll have been right.
@@ -93,12 +105,12 @@ yuki.n: She set a personal best forty minutes before she died. People don't set 
 ada.n: There's something else. The arcade's camera can see across the skybridge into the hotel lift lobby. And the hotel's stair camera is on the same recorder, because the hotel's cheap.
 ~ The two of them work it like a speedrun: Yuki on frames, Ada on timestamps, both of them talking at once and finishing each other's sentences without noticing.
 [game spot keys=cctv title="Frame by frame" who=yuki mult=3]
-yuki.a: There. There. The stair camera jumps. One frame it's 01:03:12, the next it's 01:19:40. Same light, same dust on the lens. Sixteen minutes, gone.
+yuki.a: Stop. Back one. There. The stair camera jumps. One frame it's 01:03:12, the next it's 01:19:40. Same light, same dust on the lens. Sixteen minutes, gone.
 ada.n: Edited at 02:10. With a login from Con Ops. It's in the recorder's own log. They forgot the recorder keeps a log.
 [clue cut]
 ~ Ada and Yuki look at each other: two small furious people on the floor of an arcade at midnight, who have just done something nobody else in the building could have done.
 yuki.h: That was the best run I've ever been on.
-ada.h: Same. Same. Don't make it weird.
+ada.h: Same. Don't make it weird.
 [sum Ada and Yuki proved KERNEL was Pam (her last game at 00:31), and found sixteen minutes cut out of the hotel's stair camera with a Con Ops login.]
 `;
 SC.ada5=`
@@ -135,11 +147,11 @@ priya.n: Priya. Blue team. I watch the con network for people doing stupid thing
 priya.n: Is that a hardware key? It looks like a hardware key. Can I see?
 ? Hold it out
  [fx priya:-2]
- priya.a: No. No. Put it away. Never let someone who's just asked to look at your key look at your key. Good grief.
+ priya.a: No! Put it away. Never let someone who's just asked to look at your key look at your key. Good grief.
  priya.n: I'm sorry. That was a test. I'm not sorry, actually. You failed it.
 ? "No."
  [fx priya:6 skill:2]
- priya.h: Good. Good. Oh, that's good. Sit down. I like you already.
+ priya.h: Good. Oh, that's good. Nobody ever says no. Sit down. I like you already.
 priya.n: Come back if you want to see what four thousand people's mistakes look like as a graph. It's very soothing. It's the only thing that is.
 [sum Priya, in the Blue Team SOC: fifteen people at the con have named their hotspot after their home address. She asked to see your badge, as a test.]
 `;
@@ -156,7 +168,7 @@ priya.n: Most people do this for their phone and their bank. You're going to do 
  priya.n: Rule one. Assume he can see your badge's location. He probably can. Rule two. Assume anything you say near your phone, he can hear eventually. Rule three. People are the weak point. Not you. The people you love. They'll be asked.
 ? Keep it general: "someone's after something I've got"
  [fx priya:4 skill:3]
- priya.n: Fine. Fine. Vague is a threat model too. It's a bad one. Here's the general advice: everything you love is an attack surface.
+ priya.n: Vague is a threat model too. It's a bad one. Here's the general advice: everything you love is an attack surface.
 priya.n: You know what my threat model is? Mine personally?
 priya.o: One man. Thirty-eight. He lives in Leeds. I know his car. That's my threat model. Everything I do is in that sentence.
 [sum Priya made you write your threat model down: what you're protecting, who from, and what it costs if you fail. Hers is one man in Leeds.]
@@ -188,11 +200,11 @@ priya.n: You've earned the story. Not because you asked. Because you didn't.
 priya.n: I was twenty-four. I left a job, and the man I'd worked with didn't like that I'd left. He found my new flat from a photo of a sunset I posted. The angle of the church spire. He worked it out from the angle of a spire.
 priya.n: He was outside for two years. Not doing anything. Just outside. The police said, "has he done anything?"
 priya.d: In 2021 I found out where he lived. It took me an afternoon. I drove there at two in the morning with a petrol can in the passenger footwell. I parked opposite his house. I sat there until the sun came up.
-priya.n: I didn't do anything. I drove home. I put the can back in the garage. I went into that booth that August and told it, because I had to tell something, and I couldn't tell a person.
+priya.n: I didn't do anything. I drove home. I put the can back in the garage. I went into that booth that May and told it, because I had to tell something, and I couldn't tell a person.
 priya.d: That's my worst thing. Not that I did it. That I sat there for four hours and I don't know, I genuinely don't know, what would have happened if the sun had come up an hour later.
 ? "You drove home. That's what happened."
  [fx priya:8]
- priya.n: That's what Pam said. Through the wall. In that silly voice changer. "You drove home, love." I'd forgotten she said that till Part Four.
+ priya.n: That's what she said. Through the wall, in that silly voice changer. "You drove home, love." I'd forgotten that till this week.
 ? Say nothing. Let it sit
  [fx priya:6]
  ~ She sits with it. So do you. After a while she takes your hand without looking at you, very formally, as though she's signing for a parcel.
@@ -214,7 +226,7 @@ priya.n: Did you?
 ~ Sunny looks at Priya. Then at you. Then she reaches under the desk and pulls out a battered external drive with a sticker on it that says DO NOT in her handwriting.
 sunny.n: I'm not supposed to have this. I've got it. I've been looking at it every night like it's a bomb.
 [flag sunny_logs]
-priya.h: Good. Good. Three copies. One in your shoe.
+priya.h: Good. Three copies. One in your shoe.
 sunny.n: I don't put things in my shoe.
 priya.n: You do now.
 [sum Priya and Sunny traced the noon broadcasts to a cable that ends in a wall under the hotel garden. And Sunny never wiped the raw badge logs.]

@@ -60,7 +60,7 @@ SC.lead_archivebox=`
 [bg conops]
 ~ Con Ops, after hours. A cupboard at the back with twenty archive boxes, one for every year, and a padlock Owen keeps the key to.
 [call riskRoll(2,'Owen, at the door, with two coffees. "Oh! Hello. Looking for something?" He smiles the whole time. He watches you put the box back.')]
-~ 2006. A thin box. Forty badges, laminated. A photocopied programme. And a carbon-copy incident sheet, filled in at 02:35 on the Monday morning, in round handwriting you've seen on every rota in this office.
+~ 2006. A thin box. Forty badges, laminated. A photocopied programme. And a carbon-copy incident sheet, filled in at 02:35 on the Sunday morning, in round handwriting you've seen on every rota in this office.
 ~ "Attendee E. Calloway went up for some air." The phrase is underlined. Twice.
 [clue margehand]
 ~ The programme, folded in quarters: "01:00 · OWN THE ROOM · hosted by vhale · bring your worst".
@@ -82,12 +82,12 @@ SC.lead_stairs=`
 if true
  [call riskRoll(2,'The guard wakes up while you\\'re at the recorder. "What are you doing? Out. Out."')]
  [game spot keys=cctv title="The stair camera"]
- ~ Frame 1873025: 01:03. Frame 1873026: 01:19. Sixteen minutes between two frames, and the recorder's own log, which nobody thought to edit: EDIT · 02:10 · conops-admin.
+ ~ Frame 93,798: 01:03. Frame 93,799: 01:19. Sixteen minutes between two frames, and the recorder's own log, which nobody thought to edit: EDIT · 02:10 · conops-admin.
  [clue cut]
 `;
 SC.lead_radio=`
 [bg aero]
-~ Astrid's bench in the Aerospace Village, a laptop with a waterfall of green on it, and Monday night's files in a folder called MON 2026-05-14.
+~ Astrid's bench in the Aerospace Village, a laptop with a waterfall of green on it, and Monday night's files in a folder called MON 2026-05-18.
 astrid.d: I record everything. I don't listen to the con's channels, they're boring. I listened to this one this morning. I've been sitting here since.
 ~ Channel four. Con Ops. 01:05. Wind. Somebody breathing hard on stairs. Then a man's voice, low and quick: "She's going up. I'll handle it."
 [clue radio]
@@ -257,7 +257,7 @@ dave.d: I didn't know who she was. I just moved a chair.
  ~ You sit. He gives you the stress ball to hold. It's a very Dave thing to do. It's also, somehow, helpful.
 ? "You were kind to her. That counts."
  [flag dave_kind]
- dave.h: Yeah? Yeah. Okay. I'm going to remember that. That's going on my LinkedIn.
+ dave.h: Yeah? Okay. I'm going to remember that. That's going on my LinkedIn.
 `;
 SC.dave1=`
 [hide]
@@ -280,7 +280,7 @@ dave.d: I'll say it. To the police. To whoever. I'm not very clever but I know w
 SC.dave3=`
 [hide]
 dave.h: I told the detective. All of it. He wrote it down. He said "thank you, Mr Dawson," and nobody's called me Mr Dawson since school.
-dave.n: Owen won't look at me. Good. Good. I don't want him to.
+dave.n: Owen won't look at me. I keep standing where he has to walk past. I've never done anything like that before.
 `;
 /* ---- solving cases: a moment when it lands ---- */
 SC.solved_m7=`
@@ -291,7 +291,7 @@ if !f('told_hart_owen')
  ? Ring DS Hart and give him all of it, in order
   [flag told_hart_owen]
   [fx exp:6 skill:3]
-  hart: ...right. Right. That's not a feeling, that's a folder. Bring it to me. In order. I'll need it in order.
+  hart.s: ...that's not a feeling. That's a folder. Bring it to me, and bring it in order. My superintendent can't read things that aren't in order.
  ? Not yet. Not till you're sure he can't wipe it all first
   * He's got Con Ops. He's got the network, the badges, the cameras. Show your hand too soon and he deletes the table.
 `;

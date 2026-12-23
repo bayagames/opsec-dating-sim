@@ -56,7 +56,7 @@ juno.n: I mean, I'm not saying she did it. Chat's saying. I'm just reading out w
 ? "Turn it round. Ask them who in Con Ops was tracking badges at one in the morning."
  [fx juno:4 exp:10 clout:6]
  [flag juno_turn]
- juno.o: Ooh. Ooh. Chat. New theory. Who in Con Ops...
+ juno.o: Ooh. Chat, new theory. Who in Con Ops...
  ~ Chat turns like a shoal of fish. In an hour there's a thread about the deputy chair's grey jumpers. It's not proof. It's noise in a different direction. Somewhere on Level 2, someone will notice.
 ? Let it run. It isn't your stream
  [fx juno:2 clout:4]
@@ -92,7 +92,7 @@ SC.juno4=`
 ~ The pool, closed, the lights off except the ones under the water, so everything's blue and moving. Wren's on the lifeguard chair. Juno's standing at the shallow end with her hands in her jacket pockets, with no phone in either of them, which for Juno is like standing there naked.
 if f('juno_pile')
  wren.a: Ninety thousand people. My mum's address. A note under my door. You know what the note said?
- juno.d: I know. I know what it said.
+ juno.d: I know what it said.
  wren.a: That's the word they said to my sister. In a basement. Before she ran.
  juno.d: I'm sorry. I don't... sorry's not big enough. There isn't a word big enough. I'll take the stream down. I'll do whatever you want.
  ? "Wren. She's here without a camera. That's not nothing."
@@ -157,14 +157,20 @@ kit.d: She's not going to wear them now. I keep building them anyway. I don't kn
 SC.kit1=`
 [bg cos]
 ~ Kit has the wings on a stand now and a reel of tiny LEDs and a soldering iron, and the look of someone who hasn't slept but has made peace with that.
-kit.n: She wanted them to light up. Slowly. "Like something waking up," she said. Hold this. Solder that. Tiny. Tiny. Like you're touching a butterfly's eyelash.
+kit.n: She wanted them to light up. Slowly. "Like something waking up," she said. Hold this. Solder that. Tinier. Like you're touching a butterfly's eyelash.
 [game timing kind=solder n=3 title="Tiny lights" who=kit mult=3]
 kit.h: Look at that. That one's yours. That one's going to light up on Sunday because you held your breath.
 kit.n: Do you know what she said when she ordered them? She said, "I want to be seen once. Just once. Properly. In the light. And then I'll be done."
-kit.d: I thought she meant, like, a costume thing. A con thing. She meant she was going to stand on a stage on Sunday and tell everyone.
-? "She was going to wear them while she confessed."
+if clue('part1')
+ kit.d: I thought she meant, like, a costume thing. A con thing. She meant she was going to stand on a stage on Sunday and tell everyone.
+else
+ kit.d: I thought she meant, like, a costume thing. I said "what's the brief" and she said "that is the brief, love". I don't think it was a costume thing.
+?(clue('ididnt')) "She was going to wear them while she confessed."
  [fx kit:6]
  kit.n: Moths fly at the light. Everyone thinks it's because they love it. It's not. They're lost. They're trying to steer by the moon, and the lamp's in the wrong place.
+?(!clue('ididnt')) "What do you think she meant?"
+ [fx kit:6]
+ kit.n: Moths fly at the light, and everyone thinks it's because they love it. It's not. They're trying to steer by the moon and the lamp's in the wrong place. I think she'd had the lamp in the wrong place for ages.
 ? "You don't have to finish them."
  [fx kit:4]
  kit.a: I do. Somebody has to. You don't leave something half made. Not for her.
@@ -182,13 +188,13 @@ if clue('part4')
  kit.d: And she recorded it. Part Four said. She recorded everyone. That night's in a box under this hotel. Me at three in the morning. Her saying "what are you building next".
  ? "She recorded the night she saved your life."
   [fx kit:6]
-  kit.d: Yeah. Yeah. I don't know whether to be sick or to be glad there's a copy. I think both. I think I'm both.
+  kit.d: Yeah. I don't know whether to be sick or be glad there's a copy. I've been sat in here an hour trying to pick.
  ? Climb in next to her. It's a big breastplate
   [fx kit:9]
   ~ It isn't a big breastplate. You do it anyway. Kit laughs, wetly, into her knees.
 else
- kit.n: She said nobody was listening. That's the only reason I could say any of it.
- * You know something Kit doesn't. You know that somebody was always listening.
+ kit.n: She said it went no further than her. That's the only reason I could say any of it.
+ * You know something Kit doesn't. You know there was a tape.
  ? Tell her
   [fx kit:2 exp:3]
   kit.d: ...oh.
@@ -215,7 +221,7 @@ kit.d: In here I'm a knight. Out there I'm a very tall woman who doesn't know wh
  kit.n: ...you haven't seen her properly.
 ? "Pam wanted to be seen once. Properly."
  [fx kit:8]
- kit.n: I know. I know. That's what I keep thinking.
+ kit.n: I know. I keep gluing things and thinking that.
 kit.n: I've decided something. On Sunday, the wings. Somebody should wear them. Not for a performance. For her.
 kit.d: I'm going to wear them. Over the armour. Or without the armour. I haven't decided that bit.
 [flag kit_wings]

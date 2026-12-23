@@ -28,7 +28,7 @@ fern.n: You've got her badge.
 ~ She takes a key on a bit of garden twine out of her apron and puts it in your hand.
 [flag fern_key]
 if f('found_under')
- * The other way into the Undercroft. From the garden. Owen came through the plant room. He won't know about this.
+ * The other way into the Undercroft. If anybody's watching the plant room, they won't be watching a gardener's shed.
 else
  ? Go down
   [fx fern:4]
@@ -50,7 +50,7 @@ SC.fern3=`
 ~ The garden at dusk, Fern on her knees in a bed of lavender, pulling weeds out by hand, one at a time, as though each one has personally wronged her.
 fern.n: My name isn't Fern.
 fern.n: I chose it off a list. In a refuge. Six years ago. The woman who ran it gave me a list of names and said "pick one you can answer to without thinking". I picked Fern because it's a thing that grows in the shade.
-fern.d: My husband looked for me for four years. He's very good at finding things. He works in IT, which is funny, if you think about it, in this building.
+fern.d: My husband's been looking for me ever since. He's very good at finding things. He works in IT, which is funny, if you think about it, in this building.
 fern.n: I told the booth. In 2021. My first year here. I sat in it and said, "I'm hiding in the garden of a hotel full of people who can find anyone, and I've never felt so safe." And the Moth laughed. A proper laugh. Then she said, "Nobody looks at the gardener."
 fern.d: I didn't know it was her. All those years. Bees. Big Susan. She knew.
 ? "You're safe here."
@@ -94,7 +94,7 @@ fern.n: You can have it at night. If you want it.
  fern.s: What I'd call you? Like a plant?
  fern.h: Something hardy. Something that grows anywhere you put it. Something that comes back every spring when you've given up on it.
  fern.d: I'd call you by your name. That's what I'd do. I'd learn it and I'd use it.
-~ Under the lights, by the beehives' path, she kisses you. She smells of lavender and soil, and her hands are cold.
+~ Under the lights, by the lavender, she kisses you. Her hands are cold, and there's soil on your collar afterwards that neither of you put there on purpose.
 [flag fern_ready]
 [sum In the garden at night, under the lights she strung herself, Fern let you in.]
 `;
@@ -140,7 +140,10 @@ else
 SC.wren3=`
 [bg pool]
 ~ The pool hut. Wren isn't in the chair. She's sitting on the floor with her back against the cupboard of floats, and she has a list in her hand, and the list has five names on it, and one of them is circled so hard the pen's gone through.
-wren.n: I know who it was. You know who it was. Everyone who's listened to Part Three knows who it was.
+if clue('part3')
+ wren.n: I know who it was. You know who it was. Everyone who's listened to Part Three knows who it was.
+else
+ wren.n: "O.P. started the chant." I know who it was. I've been through every rota they ever printed. There's only ever been one O.P.
 wren.a: I've thought about it every day for twenty years. Not court. Not prison. Him, on that roof, on the side with no wall, and me.
 if f('wren_doxxed')||f('juno_pile')
  wren.a: And this week ninety thousand people called me a murderer on a stream and somebody put "NARC" under my door. The same word. The same word they said to her.

@@ -76,7 +76,7 @@ if met('mira')
 ~ In March the High Court quashes the 2006 verdict. The new one has Pam's name in it.
 [call finalNight()]
 ~ Three in the morning, a week later. Flat 1A, over Proof. You can't sleep. You never can, at three.
-~ The forum. Your post, sixteen months old now: "honestly most firewalls are a joke if you know what you're doing." Fourteen upvotes. One reply, from packet_pam: "source?"
+~ The forum. Your post, fourteen months old now: "honestly most firewalls are a joke if you know what you're doing." Fourteen upvotes. One reply, from packet_pam: "source?"
 ~ You type. It takes a long time. Then you delete all of it except one word, and post that.
 ~ "here."
 [end source]
@@ -135,7 +135,7 @@ if met('wren')
 ~ {=owenFate()}
 ~ Victor Hale gives a very moving speech at CON 21 about community and trust. Nobody in the room knows. You do.
 [call finalNight()]
-~ A year later, on the 20th of May, someone leaves a violin case open on the steps of Central Station with a single white carnation in it. Nobody knows who. You've got a good idea.
+~ A year later, on the 21st of May, someone leaves a violin case open on the steps of Central Station with a single white carnation in it. Nobody knows who. You've got a good idea.
 [end burn]
 `;
 SC.end_ghost=`
@@ -224,7 +224,7 @@ SC.end_newmoth=`
 ~ A year later. CTRL+ALT+CON 21. On Ring South, by the courtyard doors, there's a booth. Dark wood, a velvet curtain, a stool, a cream telephone from about 1975. A brass sign: TELL THE MOTH.
 ~ Nobody knows who's on the other end.
 ~ At three in the morning, on the Saturday, a phone rings in a cupboard on the far side of a wall. You pick up. A voice, young, frightened, says, "I've never told anyone this."
-~ "Go on, love," you say, through the voice changer. "Nobody's listening."
+~ "Go on, love," you say, through the voice changer. "It doesn't go any further than me."
 ~ You press record.
 [end newmoth]
 `;

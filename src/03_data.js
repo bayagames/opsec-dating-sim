@@ -15,7 +15,7 @@ const CLUE={
  seven:{s:'Seven badges',t:'Tilly made seven moth badges for Pam in March: black boards, a white moth, a secure chip each. Pam said they were "for the people who were there".',m:['m2']},
  shamir:{s:'The chip',t:'Your moth badge holds one share of a key, and a line of firmware: THRESHOLD 4 OF 7. Any four shares make the key. Three make nothing.',m:['m2']},
  onefor:{s:'One for each',t:'Pam\'s recording: "One for each of us who stood on that stair. And one for her sister, because she has more right than any of us."',m:['m2','m3']},
- lindapin:{s:'Linda\'s parcel',t:'Two weeks before the con, Linda opened a parcel at work: a moth badge and a card. "It\'s time, Lin. Sunday the 20th. P."',m:['m2','m12']},
+ lindapin:{s:'Linda\'s parcel',t:'Two weeks before the con, Linda opened a parcel at work: a moth badge and a card. "It\'s time, Lin. Sunday the 24th. P."',m:['m2','m12']},
  wrenpin:{s:'"For Nell"',t:'Wren got a moth badge in the post a fortnight ago, no return address, wrapped in a note that said only: "For Nell."',m:['m2','m3']},
  margepin:{s:'Marge\'s lanyard',t:'Among twenty years of ribbons on Marge\'s lanyard, one black moth badge she keeps turned to face her chest.',m:['m2','m6']},
  // m3 Lacewing
@@ -47,7 +47,7 @@ const CLUE={
  cut:{s:'Sixteen minutes',t:'The hotel\'s camera on the 13th floor service stair skips from 01:03 to 01:19. The footage was trimmed at 02:10 by a Con Ops login.',m:['m7','m8']},
  sketch:{s:'The end of the bar',t:'Bea\'s sketchbook, Monday night: Pam at a table, and at the end of the bar a man in a cardigan watching her over a glass he isn\'t drinking. The bar clock says 00:47.',m:['m7']},
  queries:{s:'00:58',t:'Con Ops admin looked up the live location of one badge at 00:58 on Tuesday. Pam\'s. Then it went on looking up six more, every day since.',m:['m7','m10']},
- estate:{s:'The pool car',t:'The con\'s grey pool car, whose key fob Owen Pryce has had all week, left the car park at 01:40 on Tuesday, stopped on the Quayside bridge for ninety seconds, and came back at 02:31.',m:['m7']},
+ estate:{s:'The pool car',t:'The con\'s grey pool car, whose key fob Owen Pryce has had all week, left the car park at 01:40 on Tuesday and came back at 02:31. The river is twenty minutes each way.',m:['m7']},
  doorway:{s:'The doorway',t:'Yuki was in the arcade at 00:31. Pam beat her own score, said "I\'m meeting someone on the roof, wish me luck", and went. A man in a brown cardigan was waiting at the door.',m:['m7']},
  scratches:{s:'"Roses"',t:'Fern saw Owen at the garden tap at six on Tuesday morning, washing scratches off his hands. He said "roses". The hotel\'s roses are on the other side of the building.',m:['m7']},
  vod:{s:'The VOD',t:'In the corner of Juno\'s late stream: the hotel lift lobby at 01:20, and a man in a brown cardigan pressing the button over and over.',m:['m7']},
@@ -72,7 +72,7 @@ const CLUE={
  // m11 The Daughter
  will:{s:'The will',t:'Noor: Pam\'s will leaves everything to her daughter, Mira, except her "digital estate", which goes to whoever holds her badge.',m:['m11']},
  silver:{s:'Silver',t:'A 2006 photo of Pam at thirty-three: the same silver streak, the same way of standing with one foot behind the other, as the woman on the roof.',m:['m11']},
- babysat:{s:'The babysitter',t:'Nell used to babysit Pam\'s little girl. The girl learned "Lacewing" before she could read.',m:['m11','m3']},
+ babysat:{s:'The babysitter',t:'Nell used to babysit Pam\'s little girl. The girl still knows "Lacewing" by heart, including the bar everyone else gets wrong.',m:['m11','m3']},
  miraname:{s:'The register',t:'The hotel register, 13th floor: Room 1322, M. Teague, booked for a week, paid in cash.',m:['m11']},
  // m12 Halflight
  chair:{s:'The empty chair',t:'Monday night, through the Grill\'s glass: the founders\' reunion table laid for five. Four came.',m:['m12']},

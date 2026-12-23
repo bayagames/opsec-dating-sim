@@ -46,7 +46,10 @@ rin.n: At work nobody's ever seen the second one. I've been there six years. The
 ? "They're both you."
  [fx rin:8]
  rin.h: That's the kind thing to say. Nobody's ever said the kind thing.
-rin.n: There's something else. It's in the box. On Sunday it goes out with my name on it.
+if clue('part4')
+ rin.n: There's something else. It's in the box. On Sunday it goes out with my name on it.
+else
+ rin.n: There's something else. If you're going to like either of them, you'd better have it first.
 rin.d: When I was twenty I wrote ransomware for money. Once. I needed the rent. Somebody bought it and used it on a hospital trust in the north. Their systems were down for three days. Nobody died. Probably. I've never been able to find out for sure.
 rin.n: I told the Moth in 2019 and the Moth said, "Then spend the rest of your life taking it apart." I've been taking it apart ever since. That's what my job is. Penance with a payslip.
 ? "That's why you're good at it."
@@ -113,7 +116,7 @@ rin.n: That's not the brave thing. That's the practice brave thing.
 rin.d: The brave thing is I like you. A lot. Too much for a capsule. I've been taking you apart all week to see how you work and you just... work.
 ? "I like you too. Both Rins."
  [fx rin:12]
- rin.h: Both. Both! Okay. Okay. Mr Takahashi's going to be insufferable.
+ rin.h: Both! Okay. Mr Takahashi's going to be insufferable.
 ? Bite the other end of the worm
  [fx rin:12]
  ~ It's a long worm. It takes a while to meet in the middle. Rin is laughing too much to do it properly and does it anyway.
@@ -162,7 +165,10 @@ bea.n: You want to know what's worse than drawing someone the night they die? No
 SC.bea3=`
 [bg terrace]
 ~ The bar's terrace in the lane, fairy lights and an outdoor heater that works on one side. Bea's on her break, her feet up on the railing, sketchbook shut for once.
-bea.n: Do you want to know what I told the Moth? You're going to find out on Sunday anyway, so you might as well hear it from someone with a nice voice.
+if clue('part4')
+ bea.n: Do you want to know what I told the Moth? You're going to find out on Sunday anyway, so you might as well hear it from someone with a nice voice.
+else
+ bea.n: Do you want to know what I told the Moth? I've been trying it out on the drawings and they just sit there.
 bea.n: Art school. Third year. I couldn't pay the rent. A man I met in a pub paid me to paint something "in the style of". A small landscape. Nineteenth century. I did it in nine days.
 bea.d: It hangs in a gallery now. A public one. Room fourteen. It's got a little card next to it with somebody else's name on it, and a date two hundred years before I was born.
 bea.n: I go and look at it on my birthday. It's the best thing I've ever done and nobody can ever know I did it.
@@ -171,7 +177,7 @@ bea.n: I go and look at it on my birthday. It's the best thing I've ever done an
  bea.o: You've had a week, you've heard sadder.
 ? "That's incredible. Two hundred years."
  [fx bea:8]
- bea.h: I know. I know! The varnish was the hard bit. You have to bake it.
+ bea.h: I know! The varnish was the hard bit. You have to bake it.
 bea.n: Here's the thing. If you need something that looks like something it isn't, this week, I'm the person. A lanyard. A pass. A badge.
 ? "Can you make a moth badge? Black, white moth. That would fool someone for a minute."
  [fx bea:6]

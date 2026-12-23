@@ -42,13 +42,12 @@ moth: M. found us on the stairs. She looked at us, and at the rain on us, and sh
 moth: L. knew. L. was told, at four in the morning, by the other one. L. said nothing. For twenty years.
 moth: V. paid. For the lawyer, when Nell's mother wrote to us. For the second con. For all of it after that.
 moth: And I built a booth.
-moth: I put a phone in a box, and I asked all of you to tell me your worst thing, and I promised you nobody was listening. I was listening. I recorded every one. Nineteen years. Three thousand and eleven of you.
+moth: I put a phone in a box, and I asked all of you to tell me your worst thing, and I said it went no further than me. It went onto a tape. I recorded every one. Nineteen years. Three thousand and eleven of you.
 moth: On Sunday at four, with our names, I'm going to let them all go. Every one. People like us gave up the right to secrets the night we made one up about a girl.
 moth: Unless four of the seven decide otherwise. You know who you are.
 [clue part4]
-~ For a second Hall A is completely silent.
-~ Then four thousand people who've told the Moth something, or know someone who has, or aren't sure, all breathe in at once, and for a second the hall is so quiet you can hear the projector fan.
-~ Somebody near the front is sick. Somebody is crying in a way that isn't crying. A man in a speaker's lanyard walks straight out of the fire exit and keeps going. Three rows back, someone says, very clearly, "I was nineteen. I was nineteen when I told it that."
+~ You can hear the projector's fan. Four thousand people have told the Moth something, or know someone who has, or are trying to remember how drunk they were in 2016.
+~ Somebody near the front is sick into a tote bag. A man in a speaker's lanyard walks straight out of the fire exit and keeps going, and the alarm goes off, and nobody turns round. Three rows back, someone says, very clearly, "I was nineteen. I was nineteen when I told it that."
 ~ In the front row, Marge is on her feet with her hands out, palms down, the way Owen does it. Nobody is looking at her.
 [call inject('part4')]
 [sum At the CTF finals, the scoreboard played Part Four: Marge made the story, Linda knew and said nothing, Victor paid. And Pam built a booth and recorded every confession for nineteen years. Three thousand and eleven. On Sunday at four, all of them go, unless four of the seven decide otherwise.]
@@ -74,7 +73,7 @@ SC.d6_inside=`
 ~ A suite the size of your flat. Floor-to-ceiling windows over the Quarter, the con's glass roof below like a lake. On the desk: a laptop with a moth sticker on the lid, wired into a grey box stencilled BASTION.
 if met('rin')
  ~ And Rin, cross-legged on a desk chair in a grey suit that doesn't fit him, lilac hair scraped back flat, looking at you as though you've walked in on him in the bath.
- rin.s: Oh no. Oh, hi. Hi. This is... I'm working. This is work.
+ rin.s: Oh no. Oh, hi. This is... I'm working. This is work.
 else
  ~ And a small young man with lilac hair scraped back flat, in a grey suit that doesn't fit him, cross-legged on a desk chair, typing.
  [meet rin]
@@ -117,7 +116,7 @@ victor.n: Something's come up. Tomorrow. Bring the badge. We'll talk about the r
 SC.d6_wake=`
 [bg ballroom]
 [cut pan ballroom]
-~ They're calling it a wake. The Grand Ballroom, the chandeliers turned down, the bar open, Pam's photograph on an easel with a mug of cold tea in front of it that somebody keeps replacing with another cold tea.
+~ They're calling it a wake. The Grand Ballroom, the chandeliers turned down, the bar open. Pam's photograph is on an easel with a mug of tea in front of it. When it goes cold somebody takes it away and brings another.
 ~ Half the con is here. The other half has gone home, or is on the phone to a lawyer, or is sitting in a stairwell somewhere, trying to remember exactly what they said into that phone in 2014.
 [cut off]
 ~ Noor finds you by the bar with an envelope.
@@ -208,7 +207,7 @@ if f('linda_keeps')&&keyAt('linda')==='linda'
 if f('wanted')&&!f('cleared')
  if clue('rawlog')||clue('editstamp')||clue('mothlog')||f('dave_told')
   ~ Before anything else: you call Hart, and he comes up to the library in his coat, and you lay it out. The raw log. The file's timestamp. What you've got. He listens with his eyes shut.
-  hart: Right. You're not my problem any more. You're my witness. Get some sleep.
+  hart.h: Right. You're not my problem any more. You're my witness. Get some sleep.
   [flag cleared]
   [ach cleared]
  else

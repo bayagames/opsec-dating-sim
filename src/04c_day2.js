@@ -17,13 +17,13 @@ SC.d2_sirens=`
 [cut off]
 ? Turn off the hose
  [fx fern:6]
- ~ You find the tap. The water stops. She looks up at you as though you've done something enormous.
+ ~ You find the tap. The water stops. She looks up, at the hose first and then at you.
 ? Go to the tape
  ~ The tent. A shoe on the grass outside it: a sensible brown lace-up, the kind nobody your age buys.
 fern.n: I come out at five. To water before the guests are up. Every day.
 [meet fern]
 fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minute. Her glasses were on the path. I picked them up. I shouldn't have picked them up. I just didn't want anyone to step on them.
-~ Fern. The name's stitched on the apron. She's holding her own hands as if they belong to someone else.
+~ Fern. The name's stitched on the apron. She has soil down to the wrists and she's holding her hands out in front of her so they don't touch anything.
 ? "Who was it?"
  fern.n: The lady with the moth. She came up every year to see the bees. She knew all their names. I'd made the names up and she learned them anyway.
 ? Sit down next to her on the edge of the bed
@@ -33,7 +33,7 @@ fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minut
 ~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
 hart: ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
 marge.d: She wasn't well. She told me last night. She wasn't well.
-hart: So we understand. I'm sorry.
+hart.d: So we understand. I'm sorry.
 ~ Owen Pryce arrives at a jog, in the same brown cardigan as last night, and stops dead at the tape. He doesn't go any closer. He puts his hands in his pockets and takes them straight out again.
 owen.d: Oh, God. Oh, Pam. Oh, God.
 marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything. Tell them it's a medical thing. Tell them we'll say something at ten.
@@ -41,7 +41,7 @@ marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything.
  [fx exp:6 skill:2]
  [flag told_hart]
  ~ He writes your name in a notebook and your room number under it, and looks at you a beat longer than he looks at anything else.
- hart: Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
+ hart.h: Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
  * Across the tape, Owen is looking at you too.
 ? Say nothing. Not here, not yet
  [fx skill:1]
@@ -151,7 +151,7 @@ victor.n: Oh. She gave you one of those, did she. May I?
 ? Keep your hand over it. "I'd rather not, if that's all right."
  [fx skill:3]
  [flag refused_victor]
- victor.h: Of course. Of course. Sentimental value. Pam would've approved. She always did like a person who says no.
+ victor.h: Then don't. Sentimental value. Pam would've approved. She always did like a person who says no.
  * His hand stays out a moment too long before it goes back in his pocket.
 ? Let him hold it
  [fx clout:2 exp:4]
@@ -179,7 +179,7 @@ SC.d2_booth=`
 * It can't. It's not plugged into anything you can see.
 ~ It rings four times. On the fifth you pick it up.
 [call S.calls[1]=1]
-~ A click. The hiss of tape. Then her voice, very close, as though she's leaning on the other side of the wall.
+~ A click. The hiss of tape. Then her voice, so close you look at the wall.
 moth: If you're hearing this, it's midnight on Tuesday and I didn't come. Which means I can't. So I didn't fall, love. Whatever they've told you. Whatever there's a note saying. I didn't fall.
 moth: I've known for a while someone might try to stop Sunday. I've told them tonight, at dinner. So if anything's happened to me, it happened because of what I told them.
 [clue ididnt]
@@ -202,16 +202,16 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_police]
  [fx skill:3]
  ~ He answers on the ninth ring and sounds as if he's been asleep in a chair.
- hart: You're telling me a recording in a phone box says she was murdered.
+ hart.s: You're telling me a recording in a phone box says she was murdered.
  > I'm telling you she knew someone might.
- hart: Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
+ hart.s: Right. I'm finding a pen. I've found a pen. Statement, tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else, and I mean especially not anyone with a con lanyard.
  * He sounds like a man who'd like to believe you and can see his whole week getting longer if he does.
 ? Find Marge. It's her con. She'll know what to do || ⚑ Changes the week
  [flag path_marge]
  ~ Con Ops is lit at midnight. Marge is in there alone, in a chair with her shoes off, looking at the wall.
  marge.d: Pet. What are you doing up? What is it?
  ~ You tell her. Her face does a lot of things in about a second, and then she puts it away.
- marge.n: Right. Right. Leave it with me. Have you got her badge?
+ marge.n: Right. You leave that with me. Have you got her badge?
  * If anyone asks you for it.
  ? Give it to her. She's the chair. It's safer with her
   [call giveKey('pam','marge')]
@@ -237,7 +237,7 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [clue wrenpin]
  [call knowKey('wren')]
  wren.a: She knew. The moth lady knew. She sat in that bakery and she knew, and she sent me a badge.
- wren.n: Right. I'm not sleeping. Are you sleeping? You're not sleeping either.
+ wren.n: Well, I'm not sleeping. Are you sleeping? You're not sleeping either. Budge up.
 ? Tell nobody. Not yet || ⚑ Changes the week
  [flag path_alone]
  [fx skill:4 foot:-2]

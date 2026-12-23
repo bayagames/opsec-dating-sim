@@ -107,13 +107,13 @@ ellie.n: What did she drink? On Monday. At the end.
 bea.n: Builder's tea. No sugar. A pot for two. She always ordered for two. Every year. I asked her once who the other cup was for and she said "a girl who never comes".
 ellie.d: She did that at mine. Every morning. Two cups. I thought she was being polite. In case someone joined her.
 ~ Neither of them says anything for a moment.
-bea.h: Right. I'm going to draw you. Both of you. Sit still. You, Ellie, not you, you can't sit still, I've seen you.
+bea.h: Right. I'm going to draw you. Both of you. Sit still. Ellie, that's not still. That's just slower.
 ~ It takes four minutes. Ellie and you, side by side, done in biro on the back of a menu. Ellie's mouth is open because she was laughing. You look like someone who's been told a secret and liked it.
 ellie.h: Can I keep it? Can I put it up in the shop?
 bea.o: Only if you put my name on it. Small. In the corner. Nobody ever puts my name on anything.
 ? "I'll write it on myself."
  [fx ellie:6 bea:6]
- ~ You write BEA DOYLE in the corner, in the smallest capitals you can manage. Bea looks at it for longer than four minutes.
+ ~ You write BEA DOYLE in the corner, in the smallest capitals you can manage. Bea reads it, and turns the menu to the light, and reads it again.
 ? "Pam ordered two cups for twenty years."
  [fx ellie:4 bea:4]
  * One for her. One for Nell. In a basement bar, in a bakery, at the same table by the window, every morning, every year.
@@ -154,7 +154,10 @@ ellie.n: Three years I've drawn croissants on your bags. You never once said any
 > I kept all of them. In a drawer.
 ellie.s: You did not.
 > Two hundred and eleven.
-~ For a moment she can't say anything at all. Then she does the thing she did on Wednesday in the lobby: she laughs and cries at the same time, which you now know people really do.
+if f('tea_line')
+ ~ For a moment she can't say anything at all. Then she does the thing she did on Wednesday in the lobby, the laughing and the crying at once, and this time you get some of it on your sleeve.
+else
+ ~ For a moment she can't say anything at all. Then she laughs, and it goes wrong halfway through, and she has to use the tea towel.
 ellie.h: You absolute idiot. You absolute, absolute idiot.
 ~ She kisses you across Pam's table, over the two cups, and the tea goes cold anyway.
 [flag ellie_ready]
@@ -165,7 +168,7 @@ SC.nyx0=`
 [bg lock]
 ~ The Lockpick Village: long tables of clear acrylic locks, a queue of people learning to feel for pins, and at the end a woman in a leather jacket picking a high-security padlock without looking at it, while explaining to three teenagers how a hotel keycard works.
 if f('nyx_seen')
- nyx.h: Oh look. My twenty-minute friend. Sit down. You've earned a lesson.
+ nyx.h: Oh look. I did eleven thousand steps because of you on Wednesday. Sit down. You've earned a lesson.
 else
  nyx.n: You've been watching for five minutes. Either sit down and learn or move along and let somebody else not learn.
 [meet nyx]
@@ -176,8 +179,8 @@ nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and n
 ? "Is it legal?"
  [fx nyx:-2]
  nyx.a: Ask me if I've got a contract. The answer's yes. Ask me if I've read it. The answer's also yes. Ask me anything else and you can find another bench.
-? "I've seen you before. You followed me."
- nyx.s: Did I? Must have been my evil twin. She's a nightmare.
+?(f('nyx_seen')) "Why were you following me?"
+ nyx.s: Was I? Must have been my evil twin. She's a nightmare. She's got my coat and everything.
  [fx nyx:3]
 ~ Her eyes go to your chest. To the black badge with the white moth.
 nyx.n: That's a nice badge. Hang onto it.
@@ -224,7 +227,7 @@ nyx.n: What are they?
  [flag nyx_knows]
  ~ She listens with her face completely still. When you get to the bit about three thousand people's worst nights, she puts the phone face down.
  nyx.a: I don't do dead women. I don't do... that. I steal from companies. I steal from people who can afford it. I don't steal somebody's worst night out of a box so a man in a cardigan can bury it.
- nyx.n: Right. Right. Change of plan. I'll do the job. I'll just deliver to a different address.
+ nyx.n: Change of plan, then. I'll do the job. I'll just deliver to a different address.
 ? "I don't know what they are."
  [fx nyx:-4]
  nyx.o: Liar. You're wearing one. You know exactly what it is, and you don't trust me, which is fair, which is smart, and which means on Thursday night I go and do my job.
@@ -242,15 +245,23 @@ SC.nyx3=`
 [bg roof]
 ~ The hotel roof terrace, the public side, away from the fence. Nyx is sitting on the back of a bench with her boots on the seat, smoking a cigarette she isn't lighting.
 nyx.n: I gave up four years ago. I just like holding them. It gives my hands something to do that isn't illegal.
-nyx.n: Part Four. "Three thousand and eleven of you." I did the maths. I'm one of the three thousand and eleven.
+if clue('part4')
+ nyx.n: Part Four. "Three thousand and eleven of you." I did the maths. I'm one of the three thousand and eleven.
+elif f('nyx_knows')
+ nyx.n: That box of hers. Everybody's worst night, you said. I've been trying to remember if I ever sat in that booth. That's a lie. I remember exactly.
+else
+ nyx.n: That booth downstairs with the moth on it. I sat in it once. I've had it in my head all week and I don't like it in there.
+ ~ You tell her there's a tape. You'd want to know. She takes the cigarette out of her mouth and looks at the end of it as if it had gone out.
 ? "What did you tell it?"
- nyx.n: I was sixteen. I did a house on our estate. Some old boy's telly and his wife's jewellery. I was good even then. My brother Jamie was nineteen and he had a record and his trainers were the same size as mine.
- nyx.d: They found his trainers' print. My print. He did eighteen months. He never said it was me. Not to the police, not to Mum, not to me. He came out and he bought me a pint and never mentioned it.
- nyx.n: I told the Moth in 2019. In that booth. I'd never told anyone. Not even Jamie that I knew he knew.
+ [fx nyx:3]
+ nyx.o: Straight in. No foreplay. All right.
 ? Sit next to her and wait
  [fx nyx:6]
- ~ She tells you anyway. Her brother, Jamie. A house on the estate. Eighteen months he did for a job she did, and never said.
-nyx.n: That's what's in the box about me. On Sunday it goes out with my name on it, and Jamie reads it on his phone at work. He works at a garden centre. He's happy.
+ ~ She shifts her boots along the seat to make room. You count two buses before she says anything.
+nyx.n: I was sixteen. I did a house on our estate. Some old boy's telly and his wife's jewellery. I was good even then. My brother Jamie was nineteen and he had a record, and I'd borrowed his trainers.
+nyx.d: They got a print. His trainers, my feet. He did eighteen months. He never said it was me. Not to the police, not to Mum, not to me. He came out and he bought me a pint and never mentioned it.
+nyx.n: I told the Moth in 2019. I'd never told anyone. I've never even told Jamie I know he knows.
+nyx.n: So that's what's in the box about me. On Sunday it goes out with my name on it, and Jamie reads it on his phone at work. He works at a garden centre. He's happy.
 ? "I won't let that happen."
  [fx nyx:8]
  nyx.a: Don't promise me things. People promise me things. It's my least favourite.

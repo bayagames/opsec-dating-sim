@@ -25,8 +25,8 @@ SC.d7_arrest=`
 ~ 08:02. A knock you don't recognise. Three, flat, official.
 hart: It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
-hart: I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
-hart: I'm sorry. I think I am, anyway.
+hart.d: I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
+hart.d: I'm sorry. I think I am, anyway.
 [call S.f.end='suspect']
 [call goEnd()]
 `;
@@ -68,7 +68,7 @@ if taskOK('cellar')
  [clue lindasaid]
  if taskOK('proof')||solved('m7')
   ~ Feet on the stairs. DS Hart, out of breath, with two officers behind him and a folder under his arm that someone has put together very carefully, in order.
-  hart: Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
+  hart.a: Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
   [flag owen_taken]
   [call keysGo('owen','gone')]
   ~ Owen goes without a word. At the bottom of the stairs he stops and looks back at the room. At the stage. At the projector.
@@ -89,8 +89,8 @@ elif owenKeys()>=4
   ~ He turns to the box and puts them against the reader under Pam's sticker, one by one. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
   ~ The green lights go out one at a time, like a street at dawn.
   [flag box_wiped]
-  owen.d: There. There. It's done. It never happened. None of it ever happened.
-  ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
+  owen.d: That's it. That's it done. It never happened. None of it ever happened.
+  ~ He goes up the stairs. You hear him all the way up, one step at a time, both feet on each.
 else
  owen.n: Give them to me.
  ~ He doesn't lift the axe. He's between you and the stairs, the room's very small, and there's nobody else in it.

@@ -23,7 +23,10 @@ delphine.n: Victor's speaking on Sunday. Before the keynote. "A tribute to Pam, 
 ~ She slides it across. Halfway down, a sentence crossed out in red, then written back in, then crossed out again: "Twenty years ago I ran the projector at the first CTRL+ALT+CON. I've been trying to show people the truth ever since."
 [clue draft4]
 delphine.n: He put that in himself. In his own hand. He crossed it out. He put it back. He crossed it out. Three times between midnight and three.
-delphine.d: And then Part Two came out. "V.H. put it on the projector." And I understood what I'd been typing up for him for three days.
+if clue('part2')
+ delphine.d: And then Part Two came out. "V.H. put it on the projector." And I understood what I'd been typing up for him for three days.
+else
+ delphine.d: And on Wednesday a dead woman told four thousand people about a game with a projector. I was standing next to him. He was mouthing the words. Not hers. His.
 ? "What are you going to do?"
  [fx delphine:6]
  delphine.n: My job. Probably. That's what I always do. I'm extremely good at my job.
@@ -64,9 +67,14 @@ vesper.d: Do you know what he says about you? When you're not there? "Delphine c
 delphine.d: He says you're "the best investment I ever made".
 ~ A long pause. Vesper plays one chord on the piano, very softly, a sad one.
 delphine.n: I'm resigning. On Sunday. In writing. With copies.
-vesper.n: I gave notice on Thursday.
-delphine.s: You didn't.
-vesper.h: Darling, I did. My lawyer's furious. Come and be furious with him with me.
+if f('vesper_ready')
+ vesper.n: I've given notice.
+ delphine.s: You haven't.
+ vesper.h: Darling, I have. My lawyer's furious. Come and have a drink with me and she can be furious at both of us.
+else
+ vesper.n: I've been reading my contract. In the bath. I'm on page sixty.
+ delphine.s: You've been reading it?
+ vesper.h: Darling, somebody has to. There's a way out on page forty-one. I think he put it there for himself.
 [flag delphine_turn]
 [fx delphine:6 vesper:6]
 [sum Delphine and Vesper, six years in the same room on either side of Victor, recognised each other. Delphine is resigning on Sunday, in writing, with copies.]
@@ -127,6 +135,8 @@ noor.n: Misadventure. That's the verdict. It means "her own fault, nobody else's
 SC.noor3=`
 [bg library]
 ~ Noor isn't reading. She's sitting with her hands round a cup of tea, her fountain pen capped on the table in front of her, which for Noor is like a soldier laying down a rifle.
+if !clue('part4')
+ ~ You've told Noor what's in the box. You had to. She's the only person you're legally allowed to be frightened in front of.
 noor.n: I told the booth something in 2019. I'll tell you, because on Sunday you might decide whether it goes out, and you should know what you're deciding.
 noor.n: A client. A nurse. Joseph. His appeal against deportation had a filing deadline. A Friday. I'd been... I wasn't well that year. In my head. I'd stopped sleeping. I'd stopped opening post.
 noor.d: I missed it by a day. A day. The court wouldn't extend it. He was on a plane in a fortnight. He had a daughter here. She was six.
@@ -165,7 +175,7 @@ noor.n: Last file. I always close the last file by hand. A ritual. It's very bor
 noor.n: There. Whatever you decide on Sunday, the paperwork's done. You'll have been a very good executor. You'll have been the best executor I've ever had, and I've had two hundred and nine.
 ? "Two hundred and nine?"
  [fx noor:10]
- noor.h: I count. I count everything. It's a problem. My therapist says it's "a strategy".
+ noor.h: I count things. It's a problem. My therapist says it's "a strategy".
 ? Take her hand across the table
  [fx noor:12]
  ~ She looks at it. She doesn't move hers away.

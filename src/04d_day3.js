@@ -3,7 +3,7 @@
    you told (Hart, Marge, Wren, nobody). Noor and the will. The roof at night: Mira. ⚑ B: help her, give her up, walk away. */
 SC.d3_ellie=`
 [bg lobby]
-~ Ellie's in the lobby with a tote bag and a cake tin, standing in the middle of all that marble like somebody who's been dropped off at the wrong school.
+~ Ellie's in the lobby with a tote bag and a cake tin, in the exact middle of all that marble, reading the ceiling.
 ellie.d: It was on the news. Her name. They said "a woman, 54, attending a technology event". Like that's all she was.
 ~ She doesn't hug you so much as walk into you and stay there.
 ellie.n: I got the first train. I left Mr Demir's nephew in charge of the till. He's fifteen. Everything's going to be free by lunch.
@@ -24,6 +24,7 @@ ellie.n: "For upstairs. If I ever stop coming in." She's stopped coming in. So.
 ellie.n: Is it bad? Your face is doing the thing.
 ? Read her the line about the tea
  [fx ellie:8]
+ [flag tea_line]
  ~ You read it. Ellie puts both hands over her mouth and laughs and cries at the same time, which you didn't know people actually did outside of films.
  ellie.d: She never said. Three years. She never even said "nice tea".
  ellie.h: Oh, she's so annoying. I'm going to miss her so much.
@@ -54,7 +55,7 @@ moth: Tomorrow I'll tell you why she went up.
 ~ Then the hall goes black. Not the screen. Everything. The house lights, the stage, the exit signs for a heartbeat before the emergency lights come up green and weak.
 ~ Somewhere at the back, a man's voice on a radio, very loud in the dark: "...I said all of it, cut all of it..."
 [clue part1]
-~ Phones stay lit in the dark like a field of candles. On every one of them, the same address: tellthemoth.net. A countdown. 4 days, 3 hours, 59 minutes.
+~ The phones stay lit. It's the only light in the hall. On every one of them, the same address: tellthemoth.net. A countdown. 4 days, 3 hours, 59 minutes.
 ~ On the stage, Marge hasn't moved. She's holding the lectern with both hands, the way she held the police tape.
 if met('tilly')
  ~ In the third row, Tilly is on her feet. She's looking at the stage as if she's eighteen and it's 2006 and she's just understood something. Then she's pushing her way out along the row.
@@ -73,8 +74,8 @@ owen.h: Just to help. Make sure the con's doing everything it should. I'll be qu
 ? "No. I'd like to talk to you on your own."
  [fx skill:3]
  [flag owen_out]
- hart: Fair enough. Mr Pryce?
- owen.n: Of course. Of course! Completely understand. Room's all yours.
+ hart.h: Fair enough. Mr Pryce?
+ owen.n: No, of course! Completely understand. Room's all yours.
  ~ He goes. He leaves the notebook on the table, open, and then comes back for it, smiling, before the door's shut.
 ? "That's fine."
  [fx exp:6]
@@ -84,10 +85,10 @@ owen.h: Just to help. Make sure the con's doing everything it should. I'll be qu
 hart: I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
 hart: Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
 [clue note]
-hart: And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
+hart.d: And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
 [clue hospice]
 hart: Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
-hart: Keep your head down. If anyone at this con asks you for anything, you tell me.
+hart.a: Keep your head down. If anyone at this con asks you for anything, you tell me.
 [sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for July. Her phone is missing.]
 `;
 SC.d3_marge=`
@@ -134,8 +135,8 @@ wren.n: Tonight I'm doing Victor's. Thirteen-thirteen. You coming?
  [fx wren:6]
  [flag wren_calm1]
  wren.a: Don't do that. Don't use her name to make me be sensible.
- ~ She doesn't say anything. The fan in the laptop spins up and down. Then she shuts it.
- wren.d: Fine. Fine. Not tonight. You're annoying, you know that? Nell would have liked you.
+ ~ The fan in the laptop spins up and down. She shuts the lid on it.
+ wren.d: Not tonight, then. You're annoying, you know that? Nell would have liked you.
 ? "I'm coming."
  [fx wren:8 exp:6]
  [flag wren_suite]
@@ -231,8 +232,8 @@ mira.n: Help me find it. Tomorrow night. Late. I'm the only family she's got lef
  [flag mira_hart]
  [fx skill:2]
  mira.h: Plant room. Half past midnight, tomorrow.
- ~ Downstairs, you ring the number on the card. Hart listens, and sighs, and says, "The daughter. On the roof. Right." Then: "Did you know she checked in on Monday? Not Tuesday. Monday. Room 1322."
- * Monday. She was in the building the night her mother died.
+ ~ Downstairs, you ring the number on the card. Hart listens, and sighs, and says, "The daughter. On the roof. Right." Then: "She told you she just got here, did she. The register says Sunday. Room 1322."
+ * Sunday. She was in the building the night her mother died.
  [clue miraname]
 ? "I can't. I'm sorry." || ⚑ Changes the week
  [flag mira_no]

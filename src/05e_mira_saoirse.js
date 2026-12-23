@@ -92,7 +92,7 @@ SC.mira5=`
 mira.n: Do you want to know what it says? It's one line. Twelve years and she wrote one line.
 mira.d: "You were right to go, and I was wrong to let you, and I'd do both again, and I love you, and that's all four of the true things I know."
 ~ She folds it very small and puts it inside her jumper.
-mira.n: My name's Miranda Teague. Nobody's called me Miranda since I was eighteen. I chose "Mira" because it means "look", in Latin. Or "wonder". I wanted to be the one looking.
+mira.n: My name's Miranda Teague. Nobody's called me Miranda since I was eighteen. I chose "Mira" because it's "look", in Spanish. I'd spent a whole summer with headphones on. I wanted to be somebody who looked.
 mira.n: I'm tired of looking.
 ? "Miranda."
  [fx mira:12]
@@ -165,7 +165,12 @@ saoirse.n: He lost his job. His pension. His marriage, he told me later, though 
 saoirse.d: I told the Moth. In 2022. I said, "I protected the story and not the person." She said, "Then you'll never do it again." And I haven't.
 ? "Sunday is three thousand of that."
  [fx saoirse:8]
- saoirse.n: Three thousand of that. Yes. And one story that's true and has to run. And I don't know how you do one without the other.
+ if clue('part4')
+  saoirse.n: Three thousand of that. Yes. And one story that's true and has to run. And I don't know how you do one without the other.
+ else
+  saoirse.s: Three thousand of what?
+  ~ You say "off the record" first, the way she taught you. Then you tell her about the tapes.
+  saoirse.d: ...right. So there's one story that's true and has to run, and it's in the same box as all that. And I don't know how you get one out without the other.
 ? Sit down beside her on the cold step
  [fx saoirse:8]
  ~ You sit. She puts the notebook in her coat pocket. She doesn't take it out again for an hour.
@@ -187,7 +192,7 @@ delphine.d: And in 2006, when the girl's mother wrote to the con, the reply came
 [clue lawyer]
 saoirse.n: Can I...
 delphine.n: Off the record.
-saoirse.n: I know. I know. I'm just going to sit here and want it very much.
+saoirse.n: I know. I'm just going to sit here and want it very much.
 [fx saoirse:4 delphine:4]
 [sum Saoirse and Delphine talked off the record for an hour. In 2006, Nell's mother's letter was answered by a law firm billing a company Victor owned.]
 `;

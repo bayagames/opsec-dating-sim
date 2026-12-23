@@ -137,7 +137,7 @@ SC.p_parcel=`
 [hide]
 ~ Linda's office is the only room on the floor with a door that shuts and a plant that's alive. She's at the window. On the desk: a padded envelope, opened neatly along the seam, and what came out of it.
 ~ A circuit board the size of a playing card, matte black, with a white moth printed across it, wings open. A small chip in the middle. A clip on the back for a lanyard.
-~ And a card, blue ink, a careful hand: "It's time, Lin. Sunday the 20th. P."
+~ And a card, blue ink, a careful hand: "It's time, Lin. Sunday the 24th. P."
 linda.n: Shut the door.
 linda.n: You're the IT person. What is that?
 ? Pick it up and look at it properly
@@ -166,7 +166,7 @@ linda.n: People queue for an hour.
 linda.n: Do me a favour while you're there. Don't go up on the roof.
 > The roof?
 linda.o: Of the hotel. It isn't safe. Never was. Go home, {h}. Two weeks and you're free.
-[sum Linda had a parcel: a black badge with a white moth on it, and a card. "It's time, Lin. Sunday the 20th. P." She asked if they still do the booth, and told you not to go up on the roof.]
+[sum Linda had a parcel: a black badge with a white moth on it, and a card. "It's time, Lin. Sunday the 24th. P." She asked if they still do the booth, and told you not to go up on the roof.]
 `;
 SC.p_lift=`
 [hide]

@@ -56,7 +56,7 @@ SC.d5_proof=`
 ~ Linden Street looks exactly the same, which is the worst thing about it. Mr Demir's shutter, the flour van, the pigeons. Blue and white tape across the narrow door beside the bakery, the one that goes up to your flat.
 ~ Inside Proof, Ellie is baking. Of course she is. The trays are coming out of the oven as if it's any Friday. Her eyes are red, and her hands are completely steady.
 ellie.d: Don't. If you're nice to me I'll stop, and if I stop I won't start again. Here. Coffee. Drink it.
-~ Upstairs: every drawer out, every cushion opened, the rack in the box room empty, cables hanging out of the wall like veins. They took the laptop and every drive in the flat. They left the monitors. They left the plastic plant.
+~ Upstairs: every drawer out, every cushion opened, the rack in the box room empty, cables hanging out of the wall. They took the laptop and every drive in the flat. They left the monitors. They left the plastic plant.
 ~ On the bathroom mirror, written in a finger in the dust of Ellie's flour, a drawing of a moth, and nothing else written anywhere.
 * They were telling you they know what you've got.
 ellie.n: The police said "opportunistic". I said, "they left the telly". They wrote that down.
@@ -98,7 +98,7 @@ moth: There were two of us on that roof when she went over. I was one. The other
 moth: I'm giving them until Sunday.
 [clue part3]
 ~ The radio goes back to the traffic. A lorry's shed its load on the ring road.
-~ Linda has put both hands flat on Ellie's counter, exactly the way Tilly did on her bench.
+~ Linda has put both hands flat on Ellie's counter. She's getting flour on her cuffs and she hasn't noticed.
 linda.n: Two of them.
 * She knows. Of course she knows. "L. knew."
 [sum Part Three, at noon: Pam followed Nell up to the roof. Nell was on the phone, saying she'd tell everyone about the game. "There were two of us on that roof when she went over." The other one has until Sunday.]
@@ -114,7 +114,7 @@ SC.d5_frame=`
 [clue framelog]
 [fx exp:30]
 ~ Four thousand people who are very good at finding people have started finding you. Your room number. Your forum handle. The photo of your ticket, if you posted it. Somebody has already found Proof.
-"DS Hart (a voicemail)": It's Hart. You need to come and see me. Today. I'd rather you came to me than I came to you.
+"DS Hart (a voicemail)": It's Hart. You need to come and see me. Today, please. I'd much rather you came to me than I came to you. Please don't make me do this in a corridor.
 [call inject('frame')]
 if S.alibi
  [call alibiSays()]
@@ -125,18 +125,18 @@ if S.alibi
   [fx exp:-20]
   [flag cleared]
   [ach cleared]
-  hart: ...right. Right. So the log says the stairs and the raw capture says your room.
+  hart.s: Hang on. So the log says the stairs, and the raw capture says your room.
   if S.alibi
    hart: And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
   if f('told_hart')
    hart: And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
-  hart: Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
+  hart.h: Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
   * Somewhere above you, in an office on Level 2, a man in a grey jumper is going to hear about that.
   [flag owen_knows]
  else
   [fx exp:-6]
-  hart: I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
-  hart: Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
+  hart.d: I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
+  hart.a: Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
   [flag held_word]
 ? Run. Through the staff corridors, out past the bins, gone || ⚑ Changes the week
  [flag wanted]
@@ -169,7 +169,7 @@ SC.d5_offer=`
 [cut pan pdining]
 ~ The Grill's private dining room: dark panelling, a table for twelve set for two, a man with a scar through one eyebrow standing just inside the door as though he's part of it.
 ~ Victor Hale stands up when you come in, which nobody important ever does.
-victor.n: Thank you for coming. I know what kind of day you've had. I hear you've had an afternoon.
+victor.n: Thank you for coming. I gather you've had an afternoon.
 ? "Did you have anything to do with that?"
  victor.o: With Owen's little post? No. Owen panics. Owen has always panicked. I find it exhausting.
 ? Sit down and say nothing
@@ -189,7 +189,7 @@ victor.n: Two million, and a job where you'd actually matter, for one moth badge
  [fx money:2000 exp:-15 clout:10]
  if f('wanted')
   [flag cleared]
- victor.h: Good. Good. You'll see. This is the kind thing. This is the grown-up thing.
+ victor.h: There. You'll see. This is the kind thing. It's the grown-up thing.
  ~ He takes the badge off your shirt himself. His fingers are shaking and he still manages not to touch you.
  * Not someone nice. Not someone official. Not someone you love.
 ? "Let me see what I'd be working with first. Tomorrow." || ⚑ This changes the week

@@ -14,7 +14,7 @@ petra.h: Petra. Cars. Cars are just computers with wheels and anxiety. Come here
 ? "Can you make the horn go?"
  [fx petra:6]
  ~ She can. She does. Four people in the village jump and one swears and the whole room claps.
- petra.h: Every time. Every time. Never gets old.
+ petra.h: Every time! Never gets old.
 petra.n: I've got a scanner in the van down in the car park. Logs every car that comes in and out, by the noise it makes. For fun. I'm very fun.
 [sum Petra, in the Car Hacking Village: cars are computers with wheels and anxiety. She has a scanner in her van logging every car in the car park, for fun.]
 `;
@@ -52,7 +52,10 @@ petra.n: Do you know what makes me angry? People think machines are the ones tha
 SC.petra3=`
 [bg plaza]
 ~ Petra's dad's car: a 1998 Škoda, dark green, one working speaker, a smell of oil and pine air freshener. She drives you round the Conference Quarter at one in the morning with the windows down, very fast, very well.
-petra.n: Do you want to know what I told the Moth? You're going to hear it on Sunday anyway, and I'd rather you heard it at fifty miles an hour.
+if clue('part4')
+ petra.n: Do you want to know what I told the Moth? You're going to hear it on Sunday anyway, and I'd rather you heard it at fifty miles an hour.
+else
+ petra.n: Do you want to know what I told the Moth? I've never said it to anybody with a face. I can only do it at fifty miles an hour.
 petra.n: My dad owed money to a man. Not a nice man. When I was fifteen the man came to me, not my dad, me, and said, "You're good with cars. Your dad can pay me back in cars."
 petra.d: Fourteen cars. Over a year. I was the best in the city at fifteen. My dad never knew. He thought the man just forgot about the money. He died thinking a bad man had been kind to him once.
 petra.n: I told the Moth when I was twenty-two. She said, "You paid a debt that wasn't yours." I said, "I stole fourteen cars." She said, "Yes. Both."
@@ -70,10 +73,10 @@ SC.petra4=`
 ~ The Aerospace Village. Petra and Astrid at Astrid's bench, with Astrid's radio, Petra's laptop and the con pool car's key fob, which Petra has, somehow, acquired.
 petra.n: Cars phone home. Every pool car does. Where it is, every minute. The scheme keeps it for a month. I can't get into the scheme.
 astrid.n: You don't need to get in. The car shouts it. Every minute, on a frequency. I've been recording that frequency all week by accident, because it's next to a weather satellite I like.
-~ Twenty minutes later they have it. Monday night, the pool car's own little shout, minute by minute. Out of the car park at 01:40. The ring road. The Quayside. Stopped on the Quayside bridge for ninety seconds at 01:58. Back by 02:31.
+~ Twenty minutes later they have it. Monday night, the pool car's own little shout, minute by minute. Out of the car park at 01:40. The ring road. The Quayside. Stopped on the Quayside bridge for ninety seconds at 01:58. Then the ring road again, all the way round, past the turning, and all the way round once more. Back by 02:31.
 [clue estate]
 petra.a: Ninety seconds on a bridge at two in the morning.
-astrid.d: You don't stop on a bridge at two in the morning to look at the view.
+astrid.d: And then he couldn't make himself come back. Look. He went past the turning twice.
 ~ They look at each other: the loudest person in the building and the quietest, with the same expression.
 astrid.h: That was very good. We should do that again. Not the murder part.
 petra.h: Not the murder part.
@@ -158,8 +161,13 @@ pia.s: 2005?
 ~ And then a voice, a girl's, a bit out of breath: "I'm Nell. I'm nineteen. I play here Thursdays. This one's mine. It's called Lacewing, because they're tiny, and they're green, and nobody ever notices them, and they eat all the aphids."
 [clue song]
 ~ Pia takes the headphones off. She's holding them in both hands.
-pia.d: That bar. The seventh bar. I've been playing it wrong for two years. The moth lady hummed it wrong. She must have remembered it wrong.
-pia.n: Twenty years and she remembered one bar wrong.
+if f('bar7')
+ pia.d: That's Mira's bar. The seventh. That's exactly how Mira hummed it.
+ pia.n: She was ten. She's carried it round all this time and she got it right.
+else
+ pia.d: That bar. The seventh bar. I've been playing it wrong for two years. The moth lady hummed it wrong. She must have remembered it wrong.
+ pia.n: Twenty years and she remembered one bar wrong.
+ [flag bar7]
 astrid.d: I'll send you the file. I'll send it to her sister. I'll send it to everyone who should have it.
 [fx pia:6 astrid:6]
 [sum In Astrid's archive of old radio: a 2005 programme about buskers at Central Station, and Nell, nineteen, playing "Lacewing" and saying it was hers.]

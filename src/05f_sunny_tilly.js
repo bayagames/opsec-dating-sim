@@ -21,7 +21,7 @@ SC.sunny2=`
 [bg noc]
 ~ 23:40. Sunny is sitting in front of a terminal with a command typed and not run. Her finger's on the key. It's been on the key for a while.
 sunny.n: Twenty minutes. Owen said midnight. Wipe the raw captures. "Data protection." Every badge, every minute, since Monday. Gone.
-sunny.d: I've done this before. Not this. Something like this. My last job. My boss said "make it go away" and I made it go away, and I've been sorry for two years.
+sunny.d: I've done this before. Not this. Something like this. My last job. My boss said "make it go away" and I made it go away, and I've been sorry for three years.
 ? "Keep a copy. Wipe the rest. He'll never know."
  if aff('sunny')>=12||f('asked_sunny')
   [fx sunny:8]
@@ -54,10 +54,13 @@ sunny.d: He said the reputational risk was "disproportionate". He said nobody ha
 sunny.n: I told the Moth in 2023. I said, "Forty thousand people don't know someone could've read about their cancer." She said, "Then the next time, write it down." So I write everything down now. Everything.
 ? "You kept the logs this time."
  [fx sunny:8]
- sunny.h: I kept the logs this time. Yeah. Took me two years and a dead woman.
+ sunny.h: I kept the logs this time. Yeah. Took me three years and a dead woman.
 ? "Forty thousand people still don't know."
  [fx sunny:6]
- sunny.d: I know. I know. On Sunday they might. I've been thinking that might be the best thing that box does all week.
+ if clue('part4')
+  sunny.d: On Sunday they might. I've been thinking that might be the best thing that box does all week.
+ else
+  sunny.d: There's a form. On the regulator's website. I open it about once a month. I've got as far as page two.
 [sum In the car park at two in the morning, Sunny told you what she covered up at the hospital trust: forty thousand patients, nine months, and her boss saying "don't write anything down".]
 `;
 SC.sunny4=`
@@ -125,7 +128,10 @@ tilly.n: There was a girl there called Nell. Nineteen. A violin case everywhere 
 tilly.d: We were friends for three days. Three. I've thought about her every day for twenty years.
 ? "What happened to her, Tilly?"
  [fx tilly:4]
- tilly.d: You know what happened. You've heard the parts.
+ if clue('part1')
+  tilly.d: You know what happened. You've heard the parts.
+ else
+  tilly.d: She went up on the roof. This roof. That's what happened. They said it was for some air.
  tilly.n: I'll tell you what I did. Not today. I've never said it to a person. Only to a phone.
 ? Sit with her and look at the old badge
  [fx tilly:8]
@@ -141,7 +147,10 @@ tilly.d: On the Saturday night Nell told me she'd been arrested when she was sev
 tilly.d: And I told Pam. Because Pam was a grown-up, and kind, and I was worried. I said, "Is Nell in trouble? Somebody might know she was arrested." And Pam said, "Thank you for telling me, Tils."
 tilly.n: Six hours later it was on the projector.
 tilly.d: I went into the booth the next year. The very first night it existed. I was the first one in. I said, "I killed my friend," and the Moth said, "No, you didn't, love," and I said, "Yes, I did," and I walked out.
-tilly.n: That's T. That's what T. did.
+if clue('part2')
+ tilly.n: That's T. That's what T. did.
+else
+ tilly.n: It's coming out. Pam said she'd call me T. She said nobody would know who T. was. Everybody's going to know who T. was.
 ? "You were eighteen and you were worried about her. You didn't put it on a screen."
  [fx tilly:10]
  tilly.d: I gave it to the person who did.
@@ -156,7 +165,7 @@ if keyAt('tilly')==='tilly'
 elif hasKey('tilly')
  tilly.n: You've got mine already. Keep it. Don't give it back. Please don't ever give it back.
 else
- tilly.d: They took mine. Out of the drawer. I keep thinking, good. Good. I didn't want it anyway.
+ tilly.d: They took mine. Out of the drawer. I keep thinking, good, I didn't want it anyway. And then I keep checking the drawer.
 [sum After midnight in the Badge Lab, Tilly told you what T. did: Nell told her a secret on the Saturday, and she told Pam, because she was worried. Six hours later it was on the projector. The first confession the Moth ever heard was hers.]
 `;
 SC.tilly4=`
@@ -164,7 +173,7 @@ SC.tilly4=`
 [meet wren]
 ~ The pool, closed, blue lights under the water. Tilly at the edge in her dungarees, holding the shoebox. Wren on the lifeguard chair, very still, the way she goes when something matters.
 tilly.d: I'm Tilly. Tilly Marsh. I'm T.
-wren.n: I know who you are. I've known for two years. I've watched you walk past this pool to the spa every year. I've never said anything.
+wren.n: I know who you are. I've known for two years. You walked past this pool last May with a towel round your neck and I hid in the float cupboard.
 tilly.d: I told. I told Pam. She was my friend and she trusted me and I...
 ~ Wren gets down off the chair. She comes over and stands in front of Tilly, a head taller, red hoodie, whistle, and for a second you don't know what she's going to do.
 wren.n: You were eighteen.

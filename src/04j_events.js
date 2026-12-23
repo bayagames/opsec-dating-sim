@@ -21,14 +21,14 @@ SC.ev_quiz=`
 [game quiz n=3]
 if met('ada')
  ada.h: We came third! We came third with two people and a sandwich!
-~ For forty minutes nobody mentions the garden. That's what it's for. Everyone knows that's what it's for.
+~ For forty minutes nobody mentions the garden. Then the man with the microphone says "last orders on answer sheets" and you all look out of the window.
 [fx clout:3]
 `;
 SC.ev_vigil=`
 [bg courtyard]
 [ach vigil]
 ~ The courtyard at night, the glass walls of the Ring all round it lit from inside like a lantern. Somebody's put out four hundred tea lights in jars, and people have brought more. Candles on the fountain's edge. Candles on the benches. A paper moth, folded from a con programme, on every one.
-~ Nobody organised it. It just happened, the way things happen at cons: one person lit a candle and four thousand followed.
+~ Nobody organised it. Somebody left one jar on the fountain at nine with a Post-it on it that said PAM, and by ten the con shop had run out of candles.
 ~ Marge stands at the fountain with her hands round a jar and doesn't say anything. The candle in it keeps going out, and she keeps lighting it.
 ~ Owen lights a candle with a plaster across the back of his hand, and stands with his head bowed for exactly as long as everyone else.
 if met('wren')
@@ -85,7 +85,7 @@ SC.ev_film=`
 ~ For two hours nobody in the room is thinking about a roof. It's the most generous thing anyone's done all week.
 [fx clout:3]
 if met('rin')
- rin.h: (from the next seat, through a mouthful of worm) The mainframe has a screensaver. A screensaver. On a mainframe.
+ rin.h: (from the next seat, through a mouthful of worm) The mainframe has a screensaver. It's of the mainframe.
 `;
 SC.ev_jeopardy=`
 [bg hallB]

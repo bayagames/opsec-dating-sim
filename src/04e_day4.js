@@ -30,7 +30,7 @@ owen.n: Okay. Okay, folks, let's give her some room. Tilly, love. Come with us u
   [flag tilly_guarded]
   [ach stopped]
   ~ Owen looks at you for a long second. He looks at the phones. There are a lot of phones.
-  owen.h: Course. Course! Whatever Tilly wants. Tilly, anything you need. Anything.
+  owen.h: No, course! Whatever Tilly wants. Tilly, anything you need. Anything.
   ~ He goes. The men in fleeces go with him. The crowd, deprived of anything to watch, starts to drift.
   if aff('tilly')>=15
    tilly.d: He wanted this. He didn't want me, he wanted this.
@@ -143,7 +143,7 @@ ellie.d: There's someone upstairs. In your flat. I'm in the bakehouse, I came do
 ? "Stay where you are. Don't make a sound. Get behind the proving cabinet."
  [fx ellie:6]
  [flag call_hide]
- ellie.d: Okay. Okay. I'm behind it. It's warm. It's really warm. Stay on the phone. Don't you dare hang up.
+ ellie.d: I'm behind it. It's warm. There's a mop in my back. Stay on the phone. Don't you dare hang up.
 ? "Get out the back. Into the yard and over to Mr Demir's."
  [fx ellie:3]
  [flag call_run]
@@ -153,22 +153,22 @@ ellie.d: There's someone upstairs. In your flat. I'm in the bakehouse, I came do
 ? "Call 999 from the shop phone. Leave me on this one."
  [fx ellie:4]
  [flag call_police]
- ellie.d: The shop phone's by the till. That's by the stairs. Okay. Okay.
+ ellie.d: The shop phone's by the till. The till's by the stairs. Okay. I'm going on my hands and knees. This floor's disgusting. I washed this floor.
  ~ You hear her crawling. You hear the old phone's receiver lift. You hear her whisper the address, twice, and then your name, for some reason, as though the operator would know you.
 ~ You stay on the line. You're standing in a hotel forty minutes away, and you aren't. You're on Linden Street, under your own floorboards, with the phone pressed so hard to your ear it hurts.
 ~ The stairs creak. Footsteps on them. Two men. Coming down.
-"Man (on the phone)": ...nothing. Laptop, drives. No black thing. The kid's got it on him.
+"Man (on the phone)": ...nothing. Laptop, drives. No black thing. The kid's got it on them.
 "Man (on the phone)": Leave the bread.
 ~ A door. A van. Gone.
 [call S.f.burgled=1]
 [ach nightcall]
 ~ Ellie doesn't say anything. Down the line you can hear the proving cabinet humming. Then she says your name, very small, to check you're still there.
-ellie.d: They said "the kid's got it on him". What have you got on you? What's going on? What have you got on you?
+ellie.d: They said "the kid's got it on them". That's you. You're the kid. What have you got on you?
 ? Tell her the truth. All of it
  [fx ellie:8]
  [flag ellie_knows]
  ~ You tell her. Pam. The booth. The badge. The box. She listens, and when you stop she doesn't say anything for long enough that you check the call hasn't dropped.
- ellie.n: Okay. Okay. I'm still here. I'm angry, I'm not going anywhere, I'm just angry.
+ ellie.a: I'm still here. I'm so angry I've started kneading something. I'm not going anywhere, I'm just angry.
 ? "Something of Pam's. I'll explain tomorrow. I'm coming home."
  [fx ellie:4]
  ellie.d: Tomorrow. First train. Promise me.
@@ -177,7 +177,7 @@ ellie.d: They said "the kid's got it on him". What have you got on you? What's g
  ellie.a: Safer. They were in your flat. I was under them. Don't you tell me about safer.
 [call inject('burglary')]
 ~ Blue lights on Linden Street, through the phone. A police radio. Ellie, talking to someone, saying "my upstairs", saying "computer person", saying "no, nothing from the shop, they didn't want the shop."
-[sum At 21:52 Ellie rang from the bakehouse: two men were upstairs, taking your flat apart. You stayed on the line. They took your laptop and drives and left the bread. "The kid's got it on him."]
+[sum At 21:52 Ellie rang from the bakehouse: two men were upstairs, taking your flat apart. You stayed on the line. They took your laptop and drives and left the bread. "The kid's got it on them."]
 `;
 SC.d4_under=`
 [bg plant]
@@ -194,7 +194,7 @@ mira.h: She paid a builder to do a bad job. She'd have paid a locksmith to do a 
 [bg undercroft]
 [cut pan undercroft]
 ~ The Undercroft.
-~ A low brick room with a vaulted ceiling, the size of a big pub, sealed since 2010. Dust sheets over tables and chairs like a room full of sleeping ghosts. A bar along one wall with the bottles still on it, labels from another decade. A little stage at the far end, eight inches high. And bolted to the ceiling over it, a projector. A big grey old one. Pointing at a pull-down screen that's still pulled down.
+~ A low brick room with a vaulted ceiling, the size of a big pub, sealed since 2010. Dust sheets over the tables and chairs, all the same height, as if everyone had sat down first. A bar along one wall with the bottles still on it, labels from another decade. A little stage at the far end, eight inches high. And bolted to the ceiling over it, a projector. A big grey old one. Pointing at a pull-down screen that's still pulled down.
 ~ Along one wall, forty photographs pinned to the brick. Young faces, bad hair, a lot of laptops.
 ~ And in the DJ booth beside the stage, a small grey server humming to itself, green lights, a little screen with white text on it.
 [cut off]

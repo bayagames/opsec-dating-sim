@@ -197,7 +197,7 @@ SC.d1_room=`
 ~ Room 1337. Two beds pushed together, a minibar with a padlock on it, and a window that looks straight across the lane at the con centre's glass roof.
 ~ The 13th floor is quiet. Down the corridor there's a party in 1336 that started before you got here and will finish after you leave.
 ~ Above you, through the ceiling, something hums. A plant room. The roof.
-* Linda: don't go up on the roof. Pam: don't go up on the roof.
+* Linda: don't go up on the roof. You look at the ceiling. The ceiling hums.
 [wake room1337]
 [unlock room]
 [unlock time]
@@ -308,7 +308,7 @@ pam.n: Midnight. Don't be late. And {h}? Don't go up on the roof.
 ~ Then she's gone between the tables, small and grey and slow, the moth brooch catching the light once at the door.
 ~ Through the glass wall between the bar and the Grill you can see a table laid for five. Marge. Owen. Victor Hale. Pam takes the fourth chair. The fifth stays empty all evening.
 [clue chair]
-* Five places, four people. "It's time, Lin. Sunday the 20th."
+* Five places, four people. "It's time, Lin. Sunday the 24th."
 ~ Owen is the first to stand up. He goes out through the far door without his coat. He comes back ten minutes later and his face is the colour of the tablecloth.
 [unlock hang]
 [sum At the bar, Pam told you she's the Moth, that she's dying, and that on Sunday at four something about the first con goes out. She gave you her moth badge: one of seven; four make a key. "Midnight tomorrow. The booth." Then she sat down to dinner with the founders. One chair stayed empty.]
