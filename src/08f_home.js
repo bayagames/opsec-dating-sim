@@ -245,7 +245,7 @@ function buildHome(){
    // bookshelf + armchair at the kitchen end, the plastic plant by the lane window, a floor lamp, posters
    shelfBooks('v',-302.8,1,3.4,5.0,y,y+2.1,.36);sofa(-300.4,4.0,.95,'n','#7a3a4a',y);
    potPlant(-290.75,5.6,.9,y);box(-298.15,y,11.35,-298.05,y+1.55,11.45,M.black,{col:false});box(-298.3,y+1.55,11.2,-297.9,y+1.8,11.6,MT.plain('#f4efe6'),{col:false});addLight(-298.1,y+1.6,11.4,[1,.88,.7],3.5,.35);
-   panel(-300.5,y+1.15,3.206,.8,1.05,'s',MT.poster(1));panel(-296.2,y+1.15,3.206,.8,1.05,'s',MT.poster(4));
+   panel(-300.5,y+1.15,3.206,.8,1.05,'s',MT.poster(1));panel(-297.2,y+1.15,3.206,.8,1.05,'s',MT.poster(4));
    radiator('h',11.8,-1,-299,1.4,y);radiator('h',11.8,-1,-294,1.4,y);radiator('v',-290.2,-1,7.5,1.4,y);
    curtain('h',11.8,-1,-299,1.8,y+.75,1.7,'#7a3a4a');curtain('h',11.8,-1,-294,1.8,y+.75,1.7,'#7a3a4a');curtain('v',-290.2,-1,7.5,2,y+.75,1.7,'#7a3a4a');
    bulb(-297,y+h,7.5,'#ffe2b0',8,.55);vfx('dust',{b0:[-302,y+.3,3.6],b1:[-290.6,y+2.6,11.5],n:120,size:1,col:[1,.9,.7],op:.45})}

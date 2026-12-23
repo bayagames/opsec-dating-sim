@@ -10192,8 +10192,7 @@ const rnd=(()=>{let s=1337;return()=>(s=(s*16807)%2147483647)/2147483647})();
 function noise(c,w,h,n,col,a){c.globalAlpha=a;c.fillStyle=col;for(let i=0;i<n;i++)c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2);c.globalAlpha=1}
 /* soft blobs of colour; the gradient fades to the same colour at zero alpha (fading to 'transparent', which is
    transparent black, draws a dark ring round every blob) */
-// soft stains. They wrap round the edges, or the tile shows as a grid on a big wall
-function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;c.setTransform(1,0,0,1,ox,oy);c.fillRect(x-r,y-r,r*2,r*2)}c.setTransform(1,0,0,1,0,0);
+function blotch(c,w,h,n,col,a,r0,r1){c.fillStyle=col;for(let i=0;i<n;i++){c.globalAlpha=a*rnd();const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.length===7?col+'00':'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
  // wrap so the tile repeats without seams
  for(const[ox,oy]of[[w,0],[-w,0],[0,h],[0,-h]]){if(x+ox-r<w&&x+ox+r>0&&y+oy-r<h&&y+oy+r>0){c.save();c.translate(ox,oy);c.fillRect(x-r,y-r,r*2,r*2);c.restore()}}}c.globalAlpha=1}
 function grain(c,w,h,a){const d=c.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=(rnd()-.5)*a;p[i]+=n;p[i+1]+=n;p[i+2]+=n}c.putImageData(d,0,0)}
@@ -10379,6 +10378,11 @@ function kTriOut(a,b,c,ctr,m){const e1=b.map((v,i)=>v-a[i]),e2=c.map((v,i)=>v-a[
 // something turned on a lathe: rings of [height, radius], n sides; lean pushes the top over
 function kLathe(x,y,z,rings,m,n,lean,turn){n=n||8;const L=lean||[0,0],top=rings[rings.length-1][0]||1,P=(k,i)=>{const[h,r]=rings[k],a=(i%n)/n*Math.PI*2+(turn||0),q=(h/top)**2;return[x+Math.cos(a)*r+L[0]*q,y+h,z+Math.sin(a)*r+L[1]*q]},ctr=[x,y+top*.4,z];
  for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){const a=P(k,i),b=P(k,i+1),c=P(k+1,i+1),d=P(k+1,i);if(rings[k][1]>.001)kTriOut(a,b,c,ctr,m);if(rings[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
+// a square table with chairs stacked on it, under a dust sheet: square at the table top, slumped over the chairs, and
+// gathering into folds on its way to the floor. seed makes each one hang its own way
+function kSheeted(x,z,m,seed){const N=28,R=[[0,.73,.085],[.22,.69,.06],[.52,.655,.03],[.77,.635,0],[.81,.6,0],[.86,.45,.02],[1.04,.36,.035],[1.2,.3,.03],[1.31,.2,.015],[1.36,.07,0],[1.365,0,0]],ph=(seed*7.13)%6.28,lx=Math.cos(ph)*.12,lz=Math.sin(ph)*.12,ctr=[x,.55,z];
+ const P=(k,i)=>{const[h,r,f]=R[k],a=i/N*6.2832,c=Math.cos(a),s=Math.sin(a),sq=h<.84?.86:.35,box1=1/Math.max(Math.abs(c),Math.abs(s)),rr=r*(1+(Math.min(box1,1.28)-1)*sq)+f*Math.sin(a*9+ph+Math.sin(a*2+ph)*1.4)*r*1.3,q=h<.84?0:(h-.84)/.52;return[x+c*rr+lx*q,h+(k>5&&k<9?Math.sin(a*2+ph)*.05:0),z+s*rr+lz*q]};
+ for(let k=0;k<R.length-1;k++)for(let i=0;i<N;i++){const a=P(k,i),b=P(k,(i+1)%N),c=P(k+1,(i+1)%N),d=P(k+1,i);kTriOut(a,b,c,ctr,m);if(R[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
 // a bean bag somebody's just got out of
 function kBean(x,z,col,y,s,turn){s=s||1;const m=MT.fabric(col),a=turn||0;kLathe(x,y||0,z,[[0,.46*s],[.14*s,.62*s],[.34*s,.6*s],[.56*s,.4*s],[.74*s,.2*s],[.8*s,.05*s],[.81*s,0]],m,16,[Math.cos(a)*.2*s,Math.sin(a)*.2*s],a);
  colBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,y||0,(y||0)+.6*s)}
@@ -10922,7 +10926,7 @@ function buildHome(){
    // bookshelf + armchair at the kitchen end, the plastic plant by the lane window, a floor lamp, posters
    shelfBooks('v',-302.8,1,3.4,5.0,y,y+2.1,.36);sofa(-300.4,4.0,.95,'n','#7a3a4a',y);
    potPlant(-290.75,5.6,.9,y);box(-298.15,y,11.35,-298.05,y+1.55,11.45,M.black,{col:false});box(-298.3,y+1.55,11.2,-297.9,y+1.8,11.6,MT.plain('#f4efe6'),{col:false});addLight(-298.1,y+1.6,11.4,[1,.88,.7],3.5,.35);
-   panel(-300.5,y+1.15,3.206,.8,1.05,'s',MT.poster(1));panel(-296.2,y+1.15,3.206,.8,1.05,'s',MT.poster(4));
+   panel(-300.5,y+1.15,3.206,.8,1.05,'s',MT.poster(1));panel(-297.2,y+1.15,3.206,.8,1.05,'s',MT.poster(4));
    radiator('h',11.8,-1,-299,1.4,y);radiator('h',11.8,-1,-294,1.4,y);radiator('v',-290.2,-1,7.5,1.4,y);
    curtain('h',11.8,-1,-299,1.8,y+.75,1.7,'#7a3a4a');curtain('h',11.8,-1,-294,1.8,y+.75,1.7,'#7a3a4a');curtain('v',-290.2,-1,7.5,2,y+.75,1.7,'#7a3a4a');
    bulb(-297,y+h,7.5,'#ffe2b0',8,.55);vfx('dust',{b0:[-302,y+.3,3.6],b1:[-290.6,y+2.6,11.5],n:120,size:1,col:[1,.9,.7],op:.45})}
@@ -13152,7 +13156,7 @@ function buildUndercroft(){
  panel(X0+.22,1.0,-3,10,1.5,'e',MT.bottles);box(X0+.2,.98,-8.2,X0+.5,1.02,2.2,MT.woodDark,{col:false});box(X0+.2,1.78,-8.2,X0+.5,1.82,2.2,MT.woodDark,{col:false});
  box(1002.2,1.1,1.2,1003.25,1.18,3.15,MT.linen,{col:false});box(1003.2,.3,1.2,1003.26,1.18,3.15,MT.linen,{col:false});
  // tables under dust sheets, chairs stacked on them like sleeping ghosts
- for(const[x,z]of[[1006,-8],[1011,-8.5],[1006,0],[1012,0],[1006,8],[1011,8.5],[1019.5,6]]){box(x-.62,0,z-.62,x+.62,.8,z+.62,MT.linen);box(x-.4,.8,z-.38,x+.4,1.3,z+.38,MT.linen,{col:false});box(x-.2,1.3,z-.18,x+.2,1.42,z+.22,MT.linen,{col:false})}
+ for(const[x,z]of[[1006,-8],[1011,-8.5],[1006,0],[1012,0],[1006,8],[1011,8.5],[1019.5,6]]){kSheeted(x,z,MT.linen,x*1.7+z);colBox(x-.66,z-.66,x+.66,z+.66,0,1.3)}
  // the stage, eight inches high; the screen still pulled down; a banner from 2006
  box(1023,0,-7,X1,.2,7,F,{walk:true});box(1022.95,0,-7,1023.05,.2,7,MT.plain('#2a1a14'),{col:false});
  panel(X1-.22,1.1,0,6,2.5,'w',MT.plain('#e2dccd'));box(X1-.3,3.6,-3.1,X1-.2,3.72,3.1,MT.metal,{col:false});

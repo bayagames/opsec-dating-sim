@@ -56,7 +56,7 @@ function buildUndercroft(){
  panel(X0+.22,1.0,-3,10,1.5,'e',MT.bottles);box(X0+.2,.98,-8.2,X0+.5,1.02,2.2,MT.woodDark,{col:false});box(X0+.2,1.78,-8.2,X0+.5,1.82,2.2,MT.woodDark,{col:false});
  box(1002.2,1.1,1.2,1003.25,1.18,3.15,MT.linen,{col:false});box(1003.2,.3,1.2,1003.26,1.18,3.15,MT.linen,{col:false});
  // tables under dust sheets, chairs stacked on them like sleeping ghosts
- for(const[x,z]of[[1006,-8],[1011,-8.5],[1006,0],[1012,0],[1006,8],[1011,8.5],[1019.5,6]]){box(x-.62,0,z-.62,x+.62,.8,z+.62,MT.linen);box(x-.4,.8,z-.38,x+.4,1.3,z+.38,MT.linen,{col:false});box(x-.2,1.3,z-.18,x+.2,1.42,z+.22,MT.linen,{col:false})}
+ for(const[x,z]of[[1006,-8],[1011,-8.5],[1006,0],[1012,0],[1006,8],[1011,8.5],[1019.5,6]]){kSheeted(x,z,MT.linen,x*1.7+z);colBox(x-.66,z-.66,x+.66,z+.66,0,1.3)}
  // the stage, eight inches high; the screen still pulled down; a banner from 2006
  box(1023,0,-7,X1,.2,7,F,{walk:true});box(1022.95,0,-7,1023.05,.2,7,MT.plain('#2a1a14'),{col:false});
  panel(X1-.22,1.1,0,6,2.5,'w',MT.plain('#e2dccd'));box(X1-.3,3.6,-3.1,X1-.2,3.72,3.1,MT.metal,{col:false});
