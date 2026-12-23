@@ -89,7 +89,7 @@ function buildEast(){
  {const cx=146,cz=-15;box(cx-2,0,cz-2,cx+2,4.9,cz+2,MT.plain('#04120c'));for(const[d,x,z]of[['s',cx,cz+2.01],['n',cx,cz-2.01],['e',cx+2.01,cz],['w',cx-2.01,cz]])panel(x,1.6,z,3.6,3,d,MT.score);
   box(cx-2.4,4.6,cz-2.4,cx+2.4,4.75,cz+2.4,MT.glow('#8affc1',2),{col:false,b:1});addLight(cx,2.5,cz+5,[.4,1,.6],12,1.1);addLight(cx,2.5,cz-5,[.4,1,.6],10,.8);
   for(const z of[-27,-4])for(const x of[139,152]){table(x,z,5,1.2,MT.plain('#1a1a24'));for(let k=0;k<3;k++)kMonitor(x-1.6+k*1.6,.76,z-.3,'s',MT.code,.5);for(let k=0;k<3;k++)kChair(x-1.6+k*1.6,z+.75,'n',0,'#1a1a24');addLight(x,2,z,[.4,1,.7],6,.5)}
-  table(146,-8.6,4,1.2,MT.plain('#1a1a24'));for(let k=0;k<3;k++)kMonitor(144.6+k*1.4,.76,-8.9,'s',MT.code,.45);kSign(146,.2,-8,3,.5,'s','TEAM KERNEL','#8affc1','#04120c');
+  table(146,-8.6,4,1.2,MT.plain('#1a1a24'));for(let k=0;k<3;k++)kMonitor(144.6+k*1.4,.76,-8.9,'s',MT.code,.45);kSign(146,.2,-8,3,.5,'s','SEGFAULT SISTERS','#8affc1','#04120c');
   kOnWall('h',-29.8,1,146,14,1.2,3.4,MT.scoreBig);for(let x=135;x<158;x+=3)box(x,L1-.6,-29.7,x+2.4,L1-.55,-29.65,MT.glow('#8affc1',2),{col:false})}
  // the Blue Team SOC: a wall of screens, two rows of analyst desks
  vroom(134,0,158,20,0,L1-.45,MT.carpetGrey,WP,null,'Blue Team SOC','#1a3a5a',10,'w','BLUE TEAM SOC','#7cc4ff');
@@ -148,7 +148,7 @@ function buildEast(){
   box(169.6,y,-39.2,171,y+2.1,-37.8,MT.gloss('#1a2a5a'));panel(171.01,y+.1,-38.5,1.3,2,'e',MT.vend);
   for(let z=-39.5;z<-16;z+=5){box(168.22,y+3.6,z,168.28,y+3.66,z+3.5,MT.glow(z%10<-5?'#ff5fb0':'#2bf0ff',2.2),{col:false});box(195.72,y+3.6,z,195.78,y+3.66,z+3.5,MT.glow(z%10<-5?'#2bf0ff':'#ff5fb0',2.2),{col:false})}
   for(const[x,z,c]of[[176,-34,[1,.4,.8]],[176,-22,[.3,.9,1]],[189,-34,[.3,.9,1]],[189,-22,[1,.8,.4]]])addLight(x,y+3.4,z,c,10,.85);
-  panel(176,y+1.2,-39.78,4,1,'s',sign('HIGH SCORES','#ffd166','#120a1c',256,64));panel(176,y+.4,-39.78,3.4,.7,'s',mt(signTex('1. KERNEL  99,999   2. r00tbeer  81,200   3. dave_hax  12','#8affc1','#120a1c',512,64),0,1,1,{k:1.2}));panel(168.22,y+1.1,-22,.8,1.05,'e',MT.poster(5))}
+  panel(176,y+1.2,-39.78,4,1,'s',sign('HIGH SCORES','#ffd166','#120a1c',256,64));panel(176,y+.4,-39.78,3.4,.7,'s',mt(signTex('1. KERNEL  2. KERNEL  3. KERNEL  4. KERNEL','#8affc1','#120a1c',512,64),0,1,1,{k:1.2}));panel(168.22,y+1.1,-22,.8,1.05,'e',MT.poster(5))}
  // tabletop games (new): game tables, shelves of boxed games, a dice tower
  vroom(168,-16,196,10,L1,L2-.45-L1,MT.wood,MT.wallWarm,MT.ceil,'Tabletop','#4a3a2a',-3,'e','TABLETOP & BOARD GAMES','#ffb347');
  {const y=L1;for(const[x,z]of[[176,-10],[176,-2],[176,6],[186,-10],[186,-2],[186,6]]){table(x,z,2.4,1.4,MT.plain('#3a5a3a'),.76,y);for(const[dx,f]of[[-1.6,'e'],[1.6,'w']])kStool(x+dx,z,.46,MT.fabric('#5a3a2a'),y);for(let k=0;k<4;k++)box(x-.8+k*.4,y+.76,z-.2,x-.6+k*.4,y+.8,z,MT.plain(['#ff5d73','#ffd166','#7cc4ff','#f4f4f0'][k]),{col:false})}

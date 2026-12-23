@@ -89,7 +89,7 @@ function fadeScene(fn){if(window.__test){fn();return}const f=$('fade');if(typeof
 function updBlur(){const vn=$('vn').classList.contains('on'),o=$('ov').classList.contains('on');document.body.classList.toggle('talking',!!(S&&S.inWorld&&G.ok&&(vn||o)));document.body.classList.toggle('busyov',o&&!$('ov').classList.contains('phoneov'))}
 function run(steps,done){closeOv();clearPor();$('txt').textContent='';$('who').textContent='';show('vn');hud();if(typeof musicCue==='function')musicCue('auto');Q=steps.slice();onDone=done;next()}
 function next(){
- $('chs').innerHTML='';
+ $('chs').innerHTML='';$('vn').style.removeProperty('--lift');
  if(S.exp>=100&&!S.ending&&!S.failing&&S.day>0){S.failing=1;Q=[];onDone=null;clearPor();failDay();return}
  if(!Q.length){if(typeof cutSet==='function'&&WD.cut)cutSet(null);if(typeof musicCue==='function'&&!S.ending)musicCue('auto');if(typeof tapeHiss==='function')tapeHiss(false);const d=onDone;onDone=null;if(d)d();return}
  const st=Q.shift();
@@ -145,6 +145,10 @@ function say(st){
 (function blinkLoop(){setTimeout(()=>{const P=$('por');if(P&&P.firstElementChild&&!document.hidden){const b=d=>{P.classList.add('blink');setTimeout(()=>P.classList.remove('blink'),d)};b(120);if(Math.random()<.18)setTimeout(()=>b(100),260)}blinkLoop()},1900+Math.random()*3600)})();
 function doneTyping(){clearInterval(typing);typing=null;$('por').classList.remove('talk');$('txt').textContent=full;$('nexti').style.visibility='visible'}
 $('phoneBtn').onclick=e=>{e.stopPropagation();if(S)phone()};
+/* choices sit just above the text box however tall it is; on an upright phone whoever's talking moves up out of their way */
+function chFit(){const vn=$('vn'),b=$('box').getBoundingClientRect(),c=$('chs').getBoundingClientRect(),up=innerHeight>innerWidth&&innerWidth<900;vn.style.setProperty('--boxtop',Math.round(innerHeight-b.top+22)+'px');
+ vn.style.setProperty('--lift',up&&c.height?Math.round(clamp(c.height-innerHeight*.15,0,innerHeight*.2))+'px':'0px')}
+addEventListener('resize',()=>{if($('chs')&&$('chs').children.length)chFit()});
 function tapBox(){
  if($('chs').children.length||$('ov').classList.contains('on')||$('card').classList.contains('on'))return;
  if(typing){doneTyping();return}
@@ -161,6 +165,7 @@ function choose(opts){
  const list=opts.filter(o=>!o.if||o.if());
  $('nexti').style.visibility='hidden';
  $('chs').innerHTML=list.map((o,i)=>`<button class="ch" style="--i:${i}" data-i="${i}"><span class="kn">${i+1}</span>${esc(sub(o.t))}${o.hint?`<small>${esc(o.hint)}</small>`:''}</button>`).join('');
+ chFit();
  $('chs').querySelectorAll('.ch').forEach(b=>b.onclick=e=>{
   e.stopPropagation();const o=list[+b.dataset.i];
   $('chs').innerHTML='';

@@ -37,7 +37,7 @@ const NPCLINES={
  workshopA:['Wireshark workshop. I captured my own packets. They were mostly cat videos.'],
  hwv:['I soldered my thumb to a badge. It\'s fine. It\'s part of the badge now.','That LED wall is running Game of Life. Someone made a glider that spells "HELP".'],
  creator:['Studio pods! Tiny rooms with ring lights. I\'m not streaming. I just like the lighting.'],
- arcade:['KERNEL holds every high score in here. Every. Single. One.','The claw machine is rigged. I checked the firmware.'],
+ arcade:['Top of every board in here: KERNEL. Every cabinet. Go and look.','The claw machine is rigged. I checked the firmware.'],
  conops:['If you\'re in Con Ops, something is on fire. Metaphorically. Usually.'],
  press:['I\'m a journalist. I\'m not allowed to say for whom. It\'s a very small newsletter.'],
  speakers:['The speaker lounge has real biscuits. Do not tell the attendees.'],
@@ -187,29 +187,29 @@ function placeWorld(){
  /* ---- home: Proof and Flat 1A ---- */
  const F=3.9,RF=13.5;
  int('home',-291.6,10.6,()=>'Look at your monitors',()=>run([N(S.f.burgled&&S.day>=5?'Two of the three monitors are still here. The desk under them is bare where the laptop and the drives were. Someone has drawn a moth in the dust with one finger.':'Your forum post from 3 AM, fourteen months old: "honestly most firewalls are a joke if you know what you\'re doing." Fourteen upvotes. One reply: "source?" You never answered.')],hub),{y:F});
- int('home',-291.5,5.6,()=>'Water the plant',N1('It\'s plastic. You water it anyway. It\'s a ritual now.'),{y:F});
- int('home',-300.5,10.3,()=>'Check the pizza boxes',N1('Three boxes. Two empty. One contains a single crust you\'re saving for reasons you can\'t explain.'),{y:F});
+ int('home',-291.5,5.6,()=>'Water the plant',N1('It\'s plastic. You found that out after eight months of watering it. You still water it.'),{y:F});
+ int('home',-300.5,10.3,()=>'Check the pizza boxes',N1('Three boxes. Two empty. One has a crust in it that you\'ve now moved house with.'),{y:F});
  int('home',-296.5,11,()=>'Look out of the window',N1('Linden Street at 7 AM. The barber is unrolling his shutter, a van is unloading flour for Ellie, and the sun is coming up over the square, gold on every window across the road.'),{y:F});
  int('home',-291,7.5,()=>'Look down Mill Lane',N1('The lane, the square, the plane trees, a man walking a dog that is walking him. Somewhere a bus sighs. Morning, the whole city at once.'),{y:F});
- int('home',-301.8,10.3,()=>'Turn on the telly',N1('A breakfast show. A man in a nice jumper is explaining, with diagrams, that you should "never reuse passwords". You feel personally attacked.'),{y:F});
+ int('home',-301.8,10.3,()=>'Turn on the telly',N1('A breakfast show. A man in a nice jumper is explaining, with diagrams, why you should never reuse a password. He\'s logged in to the studio\'s big screen as "studio1".'),{y:F});
  int('home',-302,4.2,()=>'Browse the bookshelf',N1('Networking in a Nutshell. The Cuckoo\'s Egg. A cookbook Ellie gave you that you have opened once, to look at the pictures.'),{y:F});
- int('home',-305.4,9.9,()=>'Look at the router',N1('The router blinks. Its admin password is still "admin". You know. You KNOW. You\'ll change it tonight.'),{y:F});
+ int('home',-305.4,9.9,()=>'Look at the router',N1('The router blinks. Its admin password is still "admin". You do this for a living.'),{y:F});
  int('home',-291.4,1.5,()=>'Put the kettle on',N1('The kettle roars, clicks off, and you make the tea you will forget about and find, cold, at lunchtime.'),{y:F});
  int('home',-295.5,2.6,()=>'Open the fridge',N1('Oat milk, hot sauce, half a lemon of unknown age. A takeaway menu on the door has been annotated in red: "NO. Cook something." —Ellie'),{y:F});
- int('home',-299.9,2.2,()=>'Look in the mirror',N1('You look like someone who sleeps four hours a night and calls it "a routine". Fair.'),{y:F});
+ int('home',-299.9,2.2,()=>'Look in the mirror',N1('You look like somebody who\'s read the whole of a very long thread and then gone back to check for replies.'),{y:F});
  int('home',-298.2,-2.6,()=>'Check the homelab',()=>run([N(S.f.burgled&&S.day>=5?'The rack in the box room is empty. Cables hang out of the wall like roots. They took every drive. They left the switch you bought "for a project". Even burglars didn\'t want it.':'A little rack humming in the box room: a NAS, a Pi cluster, and a switch you bought "for a project". Every light is green. The only thing in the flat that is.')],hub),{y:F});
  int('home',-296.2,3.6,()=>'The shop phone',()=>run(pickUp(5,'Proof\'s shop phone: cream, a bit sticky, a list of supplier numbers taped to the base in Ellie\'s handwriting. A dial tone.'),hub));
- int('home',-297.8,-6.6,()=>'Lie on the bed',N1('You lie down for one second. The ceiling has a crack shaped like a network diagram. Nope. Up. Work.'),{y:F});
+ int('home',-297.8,-6.6,()=>'Lie on the bed',N1('You lie down for one second. The ceiling has a crack in it shaped like a network diagram, and after a minute you catch yourself looking for the router.'),{y:F});
  int('home',-307,7.5,()=>'Flat 2',N1('ELLIE · FLAT 2. A doormat that says "WIPE YOUR PAWS". It is 7 AM. She\'s been downstairs since four.'),{y:7.1});
- int('home',-307,7.5,()=>'Flat 3',N1('FLAT 3. A parcel addressed to "The Occupier" has been sitting here for a week. Nobody has ever seen the occupier. You have theories.'),{y:10.3});
+ int('home',-307,7.5,()=>'Flat 3',N1('FLAT 3. A parcel addressed to "The Occupier" has been sitting here for a week. Nobody\'s ever seen the occupier. Ellie leaves them a bun on Fridays. It goes.'),{y:10.3});
  int('home',-298,11,()=>'Lean on the parapet',N1('From the roof: Linden Street, the square, the viaduct with a train waiting at the signal, and the city stacked up in the haze beyond. Somewhere out there is the con. Two weeks.'),{y:RF});
  int('home',-291,-2,()=>'Look out over the square',N1('The plane trees are full of starlings and the fountain\'s just been switched on. Ellie\'s string lights are still glowing from last night. Nobody turned them off. Nobody ever does.'),{y:RF});
  int('home',-299,-.8,()=>'Sit on the bench',N1('You sit. The air smells of bread and diesel. For a minute you don\'t check your phone. Then you check your phone.'),{y:RF});
- int('home',-308,10.6,()=>'Check the post',N1('Two pizza menus, a bank letter you will open "later", and a postcard from a VPN company with your full name spelled correctly. Unsettling.'));
+ int('home',-308,10.6,()=>'Check the post',N1('Two pizza menus, a bank letter you\'ll open later, and a postcard from a VPN company that promises never to know who you are, addressed to you by your full name.'));
  int('home',-302.2,-5.9,()=>'Look at the ovens',N1('Two deck ovens, already roaring. Ellie gets up at 4 AM every day. You get up at 4 AM sometimes, but from the other direction.'));
  int('home',-297.5,-6.4,()=>'Peer into the proving cabinet',N1('Rows of dough, rising in the warm, very slowly, very smugly. Like they know something.'));
- int('home',-293.8,-3.5,()=>'Steal a loaf from the rack',N1('You reach for a cooling loaf. From the shop, without turning round, Ellie says "I saw that." She did not see that. She always sees that.'));
- int('home',-305.4,8.6,()=>'Read the chalkboard',N1('Today\'s special: "cinnamon knot (ask the computer guy, he\'s had 400)". You have had 400.'));
+ int('home',-293.8,-3.5,()=>'Steal a loaf from the rack',N1('You reach for a cooling loaf. From the shop, without turning round, Ellie says "I saw that." There\'s no mirror. You\'ve checked.'));
+ int('home',-305.4,8.6,()=>'Read the chalkboard',N1('Today\'s special: "cinnamon knot (ask upstairs, who\'s had 400)". It\'s 412. You\'d never tell her she\'s under.'));
  int('home',-301.3,6,()=>'Look in the display case',N1('Croissants, cinnamon knots, a raspberry slice and something called a "Monday bun" that is just a bun, but bigger. The glass is spotless. Ellie polishes it at 6.'));
  int('home',-292.7,3.4,()=>'Ellie\'s coffee machine',N1('It hisses like a cat that has opinions. A sign taped to it: "DO NOT TOUCH (looking at YOU, upstairs)".'));
  int('home',-290.6,3.4,()=>'Turn up the radio',N1('Local radio. Traffic on the ring road, a phone-in about seagulls, and then a song from 2009 that both you and Ellie sing along to, badly, without making eye contact.'));
@@ -217,19 +217,19 @@ function placeWorld(){
  /* ---- office ---- */
  int('office',526.6,21,()=>stepIs('desk')?'Start on the helpdesk queue':'Your desk',()=>{if(stepIs('desk'))return stepGo();run([N('Forty-seven tickets. Forty-six of them are about the printer. The forty-seventh is also about the printer, but angrier.')],hub)});
  int('office',497.7,12,()=>stepIs('lift')?(beatStep(curBeat()).lbl||'Lifts · exit'):'Lifts · exit',()=>{if(stepIs('lift'))return stepGo();if(curBeat()&&curBeat().id==='d1_office')return run([L('linda','n','Queue first, {h}. Then you can go.')],hub);fadeTp(()=>{teleportArea('station');run([N('Down in the lift, out through the revolving door, and a short walk to Central Station.')],hub)})});
- int('office',505.6,18.7,()=>'Fight the Accounts printer',N1('PC LOAD LETTER. You open every drawer. You close every drawer. It prints one page, a photocopy of someone\'s hand from 2016. You decide this counts as a win.'));
+ int('office',505.6,18.7,()=>'Fight the Accounts printer',N1('PC LOAD LETTER. You open every drawer. You close every drawer. It prints one page: a photocopy of somebody\'s hand, dated 2016. Everyone\'s kept them. There\'s a folder.'));
  int('office',497.6,1.6,()=>'Make a tea',N1('The kettle takes four minutes and sounds like a jet engine. A note on the fridge: "WHO TOOK MY YOGHURT". Under it, in different pen: "it was me. I\'m not sorry. —G"'));
- int('office',503.4,6.05,()=>'Water cooler',N1('Nobody is having a conversation at the water cooler. Everyone is having a conversation on Slack about the water cooler.'));
- int('office',530.2,17.2,()=>'Look into the meeting room',N1('A slide titled "Synergy Q3". Below it, someone has drawn a duck. The duck is the only thing in the meeting that made sense.'));
+ int('office',503.4,6.05,()=>'Water cooler',N1('There\'s a channel for the water cooler. It has two hundred and six members. The company has ninety.'));
+ int('office',530.2,17.2,()=>'Look into the meeting room',N1('A slide titled "Synergy Q3". Below it, someone has drawn a duck. The duck\'s been minuted.'));
  int('office',508,-3.25,()=>'Look out of the window',()=>run([N(S.day>=1?'The city, grey and busy. Somewhere over there, past the station, the Conference Quarter, and a hotel roof you can\'t stop thinking about.':'The city, grey and busy. Somewhere out there, four thousand hackers are packing hoodies. In two weeks you\'ll be one of them.')],hub));
  int('office',536.2,1.2,()=>'Linda\'s desk phone',()=>run(pickUp(4,'Linda\'s desk phone. A dial tone, and a sticky note on the base in her handwriting: "IF IT\'S P, DON\'T."'),hub));
  /* ---- station ---- */
  int('station',734,4.4,()=>'Board the train',()=>trainMenu(),{r:2.6});
  int('station',736,46.6,()=>'Way out · on foot',()=>{if(curBeat()&&curBeat().id==='d1_station')return run([N('Your train\'s on Platform 4. You\'ve checked three times. You check a fourth time.')],hub);run([N('Out through the portals. The taxis here are all booked for the con. Your feet aren\'t.'),C({t:'Walk home to Linden Street',hint:'Ten minutes',then:()=>{fadeTp(()=>{teleportArea('bakery');run([N('Past the barber, past the bus stop that never has a bus, and Linden Street smells of bread and diesel, the way it always has.')],hub)});return[]}},{t:'Walk to Brindle & Co',hint:f('office_open')||leadOpen('office')?'Five minutes':'Linda made you promise',if:()=>f('office_open')||leadOpen('office'),then:()=>{ach('office');fadeTp(()=>{teleportArea('office');run([N('Five minutes and a revolving door. The printer senses you immediately.')],hub)});return[]}},{t:'Stay in the station',then:[]})],hub)});
- int('station',736,23.4,()=>'Read the departures board',N1('16:12 CONFERENCE QUARTER · HALCYON · PLATFORM 4 · ON TIME. A man next to you photographs the board, then his ticket, then his face. Then he posts all three.'));
+ int('station',736,23.4,()=>'Read the departures board',N1('16:12 CONFERENCE QUARTER · HALCYON · PLATFORM 4 · ON TIME. A man next to you photographs the board, then his ticket, then his face. Then he posts all three. It takes you four seconds to find out where he lives, and you wish you hadn\'t looked.'));
  int('station',712,44.2,()=>'The payphone by the bin',()=>run(pickUp(3,'An old payphone by a bin, where a woman in a cardigan used to stand on Thursdays. Someone has scratched NELL, very small, by the coin slot. A dial tone.'),hub));
- int('station',764.8,26,()=>'Pasty Palace',N1('"Cheese and onion, or cheese and onion?" You pick cheese and onion. It\'s the right choice.'));
- int('station',701.5,35.7,()=>'Ticket machine',N1('It offers to email you a receipt, text you a receipt, and "remember your card for next time". You pay with cash. The machine seems hurt.'));
+ int('station',764.8,26,()=>'Pasty Palace',N1('"Cheese and onion, or cheese and onion?" You pick cheese and onion. "Good choice," she says, and means it.'));
+ int('station',701.5,35.7,()=>'Ticket machine',N1('It offers to email you a receipt, text you a receipt, and "remember your card for next time". You pay in coins. It asks if you\'d like to tell it why.'));
  int('station',764.8,35.2,()=>'Platform Coffee',N1('"Flat white?" You nod. The barista draws a heart in the foam, then, after a long look at you, turns it into a padlock.'));
  int('station',708,43.6,()=>'Play the station piano',N1('You play the four notes of the only song you know. A man in a suit stops, listens, and puts a pound in a cup that isn\'t there. Then he catches the 09:20.'));
  /* ---- on the train ---- */
@@ -266,9 +266,9 @@ function placeWorld(){
  int('con',-170,29,()=>'Fern\'s potting shed',N1('A potting shed against the hotel\'s side: seed trays, a radio, a kettle, a tin of biscuits, and on a hook a bee veil. On the door, in pencil: "BIG SUSAN IS NOT TO BE TRUSTED."'));
  /* ---- Hall A / Hall B ---- */
  int('con',-5,-79.5,()=>stepIs('seat')?'Take your seat for the opening ceremony':'Sit down for a talk',()=>{if(stepIs('seat'))return stepGo();attendTalk()},{y:2.75,r:3.2});
- int('con',-5,-124.2,()=>'Step up to the podium',N1('You grip the podium and look out at two thousand empty seats rising into the dark. Your heart rate doubles. Imagine doing this for real.'),{y:1.6});
+ int('con',-5,-124.2,()=>'Step up to the podium',N1('You grip the podium and look out at two thousand empty seats rising into the dark. Your heart rate doubles. You say your own name, quietly, to see what it sounds like. It comes back off the far wall a second later in somebody else\'s voice.'),{y:1.6});
  int('con',9,-89,()=>'Look at the AV desk',N1('Four screens, a mixing desk and an AV tech eating a sandwich with the calm of someone who has seen every possible failure. "Don\'t touch anything," she says, without looking up.'));
- int('con',-3,-147.4,()=>'Raid the speakers\' snacks',N1('Grapes, crisps and a bowl of only green M&Ms. You take one grape. You feel like a criminal.'),{y:1.6});
+ int('con',-3,-147.4,()=>'Raid the speakers\' snacks',N1('Grapes, crisps and a bowl of only green M&Ms. You take one grape, and on the way out you sign the visitors\' sheet, because you panicked.'),{y:1.6});
  int('con',86,-80,()=>'Catch a talk in Hall B',once('hb',()=>[N(pick(['Track 2: "I Found a Bug in a Toaster". It\'s an hour long. The toaster gets a standing ovation.','Track 2: "Your Smart Doorbell Is Watching Your Neighbours". The room goes quiet. Several people text their neighbours.','Track 2: "Lessons From a Year of Honeypots". The main lesson: people will try "admin/admin" on anything.'])),FX({skill:1})],'The next Track 2 talk is about blockchain. You leave before you can be persuaded of anything.'));
  /* ---- vendor ---- */
  int('con',65,11.2,()=>'Shop at the Con Store',()=>shopOpen('constore'));
@@ -285,24 +285,24 @@ function placeWorld(){
  int('con',116,-39.6,()=>'Watch the demo stage',N1('A presenter opens a "smart" padlock with a phone, a magnet and a deeply unimpressed expression. The lock\'s marketing slogan was "unpickable". The crowd chants it ironically.'));
  /* ---- villages ---- */
  int('con',146,-52.6,()=>'Practise on the pegboard locks',()=>{const k='peg'+S.ch;if(S.room[k])return run([N('Your fingers are sore. Maybe next chapter.')],hub);S.room[k]=1;run([N('You pick a padlock off the pegboard and get to work.'),{game:'pins',n:3,title:'Pegboard practice'}],hub)});
- int('con',146,-12.2,()=>'Read the scoreboard tower',N1('Four screens, four sides, the same bad news for everyone. KERNEL (ada) is third. A team called "dave_hax" has forty points and a very aggressive logo.'));
+ int('con',146,-12.2,()=>'Read the scoreboard tower',N1('Four screens, four sides, the same bad news for everyone. SEGFAULT SISTERS (ada) are third. A team called "dave_hax" has forty points and a very aggressive logo.'));
  int('con',135.8,10,()=>'Watch the wall of screens',N1('Graphs, alerts, a map of every Wi-Fi network in the building. One flashes red: ROGUE AP: "CTRLALTCON". It\'s been flashing for days.'));
  int('con',186.2,-50,()=>'Look under the bonnet',N1('Wires everywhere, a laptop zip-tied to the engine, and a small handwritten sign: "If you start this car, you buy everyone lunch." The car has been started eleven times. Lunch has been excellent.'));
  int('con',183,-14.6,()=>'Watch the toy train',N1('A tiny train goes round a tiny city. A team on laptops tries to stop it. A different team tries to keep it moving. Every time it stops, a siren goes off and everybody cheers. Nobody is sure who\'s winning.'));
  int('con',189.6,-5,()=>'Try the vishing booth',once('vish',()=>[N('You step into the soundproof booth. On the screen: "Call the fake helpdesk. Get the fake password. Don\'t lie about who you are."'),C({t:'Be friendly, patient and honest about who you are',fx:{skill:2},then:[N('It takes six minutes. The "helpdesk" refuses to give you the password, then thanks you for not trying to trick them. The judges give you full marks for not being a creep.')]},{t:'Pretend to be the CEO and shout',fx:{clout:3,exp:2},then:[N('"This is the CEO!" The fake helpdesk hangs up. The crowd boos. A judge writes "classic" on her clipboard.')]})],'The booth has a queue of forty people. You\'ve had your turn.'));
  /* ---- food court, courtyard ---- */
- int('con',FOODPOS[0].x,FOODPOS[0].z,()=>'Order noodles',N1('Noodles in a cardboard box. They\'re incredible. It might just be that you haven\'t eaten since yesterday.'));
+ int('con',FOODPOS[0].x,FOODPOS[0].z,()=>'Order noodles',N1('Noodles in a cardboard box, eaten standing up, too hot, over a bin. Best meal of the week so far.'));
  int('con',FOODPOS[1].x,FOODPOS[1].z,()=>'Order pizza',N1('"Any toppings?" "Not pineapple." "Correct answer. We\'ve had incidents."'));
- int('con',FOODPOS[2].x,FOODPOS[2].z,()=>'Order tacos',N1('Three tacos. One falls apart instantly. Classic.'));
- int('con',FOODPOS[3].x,FOODPOS[3].z,()=>'Buy a Club-Mate',N1('Cold, fizzy, faintly bitter. You can feel your neurons applauding.'));
+ int('con',FOODPOS[2].x,FOODPOS[2].z,()=>'Order tacos',N1('Three tacos. One falls apart straight away. You eat it off the paper with a badge.'));
+ int('con',FOODPOS[3].x,FOODPOS[3].z,()=>'Buy a Club-Mate',N1('Cold, fizzy, faintly bitter. Four thousand people here run on this and nobody\'s ever said they like it.'));
  int('con',-5,-12,()=>'Toss a coin in the fountain',()=>run([N(S.money>0?'You toss a pound in. You wish for a good keynote. A pigeon watches, judgementally.':'You don\'t have any change. You wish anyway.'),...(S.money>0?[FX({money:-1})]:[])],hub),{y:-1.2});
  int('con',24,-30.8,()=>'Sit under the big tree',N1('The only tree in the building, and it\'s enormous. You sit on the bench beneath it. Through the glass on every side, the con carries on without you. For a minute, that\'s fine.'));
  /* ---- cosplay, lounge ---- */
- int('con',18,62.6,()=>'Strike a pose on the runway',N1('You stand at the end of the runway and pose. Nobody is watching. It still feels amazing. A tape mark on the floor says "WINGS NEED 3M CLEARANCE".'),{y:.6});
+ int('con',18,62.6,()=>'Strike a pose on the runway',N1('You stand at the end of the runway and pose. Nobody\'s watching. You do it again, better. A tape mark on the floor says "WINGS NEED 3M CLEARANCE".'),{y:.6});
  int('con',-5.4,58,()=>'Peek into the changing rooms',N1('Curtains, safety pins and a man inside a cardboard robot asking someone to "do up his back". The robot\'s back is a recycling box.'));
- int('con',42,71,()=>'Step in front of the photo studio backdrop',N1('The backdrop glows. The lights hit you just right. For one shining second you look like the album cover of a band that only plays at 3 AM.'));
- int('con',78.2,36.4,()=>'Stare into a lava lamp',N1('The blob rises. The blob falls. You lose four minutes and gain inner peace.'));
- int('con',61.7,64.6,()=>'Borrow a nap pod',N1('You lie down in a pod that hums like a spaceship. Ten minutes later you wake up with a seatbelt mark on your face and the clarity of a monk.'));
+ int('con',42,71,()=>'Step in front of the photo studio backdrop',N1('The backdrop glows. The lights hit you just right. The camera counts down from three. In the photo you look braver than you\'ve ever been, and slightly out of focus.'));
+ int('con',78.2,36.4,()=>'Stare into a lava lamp',N1('The blob rises. The blob falls. Somebody on the next bean bag says "that one\'s mine" about one of the bubbles, and you both watch it go up.'));
+ int('con',61.7,64.6,()=>'Borrow a nap pod',N1('You lie down in a pod that hums like a spaceship. You wake up fifty minutes later with a zip printed down one cheek and no idea what day it is.'));
  /* ---- hotel ---- */
  int('con',-218.4,22.5,()=>stepIs('reception')?'Check in at reception':'Talk to reception',()=>{if(stepIs('reception'))return stepGo();run([{w:'Receptionist',np:1,t:pick(['Everything all right with your room? The crunchy bed is a feature. We\'re told.','If anyone asks for your room number at the desk, we won\'t give it out. Somebody tried this morning. Twice.'])}],hub)});
  /* every lift door is a call button: hotel lobby lifts (both sides, all three podium levels), the Foyer's pair, the tower core */
@@ -314,11 +314,11 @@ function placeWorld(){
  int('con',-234,52.4,()=>S.ch>=2?'Service lift':null,()=>serviceLift(),{y:BY});
  int('con',-232,17.6,()=>S.f.luggage?'A small suitcase with a hand-written tag':null,()=>run([N('A small wheeled suitcase, tartan, with a tag in blue ink: "P. TEAGUE · 1310 · COLLECT SUNDAY". The police have been through the room upstairs. Nobody\'s been through the luggage room.'),T('think','You don\'t open it. Some things are someone else\'s. You put it right at the back, behind everything, where nobody will find it till Sunday.')],hub));
  /* ---- level 1 ---- */
- int('con',0,-60.6,()=>'Lean on the railing',N1('From the gallery you can see the whole Ring: lanyards flowing round the courtyard like a slow river. Someone below drops a badge. Someone else picks it up and reads the name aloud. Opsec, everyone.'),{y:L1});
+ int('con',0,-60.6,()=>'Lean on the railing',N1('From the gallery you can see the whole Ring: lanyards flowing round the courtyard like a slow river. Someone below drops a badge. Someone else picks it up and shouts the name on it, twice, across the busiest room in the building. Nobody answers. Nobody would.'),{y:L1});
  int('con',146,-19,()=>'Sit in on the workshop',once('ws',()=>[N(pick(['"Threat Modelling for People Who Hate Meetings." Step one: who wants your stuff? Step two: what happens if they get it? You take notes.','A live demo: the speaker finds four people\'s home towns from one holiday photo. The room goes very quiet.','"Your password manager is the one egg basket worth having." Somebody in the front row applauds alone.'])),FX({skill:2})],'The speaker is answering a question that is really a forty-minute statement. You slip back out.'),{y:L1});
  int('con',146,-42,()=>'Watch the Wireshark workshop',N1('Two hundred people capturing their own network traffic and discovering, collectively, that their laptops talk to more servers than they have friends.'),{y:L1});
  int('con',146.5,2,()=>'Solder practice station',()=>{const k='sol'+S.ch;if(S.room[k])return run([N('The volunteer shakes her head. "Let the iron cool. Come back later."')],hub);S.room[k]=1;run([T('Volunteer','Free solder lesson! Make a little LED badge. Mind your fingers.'),{game:'solder',n:3,title:'LED badge'}],hub)},{y:L1});
- int('con',136.4,6,()=>'Watch the LED wall',N1('Thousands of LEDs cycling through Conway\'s Game of Life. Someone has built a glider gun that spells "BE EXCELLENT".'),{y:L1});
+ int('con',136.4,6,()=>'Watch the LED wall',N1('Thousands of LEDs cycling through Conway\'s Game of Life. Somebody\'s got it to spell HELLO every four hundred steps, and there\'s a small crowd waiting for the next one.'),{y:L1});
  int('con',152.8,-3,()=>'Badge hacking table',N1('Tables of con badges with their guts out. A teenager has made hers play the con\'s theme tune in eight-bit. You clap. She bows.'),{y:L1});
  int('con',173.4,-43,()=>'Peek into a studio pod',N1('A tiny room with a ring light, a microphone and a streamer explaining SQL injection to 900 viewers using only a sandwich as a prop.'),{y:L1});
  int('con',180,-30,()=>'Play OUTRUN.EXE',once('arc',()=>[N('You grip the wheel. Neon palm trees. A synth soundtrack that sounds like 1987 dreaming of the future. You take first place and a little ticket printer chatters. Forty tickets: enough for the prize shelf.'),FX({item:'plush'}),T('think','A plush green moth with button eyes. Somebody, somewhere, is going to love this.')],'You put your last coin in. You crash on the first corner. The machine plays a sad little tune.'),{y:L1});
@@ -329,7 +329,7 @@ function placeWorld(){
  int('con',101,-102.6,()=>'Speaker lounge biscuits',N1('Real biscuits. Chocolate ones. You take one and walk out at a normal speed, as if you are a speaker. Nobody stops you. You are, for one biscuit, a speaker.'),{y:L2});
  int('con',64,44.5,()=>'Sit in the quiet room',once('qr',()=>[N('You sit. You breathe. You put your phone face-down. Somewhere far below, four thousand people are arguing about tabs. In here, nothing.'),FX({exp:-2})],'You sit for another minute. It\'s still nice.'),{y:L1});
  int('con',-50.8,-30,()=>'Look out over the courtyard',N1('From up here the courtyard is a green square in a glass box. The big tree, the amphitheatre, the fountain, and two people in cloaks having what looks like a very serious duel with foam swords.'),{y:L2});
- int('con',-175.2,-44,()=>'Look through the glass at the pool',N1('The hotel pool, glowing blue. One person is swimming slow lengths in a CTRL+ALT+CON hoodie. You have so many questions.'),{y:L2});
+ int('con',-175.2,-44,()=>'Look through the glass at the pool',N1('The hotel pool, glowing blue. One person\'s swimming slow lengths in a CTRL+ALT+CON hoodie, with the hood up.'),{y:L2});
  int('con',-187,-61.4,()=>'Read the meeting room slides',N1('"LUMEN PARTNER BREAKFAST · Trust, Verified". Somebody forgot to close the projector. The next slide is titled "Acquisitions: sensitive archives, leverage, not revenue". The slide after that is a stock photo of a handshake.'),{y:L1});
  /* ---- back of house ---- */
  int('con',-90,-97.4,()=>'Watch the CCTV wall',()=>run([N(S.day>=2?'Fifteen screens. One is labelled 13F SVC STAIR, a concrete stairwell, empty. A sticky note under it: "CON OPS ASKED FOR THIS FOOTAGE AGAIN. TOLD THEM POLICE HAVE IT. POLICE DON\'T HAVE IT."':'Fifteen screens. The Foyer, the bar, the lifts, a stairwell, the garden, the car park. A man in a fleece eats a sandwich in front of all of them at once.')],hub));
@@ -345,26 +345,26 @@ function placeWorld(){
  int('con',FOODPOS[4].x,FOODPOS[4].z,()=>'Order dumplings',N1('Six dumplings in a paper boat. The chef folds them faster than you can watch. "Mind, they\'re hot," he says, as you burn your mouth.'));
  int('con',FOODPOS[5].x,FOODPOS[5].z,()=>'Byte Café · coffee and cake',()=>shopOpen('cafe'));
  for(const x of[-106,-102]){for(const y of[0,L1])int('con',x,-23.2,()=>'Call the lift',()=>conLift(),{y,r:2.8,h:1.3});int('con',x,-52.4,()=>'Call the lift',()=>conLift(),{y:BY,r:2.8,h:1.3})}
- int('con',-213.6,49.6,()=>'Play the lobby piano',N1('You play the four notes of the only song you know. The piano, which is a MIDI device, plays the rest of the song for you. Somebody in the lobby claps. You bow, as if you meant it.'));
- int('con',-243,-26.4,()=>'Warm up by the library fire',N1('Leather chairs, shelves to the ceiling, a fire that is definitely gas but commits to the bit. A book on the arm of a chair: "Social Engineering: The Art of Human Hacking". Someone has left a bookmark at chapter one. Ominous.'),{y:L1});
+ int('con',-213.6,49.6,()=>'Play the lobby piano',N1('You play four notes of the only song you know, and the piano, which is on somebody\'s Bluetooth, politely plays the rest. A woman by the lifts claps. You don\'t correct her.'));
+ int('con',-243,-26.4,()=>'Warm up by the library fire',N1('Leather chairs, shelves to the ceiling, a fire that is definitely gas but commits to the bit. A book on the arm of a chair: "Social Engineering: The Art of Human Hacking". The bookmark\'s a hotel notepaper moth. It\'s at the chapter on guilt.'),{y:L1});
  int('con',-159,-56.6,()=>'Look at the ballroom stage',()=>run([N(S.day>=6?'A banner somebody\'s painted on a bedsheet: "PAM · 1972-2026 · TEA AT THE BAR". Underneath, a microphone on a stand, and a queue of people waiting to use it.':'A banner: "LUMEN PARTNER GALA · SATURDAY". The tables are laid for two hundred. Every place card has a QR code. You turn yours face down. Then all of them on your table.')],hub),{y:L1});
  int('con',-229.2,-53.4,()=>'Peek into the sauna',N1('A wall of heat and a man in a CTRL+ALT+CON towel reading a printed RFC. "It\'s the only place nobody asks me about my day job," he says.'),{y:L2});
  int('con',-5,-68,()=>'Look down at the stage',N1('From the top of the bowl the stage is a glowing postage stamp under a screen the size of a house. Two thousand seats. Tonight every one of them will be full.'),{y:L2});
  int('con',-70,40,()=>'Look up at the atrium',N1('Three storeys of glass, a giant hanging sign, the Lumen logo turning like a lighthouse, and through the west wall the Halcyon across its garden, every window lit, the Skybridge a bright line between the two buildings.'));
- int('con',96,6.4,()=>'Sit in the charging lounge',N1('Twelve sockets, forty people, one extension lead with a hand-written sign: "THIS IS NOT A HONEYPOT". It is clearly a honeypot.'));
+ int('con',96,6.4,()=>'Sit in the charging lounge',N1('Twelve sockets, forty people, one extension lead with a hand-written sign: "THIS IS NOT A HONEYPOT". There\'s a second sign under it, smaller: "it is though".'));
  int('con',173,23.4,()=>'Try the cockpit simulator',N1('You land a passenger jet on the second try. The volunteer tells you the first try was a crash. You decide the first try was a test of the software.'));
- int('con',180,-12.6,()=>'Watch a board game',N1('Six strangers are playing a game where you have to guess who the traitor is. Everyone is accusing the one person who is actually a professional red-teamer. They are right.'),{y:L1});
+ int('con',180,-12.6,()=>'Watch a board game',N1('Six strangers are playing a game where you have to guess who the traitor is. Everyone\'s accusing the woman who breaks into banks for a living. She\'s agreeing with them, warmly, one at a time. It isn\'t her. It\'s the vicar.'),{y:L1});
  int('con',184,20,()=>'Watch a film',N1('Hackers (1995), at full volume. The audience shouts every line, including the bad ones. Especially the bad ones.'),{y:L1});
  int('con',-37,52,()=>'Stand in the sky garden',N1('A rooftop garden over the food court: trees in planters, fairy lights, the plaza glowing below and the hotel tower stacked above. It smells of rain and fried noodles.'),{y:L2});
  int('con',-79.3,57.6,()=>'Pay for parking',N1('The machine wants your registration plate, your phone number and your email "to send your receipt". You walk away. You don\'t have a car. You were just curious.'),{y:BY});
  /* ---- 13th floor + roof ---- */
  for(let i=0;i<4;i++)for(const z of[-8.6,8.6])int('f13',239.75+i*2.4,z,()=>'Call the lift',()=>liftMenu(),{r:2.8,h:1.3});
- int('f13',228.7,-9.2,()=>'Ice machine',N1('It makes a noise like a dial-up modem, then dispenses one ice cube. You treasure it.'));
+ int('f13',228.7,-9.2,()=>'Ice machine',N1('It makes a noise like a dial-up modem and gives you one ice cube.'));
  int('f13',232,9.4,()=>'Vending nook',N1('Crisps, Club-Mate, and a toothbrush for £6. Someone has taped a handwritten sign to the glass: "THE B4 BUTTON IS A LIE".'));
  int('f13',249.7,10.4,()=>'Housekeeping cart',N1('Tiny shampoos, tiny soaps, and a laminated card: "Please do not hack the housekeeping cart." So someone has tried.'));
  int('f13',212.8,-10,()=>'Look out of the corridor window',N1('Thirteen floors down, the plaza glows. The neon sign is a pink smudge. Over the road, an office tower with one lit window: a man eating cereal at his desk at midnight.'));
  int('f13',275.2,10,()=>'Look out of the corridor window',N1('The convention centre, flat-roofed and glowing, and beyond it the whole city. On the con roof, a tiny red light blinks on a mast.'));
- int('f13',261.4,13.4,()=>'Drop into Room 1336',()=>run([{w:'Partygoer',np:1,t:pick(ROLELINES.Partygoer)},N('The room is twelve people, six laptops, a mountain of fries and a TV showing a Linux boot screen on loop. Someone hands you a fry. You have been accepted.')],hub));
+ int('f13',261.4,13.4,()=>'Drop into Room 1336',()=>run([{w:'Partygoer',np:1,t:pick(ROLELINES.Partygoer)},N('The room is twelve people, six laptops, a mountain of fries and a TV showing a Linux boot screen on loop. Somebody hands you a fry without looking round, and shuffles up.')],hub));
  int('f13',212+8*16/3+2.67,-12.7,()=>'Room 1309',N1('Room 1309. Through the gap under the door, the glow of a ring light and the smell of hot glue. A foam sword is propped against the frame on the inside.'));
  int('f13',212+7*16/3+2.67,-12.7,()=>'Room 1308',()=>run([N(S.f.owen_taken?'Room 1308. Police tape across the door, the proper kind, that doesn\'t come off with a fingernail.':'Room 1308. A DO NOT DISTURB sign. Inside, very faintly, a television on with the sound off, and somebody walking up and down.')],hub));
  int('f13',212+9*16/3+2.67,-12.7,()=>'Room 1310',()=>run([N(S.day>=2&&S.day<=4?'Room 1310. A police sticker over the frame: DO NOT ENTER. It looks like it would come off with a fingernail.':S.day>=2?'Room 1310. The sticker\'s gone. The room\'s been cleared. A housekeeping cart outside with a sage cardigan folded on top.':'Room 1310. A DO NOT DISTURB sign, and from inside, very faintly, the radio, and a kettle.')],hub));
@@ -373,9 +373,9 @@ function placeWorld(){
  int('f13',269.5,13.6,()=>'Use your laptop',()=>roomMenu());
  int('f13',273.6,14.2,()=>stepIs('bed')?(beatStep(curBeat()).lbl||'Drop your bag'):S.day>=1&&S.slot===5&&!curBeat()?'Go to bed (end the day)':'Lie on the bed',()=>{if(stepIs('bed'))return stepGo();if(S.day>=1&&S.slot===5&&!curBeat())return endDay();roomMenu()});
  int('f13',274.6,17.4,()=>'Look out of the window',N1('Two windows. The city glitters through both. Somewhere out there Proof is closed for the night, and a croissant is drawn on every bag in a stack under the counter.'));
- int('f13',264.9,13.9,()=>'Open the minibar',N1('£9 for a Toblerone. You close the minibar with respect.'));
- int('f13',265.4,18.8,()=>'Look at the bathtub',N1('A bathtub. Clean. A towel folded into a swan that has seen things.'),{r:2.6});
- int('f13',271.5,18.4,()=>'Sit in the seating area',N1('A sofa, two armchairs and a coffee table. Enough seats for a small party. You have never once had a small party.'));
+ int('f13',264.9,13.9,()=>'Open the minibar',N1('£9 for a Toblerone. The sensor clicks when you put it back. That\'ll be nine pounds.'));
+ int('f13',265.4,18.8,()=>'Look at the bathtub',N1('A bathtub. Clean. A towel folded into a swan. You move it to the sofa so you can use the sink, and from then on it\'s looking at you.'),{r:2.6});
+ int('f13',271.5,18.4,()=>'Sit in the seating area',N1('A sofa, two armchairs and a coffee table. Seating for six. You put your bag on one, and your coat on another, and it still looks like you\'re waiting for people.'));
  int('f13',244,17,()=>'Look through the telescope',N1('Pointed at the sky, it shows stars. Pointed at the office tower across the road, it shows a man eating cereal at his desk at midnight. You point it back at the stars.'),{y:TOP});
  int('f13',227,-3,()=>'Sit on a lounger',N1('You lie back by the pool. The city hums. For a minute there\'s no box, no countdown, no keys. Just sky.'),{y:TOP});
  int('f13',218,13.2,()=>'Order at the sky bar',N1('"Sky bar" is a man called Phil with a cooler box. Phil makes a very good lemonade. Phil does not want to see your GitHub.'),{y:TOP});

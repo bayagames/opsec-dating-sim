@@ -6,7 +6,7 @@ const CLUE={
  // m1 The Fall
  ididnt:{s:'"I didn\'t fall"',t:'Pam, recorded before she died, on the booth phone at midnight: "If you\'re hearing this I didn\'t make it. Then I didn\'t fall."',m:['m1','m7']},
  button:{s:'The button',t:'Under the hydrangea where Pam landed, something the police missed: a brown cardigan button with a bit of thread still through it.',m:['m1','m7']},
- kernel:{s:'KERNEL\'s last game',t:'Every high score in the Retro Arcade belongs to KERNEL. The newest is dated Tuesday 00:31: forty minutes before Pam fell. People don\'t set personal bests on their way to kill themselves.',m:['m1']},
+ kernel:{s:'KERNEL\'s last game',t:'The top score on every cabinet in the Retro Arcade belongs to KERNEL. The newest is dated Tuesday 00:31: forty minutes before Pam fell. People don\'t set personal bests on their way to kill themselves.',m:['m1']},
  cups:{s:'Two cups',t:'On the plant deck: Pam\'s tartan flask, and two cups. One has tea in it. One was never drunk.',m:['m1','m7']},
  gravel:{s:'The gravel',t:'The gravel at the edge of the plant deck is churned in a half-circle, the way it goes when two people move their feet at once.',m:['m1']},
  hospice:{s:'The booking',t:'In Pam\'s room: a confirmation for a hospice bed in July. You don\'t book a bed you don\'t mean to be alive for.',m:['m1']},
@@ -106,7 +106,7 @@ const wit=g=>!!(S&&S.wit&&S.wit.includes(g));
 /* leads: investigations that take a part of the day. w = where (area), when() = available, risk 0-3 */
 const LEADS={
  flowerbed:{m:'m1',n:'Where she landed',d:'The police tape is down already. The garden under the plant deck, where Fern found her.',w:'garden',when:()=>day()>=2&&done('d2_sirens')&&!clue('button'),risk:0},
- arcade:{m:'m1',n:'KERNEL\'s scores',d:'Every high score in the Retro Arcade belongs to someone called KERNEL. Every year. Who plays at that hour?',w:'arcade',when:()=>day()>=2&&!clue('kernel'),risk:0},
+ arcade:{m:'m1',n:'KERNEL\'s scores',d:'The top score on every cabinet in the Retro Arcade belongs to someone called KERNEL. Every year. Who plays at that hour?',w:'arcade',when:()=>day()>=2&&!clue('kernel'),risk:0},
  plantdeck:{m:'m1',n:'The plant deck',d:'Where it happened. Behind the fence on the hotel roof, up the housekeeping stairs. Not for guests.',w:'plantdeck',when:()=>day()>=3&&!clue('gravel'),risk:2},
  pamroom:{m:'m1',n:'Pam\'s room',d:'Room 1310 is sealed with a police sticker that comes off with a fingernail and goes back on.',w:'corridor',when:()=>day()>=2&&day()<=4&&!clue('hospice'),risk:2},
  badgedump:{m:'m2',n:'Dump the moth badge',d:'The Badge Lab has a programmer and a microscope. What exactly is on the chip Pam gave you?',w:'badgelab',when:()=>day()>=2&&done('d2_badge')&&!clue('shamir'),risk:0,need:()=>rank('skill')>=1,needT:'Skill rank 1 (Novice)'},

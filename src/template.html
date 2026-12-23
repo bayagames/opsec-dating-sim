@@ -1052,6 +1052,23 @@ body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 .hcard.unk .hp svg,.hcard.unk .hp img{filter:brightness(0) opacity(.8)}
 .hcard.unk b{color:#7f7192}
 .hp .ec,.hp .mt,.hd .ec,.hd .mt,.av .ec,.av .mt{display:none}
+/* ---- small screens, last word ---- */
+@media (min-width:640px) and (max-width:899px) and (orientation:portrait){#por svg{max-height:70vh}}
+@media (max-width:899px) and (orientation:portrait){
+ #por{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform:translateY(calc(var(--lift,0px)*-1))}
+ #chs{bottom:var(--boxtop,186px);max-height:calc(100% - var(--boxtop,186px) - 60px)}
+ #chs:not(:empty)~#por,#vn.choosing #por{filter:brightness(.8)}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #box{min-height:0;padding:16px 18px 18px}#txt{font-size:15px;line-height:1.5}
+ #chs{bottom:var(--boxtop,130px);max-height:calc(100% - var(--boxtop,130px) - 50px);gap:5px}
+ .ch,.ans .ch{min-height:34px;padding:5px 12px;font-size:13.5px;line-height:1.35}
+ .card.hands{max-width:none;width:100%;display:grid;grid-template-columns:minmax(150px,27%) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:16px;padding:10px 14px}
+ .hands .hwrap{grid-column:2;grid-row:1/5;align-self:center}.hands canvas{max-height:calc(100dvh - 84px)}
+ .hands h3{font-size:19px;margin:0}.hands .hh{font-size:12px;margin:4px 0}.hands .hstat{margin:0;font-size:13px}
+ .hands .hrow{align-self:end;gap:6px;margin:0;flex-wrap:wrap}.hands .hpad{min-width:44px;min-height:44px;padding:4px 10px}.hands .hquit{margin-left:0;min-height:38px;padding:6px 12px}
+ .tfoot{display:none}
+}
 </style>
 </head>
 <body>
