@@ -148,25 +148,63 @@ function hzBuild(){const T=G.T;
  // the torch: a narrow cold beam from your phone
  const sp=new T.SpotLight(0xdfe8ff,0,32,.45,.55,1.2);sp.castShadow=false;G.scene.add(sp);G.scene.add(sp.target);HZ.spot=sp;
  hzSpawn('listener');hzSpawn('listener');}
-/* an entity's look: drawn once into a canvas, tall and thin, a lanyard, a black badge for a face */
-function hzTex(kind){G.hzt=G.hzt||{};if(G.hzt[kind])return G.hzt[kind];const c=document.createElement('canvas');c.width=256;c.height=640;const x=c.getContext('2d');
- x.fillStyle='#050405';
- // body: too long, too narrow, arms to the knees
- x.beginPath();x.moveTo(128,70);x.bezierCurveTo(160,74,176,120,170,180);x.lineTo(186,420);x.lineTo(176,640);x.lineTo(150,640);x.lineTo(136,430);x.lineTo(120,430);x.lineTo(106,640);x.lineTo(80,640);x.lineTo(70,420);x.lineTo(86,180);x.bezierCurveTo(80,120,96,74,128,70);x.fill();
- x.fillRect(60,170,14,330);x.fillRect(182,170,14,330);x.fillRect(56,490,22,40);x.fillRect(178,490,22,40);
- // a faint rim, so the shape reads against the dark
- x.globalCompositeOperation='source-atop';const rg=x.createLinearGradient(40,0,216,0);rg.addColorStop(0,'#3a3240');rg.addColorStop(.18,'#0a080b');rg.addColorStop(.82,'#0a080b');rg.addColorStop(1,'#2e2834');x.fillStyle=rg;x.fillRect(0,0,256,640);x.globalCompositeOperation='source-over';
- // head: a little too small, tilted, pale, and the badge where the mouth should be
- x.save();x.translate(128,58);x.rotate(kind==='usher'?.18:-.12);const sk=x.createRadialGradient(-6,-10,4,0,0,44);sk.addColorStop(0,'#e4dccb');sk.addColorStop(.7,'#a99f8c');sk.addColorStop(1,'#4a4238');x.fillStyle=sk;x.beginPath();x.ellipse(0,0,28,42,0,0,7);x.fill();
- x.fillStyle='#000';for(const sgn of[-1,1]){x.beginPath();x.ellipse(sgn*11,-10,7,kind==='usher'?5:10,sgn*.15,0,7);x.fill()}
- if(kind==='usher'){x.fillStyle='#ff2b2b';x.fillRect(-13,-11,4,3);x.fillRect(9,-11,4,3)}
- x.fillStyle='#0d0a12';x.fillRect(-16,8,32,26);x.fillStyle='#e9e2d0';x.beginPath();x.moveTo(0,18);x.bezierCurveTo(-5,9,-15,10,-12,17);x.bezierCurveTo(-9,23,-3,23,0,21);x.bezierCurveTo(3,23,9,23,12,17);x.bezierCurveTo(15,10,5,9,0,18);x.fill();x.restore();
- // lanyard
- x.strokeStyle='#5a1020';x.lineWidth=5;x.beginPath();x.moveTo(110,110);x.lineTo(128,200);x.lineTo(146,110);x.stroke();x.fillStyle='#d8cdb4';x.fillRect(116,198,24,30);
- // a phone cord, hanging from where a hand should be
- x.strokeStyle='#cfc4ad';x.lineWidth=2;x.beginPath();for(let i=0;i<40;i++){const yy=520+i*3;x.lineTo(70+Math.sin(i*1.3)*5,yy)}x.stroke();
- const t=new G.T.CanvasTexture(c);t.colorSpace=G.T.SRGBColorSpace;return G.hzt[kind]=t}
-function hzSpawn(kind,near){const T=G.T,o=cutout(hzTex(kind),1.15,kind==='usher'?2.9:2.7,{glow:.04});o.visible=false;G.scene.add(o);
+/* an entity's look, drawn once into a canvas: a person's outline that has been left hanging too long. No two the same.
+   v picks the variant: which way the neck went, whether there's still hair, how the coat has torn */
+function hzTex(kind,v){v=v||0;G.hzt=G.hzt||{};const key=kind+v;if(G.hzt[key])return G.hzt[key];const c=document.createElement('canvas');c.width=512;c.height=1280;const x=c.getContext('2d');
+ let sd=(kind==='usher'?977:131)+v*389;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},us=kind==='usher',m=v%2?-1:1;for(let i=0;i<5;i++)R();
+ const poly=P=>{x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()},LG=(a,b,c2,d,...st)=>{const g=x.createLinearGradient(a,b,c2,d);st.forEach((q,i)=>g.addColorStop(i/(st.length-1),q));return g};
+ x.lineJoin=x.lineCap='round';x.translate(256,0);x.scale(m,1);
+ // an arm: shoulder, elbow a hand's width too low, wrist; tapering sleeve, then a pale hand with too much finger
+ const arm=(sx,sy,ex,ey,wx,wy,back)=>{const seg=(ax,ay,bx,by,r0,r1)=>{const l=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/l,ny=(bx-ax)/l;poly([[ax+nx*r0,ay+ny*r0],[bx+nx*r1,by+ny*r1],[bx-nx*r1,by-ny*r1],[ax-nx*r0,ay-ny*r0]])};
+  const f=back?'#0b090d':LG(Math.min(sx,wx)-24,0,Math.max(sx,wx)+30,0,'#2b2530','#120f15','#1d1822');
+  // the hand first, so the cuff sits over it
+  const hs=LG(wx,wy-10,wx,wy+190,'#a89d8c','#7d7466','#4d4238');x.strokeStyle=hs;x.fillStyle=hs;x.beginPath();x.ellipse(wx,wy+26,15,32,0,0,7);x.fill();
+  for(let k=0;k<4;k++){const a=(k-1.5)*.13+(R()-.5)*.08,L1=48+R()*14,L2=58+R()*26,jx=wx+(k-1.5)*7+Math.sin(a)*L1,jy=wy+46+Math.cos(a)*L1;x.lineWidth=7.5;x.beginPath();x.moveTo(wx+(k-1.5)*7,wy+40);x.lineTo(jx,jy);x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(jx,jy);x.lineTo(jx-Math.sin(a)*9+(R()-.5)*8,jy+L2);x.stroke();x.fillStyle='#2c2320';x.beginPath();x.arc(jx,jy,2.4,0,7);x.fill()}
+  x.strokeStyle=hs;x.lineWidth=7;x.beginPath();x.moveTo(wx+Math.sign(-sx)*10,wy+14);x.lineTo(wx+Math.sign(-sx)*25,wy+58);x.lineTo(wx+Math.sign(-sx)*21,wy+96);x.stroke();
+  x.fillStyle=f;seg(sx,sy,ex,ey,30,20);x.fill();x.beginPath();x.arc(ex,ey,20,0,7);x.fill();seg(ex,ey,wx,wy+14,20,15);x.fill();x.beginPath();x.arc(sx,sy,30,0,7);x.fill();
+  x.strokeStyle='#00000088';x.lineWidth=2;for(let k=0;k<6;k++){const t=k/6,qx=ex+(wx-ex)*t,qy=ey+(wy-ey)*t;x.beginPath();x.moveTo(qx-16,qy+R()*14);x.lineTo(qx+14,qy+R()*20);x.stroke()}};
+ // legs: shins, bare and grey, under the hem; feet that only just reach the floor, pointing down
+ for(const q of[-1,1]){const lx=q*36+(R()-.5)*10;x.fillStyle=LG(lx-20,0,lx+20,0,'#3a332e','#857a6b','#3a332e');poly([[lx-19,900],[lx+19,900],[lx+12,1120],[lx+11,1205],[lx+q*10+10,1274],[lx+q*10-14,1274],[lx-13,1205],[lx-14,1120]]);x.fill();
+  x.strokeStyle='#2a1a1cbb';x.lineWidth=3;for(let k=0;k<4;k++){const yy=1010+R()*190;x.beginPath();x.moveTo(lx-10+R()*16,yy);x.lineTo(lx-8+R()*16,yy+24+R()*40);x.stroke()}}
+ const drop=us?0:26,LS=[-104,250+drop],RS=[100,236];
+ arm(LS[0],LS[1]+14,-138,560,-120+v*4,842,1);
+ // the coat: one shoulder down, no waist, a hem in rags
+ const hem=[];for(let k=0;k<=18;k++){const t=k/18;hem.push([148-296*t+(R()-.5)*15,(us?1010:1040)+(us?(R()-.5)*16:(R()-.4)*92)])}
+ const coat=()=>{x.beginPath();x.moveTo(-26,196);x.quadraticCurveTo(-66,200+drop,LS[0]-14,LS[1]-10);x.quadraticCurveTo(-112,460,-104,640);x.quadraticCurveTo(-124,850,hem[18][0],hem[18][1]);for(let k=17;k>=0;k--)x.lineTo(hem[k][0],hem[k][1]);x.quadraticCurveTo(116,850,100,640);x.quadraticCurveTo(114,440,RS[0]+14,RS[1]-8);x.quadraticCurveTo(62,196,26,194);x.closePath()};
+ x.fillStyle=LG(-140,0,140,0,'#332c38','#17131a','#0c0a0e','#15111a','#2a242f');coat();x.fill();x.save();coat();x.clip();
+ for(let k=0;k<46;k++){const a=-130+R()*260,w=(R()-.5)*70;x.strokeStyle=R()<.5?'#00000066':`rgba(${us?'120,30,40':'96,86,108'},${.05+R()*.13})`;x.lineWidth=2+R()*7;x.beginPath();x.moveTo(a*.7,230+R()*260);x.bezierCurveTo(a*.7,560,a+w*.4,760,a+w,1100);x.stroke()}
+ // damp, rising
+ x.fillStyle=LG(0,700,0,1100,'#00000000','#0a070a99','#1a0a0cdd');x.fillRect(-200,700,400,420);
+ if(us){x.fillStyle='#5a1420';poly([[-30,214],[30,212],[16,520],[-16,520]]);x.fill();x.fillStyle='#00000055';x.fillRect(-3,214,6,306);x.fillStyle='#b8954e';for(let k=0;k<6;k++){x.beginPath();x.arc(15,262+k*42,5,0,7);x.fill()}}
+ else{x.strokeStyle='#000000aa';x.lineWidth=4;x.beginPath();x.moveTo(6,214);x.bezierCurveTo(16,420,-10,700,4,1080);x.stroke()}x.restore();
+ // the lanyard: everybody has one. The card has a moth on it and no name
+ x.strokeStyle='#7a1426';x.lineWidth=9;x.beginPath();x.moveTo(-40,206);x.lineTo(-4,408);x.lineTo(38,204);x.stroke();x.save();x.translate(-4,404);x.rotate(-.07);x.fillStyle='#cdc2a8';x.fillRect(-28,0,56,78);x.fillStyle='#8a7e66';x.fillRect(-28,0,56,9);x.fillStyle='#1a1216';
+ x.beginPath();x.moveTo(0,40);x.bezierCurveTo(-9,20,-26,24,-21,38);x.bezierCurveTo(-17,50,-6,50,0,46);x.bezierCurveTo(6,50,17,50,21,38);x.bezierCurveTo(26,24,9,20,0,40);x.fill();x.fillRect(-1.5,30,3,24);x.restore();
+ arm(RS[0],RS[1]+16,v===1?168:132,v===1?500:548,v===1?120:128,v===1?760:868);
+ // from one hand, a telephone receiver on its cord
+ if(!us){x.save();x.strokeStyle='#8d836f';x.lineWidth=3.5;x.beginPath();for(let k=0;k<30;k++)x.lineTo(-120+Math.sin(k*1.45)*7,902+k*6.6);x.stroke();x.translate(-121,1112);x.rotate(.2);x.fillStyle='#14110f';x.beginPath();x.roundRect(-11,-20,22,112,10);x.fill();x.beginPath();x.ellipse(5,-14,21,16,0,0,7);x.fill();x.beginPath();x.ellipse(5,84,21,16,0,0,7);x.fill();x.restore()}
+ // the neck, too long, and broken: it goes up, and then it goes over
+ const kx=us?4:-14,ky=150,hx0=us?26:34,hy=us?118:104;x.strokeStyle=LG(-30,0,40,0,'#4a4238','#93887a','#40372f');x.lineWidth=34;x.beginPath();x.moveTo(-2,216);x.quadraticCurveTo(kx-10,176,kx,ky);x.quadraticCurveTo(kx+8,122,hx0-6,hy+18);x.stroke();
+ x.strokeStyle='#241a1890';x.lineWidth=3;for(let k=0;k<4;k++){x.beginPath();x.moveTo(-18+k*9,212);x.quadraticCurveTo(kx-16+k*8,170,kx-8+k*6,ky-6);x.stroke()}x.strokeStyle='#3c0f14cc';x.lineWidth=5;x.beginPath();x.arc(kx+1,ky+10,17,.25,2.7);x.stroke();
+ // the head: long, grey, tipped onto the shoulder
+ x.save();x.translate(hx0,hy-24);x.rotate(us?.2:.38+v*.07);
+ const sk=x.createRadialGradient(-10,-20,6,0,0,84);sk.addColorStop(0,'#d6ccb9');sk.addColorStop(.5,'#a19683');sk.addColorStop(.85,'#574d42');sk.addColorStop(1,'#2a231e');x.fillStyle=sk;x.beginPath();x.moveTo(0,-74);x.bezierCurveTo(44,-74,50,-22,42,10);x.bezierCurveTo(36,44,20,76,0,78);x.bezierCurveTo(-20,76,-36,44,-42,10);x.bezierCurveTo(-50,-22,-44,-74,0,-74);x.fill();
+ // cheekbones, then sockets, one lower than the other, something very small and bright at the back of each
+ for(const q of[-1,1]){x.fillStyle='#3a302866';x.beginPath();x.ellipse(q*24,24,9,24,q*.35,0,7);x.fill();const ex=q*18,ey=q<0?-16:-7,g=x.createRadialGradient(ex,ey,2,ex,ey,20);g.addColorStop(0,'#000');g.addColorStop(.62,'#070404');g.addColorStop(1,'#1a100e00');x.fillStyle=g;x.beginPath();x.ellipse(ex,ey,16,q<0?18:22,q*.2,0,7);x.fill();x.fillStyle=us?'#ff2a1a':'#efe9da';x.beginPath();x.arc(ex+q*1.5,ey+2,us?2.8:1.7,0,7);x.fill();
+  x.strokeStyle='#2a1214aa';x.lineWidth=2.5;x.beginPath();x.moveTo(ex,ey+16);x.quadraticCurveTo(ex+q*3,ey+36,ex+q*1,ey+44+R()*22);x.stroke()}
+ // the mouth opens the wrong way
+ x.fillStyle='#060203';x.beginPath();x.moveTo(-5,16);x.quadraticCurveTo(-17,46,-6,72);x.lineTo(7,72);x.quadraticCurveTo(16,44,5,16);x.closePath();x.fill();x.fillStyle='#b3a88f';for(let k=0;k<6;k++){const y=24+k*7.6;x.fillRect(-10+R()*2,y,4.5+R()*2,4.6);x.fillRect(5.5-R()*2,y+3,4.5+R()*2,4.6)}
+ // hair, wet, most of it; the usher keeps a cap on
+ if(us){x.fillStyle='#1c0f14';x.beginPath();x.moveTo(-46,-36);x.lineTo(-42,-80);x.quadraticCurveTo(0,-94,42,-80);x.lineTo(46,-36);x.closePath();x.fill();x.fillStyle='#5a1420';x.fillRect(-45,-52,90,13);x.fillStyle='#0a0507';x.beginPath();x.ellipse(0,-36,52,9,0,0,7);x.fill();x.fillStyle='#b8954e';x.beginPath();x.arc(0,-62,6,0,7);x.fill()}
+ else if(v!==2){x.strokeStyle='#0b090c';x.fillStyle='#0b090c';x.beginPath();x.moveTo(-46,-24);x.bezierCurveTo(-50,-92,48,-94,47,-26);x.bezierCurveTo(34,-62,10,-70,-4,-60);x.bezierCurveTo(-22,-64,-38,-52,-46,-24);x.fill()}
+ else{x.strokeStyle='#241a1899';x.lineWidth=2;for(let k=0;k<6;k++){x.beginPath();x.moveTo(-20+R()*40,-70+R()*8);x.lineTo(-24+R()*48,-46+R()*12);x.stroke()}}
+ x.restore();
+ // what's left of the hair hangs straight down, whichever way the head went
+ if(!us&&v!==2){const ha=.38+v*.07;for(let k=0;k<64;k++){const a=-2.95+R()*2.75,px=Math.cos(a)*45,py=Math.sin(a)*70+8,qx=hx0+px*Math.cos(ha)-py*Math.sin(ha),qy=hy-24+px*Math.sin(ha)+py*Math.cos(ha),out=Math.sign(px||1),front=Math.abs(px)<26,ln=front?40+R()*70:120+R()*170;x.strokeStyle=R()<.25?'#2a232c':'#0b090c';x.lineWidth=.9+R()*(front?1.5:3);x.beginPath();x.moveTo(qx,qy);x.bezierCurveTo(qx+out*(8+R()*10),qy+ln*.3,qx+out*R()*8,qy+ln*.6,qx+(R()-.5)*16,qy+ln);x.stroke()}}
+ // dirt, everywhere, so no surface is clean
+ x.globalCompositeOperation='source-atop';for(let k=0;k<420;k++){x.fillStyle=R()<.7?`rgba(4,2,4,${R()*.35})`:`rgba(190,176,160,${R()*.07})`;const r=1+R()*5;x.fillRect(-250+R()*500,R()*1280,r,r*(1+R()*5))}x.globalCompositeOperation='source-over';
+ const t=new G.T.CanvasTexture(c);t.colorSpace=G.T.SRGBColorSpace;t.anisotropy=4;return G.hzt[key]=t}
+function hzSpawn(kind,near){const T=G.T,o=cutout(hzTex(kind,kind==='usher'?0:HZ.ents.length%3),1.15,kind==='usher'?2.95:2.8,{glow:.04});o.visible=false;G.scene.add(o);
  const e={kind,obj:o,ti:-1,x:0,z:0,y:0,reg:'con',state:'wait',wait:kind==='usher'?6:2,seen:false,tw:0,lost:0,linger:0,snd:null};
  HZ.ents.push(e);hzEntSound(e);return e}
 
@@ -283,7 +321,7 @@ function hzLook(dt){
  const gl=$('gl');if(gl)gl.style.transform=HZ.glitch>0||Math.random()<.004?`translateX(${(Math.random()-.5)*14}px) skewX(${(Math.random()-.5)*2}deg)`:'';
  // film grain over everything, including the dialogue
  HZ.nT=(HZ.nT||0)-dt;if(HZ.nT<=0&&HZ.noiseCv){HZ.nT=.07;const x=HZ.noiseCv.getContext('2d'),id=x.createImageData(160,90),d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}x.putImageData(id,0,0)}}
-function hzLightK(k){for(const key in G.mats){const m=G.mats[key];if(m.lightMap&&/\|(con|under):/.test(key))m.lightMapIntensity=LOOK.bake*k}}
+function hzLightK(k){if(G.glassDiff)G.glassDiff.value=hzOn()?.05:1;for(const key in G.mats){const m=G.mats[key];if(m.lightMap&&/\|(con|under):/.test(key))m.lightMapIntensity=LOOK.bake*k}}
 function hzNear(){let n=99;for(const e of HZ.ents)if(e.state==='hunt'&&e.reg===WD.reg)n=Math.min(n,Math.hypot(e.x-WD.x,e.z-WD.z)+Math.abs(e.y-WD.y)*4);return n}
 /* the atmosphere, after render() has worked out the normal one */
 function hzAtmo(){if(!hzOn())return;G.fog.color.setRGB(.018,.006,.008);G.fog.near=2;G.fog.far=HZ.torch?30:22;G.hemi.intensity=.12;G.hemi.color.setRGB(.5,.3,.3);
@@ -387,7 +425,7 @@ function hauntTick(dt,live){if(!S||S.hz||!S.inWorld||!G.ok)return;HAUNT.cool-=dt
  // somewhere ahead and far, in plain sight, on your floor
  for(let i=0;i<12;i++){const a=WD.yaw+(Math.random()-.5)*.9,d=15+Math.random()*10,x=WD.x-Math.sin(a)*d,z=WD.z-Math.cos(a)*d;
   if(blockedAt(WD.reg,x,z,WD.y,.4)||!hzLos(WD.x,WD.z,x,z,WD.y))continue;const gy=heightAt(WD.reg,x,z,WD.y);if(gy===null||Math.abs(gy-WD.y)>.3)continue;
-  if(!HAUNT.obj){HAUNT.obj=cutout(hzTex('listener'),1.15,2.7,{glow:.08,noShadow:1});G.scene.add(HAUNT.obj)}
+  if(!HAUNT.obj){HAUNT.obj=cutout(hzTex('listener',Math.random()*3|0),1.15,2.8,{glow:.08,noShadow:1});G.scene.add(HAUNT.obj)}
   HAUNT.obj.position.set(x,gy,z);HAUNT.obj.visible=true;HAUNT.on=true;HAUNT.t=0;HAUNT.seen=0;HAUNT.reg=WD.reg;return}}
 /* a text from nobody, late: there when it arrives, gone when you go back for it */
 function hauntText(){if(!S||S.hz||!S.unl||!S.unl.phone||S.slot<4||Math.random()>.012*hauntK())return;
@@ -400,7 +438,7 @@ function hauntName(h){const k=String(h).toLowerCase().replace(/[^a-z]/g,'');cons
 /* the title, after "Again": somebody in every shot, never in the same place twice */
 function hauntTitle(s){const M=META.hz||{};if(!G.ok)return;if(HAUNT.tobj)HAUNT.tobj.visible=false;
  if(!(M.done==='again'||(hzUnlocked()&&Math.random()<.04)))return;const mv=s.moves[0];if(!mv||!mv.at)return;
- if(!HAUNT.tobj){HAUNT.tobj=cutout(hzTex('listener'),1.15,2.7,{glow:.1,noShadow:1});G.scene.add(HAUNT.tobj)}
+ if(!HAUNT.tobj){HAUNT.tobj=cutout(hzTex('listener',Math.random()*3|0),1.15,2.8,{glow:.1,noShadow:1});G.scene.add(HAUNT.tobj)}
  const at=mv.to?mv.to.at:mv.at,o=HAUNT.tobj;o.position.set(at[0]+(Math.random()-.5)*8,0,at[2]+(Math.random()-.5)*8);o.visible=true;o.rotation.y=Math.atan2(mv.eye[0]-at[0],mv.eye[2]-at[2])}
 /* Room 1313, after midnight */
 int('f13',268,-11,()=>S&&S.slot>=4&&!S.hz?'Room 1313':null,()=>{const n=(S.room.knock=(S.room.knock||0)+1);ach('hz_knock');

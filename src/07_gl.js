@@ -291,7 +291,9 @@ function getMat(mk,lmk){
     vec3 glass=mix(vec3(.30,.40,.54),vec3(.52,.62,.74),smoothstep(.75,.2,cu.y)*.7+h*.3);
     vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
- else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o)}
+ else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
+  // a torch shone at a window goes through it: only the glint comes back
+  G.glassDiff=G.glassDiff||{value:1};m.onBeforeCompile=sh=>{sh.uniforms.glassDiff=G.glassDiff;sh.fragmentShader='uniform float glassDiff;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n\treflectedLight.directDiffuse*=glassDiff;')};m.customProgramCacheKey=()=>'glass'}
  else{const pr=prof==='rm'?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1];
   const o={map,vertexColors:true};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
   if(QUALITY[G.q].std){o.roughness=Math.max(.3,rough);o.metalness=metal;

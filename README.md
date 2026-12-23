@@ -67,7 +67,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `06d_pgui.js`    the postgame screens
 - `06e_title.js`   the title screen: boot, press any key, the menu, files, load
 - `docs/STORY_BIBLE.md` the cast, the true history, the keys, the mysteries, the calendar and the endings (spoilers)
-- `07_gl.js`       three.js renderer: level builder API, chunked geometry, glass, light pool, per-region environment maps, lightmap packing, bump relief, AO, bloom, colour grade, sky. `LOOK` holds every lighting knob in one place
+- `07_gl.js`       three.js renderer: level builder API, chunked geometry, glass, light pool, per-region environment maps, lightmap packing, bump relief, AO, bloom, colour grade, sky. `LOOK` holds every lighting knob in one place. Everything in one cell of the map shares a single set of vertex buffers: each material draws a slice of it, plain surfaces (any colour, matt or chrome) are one material, and the ambient-occlusion pass draws one mesh per cell, which keeps a busy hall at 1,200 to 1,800 draw calls on High
 - `07c_bake.js`    baked lighting, one place at a time (places with a clock also bake how much sky each texel sees, and keep their sun in its own channel, so daylight follows the time of day from either side of the glass): the first visit to a place renders a cube shadow map per light and accumulates them into its lightmaps (soft shadows, falloff, fill, RGBM), caches them in IndexedDB, and frees the previous place's GPU memory. Moving things are lit by `probeAt`
 - `07b_chars.js`   full-body character and crowd art
 - `08_level.js`    textures and materials
