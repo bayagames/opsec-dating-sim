@@ -130,6 +130,7 @@ juno.d: This is the other one. It's very quiet. Sorry.
  [fx juno:12]
  ~ She kisses you, and halfway through her hand goes to her pocket for a phone that isn't there, and then she gives up looking for it. Then she laughs into your shoulder, a real laugh, quiet, nothing like the one on stream.
  juno.n: That's never getting clipped. That's mine. That's ours.
+[sfx buzzall]
 ~ Somewhere under the bench, her phone buzzes forty times. She doesn't look.
 [flag juno_ready]
 [sum Camera off, ring light off, phone under a bench three metres away. Juno, just June, in the Sky Garden.]
@@ -158,7 +159,7 @@ SC.kit1=`
 [bg cos]
 ~ Kit has the wings on a stand now and a reel of tiny LEDs and a soldering iron, and the look of someone who hasn't slept but has made peace with that.
 kit.n: She wanted them to light up. Slowly. "Like something waking up," she said. Hold this. Solder that. Tinier. Like you're touching a butterfly's eyelash.
-[game timing kind=solder n=3 title="Tiny lights" who=kit mult=3]
+[game solder n=3 title="Tiny lights" who=kit mult=3]
 kit.h: Look at that. That one's yours. That one's going to light up on Sunday because you held your breath.
 kit.n: Do you know what she said when she ordered them? She said, "I want to be seen once. Just once. Properly. In the light. And then I'll be done."
 if clue('part1')
@@ -208,10 +209,10 @@ else
 SC.kit3=`
 [bg cos]
 [flag kit_armour]
-~ Kit's in the armour. All of it. Visor down. The left pauldron's come off its strap and she can't reach the buckle, which is the whole problem with armour.
+~ Kit's in the armour. All of it. Visor down. The buckle on the left pauldron has snapped clean off its joint and she can't reach it, which is the whole problem with armour. There's a soldering iron warming up on the bench. She'd got that far.
 kit.n: Help. Please. I can't see behind me. Nobody in armour can see behind them. That's the design flaw.
-? Fix the strap
- [game timing kind=solder n=2 title="The strap" who=kit mult=3]
+? Pick up the iron and fix the buckle
+ [game solder n=2 title="The buckle" who=kit mult=3]
 kit.n: You know why I wear it? Everyone thinks it's for the photos.
 kit.n: I'm six foot. I've been six foot since I was fourteen. I've been looked at my whole life. In the armour, they look at the armour. Out of it, they look at me, and I can't stand it.
 kit.d: In here I'm a knight. Out there I'm a very tall woman who doesn't know where to put her hands.
@@ -236,7 +237,7 @@ kit.s: A radio?
 tilly.n: So it can listen to the other badges. Four thousand badges. When they're all close, it lights up. When the whole room's close, it lights all the way.
 tilly.d: She'd have liked that. The whole room, making it light up. Instead of watching.
 ~ They work until two. You hold things. Kit holds her breath. Tilly hums something under her breath that you recognise, after a while, as the tune from the station. "Lacewing". She doesn't seem to know she's doing it.
-[game timing kind=solder n=3 title="The thorax" who=tilly mult=3]
+[game solder n=4 title="The thorax" who=tilly mult=3]
 kit.h: Oh. Oh, look at that.
 ~ The wings light up. Just a little. Just the three of you close enough to count. A faint silver glow at the edges of the veins, like dawn through a curtain.
 tilly.d: Three people. On Sunday it'll be four thousand.

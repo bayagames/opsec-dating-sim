@@ -93,6 +93,7 @@ hart.a: Keep your head down. If anyone at this con asks you for anything, you te
 `;
 SC.d3_marge=`
 [bg conops]
+[sfx kettle]
 ~ Con Ops on Level 2: radios charging in a row, a wall of rotas, a kettle that's been on all week, and Marge in the middle of it at a desk covered in other people's problems.
 marge.n: There you are. Sit down, pet. Owen, the door.
 ~ Owen shuts it. He's in a grey jumper today. He smiles at you with his whole face, which is more face than the moment needs.
@@ -149,6 +150,7 @@ wren.n: Tonight I'm doing Victor's. Thirteen-thirteen. You coming?
  [fx wren:-4]
  [flag wren_alone]
  wren.o: Fine. I'm used to it.
+ [sfx buzz]
  ~ At three in the morning your phone buzzes: "Got caught by a man with a scar. Suspended. Don't. I'm fine. I'm not fine. W."
  [flag wren_suspended]
 [sum Wren has the founders' room numbers and a housekeeping master key. Owen has stopped wearing his brown cardigan.]
@@ -169,7 +171,8 @@ SC.d3_tail=`
  * She smiles. It doesn't go anywhere near her eyes, which are on your chest.
  [flag nyx_seen]
 ? Lose her: through the food court, out by the kitchens
- [game timing kind=pins n=3 title="Lose the tail"]
+ [music chase]
+ [game tail n=3 title="Lose the tail"]
  [fx skill:3 foot:-1]
  ~ Out through the food court, through a door that says STAFF, round a trolley of trays and out by the bins. When you look back she isn't there. When you get to your room, a business card has been slid under the door. On it, a lock, drawn in pen, and: "Nicely done. N."
  [flag nyx_seen]

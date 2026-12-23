@@ -72,6 +72,7 @@ const CLUE={
  // m11 The Daughter
  will:{s:'The will',t:'Noor: Pam\'s will leaves everything to her daughter, Mira, except her "digital estate", which goes to whoever holds her badge.',m:['m11']},
  silver:{s:'Silver',t:'A 2006 photo of Pam at thirty-three: the same silver streak, the same way of standing with one foot behind the other, as the woman on the roof.',m:['m11']},
+ lacescore:{s:'LACEWING, 40,400',t:'The oldest cabinet in the Retro Arcade was in the basement at the first con. Second on its score table: LACEWING, 20 May 2006. A few hours later Nell Calloway was dead. Nobody has ever cleared the table. KERNEL\'s name is right above hers.',m:['m3']},
  babysat:{s:'The babysitter',t:'Nell used to babysit Pam\'s little girl. The girl still knows "Lacewing" by heart, including the bar everyone else gets wrong.',m:['m11','m3']},
  miraname:{s:'The register',t:'The hotel register, 13th floor: Room 1322, M. Teague, booked for a week, paid in cash.',m:['m11']},
  // m12 Halflight
@@ -192,6 +193,8 @@ const ACH={
  calls:['Old Phones','Hear all seven of Pam\'s messages.',1],
  undercroft:['Where It Started','Find the Undercroft.',1],
  kernel:['KERNEL','Read the last high score.'],
+ ml_between:['Between Them','Put your name between KERNEL\'s and LACEWING\'s on the cabinet by the arcade door.'],
+ ml_top:['Too Near the Light','Beat KERNEL at MOTHLIGHT.',1],
  vigil:['Candles','Go to the vigil in the courtyard.'],
  openmic:['Tell It Yourself','Stand up at the open mic.'],
  stopped:['Not Today','Stop Owen taking Tilly away.'],

@@ -13,6 +13,7 @@ petra.h: Petra. Cars. Cars are just computers with wheels and anxiety. Come here
  petra.n: Never. Everything in it is shouting at everything else, all day, and nobody checks who's shouting. That's the whole problem with cars. And people.
 ? "Can you make the horn go?"
  [fx petra:6]
+ [sfx applause]
  ~ She can. She does. Four people in the village jump and one swears and the whole room claps.
  petra.h: Every time! Never gets old.
 petra.n: I've got a scanner in the van down in the car park. Logs every car that comes in and out, by the noise it makes. For fun. I'm very fun.
@@ -157,9 +158,13 @@ SC.astrid4=`
 astrid.n: I collect old radio. Local programmes, the kind nobody keeps. I've got eleven thousand hours. There's one from 2005. "Buskers of Central Station". Twenty minutes, on a station that doesn't exist any more.
 pia.s: 2005?
 ~ Astrid puts the headphones on Pia and presses play.
+[sfx tape]
+[music lacewingradio]
 ~ The station's noise, twenty years ago, the same and different. A presenter with a terrible jingle. Then a violin. The tune. "Lacewing". Played faster than Pia plays it, more joyful, with one bar she plays differently.
 ~ And then a voice, a girl's, a bit out of breath: "I'm Nell. I'm nineteen. I play here Thursdays. This one's mine. It's called Lacewing, because they're tiny, and they're green, and nobody ever notices them, and they eat all the aphids."
 [clue song]
+[sfx tapestop]
+[music off]
 ~ Pia takes the headphones off. She's holding them in both hands.
 if f('bar7')
  pia.d: That's Mira's bar. The seventh. That's exactly how Mira hummed it.
@@ -168,6 +173,7 @@ else
  pia.d: That bar. The seventh bar. I've been playing it wrong for two years. The moth lady hummed it wrong. She must have remembered it wrong.
  pia.n: Twenty years and she remembered one bar wrong.
  [flag bar7]
+[music auto]
 astrid.d: I'll send you the file. I'll send it to her sister. I'll send it to everyone who should have it.
 [fx pia:6 astrid:6]
 [sum In Astrid's archive of old radio: a 2005 programme about buskers at Central Station, and Nell, nineteen, playing "Lacewing" and saying it was hers.]

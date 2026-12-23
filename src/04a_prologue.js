@@ -178,6 +178,7 @@ SC.p_home=`
 [bg flat]
 [hide]
 ~ Evening. You eat something that didn't come in a box and then, to be fair to the box, something that did.
+[sfx knock]
 ~ At nine there's a knock: two short, one long. Ellie's knock. She's the only person who knocks at all.
 ellie.h: I've got bread that won't sell and a problem that isn't a problem, and I've decided you're the person for both.
 ~ She's out of the apron and into a jumper with a hole in the cuff she's put her thumb through. She sits on the arm of your sofa as if it's her sofa. By now it partly is.
@@ -244,6 +245,7 @@ if day()===0
 elif day()===2
  ~ You lie in the dark with the phone on your chest. Her voice is still in your ear. It doesn't leave.
 elif day()===3
+ [sfx thud]
  ~ Somewhere below you a door bangs, and you're up on one elbow before you know why. Just a door. Just a hotel.
 elif day()===4
  ~ You sleep with the moth badge in your fist. In the morning there's a white moth printed on your palm.

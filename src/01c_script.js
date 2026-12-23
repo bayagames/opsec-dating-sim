@@ -2,6 +2,7 @@
    ~ narration          * inner thought           > you say it
    ellie.h: line        "Receptionist": line      whisper: LINE   wh1sper: LINE   sms Ellie: text
    [bg key] [hide] [fx ellie:5 skill:4] [flag a b] [clue id] [item id] [msg id text] [game kind k=v ...]
+   [music name|off|auto] [sfx name]
    [sum text] [ach id] [unlock k] [tp area] [goto label] [call fn] [end key]
    ? choice || hint     ?(expr) choice only when expr is true      (indented block below each)
    if expr / elif expr / else (indented blocks)      # label
@@ -71,6 +72,8 @@ function scCmd(n,ctx){const a=n.a;
   case'call':return[()=>{const r=ev(/[(=]/.test(a)?a:a+'()');return Array.isArray(r)?r:undefined}];
   case'scene':return[()=>scr(a)];
   case'goto':return[()=>{const k=ctx.labels[a];if(k===undefined){console.error('no label',a);return}const at=Q.indexOf(ctx.mark);if(at>0)Q.splice(0,at);return scCompile(ctx.top.slice(k+1),ctx)}];
+  case'music':return[()=>{if(typeof musicCue==='function')musicCue(a||'auto')}];
+  case'sfx':return[()=>{if(typeof sfx==='function')sfx(a)}];
   case'wait':return[];
   default:console.warn('unknown command',n.c);return[];
  }}
@@ -87,10 +90,14 @@ function scCompile(nodes,ctx){const out=[];
 function scr(id){if(S&&!S.replay&&typeof META!=='undefined'&&/^([a-z]+\d|[a-z]+_x|epi_[a-z]+)$/.test(id)){META.seenSc=META.seenSc||{};if(!META.seenSc[id]){META.seenSc[id]=1;saveMeta()}}
  if(!SCAST[id]){if(SC[id]===undefined){console.error('no scene',id);return[N('['+id+']')]}SCAST[id]=scParse(SC[id],id)}
  const top=SCAST[id],labels={};top.forEach((n,k)=>{if(n.k==='label')labels[n.n]=k});
- const ctx={top,labels,mark:()=>{}};return scCompile(top,ctx).concat([ctx.mark]);
+ const ctx={top,labels,mark:()=>{}},cue=typeof SCORE==='undefined'?undefined:SCORE[id]!==undefined?SCORE[id]:/^[a-z]+[56]$/.test(id)&&ROUTES[id.slice(0,-1)]?'warm':undefined;
+ const st=scCompile(top,ctx).concat([ctx.mark]);if(cue!==undefined)st.unshift(()=>{musicCue(cue===null?'off':cue)});return st;
 }
 /* development check: parse every scene, report unknown speakers, commands, scenes and bad expressions */
-function scLint(){const bad=[];for(const id in SC){try{const t=scParse(SC[id],id);(function walk(ns){for(const n of ns){
+const SFXS='sirens buzz buzzall knock door thud glass thunder gust applause clap1 gasp kettle pour paper pin key coin badge tape tapestop error whoosh'.split(' ');
+function scLint(){const bad=[];if(typeof SCORE!=='undefined')for(const k in SCORE){if(SC[k]===undefined)bad.push('score: no scene '+k);if(SCORE[k]&&SCORE[k]!=='@lace'&&!MUSIC[SCORE[k]])bad.push('score: no music '+SCORE[k])}for(const id in SC){try{const t=scParse(SC[id],id);(function walk(ns){for(const n of ns){
+  if(n.k==='cmd'&&n.c==='music'&&!['off','auto','@lace'].includes(n.a)&&!MUSIC[n.a])bad.push(id+': no music '+n.a);
+  if(n.k==='cmd'&&n.c==='sfx'&&!SFXS.includes(n.a))bad.push(id+': no sound '+n.a);
   if(n.k==='cmd'&&n.c==='scene'&&SC[n.a]===undefined)bad.push(id+': no scene '+n.a);
   if(n.k==='cmd'&&n.c==='clue'&&n.a.split(/\s+/).some(c=>!CLUE[c]))bad.push(id+': no clue '+n.a);
   if(n.k==='cmd'&&n.c==='item'&&!ITEMS[n.a])bad.push(id+': no item '+n.a);

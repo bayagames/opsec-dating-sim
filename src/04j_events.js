@@ -43,7 +43,7 @@ if met('tilly')
 SC.ev_lockcomp=`
 [bg lock]
 ~ The Lockpicking Contest: ten tables, ten locks, a countdown clock, and a crowd three deep. Nyx is judging. Nyx is a terrifying judge.
-[game timing kind=pins n=3 title="The contest"]
+[game pins n=3 title="The contest"]
 if met('nyx')
  nyx.h: Not bad. Not bad at all. Third. You were faster than the man in the hat and he's been doing this for thirty years and he's very upset.
 else
@@ -101,6 +101,7 @@ if met('tilly')
  tilly.h: I couldn't not. Everyone was looking forward to it. And it gave me something to do with my hands that wasn't... anyway. Clue one's in the lifts.
 ~ Clue one's in the lifts. Clue two's in the arcade, in KERNEL's high score, in the initials, read backwards. Clue three's in the courtyard fountain, which means wet sleeves.
 [game pipe n=3 title="The Badge Hunt"]
+[sfx badge]
 ~ At the end of it, your badge plays a little tune on its tiny speaker. Eight notes. You recognise them after a second: the start of "Lacewing".
 * She hid it in four thousand badges. Pam's song. In every badge in the building.
 [fx skill:5 clout:3]
@@ -123,7 +124,8 @@ if met('vesper')
 SC.ev_arcadecup=`
 [bg arcade]
 ~ The Retro Arcade Cup, a knockout tournament on six machines, at midnight, with a trophy made out of a joystick glued to a mug.
-[game timing kind=pins n=3 title="The Arcade Cup"]
+~ You've drawn the cabinet by the door. MOTHLIGHT. Nobody in the room is old enough to remember where it came from. Ninety seconds, highest score goes through.
+[game mothlight n=3 title="The Arcade Cup" time=90]
 if met('yuki')
  yuki.h: You got knocked out by a nine-year-old. A NINE-YEAR-OLD. Whose kid is that? Why is there a kid here at midnight? She's very good.
 ~ KERNEL's names stay at the top of every board. Nobody minds. Somebody's put a little paper moth on the top of the Galaga cabinet.
@@ -186,6 +188,7 @@ elif (S.fails||0)===1
 else
  ~ You turn the phone face down before it starts. It starts.
  ~ You don't read it. You already know what's in it: the door, the street, the bench. You could write it yourself by now. In a way you did.
+ [sfx knock]
  ~ Out in the corridor somebody knocks on 1337, and waits, and then says your name. The real one. They say it kindly, the way you'd say it to somebody on the wrong side of a railing.
  wh1sper: YOU KEEP COMING BACK TO THIS ONE
  ~ And the light under the door goes out.

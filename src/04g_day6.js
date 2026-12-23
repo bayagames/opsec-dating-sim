@@ -129,6 +129,7 @@ noor.n: Saturday. As instructed. "For the executor." I haven't opened it. I want
 * Give them all back.
 ~ Up on the little stage by the band's empty chairs, somebody has turned on a microphone. A man in a hoodie with a 2011 badge is standing at it, shaking.
 "Man at the mic": I told the Moth I cheated on my wife. 2011. She's here. She's... hi, Jen. I'm telling you before a box does.
+[sfx clap1]
 ~ The room doesn't know what to do. Then someone claps, once. Then another. Then a woman gets up after him. Then a boy who can't be more than twenty. One at a time. Not confessions any more: announcements. People taking their own worst things back out of the box before Sunday, with their own mouths.
 ? Get up and tell them yours
  if f('confessed')
@@ -242,7 +243,7 @@ SC.d6_lift=`
 ~ 02:40. The 13th floor at its quietest. Nyx is sitting against the wall outside 1308 with a cup of vending-machine tea, looking like someone waiting for a bus.
 nyx.n: He took a pill at one. I watched him through the peephole from the inside of a laundry trolley, which I'll be telling my grandchildren about.
 nyx.h: Your job: stand there and look like you're lost. You're very good at that.
-[game timing kind=pins n=3 title="Room 1308" res=liftRes]
+[game pins n=3 title="Room 1308" res=liftRes]
 if f('lift_ok')
  ~ The lock gives. Nyx is in and out in under a minute. When she comes out she's holding a black moth by its lanyard, swinging it like a pocket watch.
  nyx.h: He sleeps with it on the bedside table. Next to a picture of his mum. People are so sad.

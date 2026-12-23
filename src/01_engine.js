@@ -87,11 +87,11 @@ function bgChanges(k){if(k===CURBG||!$('vn').classList.contains('on'))return fal
  return !!$('txt').textContent}
 function fadeScene(fn){if(window.__test){fn();return}const f=$('fade');if(typeof sfx==='function')sfx('whoosh');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),90)},300)}
 function updBlur(){const vn=$('vn').classList.contains('on'),o=$('ov').classList.contains('on');document.body.classList.toggle('talking',!!(S&&S.inWorld&&G.ok&&(vn||o)));document.body.classList.toggle('busyov',o&&!$('ov').classList.contains('phoneov'))}
-function run(steps,done){closeOv();clearPor();$('txt').textContent='';$('who').textContent='';show('vn');hud();Q=steps.slice();onDone=done;next()}
+function run(steps,done){closeOv();clearPor();$('txt').textContent='';$('who').textContent='';show('vn');hud();if(typeof musicCue==='function')musicCue('auto');Q=steps.slice();onDone=done;next()}
 function next(){
  $('chs').innerHTML='';
  if(S.exp>=100&&!S.ending&&!S.failing&&S.day>0){S.failing=1;Q=[];onDone=null;clearPor();failDay();return}
- if(!Q.length){if(typeof cutSet==='function'&&WD.cut)cutSet(null);const d=onDone;onDone=null;if(d)d();return}
+ if(!Q.length){if(typeof cutSet==='function'&&WD.cut)cutSet(null);if(typeof musicCue==='function'&&!S.ending)musicCue('auto');if(typeof tapeHiss==='function')tapeHiss(false);const d=onDone;onDone=null;if(d)d();return}
  const st=Q.shift();
  if(typeof st==='function'){const r=st();if(Array.isArray(r))Q.unshift(...r);return next()}
  if(st.bg&&!st._f&&bgChanges(st.bg)){const s2=Object.assign({},st,{_f:1});fadeScene(()=>{Q.unshift(s2);next()});return}
@@ -123,12 +123,13 @@ function say(st){
  else if(who){if(st.np)clearPor();$('who').textContent=who;$('who').style.background='var(--dim)'}
  else{$('who').textContent='';box.className='narr'}
  if(who!=='moth')$('por').classList.remove('rec');
+ if(typeof tapeHiss==='function')tapeHiss(who==='moth');
  $('por').classList.toggle('dim',!(who&&CH[who])&&who!=='think'&&who!=='me'&&who!=='moth');
  if($('who').textContent!==pw){const w=$('who');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}
  const bx=$('box');if(!bx.classList.contains('up')){bx.classList.add('up')}
  full=sub(st.t!==undefined?st.t:st.n);box.textContent='';waiting=true;$('nexti').style.visibility='hidden';
  S.log.push([$('who').textContent,full]);if(S.log.length>120)S.log.shift();
- if(S.fast||window.__test){box.textContent=full;return doneTyping()}
+ if(S.fast||SETTINGS.textSpeed===0||window.__test){box.textContent=full;return doneTyping()}
  // the whole line is laid out from the start (the part still to come is invisible), so words never jump to the next
  // line half-typed; it hesitates where a person would, and mouths move while it's being said
  const shown=document.createElement('span'),rest=document.createElement('span');rest.style.visibility='hidden';box.append(shown,rest);
@@ -137,7 +138,7 @@ function say(st){
   const p=Math.floor(i);i+=spd;const j=Math.min(full.length,Math.floor(i));for(let k=p;k<j;k++){const c=full[k],nx=full[k+1];if(nx!==undefined&&/[\s"\u201d]/.test(nx)){if(/[.!?]/.test(c)){hold=11;i=k+1;break}if(/[,;:]/.test(c)){hold=5;i=k+1;break}}}
   const e=Math.min(full.length,Math.floor(i));shown.textContent=full.slice(0,e);rest.textContent=full.slice(e);
   if(spk&&tk%6===0)$('por').classList.toggle('talk',!hold&&!$('por').classList.contains('talk'));
-  if(spk&&tk%5===0&&!hold&&typeof talkBlip==='function')talkBlip(who);
+  if((spk||who==='moth')&&tk%5===0&&!hold&&typeof talkBlip==='function')talkBlip(spk?who:'pam');
   if(e>=full.length)doneTyping()},16);
 }
 /* eyes blink: every few seconds, sometimes twice */

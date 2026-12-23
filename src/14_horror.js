@@ -311,13 +311,30 @@ function hzAudioOn(){if(!AC||!AU)return;const A=AC,o={};HZ.au=o;o.bus=A.createGa
  const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;o.nb=nb;
  o.ring=A.createGain();o.ring.gain.value=0;const rp=A.createStereoPanner();const rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=3000;o.ring.connect(rf);rf.connect(rp);rp.connect(o.bus);o.rp=rp;o.rf=rf;
  for(const f of[400,450]){const s=A.createOscillator();s.frequency.value=f;s.connect(o.ring);s.start();(o.rs=o.rs||[]).push(s)}
+ // everything that happens somewhere else in the building comes through this: a long, dark, empty room
+ const vb=verb(A,5,1.6,.9,{pre:.05,dark:1.1,hp:60});vb.o.connect(o.bus);o.far=vb.i;o.nextFar=6;
+ // your own breathing, once you've run
+ const br=A.createBufferSource(),bf=A.createBiquadFilter(),bg=A.createGain();br.buffer=nb;br.loop=true;bf.type='bandpass';bf.frequency.value=700;bf.Q.value=1.1;bg.gain.value=0;br.connect(bf);bf.connect(bg);bg.connect(o.bus);br.start();o.br=br;o.bf=bf;o.bg=bg;
  o.hbT=0;for(const e of HZ.ents)hzEntSound(e)}
-function hzAudioOff(){const o=HZ.au;if(!o)return;const t=AC.currentTime;o.bus.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{try{[...o.dr,o.lfo,o.wh,...(o.rs||[])].forEach(s=>s.stop());for(const e of HZ.ents)if(e.snd)e.snd.src.stop();o.bus.disconnect()}catch(err){}},1500);HZ.au=null}
+/* the building, by itself, at night. It goes quiet when something is near, which is worse */
+function hzFar(){const o=HZ.au,A=AC,t=A.currentTime+.02,p=panTo(A,o.far,Math.random()*1.8-.9),k=Math.random();
+ if(k<.18){hit(A,p,t,.5,.3,150,.7,'lowpass');hit(A,p,t+.05,.14,.12,700,1)}// a door, floors away
+ else if(k<.36)for(let i=0,n=4+Math.random()*5|0;i<n;i++)hit(A,p,t+i*.62,.3,.12,130,.9,'lowpass');// somebody walking about upstairs
+ else if(k<.52){const f=70+Math.random()*50,s=A.createOscillator(),m=A.createOscillator(),mg=A.createGain(),g=A.createGain();s.frequency.setValueAtTime(f,t);s.frequency.linearRampToValueAtTime(f*.8,t+3.4);m.frequency.value=f*1.41;m.frequency.linearRampToValueAtTime(f*1.32,t+3.4);mg.gain.value=f*3.2;m.connect(mg);mg.connect(s.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+1.2);g.gain.linearRampToValueAtTime(0,t+3.5);s.connect(g);g.connect(p);for(const x of[s,m]){x.start(t);x.stop(t+3.6)}}// metal, complaining
+ else if(k<.72){// a few notes of it, on three strings, from the wrong direction
+  const F=[[[62,1],[64,.5,'s'],[65,.5,'s'],[68.6,2.4]],[[67,2,'s'],[63.6,2]],[[72,1.4,'s'],[68.7,2.6]],[[74,3.5]]][Math.random()*4|0];violin(A,p,t,1.15,F,{v:.09,vib:34,soft:1,seed:1+Math.random()*900|0})}
+ else if(k<.84){for(const[a,m]of[[0,76],[.5,72],[1,78.6]])tone(A,p,t+a,mtof(m)*.94,1.6,{v:.03,a:.01,r:1.5})}// the station chimes, nearly
+ else if(k<.94){const s=A.createBufferSource();s.buffer=o.nb;const f=filt(A,p,'bandpass',1500,7),g=gain(A,f,0);for(let i=0;i<9;i++){g.gain.linearRampToValueAtTime(.12*Math.random(),t+i*.16+.05);g.gain.linearRampToValueAtTime(.005,t+i*.16+.14);f.frequency.setTargetAtTime(900+Math.random()*2200,t+i*.16,.02)}s.connect(g);s.start(t);s.stop(t+1.6)}// your name, or not
+ else for(let i=0;i<5;i++)musicbox(A,p,t+i*(.5+i*.07),[74,76,77,81,79.4][i],.03)}
+function hzAudioOff(){const o=HZ.au;if(!o)return;const t=AC.currentTime;o.bus.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{try{[...o.dr,o.lfo,o.wh,o.br,...(o.rs||[])].forEach(s=>s.stop());for(const e of HZ.ents)if(e.snd)e.snd.src.stop();o.bus.disconnect()}catch(err){}},1500);HZ.au=null}
 function hzEntSound(e){const o=HZ.au;if(!o||e.snd)return;const A=AC,src=A.createBufferSource();src.buffer=o.nb;src.loop=true;
  const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=e.kind==='usher'?420:1800;bp.Q.value=e.kind==='usher'?2:6;const g=A.createGain();g.gain.value=0;const p=A.createStereoPanner();
  src.connect(bp);bp.connect(g);g.connect(p);p.connect(o.bus);src.start();e.snd={src,bp,g,p}}
 function hzAudioTick(dt){const o=HZ.au;if(!o)return;const t=AC.currentTime,near=hzNear(),k=clamp((22-near)/22,0,1);
  o.wg.gain.setTargetAtTime(k*k*.03,t,.3);o.wh.frequency.setTargetAtTime(3000+k*1400,t,.5);
+ o.dr.forEach((s,i)=>s.detune.setTargetAtTime(-k*180+i*k*60,t,1.2));
+ if(!HZ.dead&&(o.nextFar-=dt)<=0){o.nextFar=near<14?9:9+Math.random()*15;if(near>=14)hzFar()}
+ const puff=clamp(1-(HZ.stam===undefined?1:HZ.stam),0,1),bp=.5+.5*Math.sin(HZ.t*(3.2+puff*3));o.bg.gain.setTargetAtTime(HZ.dead?0:puff*.1*bp*bp,t,.05);o.bf.frequency.setTargetAtTime(520+bp*500,t,.05);
  // heartbeat: 50 bpm alone, 150 with something on top of you
  o.hbT-=dt;if(o.hbT<=0&&!HZ.dead){o.hbT=60/(50+k*100);hzThump(.5+k*.6);setTimeout(()=>hzThump(.3+k*.4),150)}
  for(const e of HZ.ents){if(!e.snd)continue;const vis=e.state==='hunt'&&e.reg===WD.reg,dx=e.x-WD.x,dz=e.z-WD.z,d=Math.hypot(dx,dz)+Math.abs(e.y-WD.y)*3;
@@ -333,8 +350,11 @@ function hzAudioTick(dt){const o=HZ.au;if(!o)return;const t=AC.currentTime,near=
 function hzThump(v){const A=AC,o=HZ.au;if(!o)return;const s=A.createOscillator(),g=A.createGain(),t=A.currentTime;s.frequency.setValueAtTime(70,t);s.frequency.exponentialRampToValueAtTime(38,t+.12);g.gain.setValueAtTime(v*.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(g);g.connect(o.bus);s.start(t);s.stop(t+.2)}
 function hzSfx(k,v){if(!AC||!HZ.au)return;const A=AC,o=HZ.au,t=A.currentTime,g=A.createGain();g.connect(o.bus);
  const noise=(dur,f,q)=>{const s=A.createBufferSource();s.buffer=o.nb;const b=A.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(g);s.start(t);s.stop(t+dur);return b};
- if(k==='sting'){g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);for(const f of[90,93,181,371]){const s=A.createOscillator();s.type='sawtooth';s.frequency.setValueAtTime(f,t);s.frequency.linearRampToValueAtTime(f*.94,t+1.5);s.connect(g);s.start(t);s.stop(t+1.6)}noise(1.2,2400,1)}
- else if(k==='scream'){g.gain.setValueAtTime(v*.9,t);g.gain.linearRampToValueAtTime(.001,t+.9);const s=A.createOscillator();s.type='square';s.frequency.setValueAtTime(900,t);s.frequency.exponentialRampToValueAtTime(140,t+.8);s.connect(g);s.start(t);s.stop(t+.9);noise(.9,1500,.6)}
+ if(k==='sting'){g.gain.setValueAtTime(v*.42,t);g.gain.exponentialRampToValueAtTime(.001,t+1.8);g.connect(o.far);for(const f of[90,93,181,371,740,784,831,1175]){const s=A.createOscillator(),q=A.createGain();q.gain.value=f>400?.28:1;s.type='sawtooth';s.frequency.setValueAtTime(f*(f>400?.8:1),t);s.frequency.exponentialRampToValueAtTime(f*(f>400?1.12:.92),t+(f>400?.35:1.5));s.connect(q);q.connect(g);s.start(t);s.stop(t+1.8)}noise(1.2,2400,1);tone(A,o.bus,t,82,.9,{v:v*.6,a:.002,r:.8,slide:30})}
+ else if(k==='scream'){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.8,t+.03);g.gain.setValueAtTime(v*.8,t+.7);g.gain.linearRampToValueAtTime(.001,t+1.15);g.connect(o.far);
+  // a voice pushed past what a voice does: two of them, a hair apart, breaking up, through an open mouth
+  const ws=A.createWaveShaper(),cv=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;cv[i]=Math.tanh(x*6)}ws.curve=cv;const m1=filt(A,g,'bandpass',1150,1.6),m2=filt(A,g,'bandpass',2700,2);ws.connect(m1);ws.connect(m2);
+  const wob=A.createOscillator(),wg=A.createGain();wob.frequency.value=31;wg.gain.value=70;wob.connect(wg);wob.start(t);wob.stop(t+1.2);for(const d of[1,1.057]){const s=A.createOscillator();s.type='sawtooth';s.frequency.setValueAtTime(420*d,t);s.frequency.exponentialRampToValueAtTime(980*d,t+.13);s.frequency.setValueAtTime(980*d,t+.5);s.frequency.exponentialRampToValueAtTime(240*d,t+1.1);wg.connect(s.frequency);s.connect(ws);s.start(t);s.stop(t+1.2)}noise(1.1,1900,.6)}
  else if(k==='breath'){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.25,t+.6);g.gain.linearRampToValueAtTime(0,t+1.8);noise(1.9,900,1.5)}
  else if(k==='cloth'){g.gain.setValueAtTime(v*.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);noise(.4,2600,.8)}
  else if(k==='pickup'){g.gain.setValueAtTime(v*.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);noise(.25,600,3)}

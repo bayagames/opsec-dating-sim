@@ -90,6 +90,7 @@ ellie.d: I don't know what Pam would want. I didn't even know where she lived.
 `;
 SC.d5_part3=`
 [hide]
+[sfx buzzall]
 ~ 12:00. Ellie's phone, Linda's phone, your phone, the radio behind Ellie's counter, which has somehow got hold of it, all at once.
 moth: Part three. The roof.
 moth: I followed her up. I told myself I was going to say sorry. I think I wanted to make sure she wasn't going to tell anybody what I'd done. I still don't know which. Twenty years, and I don't know which.
@@ -97,6 +98,7 @@ moth: It was raining. She was on the plant deck, on the side with no wall, on th
 moth: There were two of us on that roof when she went over. I was one. The other one has never told a soul.
 moth: I'm giving them until Sunday.
 [clue part3]
+[sfx tapestop]
 ~ The radio goes back to the traffic. A lorry's shed its load on the ring road.
 ~ Linda has put both hands flat on Ellie's counter. She's getting flour on her cuffs and she hasn't noticed.
 linda.n: Two of them.
@@ -105,6 +107,7 @@ linda.n: Two of them.
 `;
 SC.d5_frame=`
 [hide]
+[sfx buzzall]
 ~ It starts as one notification. Then forty. Then your phone gets hot in your hand.
 ~ The con's channel. Every con channel. A post from the official Con Ops account, pinned:
 ~ "IN THE INTERESTS OF TRANSPARENCY. We have shared the following with police. We ask attendees not to speculate." Under it, a still from the bar camera on Monday night: you and Pam at the corner table, her hand on the badge, your hand reaching for it.

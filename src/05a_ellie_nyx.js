@@ -40,7 +40,7 @@ else
  ~ Four in the morning, the Halcyon's kitchen. The night chef has let Ellie in "because she looked at me like that", and gone to sleep in a chair. She has a slab of dough on the steel bench and a block of butter beaten flat between sheets of paper.
 ellie.n: I can't sleep, so I'm laminating. Come here. Wash your hands. Wash them again. You type with those.
 ~ She shows you. Butter in the middle of the dough, fold it like a letter, roll it, turn it, fold it, chill it. Again. Twenty-seven layers, then eighty-one, then two hundred and forty-three.
-[game timing kind=solder n=3 title="Fold and turn" who=ellie mult=3]
+[game fold n=3 title="Fold and turn" who=ellie mult=3]
 ellie.h: That one's yours. Look. You can see your layers. They're a bit drunk, but they're layers.
 ellie.n: Can I tell you something I haven't told anyone? Not even Mr Demir, and I tell Mr Demir everything. He doesn't listen. That's why.
 ellie.n: My halmeoni has a bakery. In Busan. Forty years. It's called Hana. Her knees have gone, and my uncle doesn't want it, and she rang me last month and said, "Ellie-ya, come home and take it, or I sell it in June."
@@ -127,6 +127,7 @@ else
  ~ Late. The Halcyon Café with its shutter half down. Ellie has talked the night staff into letting her lay one table by the window, with two cups and a pot of builder's tea.
 ellie.n: Sit down. It's for you. The other cup. I'm not doing the thing where it goes cold.
 ellie.n: I've decided. About Busan.
+[sfx pour]
 ~ She pours. She does it the way Pam liked it, too strong, no sugar.
 ellie.n: I'm going. In June. For a year. To learn her kitchen before it's mine, and then to decide if it's mine.
 ellie.d: I'm not asking your permission. I want that clear. I'd go if you hated it.
@@ -174,7 +175,7 @@ else
 [meet nyx]
 nyx.n: Nyx. I break into buildings. People pay me to, which makes it a job and not a crime. Mostly.
 ? "Show me."
- [game timing kind=pins n=3 title="Pins" who=nyx mult=3]
+ [game pins n=3 title="Pins" who=nyx mult=3]
  nyx.o: Huh. You've got patient hands. Most of it's that. Everyone thinks it's clever. It's patience and a good ear.
 ? "Is it legal?"
  [fx nyx:-2]

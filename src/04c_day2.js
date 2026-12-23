@@ -4,6 +4,7 @@
 SC.d2_wake=`
 [bg hotel]
 [hide]
+[sfx sirens]
 ~ 06:20. Sirens. Not passing: arriving. They stop somewhere below your window and keep going, the blue coming up the wall of the room in slow sweeps.
 ~ Your phone has forty-one notifications. The con's chat: "ambulance in the hotel garden??" "someone fell" "is it a speaker" "don't post photos ffs".
 * Don't go up on the roof.

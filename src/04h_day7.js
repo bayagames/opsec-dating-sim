@@ -22,6 +22,7 @@ else
 `;
 SC.d7_arrest=`
 [hide]
+[sfx knock]
 ~ 08:02. A knock you don't recognise. Three, flat, official.
 hart: It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
@@ -119,6 +120,7 @@ else
  else
   ~ You've got nothing to give him. He works that out from your face.
  if f('owen_stopped')
+  [sfx thud]
   ~ Upstairs, a door bangs. Then another. Upwards.
  elif owenKeys()>=4
   ~ He turns to the box with four black moths in his hand and puts them, one by one, against the reader under Pam's sticker. A little screen says KEYS PRESENT: 4 OF 4. Then it asks him a question, and with you there to hear it, he answers it.
@@ -128,6 +130,7 @@ else
   ~ He goes up the stairs. You hear him all the way up, slow, like an old man.
  else
   owen.a: {=['None','One','Two','Three'][owenKeys()]||'Three'}. {=['None','One','Two','Three'][owenKeys()]||'Three'}. It wants four. She made it want four.
+  [sfx thud]
   ~ He drops the axe and goes up the stairs at a run. Above you, a door bangs. Then another. Upwards.
 [sum At midday Owen found the Undercroft, with a fire axe and the brown cardigan, one button missing. "I only wanted the phone. Both times."]
 `;
@@ -221,6 +224,7 @@ else
  moth: Her name was Eleanor Calloway. Everyone called her Nell. She played the violin at Central Station. She was nineteen.
  if !S.f.box
   moth: And now everything else. Everyone. I'm sorry. I'm sorry. I don't know how else to stop.
+  [sfx buzzall]
   ~ On every phone in the hall a new link. tellthemoth.net/archive. Three thousand and eleven files. A search box. By name, by year, by badge.
   ~ Four thousand people go quiet. Then, here and there across the hall, the little blue light of a phone screen, then dozens, as people start to type their own names into the box.
  [cut off]
@@ -241,6 +245,7 @@ SC.d7_roof=`
 [cut pan plantdeck]
 if f('owen_taken')
  ~ The plant deck at dusk. Nobody's up here. The gravel's been raked again. Pam's tartan flask is still on the air-con unit where she left it on Monday night, and the two cups, and nobody's moved them because nobody's been told they're allowed to.
+ [sfx pour]
  ~ You pour what's left into the cups. It's stone cold. You drink one and leave the other.
  if met('wren')&&!f('wren_gone')
   ~ Wren comes up after a while and sits on the unit beside you with her knees up, the way Mira sat, the way Pam sat.

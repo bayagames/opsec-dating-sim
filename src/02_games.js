@@ -41,7 +41,7 @@ const REACT={
  bea:{r:['Look at you, making sense at a bar.','Huh. Okay, that I actually understood.'],l:['Mate, I serve fifty of you a night. Fifty.','That\'s what the bloke in the sunglasses said. He was wrong too.'],c:['Ha! Right, that one\'s going on the specials board.','You\'re an idiot. A funny idiot.']},
  mira:{r:['Precise. I like precise.','Correct. And you said it without wanting applause.'],l:['Bravado is just metadata about insecurity.','Loud. Loud people are easy to find.'],c:['Charming. Wrong, but charming.','A joke as deflection. Noted.']}
 };
-const GAMES={};
+const GAMES={};const gsnd=k=>{if(typeof sfx==='function')sfx(k)};
 const headX=(who,g)=>g>=6?'h':g>0?'b':g<-3?'a':'s';
 GAMES.quiz=(st,done)=>{
  const who=st.who,n=st.n||3;const qs=shuffle(QUIZ).slice(0,n);let i=0,sum=0;
@@ -57,7 +57,7 @@ GAMES.quiz=(st,done)=>{
    const e={[who]:g};if(k==='r')e.skill=2;if(k==='l')e.clout=4;if(k==='c')e.clout=-1;fx(e);
    $('ov').querySelector('.mhead .hd').innerHTML=head(who,headX(who,g));
    $('ov').querySelectorAll('.ans .ch').forEach(x=>{x.disabled=true;if(x.dataset.k==='r')x.style.borderColor='var(--mint)';if(x===b&&k!=='r')x.style.borderColor='var(--coral)'});
-   $('rx').innerHTML=`<div class="react">${esc(pick(REACT[who][k]))}</div><div class="row"><button class="btn pri" id="qn">Next</button></div>`;
+   gsnd(g>=4?'good':g<0?'bad':'select');$('rx').innerHTML=`<div class="react">${esc(pick(REACT[who][k]))}</div><div class="row"><button class="btn pri" id="qn">Next</button></div>`;
    $('qn').onclick=()=>{i++;step()};
   });
  };step();
@@ -92,7 +92,7 @@ GAMES.phish=(st,done)=>{
   const m=items[i];
   ov(`<div class="card"><h3>${esc(st.title||'Phish or legit?')} · ${i+1}/${n}</h3><span class="small">Look at the sender, the link and what it wants from you.${S.unl.exp?' Trusting a phish adds Exposure.':''}</span><div class="msg"><div class="from">From: ${esc(m.f)}</div><div>${esc(m.m)}</div></div><div class="row"><button class="btn" id="pP" style="border-color:var(--coral)">Phish</button><button class="btn" id="pL" style="border-color:var(--mint)">Legit</button></div><div id="py"></div></div>`);
   const ans=g=>{
-   const right=(g===1)===(m.p===1);if(right)ok++;else if(m.p&&!st.noexp)fx({exp:7,phish:1});
+   const right=(g===1)===(m.p===1);gsnd(right?'good':'bad');if(right)ok++;else if(m.p&&!st.noexp)fx({exp:7,phish:1});
    $('pP').disabled=$('pL').disabled=true;
    $('py').innerHTML=`<div class="react" style="border-color:${right?'var(--mint)':'var(--coral)'}"><b>${right?'Correct.':'Nope.'}</b> ${esc(m.y)}</div><div class="row"><button class="btn pri" id="pn">Next</button></div>`;
    $('pn').onclick=()=>{i++;step()};
@@ -130,32 +130,13 @@ GAMES.pipe=(st,done)=>{
   ov(`<div class="card"><h3>${esc(st.title||'Terminal')} · ${i+1}/${n}</h3><span class="small">Tap the pieces in order to build the command before time runs out.</span><div class="q">${esc(t.g)}</div><div class="timer"><i id="tb" style="width:100%"></i></div><div class="cmd" id="cmd"></div><div class="toks" id="toks">${toks.map((k,j)=>`<button class="tok" data-j="${j}">${esc(k.v)}</button>`).join('')}</div><div class="row"><button class="btn" id="xu">Undo</button><button class="btn" id="xs">Give up</button></div><div id="xr"></div></div>`);
   const draw=()=>{$('cmd').textContent=built.map(b=>toks[b].v).join(' ')};
   let over=false;
-  const fin=good=>{if(over)return;over=true;clearInterval(tm);if(good)ok++;$('ov').querySelectorAll('.tok,#xu,#xs').forEach(b=>b.disabled=true);
+  const fin=good=>{if(over)return;over=true;clearInterval(tm);gsnd(good?'good':'bad');if(good)ok++;$('ov').querySelectorAll('.tok,#xu,#xs').forEach(b=>b.disabled=true);
    $('xr').innerHTML=`<div class="react" style="border-color:${good?'var(--mint)':'var(--coral)'}">${good?'Command OK.':'Expected: <span class="term" style="font-size:20px;color:var(--mint)">'+esc(t.a.join(' '))+'</span>'}</div><div class="row"><button class="btn pri" id="xn">Next</button></div>`;$('xn').onclick=()=>{i++;step()}};
-  $('ov').querySelectorAll('.tok').forEach(b=>b.onclick=()=>{built.push(+b.dataset.j);b.disabled=true;draw();
+  $('ov').querySelectorAll('.tok').forEach(b=>b.onclick=()=>{built.push(+b.dataset.j);b.disabled=true;gsnd('key');draw();
    if(built.length===t.a.length)fin(built.map(x=>toks[x].v).join(' ')===t.a.join(' '))});
   $('xu').onclick=()=>{const x=built.pop();if(x!==undefined)$('ov').querySelector(`.tok[data-j="${x}"]`).disabled=false;draw()};
   $('xs').onclick=()=>fin(false);
   tm=setInterval(()=>{if(!$('tb')){clearInterval(tm);return}left-=.25;$('tb').style.width=Math.max(0,left/T*100)+'%';if(left<=0)fin(false)},250);
- };step();
-};
-/* timing game: solder joints or lock pins */
-GAMES.timing=(st,done)=>{
- const kind=st.kind||'solder';const n=st.n||3;let i=0,ok=0,raf=null;
- const W={solder:['Solder the joint','Tap when the iron is over the pad. Too early or late and you get a cold joint.','joint'],pins:['Set the pin','Tap when the pin hits the shear line.','pin']}[kind];
- const step=()=>{
-  if(i>=n){
-   const e={skill:ok*2,cred:ok*5};if(st.who)e[st.who]=ok*(st.mult||4);
-   ov(`<div class="card"><h3>${ok}/${n} ${W[2]}s ${kind==='pins'?'set':'soldered'}</h3><p>${ok===n?(kind==='pins'?'Click. The lock opens like it was waiting for you.':'Shiny, cone-shaped, perfect. The LEDs blaze on.'):ok?'Good enough to work. Mostly.':(kind==='pins'?'The lock remains extremely locked.':'Something smells like burnt flux.')}</p><div class="row"><button class="btn pri" id="gd">Continue</button></div></div>`);
-   $('gd').onclick=()=>{closeOv();fx(e);if(st.res)st.res(ok,n);done()};return;
-  }
-  const zw=Math.max(9,22-i*5+(S.skill>40?4:0));const zx=10+Math.random()*(80-zw);
-  ov(`<div class="card"><h3>${W[0]} · ${i+1}/${n}</h3><span class="small">${W[1]}</span><div class="track" id="trk"><div class="zone" style="left:${zx}%;width:${zw}%"></div><div class="mk" id="mk"></div></div><div class="row"><button class="btn pri" id="gt" style="flex:1">${kind==='pins'?'Set it':'Now'}</button></div><div id="gr"></div></div>`);
-  let p=0,dir=1,live=true;const sp=.9+i*.35;
-  const tick=()=>{if(!live||!$('mk'))return;p+=dir*sp;if(p>=100){p=100;dir=-1}if(p<=0){p=0;dir=1}$('mk').style.left=p+'%';raf=requestAnimationFrame(tick)};tick();
-  const hit=()=>{if(!live)return;live=false;cancelAnimationFrame(raf);const good=p>=zx&&p<=zx+zw;if(good)ok++;$('gt').disabled=true;
-   $('gr').innerHTML=`<div class="react" style="border-color:${good?'var(--mint)':'var(--coral)'}">${good?(kind==='pins'?'Click. Pin set.':'Clean joint.'):(kind==='pins'?'Overset. The pin drops.':'Cold joint.')}</div><div class="row"><button class="btn pri" id="gn">Next</button></div>`;$('gn').onclick=()=>{i++;step()}};
-  $('gt').onclick=hit;$('trk').onclick=hit;
  };step();
 };
 /* spot the leak: code review */
@@ -179,8 +160,8 @@ GAMES.spot=(st,done)=>{
   }
   const sn=SPOT[keys[i]];const sel=new Set();const bad=sn.l.filter(x=>x[1]).length;tot+=bad;
   ov(`<div class="card"><h3>Spot the leak · ${i+1}/${keys.length}</h3><span class="small">${sn.h?esc(sn.h):'Tap every line that leaks or mishandles people\'s data ('+bad+' to find)'}, then submit.</span><div class="q term" style="font-size:20px;color:var(--butter)">${esc(sn.t)}</div><div class="code" id="code">${sn.l.map((x,j)=>`<button data-j="${j}">${esc(x[0])}</button>`).join('')}</div><div class="row"><button class="btn pri" id="ss">Submit</button></div><div id="sr"></div></div>`);
-  $('code').querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(sel.has(j))sel.delete(j);else sel.add(j);b.classList.toggle('sel')});
-  $('ss').onclick=()=>{let s=0;$('code').querySelectorAll('button').forEach(b=>{const j=+b.dataset.j;b.disabled=true;const isBad=sn.l[j][1];if(isBad&&sel.has(j)){s++;b.className='bad'}else if(isBad)b.className='miss';else if(sel.has(j)){s-=.5;b.className='sel'}});s=Math.max(0,Math.round(s));score+=s;
+  $('code').querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(sel.has(j))sel.delete(j);else sel.add(j);gsnd('key');b.classList.toggle('sel')});
+  $('ss').onclick=()=>{let s=0;$('code').querySelectorAll('button').forEach(b=>{const j=+b.dataset.j;b.disabled=true;const isBad=sn.l[j][1];if(isBad&&sel.has(j)){s++;b.className='bad'}else if(isBad)b.className='miss';else if(sel.has(j)){s-=.5;b.className='sel'}});s=Math.max(0,Math.round(s));score+=s;gsnd(s>=bad?'good':s?'select':'bad');
    $('ss').disabled=true;$('sr').innerHTML=`<div class="react">${esc(sn.y)}</div><div class="row"><button class="btn pri" id="sn">Next</button></div>`;$('sn').onclick=()=>{i++;step()}};
  };step();
 };

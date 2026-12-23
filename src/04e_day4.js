@@ -4,6 +4,7 @@
    your flat is burgled. With Mira, late: the Undercroft. */
 SC.d4_part2=`
 [hide]
+[sfx buzzall]
 ~ 12:00. Every phone in the building at once, a sound like a flock of birds taking off. The screens in the halls stay dark: Owen has had them unplugged. It doesn't matter. Everybody's holding one.
 moth: Part two. Why she went up.
 moth: Her name was Nell. Her handle was lacewing. When she was seventeen she'd been arrested once, for something small and stupid. T. told me. T. was eighteen, and her friend, and worried about her. I'm the one who used it.

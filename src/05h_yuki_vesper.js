@@ -40,6 +40,7 @@ if day()>=2
 `;
 SC.yuki2=`
 [bg security]
+[sfx kettle]
 ~ The security office: one man and a kettle, as advertised. The man is asleep. Yuki is at his recorder with a USB stick and the absolute calm of someone who has done frame-counting for nine hours straight before.
 yuki.n: Don't wake him. He's been on since six. I asked him nicely and he said "fine, love, just don't break it" and fell asleep. That's consent.
 yuki.n: The camera on the hotel's thirteenth-floor service stair. Monday night. I'm going to go through it frame by frame. If anything's been touched, I'll see it. I can always see it.
@@ -73,7 +74,7 @@ SC.yuki4=`
 juno.h: Chat. CHAT. This is Yuki. Yuki is going to beat a world record. Live. Now. On my stream. No pressure. Loads of pressure. All of the pressure.
 ~ The clip's in everyone's head. "Girl cries at speedrun." Chat's already posting it.
 ~ Yuki doesn't look at chat. She looks at you, standing behind Juno's camera, and does a tiny thing with her eyebrows, and starts.
-[game timing kind=pins n=3 title="Frame-perfect" who=yuki mult=4]
+[game jump n=3 title="Frame-perfect" who=yuki mult=4]
 ~ She doesn't choke. The frame trick goes. Then the next one. Nine minutes thirty-seven. One second under.
 ~ Juno screams. Chat screams. Yuki takes her headphones off and looks straight at you, not at the camera, and does the smallest smile anyone has ever done.
 if f('framed')

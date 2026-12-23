@@ -15,6 +15,7 @@ sms moth.log: 06:58:00 · see you tonight
 ? One phone. You're overthinking it
  ~ It's a conference. It's mostly talks.
 [unlock exp]
+[sfx thud]
 ~ Downstairs, an oven door bangs. Ellie's been up since four. She always is.
 `;
 SC.d1_ellie=`
@@ -170,6 +171,7 @@ marge.n: Couple of people you need to know. Owen Pryce, deputy chair, runs Con O
 ~ A man in a brown cardigan with a beard and a clipboard waves, too quickly, and laughs at a joke nobody's made.
 owen.h: Hi. Hi, all. Badge problems, Con Ops, Level 2. Please be nice to the volunteers.
 marge.n: And our headline sponsor, who was in that basement with us, God help him: Victor Hale.
+[sfx applause]
 ~ A tall silver-haired man in a navy suit lifts one hand, palm out, the way people do on stage when they've practised being surprised by applause.
 victor.n: Twenty years ago I was a kid with a laptop and a big mouth. Now I'm a man with a laptop and a big mouth. Thank you for having me back. Lumen is very proud.
 marge.n: There's one more of us. She never comes up. She's somewhere at the back, refusing.
@@ -229,6 +231,7 @@ SC.d1_pam=`
 [bg bar]
 ~ Pam has the corner table, the one with its back to the wall and a view of the door. A pot of tea, two cups, and her phone face down at the far end of the table, as far from her as the table goes.
 pam.h: You came. Sit. Not there. There. Back to the room. Good.
+[sfx pour]
 ~ You sit. She pours: milk first, one sugar. That's how you take it. You've never told her.
 pam.n: Phone?
 ? Show her it's switched off, then put it away
