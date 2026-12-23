@@ -178,8 +178,8 @@ function trainSceneryBuild(){if(TRV.root||!G.ok)return;const T=G.T,X=TRN.x,TX=tr
   for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainSide,'#ffffff'));p.rotation.y=s*Math.PI/2;p.position.set(s*1.41,1.6,0);g.add(p);const lp=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainLit,'#ffffff',{tr:true,glow:1,extra:{blending:T.AdditiveBlending}}));lp.rotation.y=s*Math.PI/2;lp.position.set(s*1.42,1.6,0);g.add(lp)}
   g.position.set(X+4.2,Y0+.3,-9999);g.visible=false;root.add(g);TRV.pass={g,len,z:null}}
  // people in the seats: the top of a passer-by, cut off at the waist, sitting
- {const tb=trainTable(),pick=TRN.seats.filter((s,i)=>((i*2654435761)>>>0)%100<11&&!(tb&&Math.hypot(s.x-tb.x,s.z-tb.z)<1.6));for(const[i,s]of pick.entries()){const v=i%8,t=spriteTex('anon'+v,anonSVG(v));const g=new T.PlaneGeometry(.94,2.3*.56);const uv=g.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,.44+uv.getY(j)*.56);g.translate(0,2.3*.56/2,0);
-   const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,alphaTest:.5,color:new T.Color(.9,.9,.92)}));m.position.set(s.x,.36,s.z);root.add(m);TRV.sit.push(m)}}
+ {const tb=trainTable(),pick=TRN.seats.filter((s,i)=>((i*2654435761)>>>0)%100<11&&!(tb&&Math.hypot(s.x-tb.x,s.z-tb.z)<1.6));for(const[i,s]of pick.entries()){const v=(i*7)%CROWDN,t=spriteTex('anon'+v,()=>crowdSVG(v),340,960);const g=new T.PlaneGeometry(SPW,SPM*.636);const uv=g.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,.364+uv.getY(j)*.636);g.translate(0,SPM*.636/2,0);
+   const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,alphaTest:.5,color:new T.Color(.9,.9,.92)}));m.position.set(s.x,.43,s.z);root.add(m);TRV.sit.push(m)}}
  // the passenger information screens over each saloon doorway
  for(const[z0,z1]of TRN.cars)for(const[pz,dir]of[[z0+2.7,1],[z1-2.7,-1]]){const c=document.createElement('canvas');c.width=512;c.height=96;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   const m=new T.Mesh(new T.PlaneGeometry(.84,.16),new T.MeshBasicMaterial({map:t}));m.position.set(X,2.1,pz+dir*.024);if(dir<0)m.rotation.y=Math.PI;root.add(m);

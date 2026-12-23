@@ -12,7 +12,7 @@ const QUALITY={
 };
 /* the look, in one place: emissive gain is compressed above 1 so signs and fixtures read as lit without
    blooming into fog; bloom only catches what is genuinely bright */
-const LOOK={exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.1,con:1.08,vig:.12,light:7.6,reach:1.3,bake:1.7,bakeFill:.045,bakeEnv:.3,sky:2.4,skyHemi:.5};
+const LOOK={exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
 function tex(key,w,h,paint){
  if(G.tx[key])return key;
@@ -226,17 +226,26 @@ function setQuality(q){
   c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=c;}'}));
   if(Q.bloom){G.bloom=new T.UnrealBloomPass(new T.Vector2(size.x/2,size.y/2),LOOK.bloomStr,LOOK.bloomRad,LOOK.bloomThr);c.addPass(G.bloom)}
   c.addPass(new T.OutputPass());
-  if(Q.grade){G.grade=new T.ShaderPass(GRADE);c.addPass(G.grade)}
+  if(Q.grade){G.grade=new T.ShaderPass(GRADE);const gr=G.grade.render.bind(G.grade);G.grade.render=(rr,wb,rb,...a)=>{G.grade.uniforms.tM.value=meterStep(rr,rb.texture);gr(rr,wb,rb,...a)};c.addPass(G.grade)}
   if(Q.fxaa){G.fxaa=new T.ShaderPass(T.FXAAShader);c.addPass(G.fxaa)}G.composer=c;
  }
  G.dprCap=Q.dpr;G.dprK=1;G.sizeKey='';
 }
 /* colour grade, after tone mapping: a touch of contrast and saturation, cool aubergine shadows, warm highlights,
    a soft vignette, and a whisper of animated grain that also dithers away banding in the dark gradients */
-const GRADE={uniforms:{tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0}},
+/* the eye adjusting: a one-pixel light meter samples the finished frame on a grid, eases towards it over a second or
+   so, and the grade bends its tone curve by it: dim rooms open up, bright ones settle. All on the GPU, no readback. */
+const METER={vs:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fs:'uniform sampler2D f,p;uniform float k,tgt;void main(){float s=0.;for(int i=0;i<12;i++)for(int j=0;j<8;j++){vec3 c=texture2D(f,vec2((float(i)+.5)/12.,(float(j)+.5)/8.)).rgb;s+=dot(c,vec3(.3,.59,.11));}s=clamp(s/96.,.015,.85);float g=clamp(mix(1.,log(tgt)/log(s),.6),.6,1.12),o=texture2D(p,vec2(.5)).r;gl_FragColor=vec4(o<=0.?g:mix(o,g,k),0.,0.,1.);}'};
+function meterStep(r,tx){const T=G.T;let m=G.meter;if(!m||m.r!==r){const rt=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+  m=G.meter={r,a:rt(),b:rt(),cam:new T.Camera(),sc:new T.Scene(),t:performance.now(),m:new T.ShaderMaterial({uniforms:{f:{value:null},p:{value:null},k:{value:1},tgt:{value:.34}},vertexShader:METER.vs,fragmentShader:METER.fs,depthTest:false,depthWrite:false,toneMapped:false})};const q=new T.Mesh(new T.PlaneGeometry(2,2),m.m);q.frustumCulled=false;m.sc.add(q);
+  for(const x of[m.a,m.b]){const c=r.getClearColor(new T.Color()),al=r.getClearAlpha(),o=r.getRenderTarget();r.setRenderTarget(x);r.setClearColor(0,0);r.clear();r.setRenderTarget(o);r.setClearColor(c,al)}}
+ const now=performance.now(),u=m.m.uniforms;u.f.value=tx;u.p.value=m.a.texture;u.k.value=G.meterCut?1:1-Math.exp(-Math.min(.25,(now-m.t)/1000)*2.2);G.meterCut=false;m.t=now;u.tgt.value=G.meterTgt||.34;
+ const o=r.getRenderTarget(),ac=r.autoClear;r.autoClear=false;r.setRenderTarget(m.b);r.render(m.sc,m.cam);r.setRenderTarget(o);r.autoClear=ac;const s=m.a;m.a=m.b;m.b=s;return m.a.texture}
+const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse;uniform float t,sat,con,vig,hz;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
- 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
+ fragmentShader:'uniform sampler2D tDiffuse,tM;uniform float t,sat,con,vig,hz;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
+ 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}if(hz<=0.){float g=texture2D(tM,vec2(.5)).r;if(g>.1){float l0=dot(x,vec3(.2126,.7152,.0722)),l1=pow(max(l0,1e-4),g);x=mix(pow(max(x,0.),vec3(g)),x*l1/max(l0,1e-3),.35);}}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
  'float s=1.-smoothstep(0.,.45,l),g=smoothstep(.45,1.,l);x+=sh*s*.06;x*=mix(vec3(1.),hi,g*.6);'+
  'vec2 q=v-.5;q.x*=res.x/res.y;x*=1.-vig*smoothstep(.3,1.,length(q));'+
  'x+=(h(v*res+fract(t)*91.7)-.5)*(2.2/255.+hz*.16);x*=1.-hz*.55*smoothstep(.2,.9,length(q));gl_FragColor=vec4(clamp(x,0.,1.),c.a);}'};
@@ -394,18 +403,18 @@ function updLights(dt,force){
   p.intensity=u.base*u.k}
 }
 /* ---- characters as lit, camera-facing cut-outs ---- */
-const SPRW=288,SPRH=720;
-/* a character from the creator art: the full body, feet on the same line as the drawn figures */
+const SPRW=454,SPRH=1280;
+/* a character from the creator art: the full body, feet on the same line and at the same scale as the drawn figures */
 function artTex(key,A){G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G.T;
- const c=document.createElement('canvas');c.width=SPRW*2;c.height=SPRH*2;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;
- const img=new Image();img.onload=()=>{const x=c.getContext('2d'),s=SPRW*2/200,k=ART3.k,b=A.body;x.clearRect(0,0,c.width,c.height);
-  x.imageSmoothingQuality='high';x.drawImage(img,(100+(b[0]-A.cx)*k)*s,(ART3.foot+(b[1]-A.foot)*k)*s,b[2]*k*s,b[3]*k*s);t.needsUpdate=true};
- img.src=A.img;return G.stx[key]=t}
-function spriteTex(key,svg){
- G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G.T;
  const c=document.createElement('canvas');c.width=SPRW;c.height=SPRH;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;
- const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,SPRW,SPRH);x.drawImage(img,0,0,SPRW,SPRH);t.needsUpdate=true};
- img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ artReady(A).then(src=>{const img=new Image();img.onload=()=>{const x=c.getContext('2d'),s=SPRW/SPUW,k=ARTP.k,b=A.body;x.clearRect(0,0,c.width,c.height);
+  x.imageSmoothingQuality='high';x.drawImage(img,(SPUW/2+(b[0]-A.cx)*k)*s,(SPF+(b[1]-A.foot)*k)*s,b[2]*k*s,b[3]*k*s);t.needsUpdate=true};img.src=src});
+ return G.stx[key]=t}
+function spriteTex(key,svg,w,h){
+ G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G.T;w=w||SPRW;h=h||SPRH;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;
+ const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);t.needsUpdate=true};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(typeof svg==='function'?svg():svg);
  return G.stx[key]=t;
 }
 function blobTex(){if(G.blob)return G.blob;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new G.T.CanvasTexture(c);return G.blob=t}

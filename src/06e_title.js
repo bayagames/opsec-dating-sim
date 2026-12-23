@@ -28,11 +28,11 @@ const TC={on:false,t:null,i:0,el:null,smile:null};
 const TCH=150; // Ellie's head-to-toe height in vh: tall enough that the bottom of the screen cuts her off at the knees
 function tcFig(id){const A=typeof artOf==='function'&&artOf(id),d=document.createElement('div');d.className='tc';d.dataset.id=id;const inn=document.createElement('div');inn.className='tcin';inn.style.setProperty('--bd',(-Math.random()*6).toFixed(2)+'s');d.appendChild(inn);
  if(A){const k=TCH/3078,b=A.body,W=b[2]*k,H=(A.foot-A.top)*k;inn.style.width=W+'vh';inn.style.height=H+'vh';
-  const img=new Image();img.src=A.img;img.alt='';img.style.cssText=`left:0;top:${(b[1]-A.top)*k}vh;width:${W}vh;height:${b[3]*k}vh`;inn.appendChild(img);
+  const img=new Image();artReady(A).then(u=>img.src=u);img.alt='';img.style.cssText=`left:0;top:${(b[1]-A.top)*k}vh;width:${W}vh;height:${b[3]*k}vh`;inn.appendChild(img);
   if(A.face&&A.ex.h){const f=new Image();f.src=A.ex.h;f.alt='';f.className='tcface';f.style.cssText=`opacity:0;left:${(A.face[0]-b[0])*k}vh;top:${(A.face[1]-A.top)*k}vh;width:${A.face[2]*k}vh;height:${A.face[3]*k}vh`;inn.appendChild(f)}
   // taller characters' heads sit higher (Ellie's at the top margin)
   d.style.setProperty('--lift',((A.foot-A.top)/3078-1)*TCH+'vh')}
- else{const k=TCH/447.5;inn.style.width=200*k+'vh';inn.style.height=447.5*k+'vh';inn.innerHTML=fullSVG(id);const sv=inn.firstElementChild;sv.style.cssText=`left:0;top:${-46.5*k}vh;width:${200*k}vh;height:${500*k}vh`}
+ else{const k=TCH/800,hs=hScale(id);inn.style.width=SPUW*k+'vh';inn.style.height=800*hs*k+'vh';inn.innerHTML=fullSVG(id,'n',1)+fullSVG(id,'h',1);[...inn.children].forEach((sv,i)=>{sv.removeAttribute('width');sv.removeAttribute('height');sv.style.cssText=`position:absolute;left:0;top:${-(SPF-800*hs)*k}vh;width:${SPUW*k}vh;height:${SPU*k}vh`;sv.classList.add(i?'tcface':'tcbase')});d.style.setProperty('--lift',(hs-1)*TCH+'vh')}
  return d}
 function tcPool(){const a=[...ROM];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function titleCast(on){const box=$('tcast');if(!box)return;
@@ -41,7 +41,7 @@ function titleCast(on){const box=$('tcast');if(!box)return;
  const next=delay=>{const el=tcFig(TC.pool[TC.i++%TC.pool.length]);box.appendChild(el);void el.offsetWidth;setTimeout(()=>el.classList.add('s0'),delay);TC.el=el};
  next(450);
  TC.t=setInterval(()=>{if(document.hidden)return;const old=TC.el;old.classList.remove('s0');old.classList.add('gone');setTimeout(()=>old.remove(),1300);next(700)},10000);
- TC.smile=setInterval(()=>{const f=TC.el&&TC.el.querySelector('.tcface');if(!f||document.hidden)return;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,2600)},6500)}
+ TC.smile=setInterval(()=>{const f=TC.el&&TC.el.querySelector('.tcface');if(!f||document.hidden)return;const b=TC.el.querySelector('.tcbase');f.style.opacity=1;if(b)b.style.opacity=0;setTimeout(()=>{f.style.opacity=0;if(b)b.style.opacity=1},2600)},6500)}
 // a little parallax with the mouse
 addEventListener('mousemove',e=>{const t=$('title');if(!t||!t.classList.contains('on')||TS.stage!=='menu')return;const c=$('tcast');if(!c)return;c.style.setProperty('--px',((e.clientX/innerWidth-.5)*-18).toFixed(1)+'px');c.style.setProperty('--py','0px')});
 function titleStage(s){const t=$('title'),L=$('tlogo'),prev=t.dataset.stage;

@@ -43,7 +43,7 @@ function glassSeg(o,fixed,a,b,y0,y1,t0,t1,lintel){const g=MT.glass,c=MT.chrome,t
 /* top surface only, for roofs you can see but not walk on */
 function roofTop(x0,z0,x1,z1,y,m){floorQ(x0,z0,x1,z1,y,m||MT.gravel)}
 /* a run of theatre seats as one long seat + back (much cheaper than single chairs) */
-function seatRow(x0,x1,z,y,dir,col){const m=MT.fabric(col),d=dir==='n'?-1:1,k=MT.plain('#1a1420');box(x0,y,z-.3,x1,y+.42,z+.3,k,{col:false});box(x0,y+.42,z-.3,x1,y+.5,z+.3,m,{col:false});box(x0,y+.5,z+d*.3-(d>0?.08:0),x1,y+1.02,z+d*.3+(d<0?.08:0),m,{col:false});
+function seatRow(x0,x1,z,y,dir,col){((G.seats=G.seats||{})[BR]=G.seats[BR]||[]).push([x0+(G.ox||0),x1+(G.ox||0),z,y,dir]);const m=MT.fabric(col),d=dir==='n'?-1:1,k=MT.plain('#1a1420');box(x0,y,z-.3,x1,y+.42,z+.3,k,{col:false});box(x0,y+.42,z-.3,x1,y+.5,z+.3,m,{col:false});box(x0,y+.5,z+d*.3-(d>0?.08:0),x1,y+1.02,z+d*.3+(d<0?.08:0),m,{col:false});
  for(let x=x0;x<=x1;x+=.55)box(x-.025,y+.5,z-.3,x+.025,y+.7,z+.3,k,{col:false});colBox(x0,z-.32,x1,z+.32,y,y+.9)}
 function car(x,z,ax,col,o){o=o||{};const L=4.4,W=1.9,b=MT.gloss(col),dk=MT.plain('#14121a'),gl=MT.gloss('#2a3444'),Y=o.y||0;
  const R=(a0,a1,c0,c1,y0,y1,m,op)=>ax==='x'?box(x+a0,Y+y0,z+c0,x+a1,Y+y1,z+c1,m,op):box(x+c0,Y+y0,z+a0,x+c1,Y+y1,z+a1,m,op);
