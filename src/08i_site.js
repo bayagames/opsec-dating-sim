@@ -110,6 +110,7 @@ function booth(cx,cz,w,d,face,col,name,o){o=o||{};const f={s:1,n:-1}[face]||1,bz
  for(let k=0;k<5;k++)box(cx-w*.25+k*w*.12,1.05,cz2-.12,cx-w*.25+k*w*.12+.22,1.18+rnd()*.12,cz2+.12,MT.plain(['#fff','#222',col][k%3]),{col:false});
  box(cx-w/2,2.8,Math.min(bz,cz),cx+w/2,2.95,Math.max(bz,cz),MT.plain(col),{col:false,b:1});
  if(o.screen)kMonitor(cx+w*.32,1.05,cz2,face,o.screen,.7);
+ boothSkin(cx,cz,w,d,f,col,name);
  if(!o.nolamp)addLight(cx,3.4,cz+f*.5,hx(col).map(v=>.7+v*.3),7,.55)}
 /* ---------------- the whole site ---------------- */
 function buildSite(){

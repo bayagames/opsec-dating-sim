@@ -58,7 +58,7 @@ function buildSouth(){
  /* ================= CHILL-OUT, NAP PODS, QUIET ROOM ================= */
  {sFloor(50,34,80,56,0,MT.carpetDark);ceilQ(50,34,80,56,L1-.45,MT.ceilDark);W('v',80,34,72,0,L1,MT.panel,-1);W('h',56,50,80,0,L1-.45,MT.panel,-1);
   quad([52,.01,54],[78,.01,54],[78,.01,38],[52,.01,38],MT.rug,6,4);const bc=['#ff8fc8','#8affc1','#c9b6ff','#ffd166','#7cc4ff'];
-  for(let i=0;i<12;i++){const x=54+(i%4)*6,z=40+Math.floor(i/4)*5;box(x-.55,0,z-.55,x+.55,.5,z+.55,MT.fabric(bc[i%5]))}
+  for(let i=0;i<12;i++){const x=54+(i%4)*6,z=40+Math.floor(i/4)*5;kBean(x+(i*7%5-2)*.22,z+(i*3%5-2)*.2,bc[i%5],0,1.05,i*1.7);if(i%3===1)kBean(x+1.7,z+.9,bc[(i+2)%5],0,.92,i*2.3);if(i%4===2)box(x+1,0,z-1.2,x+1.7,.34,z-.5,MT.wood)}
   for(const[x,z,c]of[[51,35,'#ff8fc8'],[79,35,'#8affc1'],[51,55,'#c9b6ff'],[79,55,'#ffd166']]){box(x-.15,0,z-.15,x+.15,.9,z+.15,MT.lava);addLight(x,1,z,hx(c),7,1.1)}
   kOnWall('v',79.8,-1,45,6,1.2,2.4,mt(signTex('~ breathe ~','#c9b6ff','#140c1e',512,128),0,1,1));box(52,0,44,53.4,1.4,48,GL);box(52.1,.1,44.1,53.3,1.2,47.9,MT.water,{col:false});addLight(52.7,1,46,[.4,.8,1],4,.7);
   mr(50,34,80,56,0,'Chill-out','#3a2a5a');

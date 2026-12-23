@@ -63,3 +63,53 @@ function kPendant(x,y,z,len,r,col,rng,int,shade){box(x-.006,y-len,z-.006,x+.006,
 function kStreetLamp(x,z,y){const m=MT.plain('#2a2a30');box(x-.07,y,z-.07,x+.07,y+.5,z+.07,m,{col:false});box(x-.045,y+.5,z-.045,x+.045,y+5.2,z+.045,m,{col:false});box(x-.22,y+5.2,z-.22,x+.22,y+5.5,z+.22,m,{col:false});box(x-.16,y+5.15,z-.16,x+.16,y+5.2,z+.16,MT.plain('#f4efe6'),{col:false})}
 // a stepped pyramid roof (quads can only be parallelograms, so steps stand in for slopes far away)
 function kSpire(cx,cz,y,r,h,m,n){n=n||8;for(let i=0;i<n;i++){const s=r*(1-i/n),y0=y+h*i/n;box(cx-s,y0,cz-s,cx+s,y0+h/n,cz+s,m,{col:false})}}
+/* ---- shapes that aren't boxes ---- */
+// a triangle that always faces away from a point
+function kTriOut(a,b,c,ctr,m){const e1=b.map((v,i)=>v-a[i]),e2=c.map((v,i)=>v-a[i]),n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+ if((a[0]-ctr[0])*n[0]+(a[1]-ctr[1])*n[1]+(a[2]-ctr[2])*n[2]<0)tri(a,c,b,m);else tri(a,b,c,m)}
+// something turned on a lathe: rings of [height, radius], n sides; lean pushes the top over
+function kLathe(x,y,z,rings,m,n,lean,turn){n=n||8;const L=lean||[0,0],top=rings[rings.length-1][0]||1,P=(k,i)=>{const[h,r]=rings[k],a=(i%n)/n*Math.PI*2+(turn||0),q=(h/top)**2;return[x+Math.cos(a)*r+L[0]*q,y+h,z+Math.sin(a)*r+L[1]*q]},ctr=[x,y+top*.4,z];
+ for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){const a=P(k,i),b=P(k,i+1),c=P(k+1,i+1),d=P(k+1,i);if(rings[k][1]>.001)kTriOut(a,b,c,ctr,m);if(rings[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
+// a bean bag somebody's just got out of
+function kBean(x,z,col,y,s,turn){s=s||1;const m=MT.fabric(col),a=turn||0;kLathe(x,y||0,z,[[0,.46*s],[.14*s,.62*s],[.34*s,.6*s],[.56*s,.4*s],[.74*s,.2*s],[.8*s,.05*s],[.81*s,0]],m,10,[Math.cos(a)*.2*s,Math.sin(a)*.2*s],a);
+ colBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,y||0,(y||0)+.6*s)}
+// an arcade cabinet: sides cut to a profile, a sloping screen in a black surround, a deck with a stick and buttons, a lit sign
+function kArcade(x,z,dir,scr,o){o=o||{};const y=o.y||0,hw=.36,body=o.body||MT.gloss('#17121f'),edge=MT.glow(o.col||'#ff5fb0',.9),blk=MT.gloss('#08070b');
+ const P={e:(u,d,h)=>[x+d,y+h,z-u],w:(u,d,h)=>[x-d,y+h,z+u],s:(u,d,h)=>[x+u,y+h,z+d],n:(u,d,h)=>[x-u,y+h,z-d]}[dir];
+ const face=(a,b,m,w,off)=>{w=w||hw;const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[(b[1]-a[1])/L*(off||0),-(b[0]-a[0])/L*(off||0)];quad(P(-w,a[0]+n[0],a[1]+n[1]),P(w,a[0]+n[0],a[1]+n[1]),P(w,b[0]+n[0],b[1]+n[1]),P(-w,b[0]+n[0],b[1]+n[1]),m,1,1)};
+ const pf=[[.3,0],[.3,.78],[.46,.84],[.46,.92],[.16,1.04],[.02,1.52],[.3,1.58],[.3,1.86],[-.34,1.86],[-.34,0]];
+ for(let i=0;i<pf.length-1;i++)if(i!==6)face(pf[i],pf[i+1],i===3||i===4?blk:body);
+ const between=(t,a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ face(between(.08,pf[4],pf[5]),between(.94,pf[4],pf[5]),scr,.3,.008);face(pf[6],pf[7],o.sign||MT.glow(o.col||'#ff5fb0',1.7));
+ for(const s of[-1,1]){const ctr=P(0,0,.9);for(const c of[[[-.34,0],[.3,0],[.3,.78],[-.34,.78]],[[-.34,.78],[.3,.78],[.46,.84],[.46,.92],[.16,1.04],[-.34,1.04]],[[-.34,1.04],[.16,1.04],[.02,1.52],[-.34,1.52]],[[-.34,1.52],[.02,1.52],[.3,1.58],[.3,1.86],[-.34,1.86]]])for(let i=1;i<c.length-1;i++)kTriOut(P(s*hw,...c[0]),P(s*hw,...c[i]),P(s*hw,...c[i+1]),ctr,o.side||body);
+  // a strip of light down the front edge
+  const q=P(s*(hw-.012),.306,.02),r=P(s*(hw+.012),.306,.76);box(Math.min(q[0],r[0])-.004,q[1],Math.min(q[2],r[2])-.004,Math.max(q[0],r[0])+.004,r[1],Math.max(q[2],r[2])+.004,edge,{col:false})}
+ // stick, ball, buttons, coin door
+ const dot=(u,d,h,r,m,t)=>{const p=P(u,d,h);box(p[0]-r,p[1],p[2]-r,p[0]+r,p[1]+(t||.02),p[2]+r,m,{col:false})};
+ dot(-.17,.32,.965,.01,MT.chrome,.09);dot(-.17,.32,1.05,.026,MT.gloss('#ff4a5a'),.045);[['#ffd166',.04,.34],['#2bf0ff',.13,.31],['#8affc1',.22,.34]].forEach(([c,u,d])=>dot(u,d,.972,.022,MT.glow(c,1.1),.016));
+ face([.3,.2],[.3,.56],blk,.13,.006);for(const u of[-.055,.055]){const p=P(u,.312,.44);box(p[0]-.018,p[1],p[2]-.018,p[0]+.018,p[1]+.05,p[2]+.018,MT.glow('#ff5d3a',1.2),{col:false})}
+ const p=P(-hw,-.34,0),r=P(hw,.4,0);colBox(p[0],p[2],r[0],r[2],y,y+1.9)}
+// what an expo booth shows the aisle behind it and beside it
+const BOOTHBACK=['WE\'RE ROUND THE OTHER SIDE','FREE STICKERS THIS WAY','ASK US ABOUT YOUR DATA','NO, WE DIDN\'T SCAN YOUR BADGE','WE DID SCAN YOUR BADGE','SPIN THE WHEEL · WIN A SOCK','HIRING · MUST LIKE LOGS','AS SEEN ON THE NEWS','TRUST NOBODY · THEN TRUST US','DEMO EVERY HOUR ON THE HOUR'];
+let boothN=0;
+function boothSkin(cx,cz,w,d,f,col,name){const bz=cz-f*d/2,n=boothN++,bw=Math.min(w-.6,7.4);
+ kOnWall('h',bz-f*.12,-f,cx,bw,1.15,1.1,signM(name,col,'#1b1026',bw,1.1,false));kOnWall('h',bz-f*.12,-f,cx,bw,.5,.45,signM(BOOTHBACK[n%BOOTHBACK.length],'#cfc3dc','#241a33',bw,.45,false));
+ for(const s of[-1,1]){const sw=d/2-.24,c=(bz+cz)/2,X=cx+s*w/2;kOnWall('v',X,s,c,sw,.95,1.2,signM(name,'#1b1026',col,sw,1.2,false));for(let k=0;k<3;k++)kOnWall('v',X,s,c,sw,.3+k*.17,.09,MT.plain(k===1?'#f1e8f8':col))}
+ // boxes nobody's unpacked yet
+ if(n%2===0){const m=MT.plain('#b08a5a'),q=cx-w/2+1+((n*37)%10)/10*(w-3);box(q,0,bz-f*.66,q+.6,.42,bz-f*.2,m);box(q+.06,.42,bz-f*.6,q+.5,.74,bz-f*.24,MT.plain('#9a7748'),{col:false});box(q+.75,0,bz-f*.56,q+1.15,.3,bz-f*.22,m,{col:false})}}
+/* ---- the gym, the pool and the spa ---- */
+// a treadmill you'd stand on facing west (toward -x is behind you), its console lit
+function kTreadmill(x,z,y){const k=MT.plain('#1c1c24'),b=MT.gloss('#0e0e14');box(x-1,y+.06,z-.42,x+.75,y+.2,z+.42,k);box(x-.96,y+.2,z-.3,x+.6,y+.215,z+.3,b,{col:false});box(x+.55,y+.2,z-.42,x+.95,y+.34,z+.42,k,{col:false});
+ for(const s of[-1,1]){kBeam([x+.75,y+.3,z+s*.38],[x+.98,y+1.3,z+s*.38],.06,.05,MT.chrome,[0,0,1]);kBeam([x+.9,y+1.02,z+s*.38],[x+.2,y+.95,z+s*.38],.04,.04,b,[0,0,1])}
+ box(x+.9,y+1.22,z-.42,x+1,y+1.56,z+.42,k,{col:false});panel(x+.894,y+1.28,z,.6,.24,'w',MT.glow('#7cc4ff',1.1));colBox(x-1,z-.42,x+1,z+.42,y,y+1.4)}
+// an exercise bike
+function kBike(x,z,y){const k=MT.gloss('#22222c'),r=MT.gloss('#ff5d73');box(x-.55,y,z-.24,x-.47,y+.06,z+.24,k,{col:false});box(x+.47,y,z-.24,x+.55,y+.06,z+.24,k,{col:false});kBeam([x-.5,y+.05,z],[x+.5,y+.05,z],.07,.07,k,[0,0,1]);kBeam([x-.2,y+.08,z],[x-.32,y+.92,z],.06,.06,k,[0,0,1]);kBeam([x+.25,y+.1,z],[x+.4,y+1.1,z],.07,.06,k,[0,0,1]);
+ box(x-.5,y+.9,z-.12,x-.2,y+.98,z+.12,MT.plain('#101014'),{col:false});box(x+.05,y+.18,z-.05,x+.58,y+.62,z+.05,r,{col:false});kBeam([x+.4,y+1.1,z-.24],[x+.4,y+1.1,z+.24],.04,.04,MT.chrome,[0,1,0]);panel(x+.41,y+1.14,z,.24,.16,'w',MT.glow('#8affc1',1));colBox(x-.55,z-.3,x+.6,z+.3,y,y+1.1)}
+// a weight bench with a loaded bar across its uprights
+function kBenchPress(x,z,y){const k=MT.gloss('#22222c'),pad=MT.fabric('#2a2a34');box(x-.75,y+.38,z-.16,x+.6,y+.48,z+.16,pad,{col:false});for(const a of[-.6,.45])box(x+a,y,z-.22,x+a+.07,y+.38,z+.22,k,{col:false});
+ for(const s of[-1,1]){box(x+.5,y,z+s*.55-.04,x+.58,y+1.2,z+s*.55+.04,k,{col:false});for(const[o,r,c]of[[.82,.22,'#ff5d73'],[.9,.18,'#2a2a34']])box(x+.54-r,y+1.16-r,z+s*o-.03,x+.54+r,y+1.16+r,z+s*o+.03,MT.gloss(c),{col:false})}
+ kBeam([x+.54,y+1.16,z-1.05],[x+.54,y+1.16,z+1.05],.035,.035,MT.chrome,[0,1,0]);colBox(x-.75,z-.6,x+.6,z+.6,y,y+1.2)}
+// a poolside lounger, head to the north unless flip; a towel on some of them
+function kLounger(x,z,y,m,flip,towel){const s=flip?-1:1,f=MT.plain('#e9e3da'),P=(u,h,v)=>[x+u,y+h,z+s*v];for(const u of[-.3,.3])for(const v of[-.7,.75])box(x+u-.025,y,z+s*v-.025,x+u+.025,y+.3,z+s*v+.025,f,{col:false});
+ box(x-.34,y+.3,Math.min(z+s*-.35,z+s*.95),x+.34,y+.4,Math.max(z+s*-.35,z+s*.95),m,{col:false});const a=P(-.34,.38,-.35),b=P(.34,.38,-.35),c=P(.34,.86,-.9),d=P(-.34,.86,-.9);if(flip){quad(b,a,d,c,m,1,1);quad(a,b,c,d,f,1,1)}else{quad(a,b,c,d,m,1,1);quad(b,a,d,c,f,1,1)}
+ if(towel)box(x-.3,y+.4,Math.min(z+s*.3,z+s*.7),x+.3,y+.45,Math.max(z+s*.3,z+s*.7),MT.fabric(towel),{col:false});colBox(x-.36,z-.95,x+.36,z+.95,y,y+.5)}

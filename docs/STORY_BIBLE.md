@@ -135,7 +135,7 @@ Six parts a day: Morning 08:40, Midday 12:10, Afternoon 15:20, Evening 18:30, Ni
 - **Prologue, a Friday two weeks before ("Read Receipt").** Framed by `moth.log`, terse lines of someone writing
   down your day (you never see them; the player does). Proof: Ellie, and the moth lady in the corner, who asks you
   one odd question. Brindle: the helpdesk queue (phishing game), Gary, and Linda with a parcel she didn't expect: a
-  moth badge and a card, "It's time, Lin. Sunday the 20th. P." She asks you, as the IT person, what it is; then
+  moth badge and a card, "It's time, Lin. Sunday the 24th. P." She asks you, as the IT person, what it is; then
   whether "they still do the booth". Evening: Ellie with leftover bread and an envelope Pam left her "for upstairs,
   if I ever stop coming in", which she puts in her safe. 3 AM: packet_pam DMs you after fourteen months. The log
   signs off: "— p".

@@ -140,11 +140,11 @@ function buildEast(){
   box(186,y,-49.8,186.1,y+2.4,-44,MT.panel);lightPanel(176,L2-.45,-58,3,1,'#fff0fa',12,.8);lightPanel(189,L2-.45,-57,3,2,'#fff0fa',12,.9);lightPanel(178,L2-.45,-46,4,1,'#fff0fa',10,.7)}
  // the retro arcade: rows of cabinets, a change machine, neon strips, the high-score board
  vroom(168,-40,196,-16,L1,L2-.45-L1,MT.carpetCon,MT.panel,MT.ceilDark,'Retro Arcade','#4a1a4a',-28,'e','RETRO ARCADE','#2bf0ff');
- {const y=L1,cab=(x,z,dir,scr)=>{const d=dir==='w'?-1:1;box(x-.34,y,z-.38,x+.34,y+1.85,z+.38,MT.gloss('#1a1424'));panel(x+d*.345,y+1.05,z,.62,.5,dir,scr);box(x+d*.34-.04,y+1.72,z-.38,x+d*.34+.04,y+1.9,z+.38,MT.glow(['#ff5fb0','#2bf0ff','#ffd166','#8affc1'][Math.abs(Math.round(z*3))%4],2),{col:false})};
-  for(let z=-38.6;z<-17;z+=1.25)cab(195.3,z,'w',(Math.round(z*4))%2?MT.arcade:MT.arcade2);
-  for(let z=-36;z<-20;z+=1.25){cab(181,z,'w',(Math.round(z*4))%2?MT.arcade2:MT.arcade);cab(182.4,z,'e',(Math.round(z*4))%2?MT.arcade:MT.arcade2)}
+ {const y=L1,NC=['#ff5fb0','#2bf0ff','#ffd166','#8affc1'],TT=['GALAGA','DIG DUG','OUTRUN.EXE','STACK SMASH','PACKET RUN','NULLFIGHTER','BYTE BEAT','GHOST IN'],cab=(x,z,dir,i)=>{const c=NC[i%4];kArcade(x,z,dir,i%3===2?MT.arcade2:MT.arcade,{y,col:c,side:MT.gloss(['#3a1440','#12304a','#4a3410','#143a2a'][i%4]),sign:signM(TT[i%8],c,'#160d20',.7,.28)})};let ci=0;
+  for(let z=-38.6;z<-17;z+=1.25)cab(195.3,z,'w',ci++);
+  for(let z=-36;z<-20;z+=1.25){cab(181,z,'w',ci++);cab(182.4,z,'e',ci+1)}
   // MOTHLIGHT, by the door: older than the rest, wood sides, a lamp on top
-  box(168.3,y,-25,169.05,y+1.9,-24.2,MT.plain('#5a3a24'));panel(169.06,y+1.08,-24.6,.62,.52,'e',MT.mothlight);box(168.3,y+1.74,-25,169.1,y+1.94,-24.2,MT.glow('#ffd98a',2.4),{col:false});addLight(170,y+1.9,-24.6,[1,.82,.5],3.4,.55);
+  kArcade(168.62,-24.6,'e',MT.mothlight,{y,col:'#ffb347',body:MT.woodDark,side:MT.wood,sign:signM('MOTHLIGHT','#3a2410','#ffd98a',.7,.28)});box(168.5,y+1.86,-24.66,168.62,y+1.92,-24.54,MT.brass,{col:false});kLathe(168.56,y+1.92,-24.6,[[0,.03],[.05,.08],[.12,.1],[.18,.06],[.21,0]],MT.glow('#fff0c0',3),8);addLight(169.8,y+2,-24.6,[1,.82,.5],3.6,.6);
   box(169.6,y,-39.2,171,y+2.1,-37.8,MT.gloss('#1a2a5a'));panel(171.01,y+.1,-38.5,1.3,2,'e',MT.vend);
   for(let z=-39.5;z<-16;z+=5){box(168.22,y+3.6,z,168.28,y+3.66,z+3.5,MT.glow(z%10<-5?'#ff5fb0':'#2bf0ff',2.2),{col:false});box(195.72,y+3.6,z,195.78,y+3.66,z+3.5,MT.glow(z%10<-5?'#2bf0ff':'#ff5fb0',2.2),{col:false})}
   for(const[x,z,c]of[[176,-34,[1,.4,.8]],[176,-22,[.3,.9,1]],[189,-34,[.3,.9,1]],[189,-22,[1,.8,.4]]])addLight(x,y+3.4,z,c,10,.85);
@@ -159,5 +159,8 @@ function buildEast(){
   for(let r=0;r<6;r++)rowAlongZ(186-r*2.2,13,31,y,'#5a1a2a',1);addLight(190,y+2.4,22,[.4,.9,.7],10,.6);for(const z of[14,30])downl(178,L2-.45,z,'#ff8a5c',6,.4)}
 }
 /* a row of seats running along z (sitters facing -x, at the screen on the west wall; or +x with face=1) */
-function rowAlongZ(x,z0,z1,y,col,face){const m=MT.fabric(col),k=MT.plain('#1a1420'),d=face?1:-1;box(x-.3,y,z0,x+.3,y+.42,z1,k,{col:false});box(x-.3,y+.42,z0,x+.3,y+.5,z1,m,{col:false});
- const bx=x-d*.3;box(Math.min(bx,bx-d*.08),y+.5,z0,Math.max(bx,bx-d*.08),y+1.02,z1,m,{col:false});for(let z=z0;z<=z1;z+=.55)box(x-.3,y+.5,z-.025,x+.3,y+.7,z+.025,k,{col:false});colBox(x-.32,z0,x+.32,z1,y,y+.9)}
+function rowAlongZ(x,z0,z1,y,col,face){const m=MT.fabric(col),k=MT.plain('#1a1420'),d=face?1:-1,bx=x-d*.3;
+ // a rail on feet, a run of seat pads, and a separate back for everybody
+ box(x-.26,y+.38,z0,x+.26,y+.42,z1,k,{col:false});for(let z=z0+.3;z<z1;z+=2.2)box(x-.22,y,z-.03,x+.22,y+.38,z+.03,k,{col:false});const n=Math.max(1,Math.floor((z1-z0)/.55)),w=(z1-z0)/n;
+ for(let i=0;i<n;i++){const a=z0+i*w+.035,b=z0+(i+1)*w-.035;box(x-.28,y+.42,a,x+.28,y+.5,b,m,{col:false});box(Math.min(bx,bx-d*.07),y+.6,a,Math.max(bx,bx-d*.07),y+1.06,b,m,{col:false})}
+ for(let z=z0+w;z<z1-.1;z+=w*4)box(Math.min(bx,bx-d*.03),y+.4,z-.02,Math.max(bx,bx-d*.03),y+.9,z+.02,k,{col:false});colBox(x-.32,z0,x+.32,z1,y,y+.9)}

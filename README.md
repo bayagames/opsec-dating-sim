@@ -3,7 +3,7 @@
 A first-person 3D visual novel about love, lies and leaving your Bluetooth on.
 
 ## Play
-Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music and sound are synthesised at runtime with Web Audio.
+Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music, ambience and sound are synthesised at runtime with Web Audio; there are no audio files apart from footsteps.
 
 ## Character art
 Characters without their own art are drawn in code (`por()` in `01_engine.js`, `fullSVG()` in `07b_chars.js`). To give
@@ -39,14 +39,17 @@ Serve the folder (`python3 -m http.server 8123`), then with Playwright installed
     node tools/storytest.js 12
     node tools/storytest.js ends
     node tools/storytest.js routes
+    node tools/uitest.js [folder for screenshots]
 
-The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). In game, F9 or the backtick key opens the debug menu.
+The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). `uitest.js` opens every phone app, postgame page, minigame and ending card with an empty, a half-finished and a full save, on a wide screen, a laptop, and a phone held both ways, and reports errors, broken text and anything that runs off the side. In game, F9 or the backtick key opens the debug menu.
 
 ## Source map
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
+- `01a_cast.js`    how everyone's drawn: faces, hair, bodies, hands, clothes and expressions for the portraits and the 3D figures
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
 - `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use
-- `02_games.js`    minigames (quiz, phishing, terminal pipelines, timing, spot-the-difference)
+- `02_games.js`    minigames you read: quiz, phishing, terminal pipelines, spot-the-difference
+- `02b_handson.js` minigames you do with your hands, on one shared frame (`mini`): lockpicking, soldering, folding pastry, losing a tail, a speedrunner's jump, and MOTHLIGHT, an arcade cabinet with its own score table. All work with a mouse, a finger or the keyboard
 - `03_data.js`     clues, the thirteen mysteries (one hidden), the witnesses, leads, texts, achievements, the fifteen endings
 - `03b_flow.js`    story beats, free time, hangouts, leads, the case board, Sunday's jobs and who is best at each
 - `03c_economy.js` money, shops, gifts and what everyone thinks of them, shifts, PEOPLEFINDR
@@ -76,9 +79,9 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `08m_east.js`    the Expo Hall, the south-east concourse, Village Row (two storeys of villages and workshops)
 - `08n_south.js`   food court and Sky Garden, cosplay hall, chill-out, nap pods, quiet room, the plaza, the boulevard and the city blocks round the site, the Halcyon Garden, and the outside of the buildings
 - `08o_under.js`   car park, NOC, plant room and laundry, hotel basement, service tunnel, the con roof, and the named areas
-- `08q_undercroft.js` the Confessional booth on Ring South, the Undercroft (the sealed 2006 function room under the hotel, with the Mothbox), the steel door in the plant room, Fern's potting shed and the cellar steps
+- `08q_undercroft.js` the Confessional booth on Ring South, the Undercroft (the sealed function room under the hotel where the con began, with the Mothbox), the steel door in the plant room, Fern's potting shed and the cellar steps
 - `08d_tower.js`   hotel 13th floor + hotel roof
-- `08a_kit.js`     shared props (desks, chairs, monitors, plants, lamps, beams) sized in metres
+- `08a_kit.js`     shared props sized in metres (desks, chairs, monitors, plants, lamps, beams, arcade cabinets, bean bags, gym machines, loungers) and turned shapes (`kLathe`)
 - `08g_office.js`  Brindle & Co: the third floor of an office tower, with the street below
 - `08h_station.js` Central Station: a Victorian train shed, concourse and the tracks out to the city
 - `08p_train.js`   the Quarterline train from the inside: three coaches, seats, tables, racks, vestibules, gangways, toilet, bikes
@@ -88,6 +91,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `09a_place.js`   who stands where, interactions (phones, the booth, the steel door), crowd, story gates, lifts, train and taxi
 - `09b_vfx.js`     cheap GPU effects that make places feel alive: dust, steam, smoke, sunbeams, birds
 - `09c_cut.js`    cutscenes (camera moves, close-ups on whoever's speaking, establishing pans) and the title screen's camera
+- `09e_crowd.js`   the crowd: drawn passers-by in the con's own fashions, standing in groups, sitting in the seats and walking routes
 - `10_phone.js`    phone UI and apps (Messages, Calendar, Hearts, Case board, Moth, Stats, Story, Achievements, Bag, Saves, Log, Settings)
 - `10c_debug.js`   the debug menu (F9): jump to any day, give keys, clues or Pam's messages, force chapters
 - `10b_map.js`     the full-screen map: pan and zoom, level tabs, fast travel grouped by building, search and recents
@@ -95,7 +99,8 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `11_saves.js`    save slots, export/import
 - `12_input.js`    keyboard + device detection
 - `12b_cursor.js`  virtual cursor, so the mouse stays captured through conversations
-- `13_audio.js`    procedural music, ambience, UI sounds and surface-aware footsteps (carpet, marble, wood, metal, concrete, grass, gravel)
+- `13_audio.js`    the mixer: what plays where and when, crossfades, loudness, one-off sounds, a murmur for each speaker's voice, tape hiss, and surface-aware footsteps (carpet, marble, wood, metal, concrete, grass, gravel)
+- `13b_music.js`   the score and the ambience: instruments, the tune "Lacewing" (Pam's wrong bar and Nell's right one), every loop, and `SCORE`, which says what a scene plays. Loops are rendered in the background the first time they're needed
 - `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
 - `99_boot.js`     startup
 
@@ -109,7 +114,7 @@ the Ring around an open courtyard, Hall A and Hall B, the Expo Hall, Village Row
 Hall, Chill-out, back of house (service corridor, security, MDF, loading dock) and Level 1 (gallery,
 workshops, hardware hacking, Creator Corner, Retro Arcade, Con Ops, press, quiet room). Underneath:
 the car park, network ops, the plant room and the service tunnel, and below the hotel the Undercroft,
-sealed since 2006, reached through a steel door in the plant room or the cellar steps behind Fern's
+sealed since 2010, reached through a steel door in the plant room or the cellar steps behind Fern's
 potting shed in the Halcyon Garden. The Confessional, the Moth's booth, stands on Ring South. Areas open as the story needs them
 (`GATES` in `09a_place.js`).
 
