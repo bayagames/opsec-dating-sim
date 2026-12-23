@@ -71,7 +71,7 @@ function hud(){
  if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}
  if(S.unl.clout){const[r,p]=rk('clout');ms.push(['CLT '+r,p,'var(--butter)',RANKS.clout[r]])}
  if(S.unl.exp)ms.push(['EXP '+S.exp,S.exp,'var(--coral)','Exposure '+S.exp+'/100 · resets to '+S.foot+' each morning']);
- $('meters').innerHTML=ms.map(m=>`<div class="m" title="${m[3]}">${m[0]}<b><i style="width:${m[1]}%;background:${m[2]}"></i></b></div>`).join('')+(S.unl.money||S.unl.cred?`<div class="m" style="width:auto;color:var(--butter)">£<br>${S.money||0}</div>`:'')+(S.unl.keys&&typeof myKeys==='function'?`<div class="m mk" title="Moth keys: four opens the box" style="width:auto;color:#cfe6c2">KEYS<br>${myKeys()}/7</div>`:'');
+ $('meters').innerHTML=ms.map(m=>`<div class="m" title="${m[3]}">${m[0]}<b><i style="width:${m[1]}%;background:${m[2]}"></i></b></div>`).join('')+(S.unl.money||S.unl.cred?`<div class="m" style="width:auto;color:var(--butter)">CASH<br>£${S.money||0}</div>`:'')+(S.unl.keys&&typeof myKeys==='function'?`<div class="m mk" title="Moth keys: four opens the box" style="width:auto;color:#cfe6c2">KEYS<br>${myKeys()}/7</div>`:'');
  $('phoneBtn').style.display='block';
  $('phoneBtn').innerHTML='Phone<span class="kn" style="margin:0 0 0 6px">P</span>'+(S.msgs.some(m=>!m.r)?'<span class="dot"></span>':'');
 }
@@ -110,7 +110,7 @@ function next(){
 }
 function say(st){
  const who=st.w,box=$('txt');
- if(typeof cutSpeaker==='function'&&WD.cut)cutSpeaker(who&&CH[who]?who:null);
+ if(typeof cutSpeaker==='function'&&WD.cut){if(who&&CH[who])(WD.cut.x=WD.cut.x||{})[who]=st.x||'n';cutSpeaker(who&&CH[who]?who:null)}
  box.className='';
  const pw=$('who').textContent;
  if(who&&CH[who]){if(!st.keep&&!(typeof cutOn==='function'&&cutOn()))setPor(lookOf(who),st.x);$('who').textContent=st.as||CH[who].name;$('who').style.background=CH[who].col}
@@ -129,10 +129,20 @@ function say(st){
  full=sub(st.t!==undefined?st.t:st.n);box.textContent='';waiting=true;$('nexti').style.visibility='hidden';
  S.log.push([$('who').textContent,full]);if(S.log.length>120)S.log.shift();
  if(S.fast||window.__test){box.textContent=full;return doneTyping()}
- let i=0;clearInterval(typing);
- typing=setInterval(()=>{i+=2;box.textContent=full.slice(0,i);if(i>=full.length)doneTyping()},16);
+ // the whole line is laid out from the start (the part still to come is invisible), so words never jump to the next
+ // line half-typed; it hesitates where a person would, and mouths move while it's being said
+ const shown=document.createElement('span'),rest=document.createElement('span');rest.style.visibility='hidden';box.append(shown,rest);
+ const spk=!!(who&&CH[who]),spd=(SETTINGS.textSpeed||1)*(who==='wh1sper'?.6:1.9);let i=0,hold=0,tk=0;clearInterval(typing);
+ typing=setInterval(()=>{tk++;if(hold>0){hold--;if(spk&&hold>4)$('por').classList.remove('talk');return}
+  const p=Math.floor(i);i+=spd;const j=Math.min(full.length,Math.floor(i));for(let k=p;k<j;k++){const c=full[k],nx=full[k+1];if(nx!==undefined&&/[\s"\u201d]/.test(nx)){if(/[.!?]/.test(c)){hold=11;i=k+1;break}if(/[,;:]/.test(c)){hold=5;i=k+1;break}}}
+  const e=Math.min(full.length,Math.floor(i));shown.textContent=full.slice(0,e);rest.textContent=full.slice(e);
+  if(spk&&tk%6===0)$('por').classList.toggle('talk',!hold&&!$('por').classList.contains('talk'));
+  if(spk&&tk%5===0&&!hold&&typeof talkBlip==='function')talkBlip(who);
+  if(e>=full.length)doneTyping()},16);
 }
-function doneTyping(){clearInterval(typing);typing=null;$('txt').textContent=full;$('nexti').style.visibility='visible'}
+/* eyes blink: every few seconds, sometimes twice */
+(function blinkLoop(){setTimeout(()=>{const P=$('por');if(P&&P.firstElementChild&&!document.hidden){const b=d=>{P.classList.add('blink');setTimeout(()=>P.classList.remove('blink'),d)};b(120);if(Math.random()<.18)setTimeout(()=>b(100),260)}blinkLoop()},1900+Math.random()*3600)})();
+function doneTyping(){clearInterval(typing);typing=null;$('por').classList.remove('talk');$('txt').textContent=full;$('nexti').style.visibility='visible'}
 $('phoneBtn').onclick=e=>{e.stopPropagation();if(S)phone()};
 function tapBox(){
  if($('chs').children.length||$('ov').classList.contains('on')||$('card').classList.contains('on'))return;
@@ -140,8 +150,8 @@ function tapBox(){
  if(waiting){waiting=false;if(typeof sfx==='function')sfx('advance');next()}
 }
 /* portraits: a new speaker slides in, an expression change just swaps */
-function setPor(id,x){const P=$('por'),html=por(id,x);$('vn').classList.add('haspor');if(P.dataset.id===id&&P.firstElementChild){P.firstElementChild.outerHTML=html;return}
- P.dataset.id=id;P.innerHTML=html;const el=P.firstElementChild;if(el){el.classList.add('enter')}}
+function setPor(id,x){const P=$('por'),html=por(id,x);$('vn').classList.add('haspor');if(P.dataset.id===id&&P.firstElementChild){const was=P.dataset.x||'n',now=x||'n';P.firstElementChild.outerHTML=html;P.dataset.x=now;if(now!==was&&P.firstElementChild&&!window.__test)P.firstElementChild.classList.add('re','re-'+now);return}
+ P.dataset.id=id;P.dataset.x=x||'n';P.innerHTML=html;const el=P.firstElementChild;if(el){el.classList.add('enter')}}
 function clearPor(){const P=$('por');P.dataset.id='';$('vn').classList.remove('haspor');const el=P.firstElementChild;if(!el){return}P.innerHTML=''}
 $('box').addEventListener('click',tapBox);
 $('box').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapBox()}});

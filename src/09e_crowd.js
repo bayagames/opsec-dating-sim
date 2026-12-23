@@ -4,7 +4,7 @@
    (crowdSVG), front and back, packed into one atlas and put up in a single instanced draw: the GPU turns each one to
    the camera, walks them up and down their stretch of floor, shows their back when they're going away from you, and
    steps them aside when you walk through. Who's where depends on the day and the time (CROWDAT). */
-const CRMAX=2400;
+const CRMAX=4600;
 /* area: [people at the busiest, share walking, when it's busy] ; when: by part of the day, morning to late night */
 const CRW_DAY=[.55,1,.95,.62,.3,.05],CRW_EVE=[.15,.25,.35,.8,1,.35],CRW_HOTEL=[.8,.6,.6,.85,.7,.18],CRW_FOOD=[.4,1,.5,.85,.35,.03],CRW_OUT=[.6,1,1,.7,.35,.08],CRW_ARC=[.25,.7,.9,1,.85,.4];
 const CROWDAT={foyer:[90,.35,CRW_DAY],vestibule:[8,.4,CRW_DAY],foyerG:[26,.3,CRW_DAY],foyerG2:[10,.3,CRW_DAY],link:[8,.6,CRW_DAY],skybridge:[8,.6,CRW_DAY],walkway:[34,.75,CRW_DAY],ringN:[80,.7,CRW_DAY],ringE:[52,.7,CRW_DAY],ringS:[78,.7,CRW_DAY],gallery:[60,.55,CRW_DAY],ring2:[30,.5,CRW_DAY],
@@ -16,7 +16,7 @@ const CROWDAT={foyer:[90,.35,CRW_DAY],vestibule:[8,.4,CRW_DAY],foyerG:[26,.3,CRW
 const CRW_WEEK=[1,1,.85,.95,.9,.8,.6,.75,.35];
 /* scenes that need Hall A full: [day, part] -> how full the seats are */
 const HALLFULL={'1:2':.85,'1:3':.6,'3:0':.4,'3:1':.92,'6:1':.7,'7:2':.96,'7:3':.9};
-const CR={ready:false,n:0,key:''};
+const CRL=new Map(),CR={ready:false,n:0,key:''};
 /* ---- the atlas: every person, front then back ---- */
 function crowdAtlas(){if(CR.tex)return;const T=G.T,hq=G.q==='high'&&G.r.capabilities.maxTextureSize>=8192,W=hq?4096:2048,H=2048,ch=hq?512:384,cw=Math.round(ch*SPUW/SPU),cols=Math.floor(W/cw),rows=Math.floor(H/ch);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,G.aniso||1);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
@@ -46,9 +46,10 @@ function crowdMesh(){const T=G.T;if(CR.mesh)return;crowdAtlas();
 /* ---- who stands where ---- */
 function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();r();let n=0;const A0=CR.a0.array,A1=CR.a1.array,A2=CR.a2.array,A3=CR.a3.array,dens=(G.q==='low'?.4:G.q==='medium'?.75:1)*(CRW_WEEK[day]===undefined?.35:CRW_WEEK[day]);
  const busy=[];for(const c of WCH)if(c.reg===reg&&c.when&&S&&(()=>{try{return c.when()}catch(e){return false}})())busy.push([c.x,c.z,c.y||0,1.7]);for(const i of INTS)if(i.reg===reg)busy.push([i.x,i.z,i.y||0,1.1]);for(const p of WD.npcs)if(p.reg===reg)busy.push([p.hx,p.hz,p.y||0,1]);
- const clear=(x,z,y,k)=>!busy.some(b=>Math.abs(b[2]-y)<1.5&&Math.hypot(b[0]-x,b[1]-z)<b[3]*(k||1));const L={r:0,g:0,b:0};
- const put=(x,z,y,face,out,walk,sit)=>{if(n>=CRMAX)return;const i=n++*4;A0[i]=x;A0[i+1]=y-(sit?.46:0);A0[i+2]=z;A0[i+3]=1;A1[i]=walk?walk[0]:0;A1[i+1]=walk?walk[1]:0;A1[i+2]=walk?walk[2]:0;A1[i+3]=r();A2[i]=Math.floor(r()*CROWDN);A2[i+1]=face;A2[i+2]=r()<.5?-1:1;A2[i+3]=sit?0:1;
-  probeAt(reg,x,y+1.2,z,L);const k=1/Math.PI;A3[i]=L.r*k;A3[i+1]=L.g*k;A3[i+2]=L.b*k;A3[i+3]=out?1:.12;if(!walk&&!sit)busy.push([x,z,y,.62])};
+ const grid=new Map(),gk=(x,z)=>Math.floor(x/2)*4096+Math.floor(z/2),addB=b=>{const k=gk(b[0],b[1]);let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(b)};busy.forEach(addB);
+ const clear=(x,z,y,k)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const g=grid.get(gk(x+i*2,z+j*2));if(g)for(const b of g)if(Math.abs(b[2]-y)<1.5&&Math.hypot(b[0]-x,b[1]-z)<b[3]*(k||1))return false}return true};const L={r:0,g:0,b:0};
+ const put=(x,z,y,face,out,walk,sit)=>{if(n>=CRMAX)return;const i=n++*4;A0[i]=x;A0[i+1]=y-(sit?.33:0);A0[i+2]=z;A0[i+3]=1;A1[i]=walk?walk[0]:0;A1[i+1]=walk?walk[1]:0;A1[i+2]=walk?walk[2]:0;A1[i+3]=r();A2[i]=Math.floor(r()*CROWDN);A2[i+1]=face;A2[i+2]=r()<.5?-1:1;A2[i+3]=sit?0:1;
+  {const lk=reg+Math.round(x/2.5)+','+Math.round(y)+','+Math.round(z/2.5);let v=CRL.get(lk);if(!v){probeAt(reg,Math.round(x/2.5)*2.5,y+1.2,Math.round(z/2.5)*2.5,L);CRL.set(lk,v=[L.r,L.g,L.b])}L.r=v[0];L.g=v[1];L.b=v[2]}let k=1/Math.PI;const mx=Math.max(L.r,L.g,L.b)*k;if(mx>.62)k*=(.62+(mx-.62)*.25)/mx;A3[i]=L.r*k;A3[i+1]=L.g*k;A3[i+2]=L.b*k;A3[i+3]=out?1:.12;if(!walk&&!sit)addB([x,z,y,.62])};
  const ok=(x,z,y,rad)=>{const h=heightAt(reg,x,z,y);return h!==null&&Math.abs(h-y)<.06&&!blockedAt(reg,x,z,y,rad||.32)};
  for(const k in CROWDAT){const a=AREAS[k];if(!a||a.reg!==reg)continue;if(S&&!TT.on&&!S.epilogue&&areaLock(k)&&day<=1&&!['ringE','ringS','courtyard','vendor','food'].includes(k))continue;const[max,wk,when]=CROWDAT[k],y=a.sp[3]||0,[x0,z0,x1,z1]=a.r;let left=Math.round(max*when[slot]*dens),tries=left*14;const long=x1-x0>=z1-z0;
   while(left>0&&tries-->0){const x=x0+.8+r()*(x1-x0-1.6),z=z0+.8+r()*(z1-z0-1.6);if(!ok(x,z,y,.4)||areaAt(reg,x,z,y+.1)!==k)continue;
@@ -59,7 +60,7 @@ function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();
    const m=r()<.3?1:2+Math.floor(r()*2.6);if(m===1){put(x,z,y,r()*6.28,a.out);left--;continue}
    const rad=.52+m*.1,a0=r()*6.28;for(let j=0;j<m&&left>0;j++){const an=a0+j/m*6.28+(r()-.5)*.4,px=x+Math.sin(an)*rad,pz=z+Math.cos(an)*rad;if(!ok(px,pz,y,.26)||!clear(px,pz,y,.7))continue;put(px,pz,y,an+Math.PI,a.out);left--}}}
  // the seats
- const full=HALLFULL[day+':'+slot]||0,seats=G.seats&&G.seats[reg]||[];
+ const full=TT.on?(TITLESHOTS[TT.i].area==='hallA'?.6:0):HALLFULL[day+':'+slot]||0,seats=G.seats&&G.seats[reg]||[];
  if(seats.length){const spare=CRMAX-n,all=[];for(const[sx0,sx1,z,y,d]of seats){const h=z<-64&&sx0<50?1:0,f=h?full:(slot>0&&slot<4?.16:0);if(!f&&!h)continue;const near=h?Math.min(1,Math.max(.1,1.25-(z+126)/70)):1;for(let x=sx0+.3;x<sx1;x+=.55)if(r()<(f||.012)*near)all.push([x+(r()-.5)*.1,z,y,d])}
   if(all.length>spare){const p=spare/all.length;for(const s of all)if(r()<p)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}else for(const s of all)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}
  CR.n=n;for(const k of['a0','a1','a2','a3'])CR[k].needsUpdate=true;CR.mesh.geometry.instanceCount=CR.shade.geometry.instanceCount=n}

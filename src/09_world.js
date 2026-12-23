@@ -348,11 +348,15 @@ function hudMark(id,o,col,h){let el=$(id);if(!el){el=document.createElement('div
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
+ const pid=document.body.classList.contains('talking')&&!(WD.cut&&cutOn())&&$('vn').classList.contains('haspor')&&$('por').dataset.id;
  for(const c of WCH){
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&c.when();
+  // whoever has stepped up to talk is in the portrait, not standing behind it as well
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
-  const sk=charSVGKey(c);if(c.objKey!==sk){c.objKey=sk;const t=artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+sk,()=>fullSVG(sk));const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
+  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',key=artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex));
+  // (a new face waits until it's drawn, so nobody blinks out for a frame)
+  if(t&&(t.rdy||!c.objKey||c.objKey.split(':')[0]!==sk)){c.objKey=key;const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
   if(TT.on){const m=TT.cast[c.id];c.obj.position.set(m[0],m[2]||0,m[1]);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,m[0],(m[2]||0)+1.2,m[1],tt,CHAR_MIN);continue}
   // sitting down (a seat on the train): the same figure, lowered so the floor hides the legs
   const sy=(c.y||0)-(c.sit&&!WD.cut?.44:0);c.obj.position.set(c.x,sy,c.z);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,c.x,(c.y||0)+1.2,c.z,tt,CHAR_MIN);
@@ -385,6 +389,7 @@ function litSprite(o,reg,x,y,z,tt,min){const u=o.userData;const m=u.body.materia
  if(min){const l=.2126*r+.7152*g+.0722*b;if(l<min){const f=min/Math.max(l,.001),w=Math.min(1,(min-l)/min);
   // scale the place's colour up, mixed towards neutral where it's nearly black (so it can't go deep blue or red)
   r=r*f*(1-w*.6)+min*w*.6;g=g*f*(1-w*.6)+min*w*.6;b=b*f*(1-w*.6)+min*1.05*w*.6}}
+ const mx=Math.max(r,g,b);if(mx>.62){const f=(.62+(mx-.62)*.25)/mx;r*=f;g*=f;b*=f}
  m.emissive.setRGB(r,g,b);m.emissiveIntensity=1}
 /* gate visuals: velvet rope on chrome posts, or a closed door with a card reader */
 function gateObj(g){

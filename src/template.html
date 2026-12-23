@@ -63,6 +63,11 @@ button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 /* VN */
 #por{position:absolute;left:0;right:0;bottom:118px;height:calc(100% - 168px);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:5;gap:0}
 #por svg{height:100%;max-height:560px;width:auto;filter:drop-shadow(0 10px 30px #0009);transition:filter .35s,translate .35s}
+#por.blink .eo{display:none}#por.blink .ec{display:inline!important}#por.talk .mc{display:none}#por.talk .mt{display:inline!important}
+/* reactions: a small movement when someone's face changes */
+#por svg{transform-origin:50% 100%}
+#por svg.re{animation:reA .34s cubic-bezier(.2,.8,.2,1)}#por svg.re-s{animation:reS .42s cubic-bezier(.2,.8,.2,1)}#por svg.re-a{animation:reX .36s linear}#por svg.re-b,#por svg.re-d{animation:reD .6s cubic-bezier(.3,.7,.3,1)}
+@keyframes reA{40%{transform:translateY(-6px)}}@keyframes reS{30%{transform:translateY(-16px) scale(1.012)}}@keyframes reX{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}@keyframes reD{50%{transform:translateY(7px)}}
 #por .ec,#por .mt,.hbig .ec,.hbig .mt,.tcast .ec,.tcast .mt{display:none}
 #por svg.enter{animation:porIn .5s cubic-bezier(.2,.8,.2,1)}
 #por.dim svg{filter:brightness(.62) saturate(.85) drop-shadow(0 10px 30px #0009);translate:0 6px}
@@ -281,7 +286,7 @@ button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 .tfile b{display:block;font:700 clamp(20px,1.8vw,28px) 'Chakra Petch',sans-serif;color:#f6eefc;letter-spacing:.04em}
 .tfile .tfp{display:block;font:clamp(36px,3.2vw,54px)/1 'VT323',monospace;color:var(--mint)}
 .tfile small{display:block;font-size:13px;color:#cdbfdc;letter-spacing:.05em}
-.tplace{position:absolute;z-index:5;right:clamp(18px,4vw,60px);top:clamp(18px,4vh,40px);display:flex;align-items:center;gap:10px;font:18px 'VT323',monospace;letter-spacing:.3em;text-transform:uppercase;color:#f6eefccc;opacity:0;transition:opacity .8s}
+.tplace{position:absolute;z-index:5;right:clamp(18px,4vw,60px);bottom:clamp(14px,3vh,30px);display:flex;align-items:center;gap:10px;font:18px 'VT323',monospace;letter-spacing:.3em;text-transform:uppercase;color:#f6eefccc;opacity:0;transition:opacity .8s}
 .tplace i{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 10px var(--coral);animation:pk 1.6s infinite}
 #title:not([data-stage=boot]):not(.flat) .tplace.on{opacity:1}
 .tfoot{position:absolute;z-index:5;left:var(--tx);bottom:clamp(12px,3vh,30px);margin:0;font-size:12px;color:#8f7da3;opacity:0;transition:opacity .8s .6s}
@@ -481,7 +486,8 @@ body.desk .kn{display:inline-block}
 
 /* ---- motion + polish ---- */
 #gl{transition:filter .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-body.talking #gl{filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.045)}
+body.talking #gl{filter:blur(2.2px) brightness(.9);transform:scale(1.03);transition:filter .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+body.busyov #gl,body.talking:has(#ov.on) #gl{filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.045)}
 body.cutscene #gl{filter:none!important;transform:none!important}
 body.cutscene .bg-dim{background:linear-gradient(#0a061000 55%,#0a061088)!important}
 body.cutscene #por,body.cutscene #sign{display:none!important}
@@ -1017,6 +1023,21 @@ body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 #hzstam i{display:block;height:100%;background:#c9b8b0}#hzstam.low i{background:#ff3b3b}
 #hIn.hztaken{animation:hzjit .12s 6 steps(1);border-color:#ff4d4d!important}
 #hzflash{position:fixed;inset:0;z-index:280;display:none;background:#000;color:#fff;font:bold 12vw/100vh 'Chakra Petch',sans-serif;text-align:center;letter-spacing:-.02em;mix-blend-mode:difference}#hzflash.on{display:block}
+
+/* ---- phone polish ---- */
+.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 6px}
+.home .nm{font-size:12px;letter-spacing:-.01em}
+@media(max-height:760px) and (min-width:700px){.home .grid{gap:14px 6px}.home .clock{margin-top:6px}}
+.bigapp:not(.app-cases):not(.app-calendar) .abody{width:100%;max-width:1180px;margin:0 auto}
+.bigapp .abody>.empty,.bigapp .abody .empty:only-child{margin:4vh auto 0;grid-column:1/-1}
+.hgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.hcard{padding:14px 8px 12px;transition:translate .18s,border-color .18s,background .18s}
+.hcard:hover{translate:0 -3px;border-color:var(--hc,var(--line))}
+.hcard .hp{width:86px;height:86px}
+.hcard.unk .hp{background:radial-gradient(circle at 50% 35%,#5a467c,#2a2040)}
+.hcard.unk .hp svg,.hcard.unk .hp img{filter:brightness(0) opacity(.8)}
+.hcard.unk b{color:#7f7192}
+.hp .ec,.hp .mt,.hd .ec,.hd .mt,.av .ec,.av .mt{display:none}
 </style>
 </head>
 <body>

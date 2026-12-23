@@ -291,7 +291,7 @@ if !f('told_hart_owen')
  ? Ring DS Hart and give him all of it, in order
   [flag told_hart_owen]
   [fx exp:6 skill:3]
-  "DS Hart": ...right. Right. That's not a feeling, that's a folder. Bring it to me. In order. I'll need it in order.
+  hart: ...right. Right. That's not a feeling, that's a folder. Bring it to me. In order. I'll need it in order.
  ? Not yet. Not till you're sure he can't wipe it all first
   * He's got Con Ops. He's got the network, the badges, the cameras. Show your hand too soon and he deletes the table.
 `;

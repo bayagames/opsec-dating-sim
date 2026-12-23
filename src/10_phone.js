@@ -55,7 +55,7 @@ function drawPhone(){
 function openApp(k,fromPhone){phApp=k;if(k==='map'){mapOpen(fromPhone);return}if(k==='postgame'){closeOv();$('ov').classList.remove('phoneov','mapov','appov');postgame('map','phone');return}drawApp(fromPhone===undefined?($('ov').dataset.from==='phone'):fromPhone)}
 function drawApp(fromPhone){const k=phApp;
  const html=APPS[k]();
- ov(`<div class="bigapp app-${k}"><div class="mtop"><button class="pback" id="apb" aria-label="Back">${fromPhone?'‹':'✕'}</button><b>${APPN[k]}</b><span class="small">${esc(clockLabel())}</span><button class="pback" id="apx" aria-label="Close">✕</button></div>${html}</div>`);
+ ov(`<div class="bigapp app-${k}"><div class="mtop">${fromPhone?'<button class="pback" id="apb" aria-label="Back to the phone">‹</button>':'<span id="apb" hidden></span>'}<b>${APPN[k]}</b><span class="small">${esc(clockLabel())}</span><button class="pback" id="apx" aria-label="Close">✕</button></div>${html}</div>`);
  const o=$('ov');o.dataset.app=k;o.dataset.from=fromPhone?'phone':'direct';o.classList.add('phoneov','mapov','appov');updBlur();
  $('apb').onclick=phoneBack;$('apx').onclick=closePhone;
  if(APPS_AFTER[k])APPS_AFTER[k]();
@@ -100,7 +100,7 @@ const APPS={
  /* ---- Hearts: everyone, and a full file on whoever you pick ---- */
  hearts(){
   const sel=PH.heart&&ROM.includes(PH.heart)?PH.heart:null;
-  const card=g=>{const m=met(g),i=scn(g),lv=loved(g);return`<button class="hcard ${m?'':'unk'} ${sel===g?'on':''} ${lv?'love':''}" data-g="${g}" style="--hc:${CH[g].col}"><span class="hp">${m?head(lookOf(g),lv?'h':'n'):'<span class="sil">?</span>'}</span><b>${m?CH[g].name:'???'}</b><small>${m?stageOf(g):'Not met'}</small>${m?bar(aff(g),CH[g].col):''}${m&&sceneReady(g)?'<i class="nb">!</i>':''}</button>`};
+  const card=g=>{const m=met(g),i=scn(g),lv=loved(g);return`<button class="hcard ${m?'':'unk'} ${sel===g?'on':''} ${lv?'love':''}" data-g="${g}" style="--hc:${CH[g].col}"><span class="hp">${head(lookOf(g),lv?'h':'n')}</span><b>${m?CH[g].name:'???'}</b><small>${m?stageOf(g):'Not met'}</small>${m?bar(aff(g),CH[g].col):''}${m&&sceneReady(g)?'<i class="nb">!</i>':''}</button>`};
   const grid=`<div class="hgrid">${ROM.map(card).join('')}</div>`;
   if(!sel)return`<div class="abody"><p class="small">${ROM.filter(met).length}/${ROM.length} met · ${ROM.filter(loved).length} in love · tap someone for their file</p>${grid}</div>`;
   const g=sel,R=ROUTES[g],i=scn(g),m=met(g),why=sceneWhy(g),wn=whereNow(g);

@@ -63,6 +63,11 @@ button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 /* VN */
 #por{position:absolute;left:0;right:0;bottom:118px;height:calc(100% - 168px);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:5;gap:0}
 #por svg{height:100%;max-height:560px;width:auto;filter:drop-shadow(0 10px 30px #0009);transition:filter .35s,translate .35s}
+#por.blink .eo{display:none}#por.blink .ec{display:inline!important}#por.talk .mc{display:none}#por.talk .mt{display:inline!important}
+/* reactions: a small movement when someone's face changes */
+#por svg{transform-origin:50% 100%}
+#por svg.re{animation:reA .34s cubic-bezier(.2,.8,.2,1)}#por svg.re-s{animation:reS .42s cubic-bezier(.2,.8,.2,1)}#por svg.re-a{animation:reX .36s linear}#por svg.re-b,#por svg.re-d{animation:reD .6s cubic-bezier(.3,.7,.3,1)}
+@keyframes reA{40%{transform:translateY(-6px)}}@keyframes reS{30%{transform:translateY(-16px) scale(1.012)}}@keyframes reX{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}@keyframes reD{50%{transform:translateY(7px)}}
 #por .ec,#por .mt,.hbig .ec,.hbig .mt,.tcast .ec,.tcast .mt{display:none}
 #por svg.enter{animation:porIn .5s cubic-bezier(.2,.8,.2,1)}
 #por.dim svg{filter:brightness(.62) saturate(.85) drop-shadow(0 10px 30px #0009);translate:0 6px}
@@ -281,7 +286,7 @@ button:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 .tfile b{display:block;font:700 clamp(20px,1.8vw,28px) 'Chakra Petch',sans-serif;color:#f6eefc;letter-spacing:.04em}
 .tfile .tfp{display:block;font:clamp(36px,3.2vw,54px)/1 'VT323',monospace;color:var(--mint)}
 .tfile small{display:block;font-size:13px;color:#cdbfdc;letter-spacing:.05em}
-.tplace{position:absolute;z-index:5;right:clamp(18px,4vw,60px);top:clamp(18px,4vh,40px);display:flex;align-items:center;gap:10px;font:18px 'VT323',monospace;letter-spacing:.3em;text-transform:uppercase;color:#f6eefccc;opacity:0;transition:opacity .8s}
+.tplace{position:absolute;z-index:5;right:clamp(18px,4vw,60px);bottom:clamp(14px,3vh,30px);display:flex;align-items:center;gap:10px;font:18px 'VT323',monospace;letter-spacing:.3em;text-transform:uppercase;color:#f6eefccc;opacity:0;transition:opacity .8s}
 .tplace i{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 10px var(--coral);animation:pk 1.6s infinite}
 #title:not([data-stage=boot]):not(.flat) .tplace.on{opacity:1}
 .tfoot{position:absolute;z-index:5;left:var(--tx);bottom:clamp(12px,3vh,30px);margin:0;font-size:12px;color:#8f7da3;opacity:0;transition:opacity .8s .6s}
@@ -481,7 +486,8 @@ body.desk .kn{display:inline-block}
 
 /* ---- motion + polish ---- */
 #gl{transition:filter .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-body.talking #gl{filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.045)}
+body.talking #gl{filter:blur(2.2px) brightness(.9);transform:scale(1.03);transition:filter .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+body.busyov #gl,body.talking:has(#ov.on) #gl{filter:blur(7px) brightness(.5) saturate(.85);transform:scale(1.045)}
 body.cutscene #gl{filter:none!important;transform:none!important}
 body.cutscene .bg-dim{background:linear-gradient(#0a061000 55%,#0a061088)!important}
 body.cutscene #por,body.cutscene #sign{display:none!important}
@@ -1017,6 +1023,21 @@ body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 #hzstam i{display:block;height:100%;background:#c9b8b0}#hzstam.low i{background:#ff3b3b}
 #hIn.hztaken{animation:hzjit .12s 6 steps(1);border-color:#ff4d4d!important}
 #hzflash{position:fixed;inset:0;z-index:280;display:none;background:#000;color:#fff;font:bold 12vw/100vh 'Chakra Petch',sans-serif;text-align:center;letter-spacing:-.02em;mix-blend-mode:difference}#hzflash.on{display:block}
+
+/* ---- phone polish ---- */
+.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 6px}
+.home .nm{font-size:12px;letter-spacing:-.01em}
+@media(max-height:760px) and (min-width:700px){.home .grid{gap:14px 6px}.home .clock{margin-top:6px}}
+.bigapp:not(.app-cases):not(.app-calendar) .abody{width:100%;max-width:1180px;margin:0 auto}
+.bigapp .abody>.empty,.bigapp .abody .empty:only-child{margin:4vh auto 0;grid-column:1/-1}
+.hgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.hcard{padding:14px 8px 12px;transition:translate .18s,border-color .18s,background .18s}
+.hcard:hover{translate:0 -3px;border-color:var(--hc,var(--line))}
+.hcard .hp{width:86px;height:86px}
+.hcard.unk .hp{background:radial-gradient(circle at 50% 35%,#5a467c,#2a2040)}
+.hcard.unk .hp svg,.hcard.unk .hp img{filter:brightness(0) opacity(.8)}
+.hcard.unk b{color:#7f7192}
+.hp .ec,.hp .mt,.hd .ec,.hd .mt,.av .ec,.av .mt{display:none}
 </style>
 </head>
 <body>
@@ -1204,7 +1225,7 @@ function hud(){
  if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}
  if(S.unl.clout){const[r,p]=rk('clout');ms.push(['CLT '+r,p,'var(--butter)',RANKS.clout[r]])}
  if(S.unl.exp)ms.push(['EXP '+S.exp,S.exp,'var(--coral)','Exposure '+S.exp+'/100 · resets to '+S.foot+' each morning']);
- $('meters').innerHTML=ms.map(m=>`<div class="m" title="${m[3]}">${m[0]}<b><i style="width:${m[1]}%;background:${m[2]}"></i></b></div>`).join('')+(S.unl.money||S.unl.cred?`<div class="m" style="width:auto;color:var(--butter)">£<br>${S.money||0}</div>`:'')+(S.unl.keys&&typeof myKeys==='function'?`<div class="m mk" title="Moth keys: four opens the box" style="width:auto;color:#cfe6c2">KEYS<br>${myKeys()}/7</div>`:'');
+ $('meters').innerHTML=ms.map(m=>`<div class="m" title="${m[3]}">${m[0]}<b><i style="width:${m[1]}%;background:${m[2]}"></i></b></div>`).join('')+(S.unl.money||S.unl.cred?`<div class="m" style="width:auto;color:var(--butter)">CASH<br>£${S.money||0}</div>`:'')+(S.unl.keys&&typeof myKeys==='function'?`<div class="m mk" title="Moth keys: four opens the box" style="width:auto;color:#cfe6c2">KEYS<br>${myKeys()}/7</div>`:'');
  $('phoneBtn').style.display='block';
  $('phoneBtn').innerHTML='Phone<span class="kn" style="margin:0 0 0 6px">P</span>'+(S.msgs.some(m=>!m.r)?'<span class="dot"></span>':'');
 }
@@ -1243,7 +1264,7 @@ function next(){
 }
 function say(st){
  const who=st.w,box=$('txt');
- if(typeof cutSpeaker==='function'&&WD.cut)cutSpeaker(who&&CH[who]?who:null);
+ if(typeof cutSpeaker==='function'&&WD.cut){if(who&&CH[who])(WD.cut.x=WD.cut.x||{})[who]=st.x||'n';cutSpeaker(who&&CH[who]?who:null)}
  box.className='';
  const pw=$('who').textContent;
  if(who&&CH[who]){if(!st.keep&&!(typeof cutOn==='function'&&cutOn()))setPor(lookOf(who),st.x);$('who').textContent=st.as||CH[who].name;$('who').style.background=CH[who].col}
@@ -1262,10 +1283,20 @@ function say(st){
  full=sub(st.t!==undefined?st.t:st.n);box.textContent='';waiting=true;$('nexti').style.visibility='hidden';
  S.log.push([$('who').textContent,full]);if(S.log.length>120)S.log.shift();
  if(S.fast||window.__test){box.textContent=full;return doneTyping()}
- let i=0;clearInterval(typing);
- typing=setInterval(()=>{i+=2;box.textContent=full.slice(0,i);if(i>=full.length)doneTyping()},16);
+ // the whole line is laid out from the start (the part still to come is invisible), so words never jump to the next
+ // line half-typed; it hesitates where a person would, and mouths move while it's being said
+ const shown=document.createElement('span'),rest=document.createElement('span');rest.style.visibility='hidden';box.append(shown,rest);
+ const spk=!!(who&&CH[who]),spd=(SETTINGS.textSpeed||1)*(who==='wh1sper'?.6:1.9);let i=0,hold=0,tk=0;clearInterval(typing);
+ typing=setInterval(()=>{tk++;if(hold>0){hold--;if(spk&&hold>4)$('por').classList.remove('talk');return}
+  const p=Math.floor(i);i+=spd;const j=Math.min(full.length,Math.floor(i));for(let k=p;k<j;k++){const c=full[k],nx=full[k+1];if(nx!==undefined&&/[\s"\u201d]/.test(nx)){if(/[.!?]/.test(c)){hold=11;i=k+1;break}if(/[,;:]/.test(c)){hold=5;i=k+1;break}}}
+  const e=Math.min(full.length,Math.floor(i));shown.textContent=full.slice(0,e);rest.textContent=full.slice(e);
+  if(spk&&tk%6===0)$('por').classList.toggle('talk',!hold&&!$('por').classList.contains('talk'));
+  if(spk&&tk%5===0&&!hold&&typeof talkBlip==='function')talkBlip(who);
+  if(e>=full.length)doneTyping()},16);
 }
-function doneTyping(){clearInterval(typing);typing=null;$('txt').textContent=full;$('nexti').style.visibility='visible'}
+/* eyes blink: every few seconds, sometimes twice */
+(function blinkLoop(){setTimeout(()=>{const P=$('por');if(P&&P.firstElementChild&&!document.hidden){const b=d=>{P.classList.add('blink');setTimeout(()=>P.classList.remove('blink'),d)};b(120);if(Math.random()<.18)setTimeout(()=>b(100),260)}blinkLoop()},1900+Math.random()*3600)})();
+function doneTyping(){clearInterval(typing);typing=null;$('por').classList.remove('talk');$('txt').textContent=full;$('nexti').style.visibility='visible'}
 $('phoneBtn').onclick=e=>{e.stopPropagation();if(S)phone()};
 function tapBox(){
  if($('chs').children.length||$('ov').classList.contains('on')||$('card').classList.contains('on'))return;
@@ -1273,8 +1304,8 @@ function tapBox(){
  if(waiting){waiting=false;if(typeof sfx==='function')sfx('advance');next()}
 }
 /* portraits: a new speaker slides in, an expression change just swaps */
-function setPor(id,x){const P=$('por'),html=por(id,x);$('vn').classList.add('haspor');if(P.dataset.id===id&&P.firstElementChild){P.firstElementChild.outerHTML=html;return}
- P.dataset.id=id;P.innerHTML=html;const el=P.firstElementChild;if(el){el.classList.add('enter')}}
+function setPor(id,x){const P=$('por'),html=por(id,x);$('vn').classList.add('haspor');if(P.dataset.id===id&&P.firstElementChild){const was=P.dataset.x||'n',now=x||'n';P.firstElementChild.outerHTML=html;P.dataset.x=now;if(now!==was&&P.firstElementChild&&!window.__test)P.firstElementChild.classList.add('re','re-'+now);return}
+ P.dataset.id=id;P.dataset.x=x||'n';P.innerHTML=html;const el=P.firstElementChild;if(el){el.classList.add('enter')}}
 function clearPor(){const P=$('por');P.dataset.id='';$('vn').classList.remove('haspor');const el=P.firstElementChild;if(!el){return}P.innerHTML=''}
 $('box').addEventListener('click',tapBox);
 $('box').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapBox()}});
@@ -1372,14 +1403,18 @@ function tubeP(P,cap){const L=[],R=[],n=P.length;for(let i=0;i<n;i++){const a=P[
  const r=R.slice().reverse(),e=P[n-1],l=L[n-1];let j=`L${n1(r[0][0])} ${n1(r[0][1])}`;if(cap){const p=P[n-2],dx=e[0]-p[0],dy=e[1]-p[1],k=Math.hypot(dx,dy)||1;j=`Q${n1(e[0]+dx/k*e[2]*1.2)} ${n1(e[1]+dy/k*e[2]*1.2)} ${n1(r[0][0])} ${n1(r[0][1])}`}
  return`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}${j}${crv(r)}Z`}
 /* the same, for an arm: a rounded shoulder, and the outline as two open edges so the joint has no seam */
-function armP(P,outerL){const L=[],Rr=[],n=P.length;for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=P[i][2];L.push([P[i][0]+nx*w,P[i][1]+ny*w]);Rr.push([P[i][0]-nx*w,P[i][1]-ny*w])}
+function armP(P,outerL,cap){const L=[],Rr=[],n=P.length;for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=P[i][2];L.push([P[i][0]+nx*w,P[i][1]+ny*w]);Rr.push([P[i][0]-nx*w,P[i][1]-ny*w])}
  const at=(A,i)=>A[Math.max(0,Math.min(A.length-1,i))],seg=(A,i)=>{const p0=at(A,i-1),p1=at(A,i),p2=at(A,i+1),p3=at(A,i+2);return`C${n1(p1[0]+(p2[0]-p0[0])/6)} ${n1(p1[1]+(p2[1]-p0[1])/6)} ${n1(p2[0]-(p3[0]-p1[0])/6)} ${n1(p2[1]-(p3[1]-p1[1])/6)} ${n1(p2[0])} ${n1(p2[1])}`},crv=(A,f)=>{let d='';for(let i=f||0;i<A.length-1;i++)d+=seg(A,i);return d};
  const r=Rr.slice().reverse(),dx=P[1][0]-P[0][0],dy=P[1][1]-P[0][1],l=Math.hypot(dx,dy)||1,tx=P[0][0]-dx/l*P[0][2]*1.15,ty=P[0][1]-dy/l*P[0][2]*1.15,O=outerL?L:Rr,I=outerL?Rr:L,m=[(I[0][0]*.4+I[1][0]*.6),(I[0][1]*.4+I[1][1]*.6)];
+ if(cap){const[ax,ay,sg]=cap,I0=I[0],O0=O[0],up=`C${n1(ax+sg*9)} ${n1(ay+2.4)} ${n1(O0[0]+sg*.4)} ${n1(O0[1]-9)} ${n1(O0[0])} ${n1(O0[1])}`,q=`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}L${n1(r[0][0])} ${n1(r[0][1])}${crv(r)}`;
+  return{d:q+(outerL?`C${n1(I0[0])} ${n1(I0[1]-11)} ${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(ax)} ${n1(ay)}${up}Z`:`C${n1(O0[0]+sg*.4)} ${n1(O0[1]-9)} ${n1(ax+sg*9)} ${n1(ay+2.4)} ${n1(ax)} ${n1(ay)}C${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(I0[0])} ${n1(I0[1]-11)} ${n1(I0[0])} ${n1(I0[1])}Z`),
+   e:`M${n1(ax)} ${n1(ay)}${up}${crv(O)}M${n1(m[0])} ${n1(m[1])}L${n1(I[1][0])} ${n1(I[1][1])}${crv(I,1)}`,
+   seam:`M${n1(ax)} ${n1(ay)}C${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(I0[0])} ${n1(I0[1]-11)} ${n1(I0[0])} ${n1(I0[1])}L${n1(m[0])} ${n1(m[1])}`}}
  return{d:`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}L${n1(r[0][0])} ${n1(r[0][1])}${crv(r)}Q${n1(tx)} ${n1(ty)} ${n1(L[0][0])} ${n1(L[0][1])}Z`,
   e:`M${n1((tx+O[0][0])/2)} ${n1((ty+O[0][1])/2+1)}Q${n1((tx+O[0][0]*2)/3)} ${n1((ty+O[0][1]*2)/3)} ${n1(O[0][0])} ${n1(O[0][1])}${crv(O)}M${n1(m[0])} ${n1(m[1])}L${n1(I[1][0])} ${n1(I[1][1])}${crv(I,1)}`}}
 /* one lock of hair: root, bend, tip, width at the root */
 function lockP(x0,y0,cx,cy,x1,y1,w){const dx=cx-x0,dy=cy-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;const ex=x1-cx,ey=y1-cy,m=Math.hypot(ex,ey)||1,mx=-ey/m*w*.42,my=ex/m*w*.42;
- return`M${n1(x0+nx)} ${n1(y0+ny)}Q${n1(cx+mx)} ${n1(cy+my)} ${n1(x1)} ${n1(y1)}Q${n1(cx-mx)} ${n1(cy-my)} ${n1(x0-nx)} ${n1(y0-ny)}Z`}
+ return`M${n1(x0+nx)} ${n1(y0+ny)}Q${n1(cx+mx)} ${n1(cy+my)} ${n1(x1)} ${n1(y1)}Q${n1(cx-mx)} ${n1(cy-my)} ${n1(x0-nx)} ${n1(y0-ny)}`}
 const seedR=s=>{let h=2166136261;for(const c of String(s))h=(h^c.charCodeAt(0))*16777619>>>0;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296}};
 
 /* ---- who they are ----
@@ -1456,10 +1491,13 @@ function figure(id,x,o){
  const P_=(d,f,s,w,x2)=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w||1.3}" stroke-linejoin="round" stroke-linecap="round"`:''}${x2||''}/>`;
  const LN=(d,s,w,op)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w||1}" stroke-linecap="round"${op!==undefined?` stroke-opacity="${op}"`:''}/>`;
  /* a piece of cloth: base with a light from the upper left, a soft shadow down the right, folds inside, a coloured outline */
+ /* a sleeve in the same cloth as the body has the body's shading at the shoulder and its own further down */
+ let fiId='';const fadeI=()=>{if(!fiId){fiId='mi'+U;D.push(`<linearGradient id="mj${U}" gradientUnits="userSpaceOnUse" x1="0" y1="206" x2="0" y2="292"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${fiId}" maskUnits="userSpaceOnUse" x="-60" y="150" width="320" height="400"><rect x="-60" y="150" width="320" height="400" fill="url(#mj${U})"/></mask>`)}return` mask="url(#${fiId})"`};
  const cloth=(d,col,inner,opt)=>{opt=opt||{};const y0=opt.y0===undefined?190:opt.y0,y1=opt.y1===undefined?430:opt.y1;
   const g=lin(y0,y1,[[0,ltC(col,.14)],[.4,col],[1,shC(col,.55)]]);const x0=opt.x0===undefined?100-B.s:opt.x0,x1=opt.x1===undefined?100+B.s:opt.x1;
   const sd=lin(0,0,[[0,'#fff',.1],[.3,'#fff',0],[.62,shC(col,1),0],[1,shC(col,1),opt.sd||.75]],x0,x1);const k=clip(d);
-  return P_(d,g)+`<g ${k}>`+P_(d,sd,0,0,opt.fade?fadeM():'')+(inner||'')+`</g>`+P_(opt.edge||d,'none',lnC(col),opt.w||1.5)};
+  const bs=opt.cap?P_(d,lin(0,0,[[0,'#fff',.1],[.3,'#fff',0],[.62,shC(col,1),0],[1,shC(col,1),.75]],100-B.s,100+B.s),0,0,fadeI()):'';
+  return P_(d,g)+`<g ${k}>`+bs+P_(d,sd,0,0,opt.fade?fadeM():'')+(inner||'')+`</g>`+P_(opt.edge||d,'none',lnC(col),opt.w||1.5)};
  const fold=(d,col,w,op)=>LN(d,shC(col,1),w||2.2,op===undefined?.75:op);
 
  /* ============ body landmarks ============ */
@@ -1493,12 +1531,12 @@ function figure(id,x,o){
   const hd=h&&h.hand===false?'':hand(100+s*W1[0]+(h&&h.dx||0)*s,W1[1]+(h&&h.dy||2),(h&&h.ang||0)*s,h&&h.sc||1.02,h&&h.kind);
   if(none||short||rolled)g+=skinArm()+(h&&h.front?'':hd);else if(!(h&&h.front))g+=hd;
   if(!none){let q=pt(ez,.62);if(short)q=mir(s,[[Sx[0]-1.6,y0a(2),AR*.8+2],[ma[0]-1,ma[1]-14,AR+4.5],[ma[0]+.6,ma[1]+12,AR+5]]);if(rolled)q=mir(s,[[Sx[0]-1.6,y0a(2.4),AR*.8+2.4],[ma[0]+1,ma[1],AR+3.4],[E1[0],E1[1]-6,AR+2.6],[mid(E1,W1,.12)[0],mid(E1,W1,.12)[1],AR+2.8]]);
-   const aa=armP(q,s<0),d=aa.d,e=q[q.length-1],p=q[q.length-2],ang=Math.atan2(e[1]-p[1],e[0]-p[0]),nx=-Math.sin(ang)*e[2],ny=Math.cos(ang)*e[2];
+   const two=['varsity','hivis','vest','garden','armor'].includes(of),aa=armP(q,s<0,[100+s*(S-15),200.2,s]),d=aa.d,e=q[q.length-1],p=q[q.length-2],ang=Math.atan2(e[1]-p[1],e[0]-p[0]),nx=-Math.sin(ang)*e[2],ny=Math.cos(ang)*e[2];
    const ux=Math.cos(ang),uy=Math.sin(ang);let inn=fold(`M${n1(100+s*(E1[0]-AR))} ${n1(E1[1]-8)}Q${n1(100+s*E1[0])} ${n1(E1[1]-2)} ${n1(100+s*(E1[0]+AR*.6))} ${n1(E1[1]-12)}M${n1(100+s*(E1[0]-AR))} ${n1(E1[1]+4)}Q${n1(100+s*E1[0])} ${n1(E1[1]+8)} ${n1(100+s*(E1[0]+AR*.7))} ${n1(E1[1]-1)}`,sleeveCol,1.8,.5)+fold(`M${n1(100+s*(S-20))} 226Q${n1(100+s*(S-10))} 240 ${n1(100+s*(S-3))} 236`,sleeveCol,1.8,.5);
    // cuffs
    const cuff=(l,col,ln2)=>{const bx=e[0]-ux*l,by=e[1]-uy*l;return P_(`M${n1(bx+nx*1.2)} ${n1(by+ny*1.2)}L${n1(e[0]+nx*1.3)} ${n1(e[1]+ny*1.3)}L${n1(e[0]-nx*1.3)} ${n1(e[1]-ny*1.3)}L${n1(bx-nx*1.2)} ${n1(by-ny*1.2)}Z`,col,ln2||lnC(col),1)};
    if(of==='hoodie'||of==='turtle')inn+=cuff(9,shC(oc,.4));if(of==='varsity')inn+=cuff(8,oc)+cuff(4,'#f4f2ee');if(rolled)inn+=cuff(8,ltC(oc,.2));if(of==='trench')inn+=cuff(14,shC(oc,.3));if(of==='armor')inn+=cuff(26,'#2bf0ff','#0c5a68')+cuff(20,'#1c2133');
-   g+=cloth(d,sleeveCol,inn,{x0:ax0-4,x1:ax1+6,y0:190,y1:430,edge:aa.e+(short||rolled?`M${n1(e[0]+nx)} ${n1(e[1]+ny)}L${n1(e[0]-nx)} ${n1(e[1]-ny)}`:''),fade:1,sd:.55});
+   g+=cloth(d,sleeveCol,inn,{x0:ax0-4,x1:ax1+6,y0:190,y1:430,edge:aa.e+(two?aa.seam:'')+(short||rolled?`M${n1(e[0]+nx)} ${n1(e[1]+ny)}L${n1(e[0]-nx)} ${n1(e[1]-ny)}`:''),fade:1,sd:.55,cap:two?0:s});
    if((of==='blazer'||of==='suit'||of==='cardigan')&&!short){g+=P_(`M${n1(e[0]+nx*.95)} ${n1(e[1]+ny*.95)}L${n1(e[0]+nx*.9+ux*3.4)} ${n1(e[1]+ny*.9+uy*3.4)}L${n1(e[0]-nx*.9+ux*3.4)} ${n1(e[1]-ny*.9+uy*3.4)}L${n1(e[0]-nx*.95)} ${n1(e[1]-ny*.95)}Z`,'#f4f1ec','#9a92a0',.8)}}
   if(h&&h.front&&h.hand!==false)g+=hd;
   return g};
@@ -3578,9 +3616,9 @@ fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minut
  ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird lands on the path, pulls a worm out of the lawn and leaves.
 * Pam. The brown shoe is Pam's.
 ~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
-"DS Hart": ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
+hart: ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
 marge.d: She wasn't well. She told me last night. She wasn't well.
-"DS Hart": So we understand. I'm sorry.
+hart: So we understand. I'm sorry.
 ~ Owen Pryce arrives at a jog, in the same brown cardigan as last night, and stops dead at the tape. He doesn't go any closer. He puts his hands in his pockets and takes them straight out again.
 owen.d: Oh, God. Oh, Pam. Oh, God.
 marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything. Tell them it's a medical thing. Tell them we'll say something at ten.
@@ -3588,7 +3626,7 @@ marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything.
  [fx exp:6 skill:2]
  [flag told_hart]
  ~ He writes your name in a notebook and your room number under it, and looks at you a beat longer than he looks at anything else.
- "DS Hart": Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
+ hart: Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
  * Across the tape, Owen is looking at you too.
 ? Say nothing. Not here, not yet
  [fx skill:1]
@@ -3749,9 +3787,9 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_police]
  [fx skill:3]
  ~ He answers on the ninth ring and sounds as if he's been asleep in a chair.
- "DS Hart": You're telling me a recording in a phone box says she was murdered.
+ hart: You're telling me a recording in a phone box says she was murdered.
  > I'm telling you she knew someone might.
- "DS Hart": Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
+ hart: Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
  * He sounds like a man who'd like to believe you and can see his whole week getting longer if he does.
 ? Find Marge. It's her con. She'll know what to do || ⚑ Changes the week
  [flag path_marge]
@@ -3864,12 +3902,12 @@ SC.d3_hart=`
 [bg meeting]
 ~ Meeting Room 2: a long table, a jug of water, a flipchart someone has drawn a duck on. DS Hart, with a fresh coffee he's already given up on.
 ~ And Owen Pryce, in a grey jumper, sitting at the end of the table with a notebook open.
-"DS Hart": Mr Pryce is here at the con's request. Liaison. Is that all right?
+hart: Mr Pryce is here at the con's request. Liaison. Is that all right?
 owen.h: Just to help. Make sure the con's doing everything it should. I'll be quiet as a mouse.
 ? "No. I'd like to talk to you on your own."
  [fx skill:3]
  [flag owen_out]
- "DS Hart": Fair enough. Mr Pryce?
+ hart: Fair enough. Mr Pryce?
  owen.n: Of course. Of course! Completely understand. Room's all yours.
  ~ He goes. He leaves the notebook on the table, open, and then comes back for it, smiling, before the door's shut.
 ? "That's fine."
@@ -3877,13 +3915,13 @@ owen.h: Just to help. Make sure the con's doing everything it should. I'll be qu
  [flag owen_knows]
  ~ Owen writes the date at the top of a clean page and underlines it twice.
 ~ You tell Hart about the booth. The phone ringing at midnight. "I didn't fall."
-"DS Hart": I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
-"DS Hart": Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
+hart: I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
+hart: Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
 [clue note]
-"DS Hart": And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
+hart: And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
 [clue hospice]
-"DS Hart": Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
-"DS Hart": Keep your head down. If anyone at this con asks you for anything, you tell me.
+hart: Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
+hart: Keep your head down. If anyone at this con asks you for anything, you tell me.
 [sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for July. Her phone is missing.]
 `;
 SC.d3_marge=`
@@ -4388,18 +4426,18 @@ if S.alibi
   [fx exp:-20]
   [flag cleared]
   [ach cleared]
-  "DS Hart": ...right. Right. So the log says the stairs and the raw capture says your room.
+  hart: ...right. Right. So the log says the stairs and the raw capture says your room.
   if S.alibi
-   "DS Hart": And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
+   hart: And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
   if f('told_hart')
-   "DS Hart": And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
-  "DS Hart": Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
+   hart: And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
+  hart: Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
   * Somewhere above you, in an office on Level 2, a man in a grey jumper is going to hear about that.
   [flag owen_knows]
  else
   [fx exp:-6]
-  "DS Hart": I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
-  "DS Hart": Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
+  hart: I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
+  hart: Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
   [flag held_word]
 ? Run. Through the staff corridors, out past the bins, gone || ⚑ Changes the week
  [flag wanted]
@@ -4679,7 +4717,7 @@ if f('linda_keeps')&&keyAt('linda')==='linda'
 if f('wanted')&&!f('cleared')
  if clue('rawlog')||clue('editstamp')||clue('mothlog')||f('dave_told')
   ~ Before anything else: you call Hart, and he comes up to the library in his coat, and you lay it out. The raw log. The file's timestamp. What you've got. He listens with his eyes shut.
-  "DS Hart": Right. You're not my problem any more. You're my witness. Get some sleep.
+  hart: Right. You're not my problem any more. You're my witness. Get some sleep.
   [flag cleared]
   [ach cleared]
  else
@@ -4758,10 +4796,10 @@ else
 SC.d7_arrest=`
 [hide]
 ~ 08:02. A knock you don't recognise. Three, flat, official.
-"DS Hart": It's Hart. Open the door, please.
+hart: It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
-"DS Hart": I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
-"DS Hart": I'm sorry. I think I am, anyway.
+hart: I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
+hart: I'm sorry. I think I am, anyway.
 [call S.f.end='suspect']
 [call goEnd()]
 `;
@@ -4803,7 +4841,7 @@ if taskOK('cellar')
  [clue lindasaid]
  if taskOK('proof')||solved('m7')
   ~ Feet on the stairs. DS Hart, out of breath, with two officers behind him and a folder under his arm that someone has put together very carefully, in order.
-  "DS Hart": Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
+  hart: Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
   [flag owen_taken]
   [call keysGo('owen','gone')]
   ~ Owen goes without a word. At the bottom of the stairs he stops and looks back at the room. At the stage. At the projector.
@@ -5473,6 +5511,37 @@ SC.ev_lastnight=`
 if ROM.filter(loved).length
  ~ Somebody lies down next to you without asking. You don't have to look to know who.
 [fx exp:-6]
+`;
+
+/* 100 exposure: somebody puts all of you in one post. Then the day starts again. */
+SC.doxxed=`
+if (S.fails||0)===0
+ ~ It starts with one buzz. Then the phone doesn't stop, it just walks itself slowly along the table.
+ sms Unknown: is this u
+ sms Unknown: it's u isn't it
+ ~ Somebody's put it all in one post. Your name, your real one. Your street. A photo of your front door that you took yourself, for a parcel, in March. Your badge photo with the hotel corridor behind it and the room number in focus.
+ ~ None of it was secret. That's what gets you. Every bit of it was yours, and you put it out there, one piece at a time, on days when it didn't matter.
+ if met('ellie')
+  sms Ellie: there's a man outside the shop taking pictures of your window??
+  sms Ellie: i've given him a bun and told him you moved
+ ~ By ten there are two people you've never met sitting outside 1337 with a pizza. They're very friendly. They'd just like to ask you a few things about the roof.
+ * One day. If I could have just the one day back.
+elif (S.fails||0)===1
+ ~ You know the sound this time. One buzz, a gap, then all of them.
+ ~ It's a better post than the last one. There's a map. Somebody's drawn your walk from the station with little numbered pins, and pin four is the bench where you ate a sandwich and cried a bit.
+ sms Unknown: pin 4 is my favourite
+ if met('noor')
+  sms Noor: Don't reply to any of them. Not even to be funny.
+ else
+  ~ You type a reply. You delete it. You type a funnier one. You delete that too.
+ * I'd do it differently. I know I said that last time.
+else
+ ~ You turn the phone face down before it starts. It starts.
+ ~ You don't read it. You already know what's in it: the door, the street, the bench. You could write it yourself by now. In a way you did.
+ ~ Out in the corridor somebody knocks on 1337, and waits, and then says your name. The real one. They say it kindly, the way you'd say it to somebody on the wrong side of a railing.
+ wh1sper: YOU KEEP COMING BACK TO THIS ONE
+ ~ And the light under the door goes out.
+~ You shut your eyes.
 `;
 
 /* ============ THE STORY'S MACHINERY: the seven keys, Pam's messages, Owen's nights, people stepping in, who's gone ============
@@ -8366,7 +8435,7 @@ if !f('told_hart_owen')
  ? Ring DS Hart and give him all of it, in order
   [flag told_hart_owen]
   [fx exp:6 skill:3]
-  "DS Hart": ...right. Right. That's not a feeling, that's a folder. Bring it to me. In order. I'll need it in order.
+  hart: ...right. Right. That's not a feeling, that's a folder. Bring it to me. In order. I'll need it in order.
  ? Not yet. Not till you're sure he can't wipe it all first
   * He's got Con Ops. He's got the network, the badges, the cameras. Show your hand too soon and he deletes the table.
 `;
@@ -9448,7 +9517,7 @@ function artTex(key,A){G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G
 function spriteTex(key,svg,w,h){
  G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G.T;w=w||SPRW;h=h||SPRH;
  const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;
- const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);t.needsUpdate=true};
+ const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);t.needsUpdate=true;t.rdy=1};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(typeof svg==='function'?svg():svg);
  return G.stx[key]=t;
 }
@@ -13012,11 +13081,15 @@ function hudMark(id,o,col,h){let el=$(id);if(!el){el=document.createElement('div
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
+ const pid=document.body.classList.contains('talking')&&!(WD.cut&&cutOn())&&$('vn').classList.contains('haspor')&&$('por').dataset.id;
  for(const c of WCH){
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&c.when();
+  // whoever has stepped up to talk is in the portrait, not standing behind it as well
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
-  const sk=charSVGKey(c);if(c.objKey!==sk){c.objKey=sk;const t=artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+sk,()=>fullSVG(sk));const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
+  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',key=artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex));
+  // (a new face waits until it's drawn, so nobody blinks out for a frame)
+  if(t&&(t.rdy||!c.objKey||c.objKey.split(':')[0]!==sk)){c.objKey=key;const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
   if(TT.on){const m=TT.cast[c.id];c.obj.position.set(m[0],m[2]||0,m[1]);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,m[0],(m[2]||0)+1.2,m[1],tt,CHAR_MIN);continue}
   // sitting down (a seat on the train): the same figure, lowered so the floor hides the legs
   const sy=(c.y||0)-(c.sit&&!WD.cut?.44:0);c.obj.position.set(c.x,sy,c.z);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,c.x,(c.y||0)+1.2,c.z,tt,CHAR_MIN);
@@ -13049,6 +13122,7 @@ function litSprite(o,reg,x,y,z,tt,min){const u=o.userData;const m=u.body.materia
  if(min){const l=.2126*r+.7152*g+.0722*b;if(l<min){const f=min/Math.max(l,.001),w=Math.min(1,(min-l)/min);
   // scale the place's colour up, mixed towards neutral where it's nearly black (so it can't go deep blue or red)
   r=r*f*(1-w*.6)+min*w*.6;g=g*f*(1-w*.6)+min*w*.6;b=b*f*(1-w*.6)+min*1.05*w*.6}}
+ const mx=Math.max(r,g,b);if(mx>.62){const f=(.62+(mx-.62)*.25)/mx;r*=f;g*=f;b*=f}
  m.emissive.setRGB(r,g,b);m.emissiveIntensity=1}
 /* gate visuals: velvet rope on chrome posts, or a closed door with a card reader */
 function gateObj(g){
@@ -13343,7 +13417,7 @@ function placeGates(){
 /* a door that only keeps you in (g.out: the direction of outside) opens once you've stood just outside it, and stays
    open until you're clear of it on the way in: arrive by taxi or fast travel and you can always get back indoors,
    but walking up to it from inside doesn't let you out */
-function gateClosedAt(reg,x,z,y,r){const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||g.open())continue;
+function gateClosedAt(reg,x,z,y,r){if(!S)return false;const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||g.open())continue;
   if(g.out){const cx=(g.x0+g.x1)/2,cz=(g.z0+g.z1)/2,s=(WD.x-cx)*g.out[0]+(WD.z-cz)*g.out[1],lat=Math.abs((WD.x-cx)*g.out[1]-(WD.z-cz)*g.out[0]),hl=Math.hypot(g.x1-g.x0,g.z1-g.z0)/2;
    if(s>0&&s<6&&lat<hl+2)g.pass=true;else if(s<-(r+.75)||Math.hypot(WD.x-cx,WD.z-cz)>9)g.pass=false;if(g.pass)continue}const q=gateBox(g);if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}return false}
 function gateAct(g){
@@ -13811,10 +13885,10 @@ const SY_A=1.6;
 // moves: {eye,at,to:{eye,at},dur,fov,fov1,ease} or {orbit:[x,y,z],r,r1,h,h1,a0,a1,dur,fov}
 const CUTS={
  // Hall A from the middle of the floor seats: the podium, the LED wall behind; a slow push towards the stage
- hallA_stage:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
+ hallA_stage:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,4.4,-108],at:[-5,3.2,-125],to:{eye:[-5,3.6,-114],at:[-5,2.9,-125]},dur:7,fov:46,fov1:42}]},
  // closer on the podium, a little to the side, drifting round
- hallA_podium:{reg:'con',marks:[[-5,-126.6,SY_A],[-8.6,-125.4,SY_A],[-2,-124.6,SY_A],[-11,-124,SY_A]],
+ hallA_podium:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-8.6,-125.4,SY_A],[-2,-124.6,SY_A],[-11,-124,SY_A]],
   moves:[{eye:[1.5,3.4,-118],at:[-5.2,3.3,-126.4],to:{eye:[-1.6,3.5,-119.6],at:[-5.4,3.3,-126.4]},dur:9,fov:40,fov1:36}]},
  // the front row, seen from the stage: someone standing up out of the seats
  hallA_front:{reg:'con',marks:[[-5,-109.5,0],[-8,-109.5,0],[-2,-109.5,0],[1,-109.5,0]],
@@ -13829,7 +13903,7 @@ const CUTS={
  // the Mothbox on the DJ booth, low and close, drifting round it
  mothbox:{reg:'under',marks:[[1018.4,-6.4,0],[1021.6,-6.2,0]],
   moves:[{eye:[1016.4,1.6,-4.4],at:[1020.2,1.15,-9.2],to:{eye:[1022.6,1.45,-5],at:[1020.2,1.2,-9.3]},dur:14,fov:44,fov1:38}]},
- hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
+ hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,11,-80],at:[-5,3,-122],to:{eye:[-5,6,-96],at:[-5,2.6,-124]},dur:10,fov:50,fov1:44,ease:'io'}]}
 };
 /* establishing shots, by area: a camera move across the room while someone narrates. Authored where the room is
@@ -14219,7 +14293,7 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&tripReady()&&typeof worldLive
    (crowdSVG), front and back, packed into one atlas and put up in a single instanced draw: the GPU turns each one to
    the camera, walks them up and down their stretch of floor, shows their back when they're going away from you, and
    steps them aside when you walk through. Who's where depends on the day and the time (CROWDAT). */
-const CRMAX=2400;
+const CRMAX=4600;
 /* area: [people at the busiest, share walking, when it's busy] ; when: by part of the day, morning to late night */
 const CRW_DAY=[.55,1,.95,.62,.3,.05],CRW_EVE=[.15,.25,.35,.8,1,.35],CRW_HOTEL=[.8,.6,.6,.85,.7,.18],CRW_FOOD=[.4,1,.5,.85,.35,.03],CRW_OUT=[.6,1,1,.7,.35,.08],CRW_ARC=[.25,.7,.9,1,.85,.4];
 const CROWDAT={foyer:[90,.35,CRW_DAY],vestibule:[8,.4,CRW_DAY],foyerG:[26,.3,CRW_DAY],foyerG2:[10,.3,CRW_DAY],link:[8,.6,CRW_DAY],skybridge:[8,.6,CRW_DAY],walkway:[34,.75,CRW_DAY],ringN:[80,.7,CRW_DAY],ringE:[52,.7,CRW_DAY],ringS:[78,.7,CRW_DAY],gallery:[60,.55,CRW_DAY],ring2:[30,.5,CRW_DAY],
@@ -14231,7 +14305,7 @@ const CROWDAT={foyer:[90,.35,CRW_DAY],vestibule:[8,.4,CRW_DAY],foyerG:[26,.3,CRW
 const CRW_WEEK=[1,1,.85,.95,.9,.8,.6,.75,.35];
 /* scenes that need Hall A full: [day, part] -> how full the seats are */
 const HALLFULL={'1:2':.85,'1:3':.6,'3:0':.4,'3:1':.92,'6:1':.7,'7:2':.96,'7:3':.9};
-const CR={ready:false,n:0,key:''};
+const CRL=new Map(),CR={ready:false,n:0,key:''};
 /* ---- the atlas: every person, front then back ---- */
 function crowdAtlas(){if(CR.tex)return;const T=G.T,hq=G.q==='high'&&G.r.capabilities.maxTextureSize>=8192,W=hq?4096:2048,H=2048,ch=hq?512:384,cw=Math.round(ch*SPUW/SPU),cols=Math.floor(W/cw),rows=Math.floor(H/ch);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,G.aniso||1);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
@@ -14261,9 +14335,10 @@ function crowdMesh(){const T=G.T;if(CR.mesh)return;crowdAtlas();
 /* ---- who stands where ---- */
 function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();r();let n=0;const A0=CR.a0.array,A1=CR.a1.array,A2=CR.a2.array,A3=CR.a3.array,dens=(G.q==='low'?.4:G.q==='medium'?.75:1)*(CRW_WEEK[day]===undefined?.35:CRW_WEEK[day]);
  const busy=[];for(const c of WCH)if(c.reg===reg&&c.when&&S&&(()=>{try{return c.when()}catch(e){return false}})())busy.push([c.x,c.z,c.y||0,1.7]);for(const i of INTS)if(i.reg===reg)busy.push([i.x,i.z,i.y||0,1.1]);for(const p of WD.npcs)if(p.reg===reg)busy.push([p.hx,p.hz,p.y||0,1]);
- const clear=(x,z,y,k)=>!busy.some(b=>Math.abs(b[2]-y)<1.5&&Math.hypot(b[0]-x,b[1]-z)<b[3]*(k||1));const L={r:0,g:0,b:0};
- const put=(x,z,y,face,out,walk,sit)=>{if(n>=CRMAX)return;const i=n++*4;A0[i]=x;A0[i+1]=y-(sit?.46:0);A0[i+2]=z;A0[i+3]=1;A1[i]=walk?walk[0]:0;A1[i+1]=walk?walk[1]:0;A1[i+2]=walk?walk[2]:0;A1[i+3]=r();A2[i]=Math.floor(r()*CROWDN);A2[i+1]=face;A2[i+2]=r()<.5?-1:1;A2[i+3]=sit?0:1;
-  probeAt(reg,x,y+1.2,z,L);const k=1/Math.PI;A3[i]=L.r*k;A3[i+1]=L.g*k;A3[i+2]=L.b*k;A3[i+3]=out?1:.12;if(!walk&&!sit)busy.push([x,z,y,.62])};
+ const grid=new Map(),gk=(x,z)=>Math.floor(x/2)*4096+Math.floor(z/2),addB=b=>{const k=gk(b[0],b[1]);let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(b)};busy.forEach(addB);
+ const clear=(x,z,y,k)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const g=grid.get(gk(x+i*2,z+j*2));if(g)for(const b of g)if(Math.abs(b[2]-y)<1.5&&Math.hypot(b[0]-x,b[1]-z)<b[3]*(k||1))return false}return true};const L={r:0,g:0,b:0};
+ const put=(x,z,y,face,out,walk,sit)=>{if(n>=CRMAX)return;const i=n++*4;A0[i]=x;A0[i+1]=y-(sit?.33:0);A0[i+2]=z;A0[i+3]=1;A1[i]=walk?walk[0]:0;A1[i+1]=walk?walk[1]:0;A1[i+2]=walk?walk[2]:0;A1[i+3]=r();A2[i]=Math.floor(r()*CROWDN);A2[i+1]=face;A2[i+2]=r()<.5?-1:1;A2[i+3]=sit?0:1;
+  {const lk=reg+Math.round(x/2.5)+','+Math.round(y)+','+Math.round(z/2.5);let v=CRL.get(lk);if(!v){probeAt(reg,Math.round(x/2.5)*2.5,y+1.2,Math.round(z/2.5)*2.5,L);CRL.set(lk,v=[L.r,L.g,L.b])}L.r=v[0];L.g=v[1];L.b=v[2]}let k=1/Math.PI;const mx=Math.max(L.r,L.g,L.b)*k;if(mx>.62)k*=(.62+(mx-.62)*.25)/mx;A3[i]=L.r*k;A3[i+1]=L.g*k;A3[i+2]=L.b*k;A3[i+3]=out?1:.12;if(!walk&&!sit)addB([x,z,y,.62])};
  const ok=(x,z,y,rad)=>{const h=heightAt(reg,x,z,y);return h!==null&&Math.abs(h-y)<.06&&!blockedAt(reg,x,z,y,rad||.32)};
  for(const k in CROWDAT){const a=AREAS[k];if(!a||a.reg!==reg)continue;if(S&&!TT.on&&!S.epilogue&&areaLock(k)&&day<=1&&!['ringE','ringS','courtyard','vendor','food'].includes(k))continue;const[max,wk,when]=CROWDAT[k],y=a.sp[3]||0,[x0,z0,x1,z1]=a.r;let left=Math.round(max*when[slot]*dens),tries=left*14;const long=x1-x0>=z1-z0;
   while(left>0&&tries-->0){const x=x0+.8+r()*(x1-x0-1.6),z=z0+.8+r()*(z1-z0-1.6);if(!ok(x,z,y,.4)||areaAt(reg,x,z,y+.1)!==k)continue;
@@ -14274,7 +14349,7 @@ function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();
    const m=r()<.3?1:2+Math.floor(r()*2.6);if(m===1){put(x,z,y,r()*6.28,a.out);left--;continue}
    const rad=.52+m*.1,a0=r()*6.28;for(let j=0;j<m&&left>0;j++){const an=a0+j/m*6.28+(r()-.5)*.4,px=x+Math.sin(an)*rad,pz=z+Math.cos(an)*rad;if(!ok(px,pz,y,.26)||!clear(px,pz,y,.7))continue;put(px,pz,y,an+Math.PI,a.out);left--}}}
  // the seats
- const full=HALLFULL[day+':'+slot]||0,seats=G.seats&&G.seats[reg]||[];
+ const full=TT.on?(TITLESHOTS[TT.i].area==='hallA'?.6:0):HALLFULL[day+':'+slot]||0,seats=G.seats&&G.seats[reg]||[];
  if(seats.length){const spare=CRMAX-n,all=[];for(const[sx0,sx1,z,y,d]of seats){const h=z<-64&&sx0<50?1:0,f=h?full:(slot>0&&slot<4?.16:0);if(!f&&!h)continue;const near=h?Math.min(1,Math.max(.1,1.25-(z+126)/70)):1;for(let x=sx0+.3;x<sx1;x+=.55)if(r()<(f||.012)*near)all.push([x+(r()-.5)*.1,z,y,d])}
   if(all.length>spare){const p=spare/all.length;for(const s of all)if(r()<p)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}else for(const s of all)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}
  CR.n=n;for(const k of['a0','a1','a2','a3'])CR[k].needsUpdate=true;CR.mesh.geometry.instanceCount=CR.shade.geometry.instanceCount=n}
@@ -14285,7 +14360,7 @@ function crowdTick(TOD,out){if(!G.ok||window.__nocrowd)return;const title=TT.on,
  crowdMesh();const key=reg+':'+day+':'+slot+':'+G.q+(title?':t'+TT.i:'')+(!title&&S.day===1?':'+[f('d1_badge'),f('d1_open'),f('d1_checkin')].filter(Boolean).length:'');
  if(key!==CR.key)crowdFill(key,reg,day,slot);
  CR.mesh.visible=CR.shade.visible=CR.n>0;const u=CR.u;u.t.value=(performance.now()/1000)%36000;u.fogColor.value.copy(G.fog.color);u.fogNear.value=G.fog.near;u.fogFar.value=G.fog.far;u.px.value.set(WD.x,WD.y,WD.z);if(title||cutOn())u.px.value.set(0,-99,0);
- const hk=G.hemi.intensity/Math.PI;u.amb.value.copy(G.hemi.color).multiplyScalar(hk*.72).addScalar(.035);u.sky.value.copy(G.skyU.col.value).multiplyScalar(.3)}
+ const hk=G.hemi.intensity/Math.PI;u.amb.value.copy(G.hemi.color).multiplyScalar(hk*.72).addScalar(.035);u.sky.value.copy(G.skyU.col.value).multiplyScalar(.16)}
 
 /* ============ PHONE ============ */
 const ICON={
@@ -14344,7 +14419,7 @@ function drawPhone(){
 function openApp(k,fromPhone){phApp=k;if(k==='map'){mapOpen(fromPhone);return}if(k==='postgame'){closeOv();$('ov').classList.remove('phoneov','mapov','appov');postgame('map','phone');return}drawApp(fromPhone===undefined?($('ov').dataset.from==='phone'):fromPhone)}
 function drawApp(fromPhone){const k=phApp;
  const html=APPS[k]();
- ov(`<div class="bigapp app-${k}"><div class="mtop"><button class="pback" id="apb" aria-label="Back">${fromPhone?'‹':'✕'}</button><b>${APPN[k]}</b><span class="small">${esc(clockLabel())}</span><button class="pback" id="apx" aria-label="Close">✕</button></div>${html}</div>`);
+ ov(`<div class="bigapp app-${k}"><div class="mtop">${fromPhone?'<button class="pback" id="apb" aria-label="Back to the phone">‹</button>':'<span id="apb" hidden></span>'}<b>${APPN[k]}</b><span class="small">${esc(clockLabel())}</span><button class="pback" id="apx" aria-label="Close">✕</button></div>${html}</div>`);
  const o=$('ov');o.dataset.app=k;o.dataset.from=fromPhone?'phone':'direct';o.classList.add('phoneov','mapov','appov');updBlur();
  $('apb').onclick=phoneBack;$('apx').onclick=closePhone;
  if(APPS_AFTER[k])APPS_AFTER[k]();
@@ -14389,7 +14464,7 @@ const APPS={
  /* ---- Hearts: everyone, and a full file on whoever you pick ---- */
  hearts(){
   const sel=PH.heart&&ROM.includes(PH.heart)?PH.heart:null;
-  const card=g=>{const m=met(g),i=scn(g),lv=loved(g);return`<button class="hcard ${m?'':'unk'} ${sel===g?'on':''} ${lv?'love':''}" data-g="${g}" style="--hc:${CH[g].col}"><span class="hp">${m?head(lookOf(g),lv?'h':'n'):'<span class="sil">?</span>'}</span><b>${m?CH[g].name:'???'}</b><small>${m?stageOf(g):'Not met'}</small>${m?bar(aff(g),CH[g].col):''}${m&&sceneReady(g)?'<i class="nb">!</i>':''}</button>`};
+  const card=g=>{const m=met(g),i=scn(g),lv=loved(g);return`<button class="hcard ${m?'':'unk'} ${sel===g?'on':''} ${lv?'love':''}" data-g="${g}" style="--hc:${CH[g].col}"><span class="hp">${head(lookOf(g),lv?'h':'n')}</span><b>${m?CH[g].name:'???'}</b><small>${m?stageOf(g):'Not met'}</small>${m?bar(aff(g),CH[g].col):''}${m&&sceneReady(g)?'<i class="nb">!</i>':''}</button>`};
   const grid=`<div class="hgrid">${ROM.map(card).join('')}</div>`;
   if(!sel)return`<div class="abody"><p class="small">${ROM.filter(met).length}/${ROM.length} met · ${ROM.filter(loved).length} in love · tap someone for their file</p>${grid}</div>`;
   const g=sel,R=ROUTES[g],i=scn(g),m=met(g),why=sceneWhy(g),wn=whereNow(g);

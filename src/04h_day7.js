@@ -23,10 +23,10 @@ else
 SC.d7_arrest=`
 [hide]
 ~ 08:02. A knock you don't recognise. Three, flat, official.
-"DS Hart": It's Hart. Open the door, please.
+hart: It's Hart. Open the door, please.
 ~ He looks as if he's slept less than you. He has two uniformed officers with him and a piece of paper he doesn't want to read out.
-"DS Hart": I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
-"DS Hart": I'm sorry. I think I am, anyway.
+hart: I asked you for something better than your word. You ran instead. I've got a log, a camera, a dead woman and a superintendent, and you've given me nothing to put against any of them.
+hart: I'm sorry. I think I am, anyway.
 [call S.f.end='suspect']
 [call goEnd()]
 `;
@@ -68,7 +68,7 @@ if taskOK('cellar')
  [clue lindasaid]
  if taskOK('proof')||solved('m7')
   ~ Feet on the stairs. DS Hart, out of breath, with two officers behind him and a folder under his arm that someone has put together very carefully, in order.
-  "DS Hart": Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
+  hart: Owen Pryce. I'd like you to come with me. I'd like you to bring the axe, actually, and the cardigan, if you'd be so kind.
   [flag owen_taken]
   [call keysGo('owen','gone')]
   ~ Owen goes without a word. At the bottom of the stairs he stops and looks back at the room. At the stage. At the projector.

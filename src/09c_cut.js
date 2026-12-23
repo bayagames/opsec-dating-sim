@@ -16,10 +16,10 @@ const SY_A=1.6;
 // moves: {eye,at,to:{eye,at},dur,fov,fov1,ease} or {orbit:[x,y,z],r,r1,h,h1,a0,a1,dur,fov}
 const CUTS={
  // Hall A from the middle of the floor seats: the podium, the LED wall behind; a slow push towards the stage
- hallA_stage:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
+ hallA_stage:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,4.4,-108],at:[-5,3.2,-125],to:{eye:[-5,3.6,-114],at:[-5,2.9,-125]},dur:7,fov:46,fov1:42}]},
  // closer on the podium, a little to the side, drifting round
- hallA_podium:{reg:'con',marks:[[-5,-126.6,SY_A],[-8.6,-125.4,SY_A],[-2,-124.6,SY_A],[-11,-124,SY_A]],
+ hallA_podium:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-8.6,-125.4,SY_A],[-2,-124.6,SY_A],[-11,-124,SY_A]],
   moves:[{eye:[1.5,3.4,-118],at:[-5.2,3.3,-126.4],to:{eye:[-1.6,3.5,-119.6],at:[-5.4,3.3,-126.4]},dur:9,fov:40,fov1:36}]},
  // the front row, seen from the stage: someone standing up out of the seats
  hallA_front:{reg:'con',marks:[[-5,-109.5,0],[-8,-109.5,0],[-2,-109.5,0],[1,-109.5,0]],
@@ -34,7 +34,7 @@ const CUTS={
  // the Mothbox on the DJ booth, low and close, drifting round it
  mothbox:{reg:'under',marks:[[1018.4,-6.4,0],[1021.6,-6.2,0]],
   moves:[{eye:[1016.4,1.6,-4.4],at:[1020.2,1.15,-9.2],to:{eye:[1022.6,1.45,-5],at:[1020.2,1.2,-9.3]},dur:14,fov:44,fov1:38}]},
- hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
+ hallA_crane:{reg:'con',marks:[[-5,-126.6,SY_A+.34],[-10,-124,SY_A],[0,-124,SY_A],[4.5,-123.5,SY_A]],
   moves:[{eye:[-5,11,-80],at:[-5,3,-122],to:{eye:[-5,6,-96],at:[-5,2.6,-124]},dur:10,fov:50,fov1:44,ease:'io'}]}
 };
 /* establishing shots, by area: a camera move across the room while someone narrates. Authored where the room is

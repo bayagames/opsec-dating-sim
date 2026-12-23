@@ -208,7 +208,7 @@ if f('linda_keeps')&&keyAt('linda')==='linda'
 if f('wanted')&&!f('cleared')
  if clue('rawlog')||clue('editstamp')||clue('mothlog')||f('dave_told')
   ~ Before anything else: you call Hart, and he comes up to the library in his coat, and you lay it out. The raw log. The file's timestamp. What you've got. He listens with his eyes shut.
-  "DS Hart": Right. You're not my problem any more. You're my witness. Get some sleep.
+  hart: Right. You're not my problem any more. You're my witness. Get some sleep.
   [flag cleared]
   [ach cleared]
  else

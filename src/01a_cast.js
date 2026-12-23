@@ -31,14 +31,18 @@ function tubeP(P,cap){const L=[],R=[],n=P.length;for(let i=0;i<n;i++){const a=P[
  const r=R.slice().reverse(),e=P[n-1],l=L[n-1];let j=`L${n1(r[0][0])} ${n1(r[0][1])}`;if(cap){const p=P[n-2],dx=e[0]-p[0],dy=e[1]-p[1],k=Math.hypot(dx,dy)||1;j=`Q${n1(e[0]+dx/k*e[2]*1.2)} ${n1(e[1]+dy/k*e[2]*1.2)} ${n1(r[0][0])} ${n1(r[0][1])}`}
  return`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}${j}${crv(r)}Z`}
 /* the same, for an arm: a rounded shoulder, and the outline as two open edges so the joint has no seam */
-function armP(P,outerL){const L=[],Rr=[],n=P.length;for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=P[i][2];L.push([P[i][0]+nx*w,P[i][1]+ny*w]);Rr.push([P[i][0]-nx*w,P[i][1]-ny*w])}
+function armP(P,outerL,cap){const L=[],Rr=[],n=P.length;for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=P[i][2];L.push([P[i][0]+nx*w,P[i][1]+ny*w]);Rr.push([P[i][0]-nx*w,P[i][1]-ny*w])}
  const at=(A,i)=>A[Math.max(0,Math.min(A.length-1,i))],seg=(A,i)=>{const p0=at(A,i-1),p1=at(A,i),p2=at(A,i+1),p3=at(A,i+2);return`C${n1(p1[0]+(p2[0]-p0[0])/6)} ${n1(p1[1]+(p2[1]-p0[1])/6)} ${n1(p2[0]-(p3[0]-p1[0])/6)} ${n1(p2[1]-(p3[1]-p1[1])/6)} ${n1(p2[0])} ${n1(p2[1])}`},crv=(A,f)=>{let d='';for(let i=f||0;i<A.length-1;i++)d+=seg(A,i);return d};
  const r=Rr.slice().reverse(),dx=P[1][0]-P[0][0],dy=P[1][1]-P[0][1],l=Math.hypot(dx,dy)||1,tx=P[0][0]-dx/l*P[0][2]*1.15,ty=P[0][1]-dy/l*P[0][2]*1.15,O=outerL?L:Rr,I=outerL?Rr:L,m=[(I[0][0]*.4+I[1][0]*.6),(I[0][1]*.4+I[1][1]*.6)];
+ if(cap){const[ax,ay,sg]=cap,I0=I[0],O0=O[0],up=`C${n1(ax+sg*9)} ${n1(ay+2.4)} ${n1(O0[0]+sg*.4)} ${n1(O0[1]-9)} ${n1(O0[0])} ${n1(O0[1])}`,q=`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}L${n1(r[0][0])} ${n1(r[0][1])}${crv(r)}`;
+  return{d:q+(outerL?`C${n1(I0[0])} ${n1(I0[1]-11)} ${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(ax)} ${n1(ay)}${up}Z`:`C${n1(O0[0]+sg*.4)} ${n1(O0[1]-9)} ${n1(ax+sg*9)} ${n1(ay+2.4)} ${n1(ax)} ${n1(ay)}C${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(I0[0])} ${n1(I0[1]-11)} ${n1(I0[0])} ${n1(I0[1])}Z`),
+   e:`M${n1(ax)} ${n1(ay)}${up}${crv(O)}M${n1(m[0])} ${n1(m[1])}L${n1(I[1][0])} ${n1(I[1][1])}${crv(I,1)}`,
+   seam:`M${n1(ax)} ${n1(ay)}C${n1(ax-sg*7)} ${n1(ay-1.4)} ${n1(I0[0])} ${n1(I0[1]-11)} ${n1(I0[0])} ${n1(I0[1])}L${n1(m[0])} ${n1(m[1])}`}}
  return{d:`M${n1(L[0][0])} ${n1(L[0][1])}${crv(L)}L${n1(r[0][0])} ${n1(r[0][1])}${crv(r)}Q${n1(tx)} ${n1(ty)} ${n1(L[0][0])} ${n1(L[0][1])}Z`,
   e:`M${n1((tx+O[0][0])/2)} ${n1((ty+O[0][1])/2+1)}Q${n1((tx+O[0][0]*2)/3)} ${n1((ty+O[0][1]*2)/3)} ${n1(O[0][0])} ${n1(O[0][1])}${crv(O)}M${n1(m[0])} ${n1(m[1])}L${n1(I[1][0])} ${n1(I[1][1])}${crv(I,1)}`}}
 /* one lock of hair: root, bend, tip, width at the root */
 function lockP(x0,y0,cx,cy,x1,y1,w){const dx=cx-x0,dy=cy-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;const ex=x1-cx,ey=y1-cy,m=Math.hypot(ex,ey)||1,mx=-ey/m*w*.42,my=ex/m*w*.42;
- return`M${n1(x0+nx)} ${n1(y0+ny)}Q${n1(cx+mx)} ${n1(cy+my)} ${n1(x1)} ${n1(y1)}Q${n1(cx-mx)} ${n1(cy-my)} ${n1(x0-nx)} ${n1(y0-ny)}Z`}
+ return`M${n1(x0+nx)} ${n1(y0+ny)}Q${n1(cx+mx)} ${n1(cy+my)} ${n1(x1)} ${n1(y1)}Q${n1(cx-mx)} ${n1(cy-my)} ${n1(x0-nx)} ${n1(y0-ny)}`}
 const seedR=s=>{let h=2166136261;for(const c of String(s))h=(h^c.charCodeAt(0))*16777619>>>0;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296}};
 
 /* ---- who they are ----
@@ -115,10 +119,13 @@ function figure(id,x,o){
  const P_=(d,f,s,w,x2)=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w||1.3}" stroke-linejoin="round" stroke-linecap="round"`:''}${x2||''}/>`;
  const LN=(d,s,w,op)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w||1}" stroke-linecap="round"${op!==undefined?` stroke-opacity="${op}"`:''}/>`;
  /* a piece of cloth: base with a light from the upper left, a soft shadow down the right, folds inside, a coloured outline */
+ /* a sleeve in the same cloth as the body has the body's shading at the shoulder and its own further down */
+ let fiId='';const fadeI=()=>{if(!fiId){fiId='mi'+U;D.push(`<linearGradient id="mj${U}" gradientUnits="userSpaceOnUse" x1="0" y1="206" x2="0" y2="292"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${fiId}" maskUnits="userSpaceOnUse" x="-60" y="150" width="320" height="400"><rect x="-60" y="150" width="320" height="400" fill="url(#mj${U})"/></mask>`)}return` mask="url(#${fiId})"`};
  const cloth=(d,col,inner,opt)=>{opt=opt||{};const y0=opt.y0===undefined?190:opt.y0,y1=opt.y1===undefined?430:opt.y1;
   const g=lin(y0,y1,[[0,ltC(col,.14)],[.4,col],[1,shC(col,.55)]]);const x0=opt.x0===undefined?100-B.s:opt.x0,x1=opt.x1===undefined?100+B.s:opt.x1;
   const sd=lin(0,0,[[0,'#fff',.1],[.3,'#fff',0],[.62,shC(col,1),0],[1,shC(col,1),opt.sd||.75]],x0,x1);const k=clip(d);
-  return P_(d,g)+`<g ${k}>`+P_(d,sd,0,0,opt.fade?fadeM():'')+(inner||'')+`</g>`+P_(opt.edge||d,'none',lnC(col),opt.w||1.5)};
+  const bs=opt.cap?P_(d,lin(0,0,[[0,'#fff',.1],[.3,'#fff',0],[.62,shC(col,1),0],[1,shC(col,1),.75]],100-B.s,100+B.s),0,0,fadeI()):'';
+  return P_(d,g)+`<g ${k}>`+bs+P_(d,sd,0,0,opt.fade?fadeM():'')+(inner||'')+`</g>`+P_(opt.edge||d,'none',lnC(col),opt.w||1.5)};
  const fold=(d,col,w,op)=>LN(d,shC(col,1),w||2.2,op===undefined?.75:op);
 
  /* ============ body landmarks ============ */
@@ -152,12 +159,12 @@ function figure(id,x,o){
   const hd=h&&h.hand===false?'':hand(100+s*W1[0]+(h&&h.dx||0)*s,W1[1]+(h&&h.dy||2),(h&&h.ang||0)*s,h&&h.sc||1.02,h&&h.kind);
   if(none||short||rolled)g+=skinArm()+(h&&h.front?'':hd);else if(!(h&&h.front))g+=hd;
   if(!none){let q=pt(ez,.62);if(short)q=mir(s,[[Sx[0]-1.6,y0a(2),AR*.8+2],[ma[0]-1,ma[1]-14,AR+4.5],[ma[0]+.6,ma[1]+12,AR+5]]);if(rolled)q=mir(s,[[Sx[0]-1.6,y0a(2.4),AR*.8+2.4],[ma[0]+1,ma[1],AR+3.4],[E1[0],E1[1]-6,AR+2.6],[mid(E1,W1,.12)[0],mid(E1,W1,.12)[1],AR+2.8]]);
-   const aa=armP(q,s<0),d=aa.d,e=q[q.length-1],p=q[q.length-2],ang=Math.atan2(e[1]-p[1],e[0]-p[0]),nx=-Math.sin(ang)*e[2],ny=Math.cos(ang)*e[2];
+   const two=['varsity','hivis','vest','garden','armor'].includes(of),aa=armP(q,s<0,[100+s*(S-15),200.2,s]),d=aa.d,e=q[q.length-1],p=q[q.length-2],ang=Math.atan2(e[1]-p[1],e[0]-p[0]),nx=-Math.sin(ang)*e[2],ny=Math.cos(ang)*e[2];
    const ux=Math.cos(ang),uy=Math.sin(ang);let inn=fold(`M${n1(100+s*(E1[0]-AR))} ${n1(E1[1]-8)}Q${n1(100+s*E1[0])} ${n1(E1[1]-2)} ${n1(100+s*(E1[0]+AR*.6))} ${n1(E1[1]-12)}M${n1(100+s*(E1[0]-AR))} ${n1(E1[1]+4)}Q${n1(100+s*E1[0])} ${n1(E1[1]+8)} ${n1(100+s*(E1[0]+AR*.7))} ${n1(E1[1]-1)}`,sleeveCol,1.8,.5)+fold(`M${n1(100+s*(S-20))} 226Q${n1(100+s*(S-10))} 240 ${n1(100+s*(S-3))} 236`,sleeveCol,1.8,.5);
    // cuffs
    const cuff=(l,col,ln2)=>{const bx=e[0]-ux*l,by=e[1]-uy*l;return P_(`M${n1(bx+nx*1.2)} ${n1(by+ny*1.2)}L${n1(e[0]+nx*1.3)} ${n1(e[1]+ny*1.3)}L${n1(e[0]-nx*1.3)} ${n1(e[1]-ny*1.3)}L${n1(bx-nx*1.2)} ${n1(by-ny*1.2)}Z`,col,ln2||lnC(col),1)};
    if(of==='hoodie'||of==='turtle')inn+=cuff(9,shC(oc,.4));if(of==='varsity')inn+=cuff(8,oc)+cuff(4,'#f4f2ee');if(rolled)inn+=cuff(8,ltC(oc,.2));if(of==='trench')inn+=cuff(14,shC(oc,.3));if(of==='armor')inn+=cuff(26,'#2bf0ff','#0c5a68')+cuff(20,'#1c2133');
-   g+=cloth(d,sleeveCol,inn,{x0:ax0-4,x1:ax1+6,y0:190,y1:430,edge:aa.e+(short||rolled?`M${n1(e[0]+nx)} ${n1(e[1]+ny)}L${n1(e[0]-nx)} ${n1(e[1]-ny)}`:''),fade:1,sd:.55});
+   g+=cloth(d,sleeveCol,inn,{x0:ax0-4,x1:ax1+6,y0:190,y1:430,edge:aa.e+(two?aa.seam:'')+(short||rolled?`M${n1(e[0]+nx)} ${n1(e[1]+ny)}L${n1(e[0]-nx)} ${n1(e[1]-ny)}`:''),fade:1,sd:.55,cap:two?0:s});
    if((of==='blazer'||of==='suit'||of==='cardigan')&&!short){g+=P_(`M${n1(e[0]+nx*.95)} ${n1(e[1]+ny*.95)}L${n1(e[0]+nx*.9+ux*3.4)} ${n1(e[1]+ny*.9+uy*3.4)}L${n1(e[0]-nx*.9+ux*3.4)} ${n1(e[1]-ny*.9+uy*3.4)}L${n1(e[0]-nx*.95)} ${n1(e[1]-ny*.95)}Z`,'#f4f1ec','#9a92a0',.8)}}
   if(h&&h.front&&h.hand!==false)g+=hd;
   return g};

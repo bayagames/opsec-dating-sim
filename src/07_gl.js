@@ -413,7 +413,7 @@ function artTex(key,A){G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G
 function spriteTex(key,svg,w,h){
  G.stx=G.stx||{};if(G.stx[key])return G.stx[key];const T=G.T;w=w||SPRW;h=h||SPRH;
  const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;
- const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);t.needsUpdate=true};
+ const img=new Image();img.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,0,0,w,h);t.needsUpdate=true;t.rdy=1};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(typeof svg==='function'?svg():svg);
  return G.stx[key]=t;
 }

@@ -31,9 +31,9 @@ fern.d: She was in the hydrangeas. On her side, like she'd lain down for a minut
  ~ You sit. She doesn't say anything else for a while. Neither do you. A blackbird lands on the path, pulls a worm out of the lawn and leaves.
 * Pam. The brown shoe is Pam's.
 ~ By the tent, a man in a raincoat with a cup of coffee he's stopped drinking is talking to Marge. Marge is in yesterday's hoodie. She's holding onto the tape with both hands.
-"DS Hart": ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
+hart: ...from the roof, as far as we can tell. The plant deck. There's no railing on that side, there never has been. And there was a note in her pocket.
 marge.d: She wasn't well. She told me last night. She wasn't well.
-"DS Hart": So we understand. I'm sorry.
+hart: So we understand. I'm sorry.
 ~ Owen Pryce arrives at a jog, in the same brown cardigan as last night, and stops dead at the tape. He doesn't go any closer. He puts his hands in his pockets and takes them straight out again.
 owen.d: Oh, God. Oh, Pam. Oh, God.
 marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything. Tell them it's a medical thing. Tell them we'll say something at ten.
@@ -41,7 +41,7 @@ marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything.
  [fx exp:6 skill:2]
  [flag told_hart]
  ~ He writes your name in a notebook and your room number under it, and looks at you a beat longer than he looks at anything else.
- "DS Hart": Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
+ hart: Thank you. People don't usually come over. They usually go back to bed. We'll be in touch.
  * Across the tape, Owen is looking at you too.
 ? Say nothing. Not here, not yet
  [fx skill:1]
@@ -202,9 +202,9 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_police]
  [fx skill:3]
  ~ He answers on the ninth ring and sounds as if he's been asleep in a chair.
- "DS Hart": You're telling me a recording in a phone box says she was murdered.
+ hart: You're telling me a recording in a phone box says she was murdered.
  > I'm telling you she knew someone might.
- "DS Hart": Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
+ hart: Right. Right. Statement. Tomorrow, three o'clock, the hotel meeting rooms. Don't tell anyone else. I mean it. Especially not anyone with a con lanyard.
  * He sounds like a man who'd like to believe you and can see his whole week getting longer if he does.
 ? Find Marge. It's her con. She'll know what to do || ⚑ Changes the week
  [flag path_marge]

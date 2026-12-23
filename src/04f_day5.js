@@ -125,18 +125,18 @@ if S.alibi
   [fx exp:-20]
   [flag cleared]
   [ach cleared]
-  "DS Hart": ...right. Right. So the log says the stairs and the raw capture says your room.
+  hart: ...right. Right. So the log says the stairs and the raw capture says your room.
   if S.alibi
-   "DS Hart": And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
+   hart: And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
   if f('told_hart')
-   "DS Hart": And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
-  "DS Hart": Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
+   hart: And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
+  hart: Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
   * Somewhere above you, in an office on Level 2, a man in a grey jumper is going to hear about that.
   [flag owen_knows]
  else
   [fx exp:-6]
-  "DS Hart": I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
-  "DS Hart": Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
+  hart: I believe you. I'd like to. I've got a log that says one thing and you saying another, and a superintendent who'd like this to be a nice simple story by Monday.
+  hart: Don't leave the Quarter. Don't go up on any roofs. And find me something better than your word.
   [flag held_word]
 ? Run. Through the staff corridors, out past the bins, gone || ⚑ Changes the week
  [flag wanted]

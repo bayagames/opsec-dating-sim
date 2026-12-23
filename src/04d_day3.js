@@ -68,12 +68,12 @@ SC.d3_hart=`
 [bg meeting]
 ~ Meeting Room 2: a long table, a jug of water, a flipchart someone has drawn a duck on. DS Hart, with a fresh coffee he's already given up on.
 ~ And Owen Pryce, in a grey jumper, sitting at the end of the table with a notebook open.
-"DS Hart": Mr Pryce is here at the con's request. Liaison. Is that all right?
+hart: Mr Pryce is here at the con's request. Liaison. Is that all right?
 owen.h: Just to help. Make sure the con's doing everything it should. I'll be quiet as a mouse.
 ? "No. I'd like to talk to you on your own."
  [fx skill:3]
  [flag owen_out]
- "DS Hart": Fair enough. Mr Pryce?
+ hart: Fair enough. Mr Pryce?
  owen.n: Of course. Of course! Completely understand. Room's all yours.
  ~ He goes. He leaves the notebook on the table, open, and then comes back for it, smiling, before the door's shut.
 ? "That's fine."
@@ -81,13 +81,13 @@ owen.h: Just to help. Make sure the con's doing everything it should. I'll be qu
  [flag owen_knows]
  ~ Owen writes the date at the top of a clean page and underlines it twice.
 ~ You tell Hart about the booth. The phone ringing at midnight. "I didn't fall."
-"DS Hart": I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
-"DS Hart": Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
+hart: I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
+hart: Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
 [clue note]
-"DS Hart": And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
+hart: And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
 [clue hospice]
-"DS Hart": Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
-"DS Hart": Keep your head down. If anyone at this con asks you for anything, you tell me.
+hart: Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
+hart: Keep your head down. If anyone at this con asks you for anything, you tell me.
 [sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for July. Her phone is missing.]
 `;
 SC.d3_marge=`

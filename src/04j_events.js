@@ -160,3 +160,34 @@ if ROM.filter(loved).length
  ~ Somebody lies down next to you without asking. You don't have to look to know who.
 [fx exp:-6]
 `;
+
+/* 100 exposure: somebody puts all of you in one post. Then the day starts again. */
+SC.doxxed=`
+if (S.fails||0)===0
+ ~ It starts with one buzz. Then the phone doesn't stop, it just walks itself slowly along the table.
+ sms Unknown: is this u
+ sms Unknown: it's u isn't it
+ ~ Somebody's put it all in one post. Your name, your real one. Your street. A photo of your front door that you took yourself, for a parcel, in March. Your badge photo with the hotel corridor behind it and the room number in focus.
+ ~ None of it was secret. That's what gets you. Every bit of it was yours, and you put it out there, one piece at a time, on days when it didn't matter.
+ if met('ellie')
+  sms Ellie: there's a man outside the shop taking pictures of your window??
+  sms Ellie: i've given him a bun and told him you moved
+ ~ By ten there are two people you've never met sitting outside 1337 with a pizza. They're very friendly. They'd just like to ask you a few things about the roof.
+ * One day. If I could have just the one day back.
+elif (S.fails||0)===1
+ ~ You know the sound this time. One buzz, a gap, then all of them.
+ ~ It's a better post than the last one. There's a map. Somebody's drawn your walk from the station with little numbered pins, and pin four is the bench where you ate a sandwich and cried a bit.
+ sms Unknown: pin 4 is my favourite
+ if met('noor')
+  sms Noor: Don't reply to any of them. Not even to be funny.
+ else
+  ~ You type a reply. You delete it. You type a funnier one. You delete that too.
+ * I'd do it differently. I know I said that last time.
+else
+ ~ You turn the phone face down before it starts. It starts.
+ ~ You don't read it. You already know what's in it: the door, the street, the bench. You could write it yourself by now. In a way you did.
+ ~ Out in the corridor somebody knocks on 1337, and waits, and then says your name. The real one. They say it kindly, the way you'd say it to somebody on the wrong side of a railing.
+ wh1sper: YOU KEEP COMING BACK TO THIS ONE
+ ~ And the light under the door goes out.
+~ You shut your eyes.
+`;
