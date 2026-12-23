@@ -30,7 +30,7 @@ function siteTextures(){
  tex('deck',256,256,(c,w,h)=>{c.fillStyle='#3a3a44';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){const g=c.createLinearGradient(i*16,0,i*16+16,0);g.addColorStop(0,'#2a2a32');g.addColorStop(.5,'#4a4a56');g.addColorStop(1,'#2a2a32');c.fillStyle=g;c.fillRect(i*16,0,16,h)}grain(c,w,h,8)});
  tex('rubber',128,128,(c,w,h)=>{c.fillStyle='#2a2c32';c.fillRect(0,0,w,h);noise(c,w,h,1800,'#5a7a9a',.35);noise(c,w,h,900,'#8a8a94',.2);grain(c,w,h,10)});
  tex('mosaic',256,256,(c,w,h)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const v=rnd();c.fillStyle=v<.5?'#3a8aaa':v<.8?'#4aa0c0':v<.95?'#2a6a8a':'#e9f4f8';c.fillRect(x*16+1,y*16+1,14,14)}c.fillStyle='#d8e8ee';for(let i=0;i<=16;i++){c.fillRect(i*16-1,0,2,h);c.fillRect(0,i*16-1,w,2)}});
- tex('poolTile',256,256,(c,w,h)=>{c.fillStyle='#e9eef0';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=226+rnd()*14|0;c.fillStyle=`rgb(${v},${v+4},${v+6})`;c.fillRect(x*32+1,y*32+1,30,30)}c.fillStyle='#b8c4c8';for(let i=0;i<=8;i++){c.fillRect(i*32-1,0,2,h);c.fillRect(0,i*32-1,w,2)}grain(c,w,h,5)});
+ tex('poolTile',256,256,(c,w,h)=>{c.fillStyle='#aebcc2';c.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=164+rnd()*20|0;c.fillStyle=`rgb(${v},${v+4},${v+6})`;c.fillRect(x*32+1,y*32+1,30,30)}c.fillStyle='#7f9199';for(let i=0;i<=8;i++){c.fillRect(i*32-1,0,2,h);c.fillRect(0,i*32-1,w,2)}grain(c,w,h,5)});
  tex('parkFloor',256,256,(c,w,h)=>{c.fillStyle='#5a5a60';c.fillRect(0,0,w,h);blotch(c,w,h,30,'#4a4a50',.5,10,50);blotch(c,w,h,10,'#2a2a30',.35,6,26);noise(c,w,h,1500,'#000',.12);grain(c,w,h,16)});
  tex('timber',256,256,(c,w,h)=>{for(let i=0;i<8;i++){const v=rnd()*18;c.fillStyle=`rgb(${120+v|0},${88+v|0},${60+v*.6|0})`;c.fillRect(0,i*32,w,30);c.fillStyle='#2a1a10';c.fillRect(0,i*32+30,w,2);
    for(let k=0;k<8;k++){c.strokeStyle='rgba(60,30,10,.15)';c.beginPath();const y=i*32+3+rnd()*24;c.moveTo(0,y);c.lineTo(w,y+(rnd()-.5)*4);c.stroke()}const j=(i*71)%w;c.fillStyle='#2a1a10';c.fillRect(j,i*32,2,30)}grain(c,w,h,10)});
@@ -186,7 +186,7 @@ function buildSite(){
  // under the open sky everything outdoors is in view of everything else outdoors: a room with a window onto any of it
  // draws all of it (otherwise you see straight through the far side of the street into the sky)
  for(const n of['outside','plaza','plazaE','garden','lane','terrace','courtyard','skygarden','roof'])G.zones.con.find(q=>q.n===n).sky=true;
- G.wallNT=true;placed(HX,buildHotel);buildCore();buildHalls();buildEast();buildSouth();buildUnder();buildBooth();buildCellarWays();G.wallNT=false;siteAreas();
+ G.wallNT=true;placed(HX,buildHotel);buildCore();buildHalls();buildEast();buildSouth();buildUnder();furnishBack();buildBooth();buildCellarWays();G.wallNT=false;siteAreas();
 }
 /* the underside and the two side stringers of a stair that floats above the floor (seen from below or the side) */
 function stairShell(x0,z0,x1,z1,ya,yb,dir,m,th){th=th||.35;const ax=dir[0],up=dir[1]==='+';

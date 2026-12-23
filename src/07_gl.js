@@ -281,7 +281,9 @@ function getMat(mk,lmk){
  let m;
  if(kind==='emit'){m=new T.MeshBasicMaterial({map,vertexColors:true});
   // the city's towers: by day their windows are sky-blue glass with the odd light left on, by night the grid of lit rooms
-  if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.fragmentShader='uniform float facDay;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.uniforms.facFog=G.skyU.fog;sh.fragmentShader='uniform float facDay;\nuniform vec3 facFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>',`
+   // the city is always outdoors: it fades into the sky's haze, even when you're looking at it from inside a room
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,facFog,facDay),smoothstep(fogNear,fogFar,vFogDepth)*mix(1.,.82,facDay));`).replace('#include <map_fragment>',`#include <map_fragment>
    {vec2 cu=fract(vMapUv*vec2(8.,16.)),ci=floor(vMapUv*vec2(8.,16.));float h=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453);
     float win=step(.19,cu.x)*step(cu.x,.81)*step(.19,cu.y)*step(cu.y,.75);
     vec3 glass=mix(vec3(.30,.40,.54),vec3(.52,.62,.74),smoothstep(.75,.2,cu.y)*.7+h*.3);

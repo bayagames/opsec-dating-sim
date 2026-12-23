@@ -100,7 +100,7 @@ function buildTower(){
  A('corridor','13th floor',[212,-12,276,12],[243,-10,0,0],'hotel',{y0:-1,y1:3});
  A('room1337','Room 1337',[264,12,276,22],[266,13.5,Math.PI+.75,0],'hotel',{y0:-1,y1:3,sub:1});
  A('room1336','Room 1336',[sb(9),12,264,22],[261.4,13.5,Math.PI,0],'hotel',{y0:-1,y1:3,sub:1});
- A('housekeeping','Housekeeping',[hx0,-22,276,-12],[274.6,-13.2,0,0],'hotel',{y0:-1,y1:3,sub:1});
+ A('housekeeping','Housekeeping',[hx0,-22,276,-12],[273.6,-13.2,0,0],'hotel',{y0:-1,y1:3,sub:1});
  A('stairwell','Fire stairs',[212,-8,220,8],[218.5,-4,Math.PI/2,0],'hotel',{y0:-1,y1:8,hide:1,sub:1});
  A('roof','Hotel Roof · Pool Terrace',[212,-22,248,22],[216,10,Math.PI,TOP],'roof',{y0:3.3,y1:14,out:1,fog:[.1,.08,.18],fr:[60,320]});
  A('plantdeck','Hotel Roof · Plant Deck',[248,-22,276,22],[252,0,-Math.PI/2,TOP],'roof',{y0:3.3,y1:14,out:1,fog:[.1,.08,.18],fr:[60,320],sub:1});

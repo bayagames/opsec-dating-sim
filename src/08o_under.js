@@ -34,7 +34,11 @@ function buildUnder(){
   // parking bays in rows, aisles between them, arrows; cars in about two bays out of three
   const cc=['#2a3a5a','#8a8a94','#3a1a1a','#e9e3da','#2a4a2a','#5a4a3a','#14141a','#7a2a2a'];let ci=0;
   for(const zr of[-50,-32,-14,4,22,40]){for(let x=-218;x<-66;x+=3){floorQ(x,zr,x+.1,zr+5.6,BY+.01,MT.plain('#e9e3da'))}floorQ(-218,zr+5.6,-66,zr+5.7,BY+.01,MT.plain('#e9e3da'));
-   for(let x=-216.5;x<-67;x+=3){if(Math.abs(x+113)<1.6&&zr===4)continue;if(((x*7+zr*3)|0)%3!==0)car(x,zr+2.8,'z',cc[(ci++)%cc.length],{y:BY})}}
+   // which bays are taken is scattered but always the same; the lift lobby, the way to the NOC and Victor's spot stay clear
+   for(let x=-216.5,i=0;x<-70;x+=3,i++){if(Math.abs(x+113)<1.6&&zr===4||zr===-50&&x>-112&&x<-97)continue;const h=((i*37+(zr+50)*11+i*i*5)%23+23)%23;if(h<14){if(h===5)kVan(x,zr+2.9,'#e9e3da',BY);else car(x,zr+2.8+(h%3-1)*.12,'z',cc[(ci=ci+1+h%3)%cc.length],{y:BY})}}}
+  // trolleys by the lifts, a motorbike nobody's admitted to, oil, bollards at the ramp
+  for(let i=0;i<4;i++){const x=-110.4+i*.7;for(const s of[-.24,.24]){kBeam([x+s,BY+.15,-52.9],[x+s,BY+1.05,-53.4],.03,.03,MT.chrome,[1,0,0])}box(x-.28,BY+.12,-53.3,x+.28,BY+.16,-52.3,MT.chrome,{col:false});colBox(x-.3,-53.5,x+.3,-52.3,BY,BY+1)}
+  for(const x of[-73.4,-62.9-1.2])box(x-.1,BY,57.6,x+.1,BY+1,57.8,MT.gloss('#ffd166'))
   car(-113,6.8,'z','#0d0d14',{plate:'PRIV4CY',y:BY});
   for(const z of[-41,-23,-5,13,31,49])for(let x=-214;x<-66;x+=16){floorQ(x,z-.3,x+2.4,z+.3,BY+.012,MT.plain('#e9e3da'))}
   for(let x=-218;x<-66;x+=12)for(const z of[-50,-40,-22,-4,14,32,50,57]){box(x-.6,CE-.12,z-.12,x+.6,CE,z+.12,MT.glow('#ffb24a',1.6),{col:false,b:1});addLight(x,CE-.6,z,[1,.64,.3],14,.85,1)}

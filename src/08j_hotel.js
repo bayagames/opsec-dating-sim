@@ -67,7 +67,7 @@ function buildHotel(){
  // lounge: sofas round two coffee tables on rugs, armchairs, a grand piano, palms
  for(const[cx,cz]of[[-147,30],[-123,30]]){quad([cx-4,.012,cz+4],[cx+4,.012,cz+4],[cx+4,.012,cz-4],[cx-4,.012,cz-4],MT.rugH,2,2);sofa(cx,cz-2.4,3.2,'n','#3a4a5a');sofa(cx,cz+2.4,3.2,'s','#3a4a5a');
   kBox(cx,0,cz,1.8,.42,1,WP);box(cx-.9,.42,cz-.5,cx+.9,.46,cz+.5,MD,{col:false});box(cx-.2,.46,cz-.2,cx+.2,.7,cz+.2,MT.glass,{col:false})}
- for(const[x,z,f]of[[-151.6,30,'e'],[-118.4,30,'w']]){box(x-.45,0,z-.45,x+.45,.45,z+.45,MT.fabric('#c9a46a'));const bx=f==='e'?[x-.45,x-.27]:[x+.27,x+.45];box(bx[0],.45,z-.45,bx[1],.9,z+.45,MT.fabric('#c9a46a'),{col:false})}
+ for(const[x,z,f]of[[-151.6,30,'e'],[-118.4,30,'w']])sofa(x,z,.96,f==='e'?'w':'e','#c9a46a');
  // grand piano
  {const px=-150,pz=48;box(px-1,0,pz-.8,px+1,.95,pz+.8,MT.gloss('#0a0a0e'));box(px-1,.95,pz-.8,px+1,1,pz+.1,MT.gloss('#0a0a0e'),{col:false});kBeam([px-1,1,pz+.1],[px+.8,1.9,pz+.1],.04,.04,MT.gloss('#0a0a0e'));
   box(px-.95,.7,pz+.8,px+.95,.78,pz+1.05,MT.plain('#f4f4f0'),{col:false});for(let i=0;i<14;i++)box(px-.9+i*.13,.78,pz+.82,px-.84+i*.13,.82,pz+.98,MT.plain('#111'),{col:false});kBox(px,0,pz+1.6,1,.5,.4,MT.gloss('#0a0a0e'))}
@@ -194,9 +194,9 @@ function buildHotelUp(){
   kPlant(-108,-6,1.3,y,'#2a2026');kPlant(-66,-22.4,1.3,y,'#2a2026');kPlant(-66,-5.6,1.3,y,'#2a2026');
   lifts(y);
   // the atrium galleries at this level: armchairs by the balustrade, plants, doors to staff rooms on the west wall
-  for(const z of[16,30,44]){for(const[x,f]of[[-157.5,'e']]){box(x-.45,y,z-.45,x+.45,y+.45,z+.45,MT.fabric('#3a4a5a'));box(x-.45,y+.45,z-.45,x-.27,y+.9,z+.45,MT.fabric('#3a4a5a'),{col:false})}
+  for(const z of[16,30,44]){for(const[x,f]of[[-157.5,'e']])sofa(x,z,.96,'w','#4a5f74',y);
    kOnWall('v',-159.8,1,z+6,1,y,2.2,MT.door);kSign(-159.78,y+2.4,z+6,1.4,.26,'e','PRIVATE','#ffe0a0','#2a1a12')}
-  for(const z of[20,36,52]){box(-113.4,y,z-.45,-112.5,y+.45,z+.45,MT.fabric('#3a4a5a'));box(-112.68,y+.45,z-.45,-112.5,y+.9,z+.45,MT.fabric('#3a4a5a'),{col:false})}
+  for(const z of[20,36,52])sofa(-112.95,z,.96,'e','#4a5f74',y);
   for(const z of[8,58])kPlant(-156,z,1.2,y,'#2a2026');kPlant(-114,58,1.2,y,'#2a2026');
   mr(-160,-4,-110,60,y,'',y===L1?'#4a3a40':'#3a3040');mr(-200,-24,-64,-4,y,y===L1?'Mezzanine':'Level 2','#5a3a40');
  }
@@ -224,7 +224,13 @@ function buildHotelUp(){
  {const y=L1,ch=y+3.4;sFloor(-136,-64,-110,-24,y,MT.carpetGrey);ceilQ(-136,-64,-110,-24,ch,MT.ceil);W('v',-136,-64,-36,y,L2-y,MT.wallPale,1);W('h',-64,-136,-110,y,L2-y,MT.wallPale,1);W('v',-110,-64,-24,y,L2-y,MT.wallPale,-1);
   table(-123,-46,14,3,MT.woodDark,.76,y);for(let i=0;i<8;i++){kChair(-129.5+i*1.85,-48.2,'s',y,'#3a3a4a');kChair(-129.5+i*1.85,-43.8,'n',y,'#3a3a4a')}
   for(let i=0;i<8;i++){kPaper(-129.5+i*1.85,y+.76,-47,2);kPaper(-129.5+i*1.85,y+.76,-45,1);kMug(-129+i*1.85,y+.76,-46.2,'#f4f4f0')}
-  kOnWall('h',-63.8,1,-123,8,y+.9,2.6,MT.slides);kSign(-123,y+2.75,-23.78,3,.4,'s','MEETING ROOM 1','#ffe0a0','#2a1a12');for(const z of[-56,-46,-34])lightPanel(-123,ch,z,4,1,'#f4f8ff',9,.75);
+  kOnWall('h',-63.8,1,-123,8,y+.9,2.6,MT.slides);// a coffee table along the wall, a flip chart nobody's cleaned, plants, coats on hooks
+  box(-135.6,y,-58,-134.9,y+.85,-52,{side:WP,top:MT.wood});for(let i=0;i<4;i++)kLathe(-135.25,y+.85,-57.3+i*.45,[[0,.11],[.28,.12],[.34,.07],[.38,.05],[.39,0]],MT.chrome,10);for(let i=0;i<10;i++)kMug(-135.3+(i%2)*.16,y+.85,-55.2+i*.13,'#f4f4f0');box(-135.4,y+.85,-53.4,-135.05,y+.93,-52.5,MT.bread,{col:false});
+  for(const[x,z]of[[-134.8,-62.6],[-111.4,-62.6],[-111.4,-27]])kPlant(x,z,1.4,y,'#e9e3da');
+  {const fx=-114,fz=-60;for(const s of[-1,1])kBeam([fx+s*.5,y,fz+.3],[fx+s*.32,y+1.95,fz],.05,.05,MT.metal,[0,0,1]);kBeam([fx,y,fz-.5],[fx,y+1.9,fz],.05,.05,MT.metal,[0,0,1]);kSign(fx,y+1.3,fz+.12,1,1.2,'s','WHO TOLD THE PRESS?','#c43a3a','#f6f2ea',false)}
+  for(let i=0;i<6;i++){box(-135.75,y+1.6,-40+i*.6,-135.6,y+1.66,-39.94+i*.6,MT.chrome,{col:false});if(i%2)box(-135.7,y+.75,-40.15+i*.6,-135.5,y+1.6,-39.8+i*.6,MT.fabric(['','#3a4a6a','','#6a3a3a','','#4a5a3a'][i]),{col:false})}
+  sofa(-117,-33,2.4,'s','#4a5f74',y);sofa(-129,-33,2.4,'s','#4a5f74',y);
+  kSign(-123,y+2.75,-23.78,3,.4,'s','MEETING ROOM 1','#ffe0a0','#2a1a12');for(const z of[-56,-46,-34])lightPanel(-123,ch,z,4,1,'#f4f8ff',9,.75);
   sFloor(-160,-64,-136,-36,y,MT.carpetGrey);ceilQ(-160,-64,-136,-36,ch,MT.ceil);W('v',-160,-64,-36,y,L2-y,MT.wallPale,1);W('h',-64,-160,-136,y,L2-y,MT.wallPale,1);W('h',-36,-160,-136,y,L2-y,MT.wallPale,-1);
   for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=-155+c*4.6,z=-58+r*4.6;kDesk(x,z,1.6,.7,'n',MT.plain('#e9e3da'),y);kChair(x,z+.7,'n',y,'#4a5a7a')}kOnWall('h',-63.8,1,-148,8,y+1,2.4,MT.slides);
   for(const z of[-58,-46])lightPanel(-148,ch,z,4,1,'#f4f8ff',9,.75);mr(-160,-64,-110,-24,y,'Meeting rooms','#4a4a5a');
@@ -247,7 +253,7 @@ function buildHotelUp(){
   box(px0+.5,y-.5,pz0,px1-.5,y-.42,pz0+.03,MT.glow('#7cd4ff',2),{col:false});box(px0+.5,y-.5,pz1-.03,px1-.5,y-.42,pz1,MT.glow('#7cd4ff',2),{col:false});
   quad([px0,y-.15,pz1],[px1,y-.15,pz1],[px1,y-.15,pz0],[px0,y-.15,pz0],MT.water,6,5);colBox(px0,pz0,px1,pz1,y-pd,y+1);
   for(let i=0;i<6;i++){const x=px0+2.5+i*5;floorQ(x-.05,pz0+.5,x+.05,pz1-.5,y-pd+.01,MT.plain('#1a4a6a'))}
-  for(const x of[px0+.4,px1-.4])box(x-.03,y,pz1-.3,x+.03,y+1,pz1-.24,MT.chrome,{col:false});
+  for(const x of[px0+1.2,px1-1.2])for(const s of[-.35,.35]){const a=[x+s,y,pz1+.45],b=[x+s,y+.85,pz1+.3],c=[x+s,y+.9,pz1-.1],d=[x+s,y-.9,pz1-.16];for(const[p,q]of[[a,b],[b,c],[c,d]])kBeam(p,q,.045,.045,MT.chrome,[1,0,0]);if(s>0)for(let k=0;k<3;k++)box(x-.35,y-.3-k*.28,pz1-.2,x+.35,y-.25-k*.28,pz1-.1,MT.chrome,{col:false})}
   for(let i=0;i<4;i++)addLight(px0+4+i*7.5,y-.6,(pz0+pz1)/2,[.45,.85,1],9,.8);
   // loungers in pairs with a little table between, lane ropes, a starting block for each lane, pots along the glass
   for(let i=0;i<9;i++){const x=-106+i*4.4,t=['#ff8fc8',0,'#7cc4ff','#ffd166',0,'#8affc1'];kLounger(x,-29.2,y,MT.fabric('#f1ece4'),1,t[i%6]);kLounger(x+1.5,-29.2,y,MT.fabric('#f1ece4'),1,t[(i+2)%6]);box(x+.55,y+.34,-29.6,x+.95,y+.38,-29.2,MT.wood,{col:false});box(x+.72,y,-29.43,x+.78,y+.34,-29.37,MT.chrome,{col:false});if(i%2)kMug(x+.75,y+.38,-29.4,'#ff5d73')}

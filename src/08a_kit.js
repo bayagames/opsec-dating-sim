@@ -71,7 +71,7 @@ function kTriOut(a,b,c,ctr,m){const e1=b.map((v,i)=>v-a[i]),e2=c.map((v,i)=>v-a[
 function kLathe(x,y,z,rings,m,n,lean,turn){n=n||8;const L=lean||[0,0],top=rings[rings.length-1][0]||1,P=(k,i)=>{const[h,r]=rings[k],a=(i%n)/n*Math.PI*2+(turn||0),q=(h/top)**2;return[x+Math.cos(a)*r+L[0]*q,y+h,z+Math.sin(a)*r+L[1]*q]},ctr=[x,y+top*.4,z];
  for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){const a=P(k,i),b=P(k,i+1),c=P(k+1,i+1),d=P(k+1,i);if(rings[k][1]>.001)kTriOut(a,b,c,ctr,m);if(rings[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
 // a bean bag somebody's just got out of
-function kBean(x,z,col,y,s,turn){s=s||1;const m=MT.fabric(col),a=turn||0;kLathe(x,y||0,z,[[0,.46*s],[.14*s,.62*s],[.34*s,.6*s],[.56*s,.4*s],[.74*s,.2*s],[.8*s,.05*s],[.81*s,0]],m,10,[Math.cos(a)*.2*s,Math.sin(a)*.2*s],a);
+function kBean(x,z,col,y,s,turn){s=s||1;const m=MT.fabric(col),a=turn||0;kLathe(x,y||0,z,[[0,.46*s],[.14*s,.62*s],[.34*s,.6*s],[.56*s,.4*s],[.74*s,.2*s],[.8*s,.05*s],[.81*s,0]],m,16,[Math.cos(a)*.2*s,Math.sin(a)*.2*s],a);
  colBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,y||0,(y||0)+.6*s)}
 // an arcade cabinet: sides cut to a profile, a sloping screen in a black surround, a deck with a stick and buttons, a lit sign
 function kArcade(x,z,dir,scr,o){o=o||{};const y=o.y||0,hw=.36,body=o.body||MT.gloss('#17121f'),edge=MT.glow(o.col||'#ff5fb0',.9),blk=MT.gloss('#08070b');
@@ -105,9 +105,11 @@ function kTreadmill(x,z,y){const k=MT.plain('#1c1c24'),b=MT.gloss('#0e0e14');box
 // an exercise bike
 function kBike(x,z,y){const k=MT.gloss('#22222c'),r=MT.gloss('#ff5d73');box(x-.55,y,z-.24,x-.47,y+.06,z+.24,k,{col:false});box(x+.47,y,z-.24,x+.55,y+.06,z+.24,k,{col:false});kBeam([x-.5,y+.05,z],[x+.5,y+.05,z],.07,.07,k,[0,0,1]);kBeam([x-.2,y+.08,z],[x-.32,y+.92,z],.06,.06,k,[0,0,1]);kBeam([x+.25,y+.1,z],[x+.4,y+1.1,z],.07,.06,k,[0,0,1]);
  box(x-.5,y+.9,z-.12,x-.2,y+.98,z+.12,MT.plain('#101014'),{col:false});box(x+.05,y+.18,z-.05,x+.58,y+.62,z+.05,r,{col:false});kBeam([x+.4,y+1.1,z-.24],[x+.4,y+1.1,z+.24],.04,.04,MT.chrome,[0,1,0]);panel(x+.41,y+1.14,z,.24,.16,'w',MT.glow('#8affc1',1));colBox(x-.55,z-.3,x+.6,z+.3,y,y+1.1)}
+// a fat coin standing on its edge, its faces north and south
+function kDiscZ(x,y,z,r,t,m,n){n=n||12;const P=(i,s)=>{const a=(i%n)/n*Math.PI*2;return[x+Math.cos(a)*r,y+Math.sin(a)*r,z+s*t/2]},ctr=[x,y,z];for(let i=0;i<n;i++){for(const s of[-1,1])kTriOut([x,y,z+s*t/2],P(i,s),P(i+1,s),ctr,m);kTriOut(P(i,-1),P(i+1,-1),P(i+1,1),ctr,m);kTriOut(P(i,-1),P(i+1,1),P(i,1),ctr,m)}}
 // a weight bench with a loaded bar across its uprights
 function kBenchPress(x,z,y){const k=MT.gloss('#22222c'),pad=MT.fabric('#2a2a34');box(x-.75,y+.38,z-.16,x+.6,y+.48,z+.16,pad,{col:false});for(const a of[-.6,.45])box(x+a,y,z-.22,x+a+.07,y+.38,z+.22,k,{col:false});
- for(const s of[-1,1]){box(x+.5,y,z+s*.55-.04,x+.58,y+1.2,z+s*.55+.04,k,{col:false});for(const[o,r,c]of[[.82,.22,'#ff5d73'],[.9,.18,'#2a2a34']])box(x+.54-r,y+1.16-r,z+s*o-.03,x+.54+r,y+1.16+r,z+s*o+.03,MT.gloss(c),{col:false})}
+ for(const s of[-1,1]){box(x+.5,y,z+s*.55-.04,x+.58,y+1.2,z+s*.55+.04,k,{col:false});for(const[o,r,c]of[[.82,.24,'#ff5d73'],[.9,.19,'#2a2a34']])kDiscZ(x+.54,y+1.16,z+s*o,r,.06,MT.gloss(c),12)}
  kBeam([x+.54,y+1.16,z-1.05],[x+.54,y+1.16,z+1.05],.035,.035,MT.chrome,[0,1,0]);colBox(x-.75,z-.6,x+.6,z+.6,y,y+1.2)}
 // a poolside lounger, head to the north unless flip; a towel on some of them
 function kLounger(x,z,y,m,flip,towel){const s=flip?-1:1,f=MT.plain('#e9e3da'),P=(u,h,v)=>[x+u,y+h,z+s*v];for(const u of[-.3,.3])for(const v of[-.7,.75])box(x+u-.025,y,z+s*v-.025,x+u+.025,y+.3,z+s*v+.025,f,{col:false});
