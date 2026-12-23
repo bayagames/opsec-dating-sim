@@ -1252,7 +1252,7 @@ function hud(){
  if(!S)return;
  $('when').innerHTML=S.epilogue?`The week after<span class="t"> · ${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
  const ms=[];
- const rk=k=>{const v=S[k],r=rankOf(v),a=RANKXP[r],b=RANKXP[r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]};
+ const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RANKXP[k][r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]};
  if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}
  if(S.unl.clout){const[r,p]=rk('clout');ms.push(['CLT '+r,p,'var(--butter)',RANKS.clout[r]])}
  if(S.unl.exp)ms.push(['EXP '+S.exp,S.exp,'var(--coral)','Exposure '+S.exp+'/100 · resets to '+S.foot+' each morning']);
@@ -1962,16 +1962,17 @@ const SLOTN=['Morning','Midday','Afternoon','Evening','Night','Late night'];
 const SLOTT=['08:40','12:10','15:20','18:30','21:40','00:30'];
 const DAYN=['Two weeks earlier','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const RANKS={skill:['Script Kiddie','Novice','Practitioner','Specialist','Expert','Elite'],clout:['Nobody','Lurker','Known Face','Notable','Con Famous','Legend']};
-const RANKXP=[0,30,80,150,250,380];
+/* Clout has its own, shorter ladder: a week pays out about a third as much of it as Skill */
+const RANKXP={skill:[0,30,80,150,250,380],clout:[0,8,22,42,68,100]};
 const STAGEN=['Met','Acquaintance','Friend','Close','Dating','In love'];
-const rankOf=v=>{let r=0;for(let i=0;i<RANKXP.length;i++)if(v>=RANKXP[i])r=i;return r};
+const rankOf=(v,k)=>{const T=RANKXP[k];let r=0;for(let i=0;i<T.length;i++)if(v>=T[i])r=i;return r};
 /* expression helpers for scripts and requirements */
 const met=g=>!!(S&&S.met[g]);
 const aff=g=>S?S.aff[g]||0:0;
 const scn=g=>S?S.sc[g]||0:0;
 const f=k=>!!(S&&S.f[k]);
 const clue=c=>!!(S&&S.clues.includes(c));
-const rank=k=>S?rankOf(S[k]):0;
+const rank=k=>S?rankOf(S[k],k):0;
 const has=i=>!!(S&&S.inv[i]);
 const solved=m=>!!(S&&S.solved[m]);
 const day=()=>S?S.day:0;
@@ -2030,7 +2031,7 @@ function fx(e){
   }
   else if(k==='foot'){(S.footLog=S.footLog||[]).push({d:S.day,s:S.slot,v,w:S.inBeat?(BEATS[S.inBeat]||{}).t||S.inBeat:((S.log[S.log.length-1]||[])[1]||'').slice(0,90)});S.foot=clamp(S.foot+v,0,60);S.exp=clamp(S.exp+v,0,100);if(S.unl.exp&&v)toast(`Footprint ${v>=0?'+':''}${v} (permanent)`,'var(--coral)')}
   else if(k==='skill'||k==='clout'){
-   const r0=rankOf(S[k]);S[k]=Math.max(0,S[k]+v);const r1=rankOf(S[k]);
+   const r0=rankOf(S[k],k);S[k]=Math.max(0,S[k]+v);const r1=rankOf(S[k],k);
    if(S.unl[k]&&v)toast(`${k==='skill'?'Skill':'Clout'} ${v>=0?'+':''}${v}`,k==='skill'?'var(--mint)':'var(--butter)');
    if(r1>r0&&S.unl[k]){setTimeout(()=>toast(`${k==='skill'?'Skill':'Clout'} rank: ${RANKS[k][r1]}`,k==='skill'?'var(--mint)':'var(--butter)'),400);ach(k+'_r'+r1)}
   }
@@ -2999,17 +3000,22 @@ const SHOPS={
  proof:{n:'Proof',w:'Linden Street',open:()=>S.slot<=2,closed:'Ellie\'s sold out. There is one sad bun left and she\'s eating it.',stock:['pastry','coffee','tea']},
  kiosk:{n:'Paper & Co',w:'Central Station',open:()=>true,stock:['book','notebook','zine','sweets','coffee','record','flowers']}
 };
+/* what being known gets you: 5% off at the Con Store for every Clout rank past the first, and better tips */
+const cloutOff=id=>id==='constore'?Math.max(0,rank('clout')-1)*5:0;
+const priceOf=(k,id)=>{const p=ITEMS[k].p;return Math.max(1,Math.round(p*(100-cloutOff(id))/100))};
+const tipsFor=()=>rank('clout')*3;
+const rankPerk=(k,r)=>k==='skill'?(r?`Bug bounties pay £${r*4} more.`:'Nothing yet. Talks, workshops and practice all count.'):(r?`Shifts tip £${r*3} more.${r>1?` The Con Store takes ${(r-1)*5}% off.`:''}${r>1?' Strangers are starting to know who you are.':''}`:'Nothing yet. Say something out loud and see who turns round.');
 function shopOpen(id){const sh=SHOPS[id];if(!sh)return;
  if(!sh.open())return run([N(sh.closed||'Closed.')],hub);
  if(!S.unl.money)return run([{unlock:'money'}],()=>shopOpen(id));
- const draw=(msg)=>{
+ const draw=(msg)=>{if(msg===undefined&&cloutOff(id))msg='The shopkeeper knows your face. '+cloutOff(id)+'% off.';
   const rows=sh.stock.map(k=>{const it=ITEMS[k],have=S.inv[k]||0,lovers=it.gear?[]:ROM.filter(g=>met(g)&&prefKnown(g,k)&&prefOf(g,k)>0);
-   return`<div class="item"><div><b>${esc(it.n)}</b>${have?` <span class="small">(×${have} in your bag)</span>`:''}<small>${esc(it.d)}${lovers.length?' · '+lovers.map(g=>CH[g].name+(prefOf(g,k)===2?' ♥':'')).join(', '):''}</small></div><span class="price">£${it.p}</span><button class="btn" data-k="${k}" ${S.money<it.p?'disabled':''}>Buy</button></div>`}).join('');
+   return`<div class="item"><div><b>${esc(it.n)}</b>${have?` <span class="small">(×${have} in your bag)</span>`:''}<small>${esc(it.d)}${lovers.length?' · '+lovers.map(g=>CH[g].name+(prefOf(g,k)===2?' ♥':'')).join(', '):''}</small></div><span class="price">${priceOf(k,id)<it.p?`<s class="small">£${it.p}</s> `:''}£${priceOf(k,id)}</span><button class="btn" data-k="${k}" ${S.money<priceOf(k,id)?'disabled':''}>Buy</button></div>`}).join('');
   const sell=Object.keys(S.inv).filter(k=>ITEMS[k]&&!ITEMS[k].gear&&ITEMS[k].p>1);
   ov(`<div class="card"><h3>${esc(sh.n)}</h3><p class="small">You have <b class="term" style="font-size:20px;color:var(--butter)">£${S.money}</b>.${msg?' '+esc(msg):''}</p>${rows}
   ${id==='constore'&&sell.length?`<p class="small" style="margin-top:14px"><b>Sell back</b> (half price)</p>${sell.map(k=>`<div class="item"><div><b>${esc(ITEMS[k].n)}</b> <span class="small">×${S.inv[k]}</span></div><span class="price">£${Math.floor(ITEMS[k].p/2)}</span><button class="btn" data-s="${k}">Sell</button></div>`).join('')}`:''}
   <div class="row"><button class="btn pri" id="sx">Done</button></div></div>`);
-  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S.money<ITEMS[k].p)return;S.money-=ITEMS[k].p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('Bought: '+ITEMS[k].n+'.')});
+  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const p=priceOf(k,id);if(S.money<p)return;S.money-=p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('Bought: '+ITEMS[k].n+'.')});
   $('ov').querySelectorAll('.item .btn[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.money+=Math.floor(ITEMS[k].p/2);hud();draw('Sold.')});
   $('sx').onclick=()=>{closeOv();hub()}};draw()}
 /* ---- gifts: one a day each. What they think of it is a surprise the first time ---- */
@@ -3031,7 +3037,7 @@ const JOBS={
  bakery:{n:'Help out at Proof for the morning',w:'proof',pay:18,fx:{ellie:3},when:()=>S.day>=1&&S.slot<=1,txt:['Flour to the elbows. Ellie lets you do the till, then takes it off you after you give a man £40 change from a tenner.','You fold three hundred croissants badly and one perfectly. Ellie keeps the perfect one for herself.']}
 };
 function jobRun(id){const J=JOBS[id];if(!J||!J.when())return run([N('Not now.')],hub);if(!isFree())return run([N(curBeat()?blockedMsg():'Not now.')],hub);if(!freeCheck())return;
- run([N(pick(J.txt)),FX(J.fx),()=>{earn(J.pay,'shift');ach('worked');spend('job');return[]}],hub)}
+ run([N(pick(J.txt)),FX(J.fx),()=>{earn(J.pay+tipsFor(),'shift');ach('worked');spend('job');return[]}],hub)}
 /* ---- the data broker's booth in the Vendor Hall: £15 buys a "background report" on anyone you've met ---- */
 function brokerOpen(){if(S.day<2)return run([N('A booth under a banner: PEOPLEFINDR · KNOW WHO YOU\'RE MEETING. The shutter is down.')],hub);
  if(!S.unl.money)return run([{unlock:'money'}],brokerOpen);
@@ -13376,7 +13382,7 @@ function interactCheck(){
  if(best){p.style.display='flex';$('promptT').textContent=best.label;p.style.borderColor=best.col||'var(--butter)';$('actBtn').style.borderColor=best.col||'var(--butter)';$('actL').textContent=best.kind==='talk'?'Talk':'Use';$('cross').classList.add('hot')}else{p.style.display='none';$('cross').classList.remove('hot')}
 }
 function doInteract(){if(!worldLive()||!WD.near)return;const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
-function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
+function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[],FAMELINES[rank('clout')]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
 /* ---------- objective ---------- */
 function objective(){
  if(!S)return null;
@@ -13734,6 +13740,11 @@ const CHLINES={1:['Have you seen the booth? Ring South. The queue was an hour. I
  5:['There were two of them on that roof. Two.','Did you see the Con Ops post? The kid at the bar with her? I\'m not saying anything. I\'m just saying.','Someone burgled a bakery. Something to do with all this. A bakery!','I deleted the con app. Then I put it back. Then I deleted it.'],
  6:['She recorded them. All of them. I told it something in 2015. I can\'t breathe.','Half the con\'s gone home. The other half is in the bar, drinking like it\'s the last night of something.','People are standing up at the microphone in the ballroom and saying it themselves. I\'m thinking about it.','Three thousand and eleven. I keep doing the maths. I keep coming out as one of them.'],
  7:['Four o\'clock. Hall A. I don\'t want to go. I\'m going.','Whatever happens at four, I\'m never coming back. I\'ll be back next year. I won\'t. I will.','They\'re saying there\'s a box. Under the hotel. People are looking for it.']};
+/* what strangers say once you've got a name for yourself, by Clout rank */
+const FAMELINES={2:['Wait, were you the one at the opening thing? With the, um. Never mind. Hi.','I know your face. Don\'t tell me. Hall C? No. The queue for the toilets?','You\'re in the back of my photo. Do you want me to crop you out? I should\'ve asked first.'],
+ 3:['It\'s you! My friend owes me a fiver. I said you were taller.','Somebody in the noodle queue was telling a story about you. It was a good story. I don\'t think it was true.','Can I shake your hand? Sorry. My hand\'s got glitter on it. Now yours has.'],
+ 4:['Oh my God. Okay. I\'m being normal. Hi. This is me being normal.','There\'s a sticker of you going round. It\'s quite flattering. It\'s got your nose wrong.','My whole village has your handle written on the whiteboard. Under "people to ask". You\'re between Priya and a duck.'],
+ 5:['(they see you, open their mouth, close it, and walk into a bin)','I named my server after you. It fell over this morning. I didn\'t want you to hear it from anybody else.','Do you still talk to people? Like, ordinary ones? This is great. This is a great day.']};
 /* named-but-faceless people with jobs */
 const ROLELINES={
  Volunteer:['Badge pickup is here! Write your name. Or don\'t. Your call. Mostly don\'t.','Lanyard? Lanyard. Lanyard!','If you see someone who looks lost, that\'s every first-timer. Be nice.'],
@@ -13928,7 +13939,7 @@ function placeWorld(){
  int('con',24,97.6,()=>'Bus stop',N1('Bus 42. The timetable is a Lumen ad. "SafeSphere: Privacy On The Move." Someone has added, in marker: "on the move to where?"'));
  /* ---- foyer ---- */
  int('con',-105.2,53.4,()=>stepIs('reg')?'Pick up your badge':'Registration desk',()=>{if(stepIs('reg'))return stepGo();run([N(pick(['The volunteers have the thousand-yard stare of people who have handed out four thousand lanyards.','A volunteer is explaining, for the ninth time today, that the badge is not a phone charger.']))],hub)});
- int('con',-88,50,()=>'Info desk',()=>run([{w:'Info',np:1,t:pick(ROLELINES.Info)},C({t:JOBS.infodesk.n,hint:JOBS.infodesk.when()?'£'+JOBS.infodesk.pay+' · uses the '+SLOTN[S.slot].toLowerCase():'From tomorrow',if:()=>true,then:()=>{if(!JOBS.infodesk.when())return[N('"Come back tomorrow, love. Today we\'re all panicking."')];setTimeout(()=>jobRun('infodesk'),0);Q=[];onDone=null;return[]}},{t:'Thanks',then:[]})],hub),{r:2.7});
+ int('con',-88,50,()=>'Info desk',()=>run([{w:'Info',np:1,t:pick(ROLELINES.Info)},C({t:JOBS.infodesk.n,hint:JOBS.infodesk.when()?'£'+(JOBS.infodesk.pay+tipsFor())+' · uses the '+SLOTN[S.slot].toLowerCase():'From tomorrow',if:()=>true,then:()=>{if(!JOBS.infodesk.when())return[N('"Come back tomorrow, love. Today we\'re all panicking."')];setTimeout(()=>jobRun('infodesk'),0);Q=[];onDone=null;return[]}},{t:'Thanks',then:[]})],hub),{r:2.7});
  int('con',-94,32.6,()=>S.ch>=1&&S.ch<4?'Take a SafeSphere flyer':null,()=>run([N('"SafeSphere: your privacy, protected. Free forever!" On the back, in 4-point type: "By installing you agree to share insights with trusted partners."'),N(S.ch>=3?'You bin it. Three other people do the same while you watch.':'You fold it into a very small square.')],hub));
  int('con',-87,30.6,()=>'Try a SafeSphere demo pod',N1('The pod asks for your contacts "to protect them too". Then your location "to keep you safe". Then your camera "for your security". You step out. It says "Come back soon!" in a voice that is far too warm.'));
  int('con',-103,48.6,()=>'Look up at the ceiling',N1('One ceiling tile above the registration desk is slightly askew. Behind it, a tiny green light: the con\'s own Wi-Fi, labelled in marker, "OWEN\'S · DO NOT TOUCH". Somebody has drawn a moth next to it.'));
@@ -13950,10 +13961,10 @@ function placeWorld(){
  int('con',-232,50,()=>'Halcyon Boutique',()=>shopOpen('boutique'));
  // something at the bottom of the pool, after midnight
  int('con',-153,-32.6,()=>S.day>=2&&S.slot>=4?'Look into the deep end':null,()=>run([N(met('wren')?'The pool at night, lights off except the ones under the water. On the lifeguard chair, a red hoodie folded neatly, and a whistle. Wren comes up here at night to float. You don\'t disturb it.':'The pool at night, lit from underneath, blue and moving. Somebody\'s left a whistle on the lifeguard chair.')],hub),{y:L2,r:3.2});
- int('con',-156,-55.4,()=>'The bar',()=>run([N(S.slot>=3?'The bar\'s busy. Somebody is explaining a buffer overflow with beer mats.':'The bar\'s shut. Chairs on tables.'),C({t:'Buy something',then:()=>{setTimeout(()=>shopOpen('bar'),0);Q=[];onDone=null;return[]}},{t:JOBS.barshift.n,hint:JOBS.barshift.when()?'£'+JOBS.barshift.pay+' · uses the '+SLOTN[S.slot].toLowerCase():!met('bea')?'You don\'t know anyone behind the bar':'Evenings, from Tuesday',if:()=>true,then:()=>{if(!JOBS.barshift.when())return[N('Not now.')];setTimeout(()=>jobRun('barshift'),0);Q=[];onDone=null;return[]}},{t:'Leave',then:[]})],hub),{r:2.6});
+ int('con',-156,-55.4,()=>'The bar',()=>run([N(S.slot>=3?'The bar\'s busy. Somebody is explaining a buffer overflow with beer mats.':'The bar\'s shut. Chairs on tables.'),C({t:'Buy something',then:()=>{setTimeout(()=>shopOpen('bar'),0);Q=[];onDone=null;return[]}},{t:JOBS.barshift.n,hint:JOBS.barshift.when()?'£'+(JOBS.barshift.pay+tipsFor())+' · uses the '+SLOTN[S.slot].toLowerCase():!met('bea')?'You don\'t know anyone behind the bar':'Evenings, from Tuesday',if:()=>true,then:()=>{if(!JOBS.barshift.when())return[N('Not now.')];setTimeout(()=>jobRun('barshift'),0);Q=[];onDone=null;return[]}},{t:'Leave',then:[]})],hub),{r:2.6});
  int('station',770,44,()=>'Paper & Co',()=>shopOpen('kiosk'),{r:2.6});
  int('con',100,-12,()=>'PEOPLEFINDR booth',()=>brokerOpen(),{r:2.6});
- int('home',-301.3,4.6,()=>'Proof: the counter',()=>run([N('Ellie\'s counter. Flour on everything, including Ellie.'),C({t:'Buy something',then:()=>{setTimeout(()=>shopOpen('proof'),0);Q=[];onDone=null;return[]}},{t:JOBS.bakery.n,hint:JOBS.bakery.when()?'£'+JOBS.bakery.pay+' · uses the '+SLOTN[S.slot].toLowerCase():'Mornings only',if:()=>true,then:()=>{if(!JOBS.bakery.when())return[N('"The rush is over. Go away. Lovingly."')];setTimeout(()=>jobRun('bakery'),0);Q=[];onDone=null;return[]}},{t:'Leave',then:[]})],hub),{r:2});
+ int('home',-301.3,4.6,()=>'Proof: the counter',()=>run([N('Ellie\'s counter. Flour on everything, including Ellie.'),C({t:'Buy something',then:()=>{setTimeout(()=>shopOpen('proof'),0);Q=[];onDone=null;return[]}},{t:JOBS.bakery.n,hint:JOBS.bakery.when()?'£'+(JOBS.bakery.pay+tipsFor())+' · uses the '+SLOTN[S.slot].toLowerCase():'Mornings only',if:()=>true,then:()=>{if(!JOBS.bakery.when())return[N('"The rush is over. Go away. Lovingly."')];setTimeout(()=>jobRun('bakery'),0);Q=[];onDone=null;return[]}},{t:'Leave',then:[]})],hub),{r:2});
  [['STICKERS',''],['LOCK PICKS','Tension wrenches, rakes, a lock shaped like a heart. The vendor winks. You don\'t know why.'],['LEDs & BADGES','A badge that plays Snake. A badge that plays Doom. A badge that is just a very bright light.'],['SUSPICIOUS USB CABLES','"Totally normal cables," says the sign. The vendor is wearing sunglasses. You keep walking.'],['LANYARDS ONLY','He sells lanyards. Only lanyards. He seems at peace.'],['T-SHIRTS','"There\'s no place like 127.0.0.1." You\'ve seen four people wearing it already.'],['KEYBOARDS','Someone types on a keyboard so loud it sounds like popcorn. They look extremely happy.'],['BOOKS & ZINES','A zine titled "So You Got Doxxed". It\'s selling very well this weekend.'],['RETRO COMPUTERS','A beige machine from 1989 boots up with a noise like a jet engine. A crowd gathers in reverence.'],['FPGA BOARDS','Tiny boards that can pretend to be any chip. The vendor pretends to be a person who understands them.'],['"MILITARY-GRADE" VPNs','"Unbreakable!" says the poster. The vendor won\'t say what it\'s unbreakable against. You suspect "sales".'],['FARADAY BAGS','Little bags that block every signal. You put your phone in one. For the first time in years, it\'s quiet.']].forEach((s,i)=>{const cx=STALLPOS[i].x,cz=STALLPOS[i].z;if(i!==0)int('con',cx,cz+1.4,()=>'Browse: '+s[0].toLowerCase(),N1(s[1]))});
  int('con',116,-39.6,()=>'Watch the demo stage',N1('A presenter opens a "smart" padlock with a phone, a magnet and a deeply unimpressed expression. The lock\'s marketing slogan was "unpickable". The crowd chants it ironically.'));
  /* ---- villages ---- */
@@ -14930,7 +14941,7 @@ const APPS={
   return tabs+`<div class="abody csplit">${side}<div class="cmain"><h3>${esc(M.n)}</h3>${board}${solve}${leads.length?`<div class="dbh">Leads</div><div class="cork">${leads.map(leadNote).join('')}</div>`:''}</div></div>`},
  /* ---- Stats: ranks, exposure over the week, what's in your footprint, counters ---- */
  stats(){
-  const ladder=k=>{const v=S[k],r=rankOf(v);return`<div class="sbox"><h4>${k==='skill'?'Skill':'Clout'} <span class="term">${RANKS[k][r]}</span></h4><div class="ladder">${RANKS[k].map((n,i)=>`<div class="rung ${i<=r?'got':''} ${i===r?'cur':''}"><b>${i}</b><span>${n}</span><small>${RANKXP[i]} XP</small></div>`).join('')}</div>${bar(RANKXP[r+1]?(v-RANKXP[r])/(RANKXP[r+1]-RANKXP[r])*100:100,k==='skill'?'var(--mint)':'var(--butter)')}<p class="small">${v} XP${RANKXP[r+1]?' · '+(RANKXP[r+1]-v)+' to '+RANKS[k][r+1]:' · top rank'}. ${esc(TUT[k][1])}</p></div>`};
+  const ladder=k=>{const v=S[k],r=rankOf(v,k),X=RANKXP[k];return`<div class="sbox"><h4>${k==='skill'?'Skill':'Clout'} <span class="term">${RANKS[k][r]}</span></h4><div class="ladder">${RANKS[k].map((n,i)=>`<div class="rung ${i<=r?'got':''} ${i===r?'cur':''}"><b>${i}</b><span>${n}</span><small>${X[i]} XP</small></div>`).join('')}</div>${bar(X[r+1]?(v-X[r])/(X[r+1]-X[r])*100:100,k==='skill'?'var(--mint)':'var(--butter)')}<p class="small">${v} XP${X[r+1]?' · '+(X[r+1]-v)+' to '+RANKS[k][r+1]:' · top rank'}. ${esc(TUT[k][1])}</p><p class="small"><b>Now:</b> ${esc(rankPerk(k,r))}</p></div>`};
   const pk=S.expPeak||{};
   const chart=`<div class="sbox"><h4>Exposure <span class="term">${S.exp}/100</span></h4>${bar(S.exp,'var(--coral)')}<p class="small">Resets each morning to your Footprint: ${S.foot}. ${S.fails?'Doxxed '+S.fails+' time'+(S.fails>1?'s':'')+'.':'Never doxxed this run.'}</p>
    <div class="echart">${[1,2,3,4,5,6,7].map(d=>`<div class="ecol ${d===S.day?'now':''}"><i style="height:${pk[d]||0}%"></i><small>D${d}</small><em>${pk[d]!==undefined?pk[d]:''}</em></div>`).join('')}</div><p class="small">Highest Exposure each day.</p>

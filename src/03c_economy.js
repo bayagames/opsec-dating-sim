@@ -66,17 +66,22 @@ const SHOPS={
  proof:{n:'Proof',w:'Linden Street',open:()=>S.slot<=2,closed:'Ellie\'s sold out. There is one sad bun left and she\'s eating it.',stock:['pastry','coffee','tea']},
  kiosk:{n:'Paper & Co',w:'Central Station',open:()=>true,stock:['book','notebook','zine','sweets','coffee','record','flowers']}
 };
+/* what being known gets you: 5% off at the Con Store for every Clout rank past the first, and better tips */
+const cloutOff=id=>id==='constore'?Math.max(0,rank('clout')-1)*5:0;
+const priceOf=(k,id)=>{const p=ITEMS[k].p;return Math.max(1,Math.round(p*(100-cloutOff(id))/100))};
+const tipsFor=()=>rank('clout')*3;
+const rankPerk=(k,r)=>k==='skill'?(r?`Bug bounties pay £${r*4} more.`:'Nothing yet. Talks, workshops and practice all count.'):(r?`Shifts tip £${r*3} more.${r>1?` The Con Store takes ${(r-1)*5}% off.`:''}${r>1?' Strangers are starting to know who you are.':''}`:'Nothing yet. Say something out loud and see who turns round.');
 function shopOpen(id){const sh=SHOPS[id];if(!sh)return;
  if(!sh.open())return run([N(sh.closed||'Closed.')],hub);
  if(!S.unl.money)return run([{unlock:'money'}],()=>shopOpen(id));
- const draw=(msg)=>{
+ const draw=(msg)=>{if(msg===undefined&&cloutOff(id))msg='The shopkeeper knows your face. '+cloutOff(id)+'% off.';
   const rows=sh.stock.map(k=>{const it=ITEMS[k],have=S.inv[k]||0,lovers=it.gear?[]:ROM.filter(g=>met(g)&&prefKnown(g,k)&&prefOf(g,k)>0);
-   return`<div class="item"><div><b>${esc(it.n)}</b>${have?` <span class="small">(×${have} in your bag)</span>`:''}<small>${esc(it.d)}${lovers.length?' · '+lovers.map(g=>CH[g].name+(prefOf(g,k)===2?' ♥':'')).join(', '):''}</small></div><span class="price">£${it.p}</span><button class="btn" data-k="${k}" ${S.money<it.p?'disabled':''}>Buy</button></div>`}).join('');
+   return`<div class="item"><div><b>${esc(it.n)}</b>${have?` <span class="small">(×${have} in your bag)</span>`:''}<small>${esc(it.d)}${lovers.length?' · '+lovers.map(g=>CH[g].name+(prefOf(g,k)===2?' ♥':'')).join(', '):''}</small></div><span class="price">${priceOf(k,id)<it.p?`<s class="small">£${it.p}</s> `:''}£${priceOf(k,id)}</span><button class="btn" data-k="${k}" ${S.money<priceOf(k,id)?'disabled':''}>Buy</button></div>`}).join('');
   const sell=Object.keys(S.inv).filter(k=>ITEMS[k]&&!ITEMS[k].gear&&ITEMS[k].p>1);
   ov(`<div class="card"><h3>${esc(sh.n)}</h3><p class="small">You have <b class="term" style="font-size:20px;color:var(--butter)">£${S.money}</b>.${msg?' '+esc(msg):''}</p>${rows}
   ${id==='constore'&&sell.length?`<p class="small" style="margin-top:14px"><b>Sell back</b> (half price)</p>${sell.map(k=>`<div class="item"><div><b>${esc(ITEMS[k].n)}</b> <span class="small">×${S.inv[k]}</span></div><span class="price">£${Math.floor(ITEMS[k].p/2)}</span><button class="btn" data-s="${k}">Sell</button></div>`).join('')}`:''}
   <div class="row"><button class="btn pri" id="sx">Done</button></div></div>`);
-  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S.money<ITEMS[k].p)return;S.money-=ITEMS[k].p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('Bought: '+ITEMS[k].n+'.')});
+  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const p=priceOf(k,id);if(S.money<p)return;S.money-=p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('Bought: '+ITEMS[k].n+'.')});
   $('ov').querySelectorAll('.item .btn[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.money+=Math.floor(ITEMS[k].p/2);hud();draw('Sold.')});
   $('sx').onclick=()=>{closeOv();hub()}};draw()}
 /* ---- gifts: one a day each. What they think of it is a surprise the first time ---- */
@@ -98,7 +103,7 @@ const JOBS={
  bakery:{n:'Help out at Proof for the morning',w:'proof',pay:18,fx:{ellie:3},when:()=>S.day>=1&&S.slot<=1,txt:['Flour to the elbows. Ellie lets you do the till, then takes it off you after you give a man £40 change from a tenner.','You fold three hundred croissants badly and one perfectly. Ellie keeps the perfect one for herself.']}
 };
 function jobRun(id){const J=JOBS[id];if(!J||!J.when())return run([N('Not now.')],hub);if(!isFree())return run([N(curBeat()?blockedMsg():'Not now.')],hub);if(!freeCheck())return;
- run([N(pick(J.txt)),FX(J.fx),()=>{earn(J.pay,'shift');ach('worked');spend('job');return[]}],hub)}
+ run([N(pick(J.txt)),FX(J.fx),()=>{earn(J.pay+tipsFor(),'shift');ach('worked');spend('job');return[]}],hub)}
 /* ---- the data broker's booth in the Vendor Hall: £15 buys a "background report" on anyone you've met ---- */
 function brokerOpen(){if(S.day<2)return run([N('A booth under a banner: PEOPLEFINDR · KNOW WHO YOU\'RE MEETING. The shutter is down.')],hub);
  if(!S.unl.money)return run([{unlock:'money'}],brokerOpen);

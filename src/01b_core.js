@@ -3,16 +3,17 @@ const SLOTN=['Morning','Midday','Afternoon','Evening','Night','Late night'];
 const SLOTT=['08:40','12:10','15:20','18:30','21:40','00:30'];
 const DAYN=['Two weeks earlier','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const RANKS={skill:['Script Kiddie','Novice','Practitioner','Specialist','Expert','Elite'],clout:['Nobody','Lurker','Known Face','Notable','Con Famous','Legend']};
-const RANKXP=[0,30,80,150,250,380];
+/* Clout has its own, shorter ladder: a week pays out about a third as much of it as Skill */
+const RANKXP={skill:[0,30,80,150,250,380],clout:[0,8,22,42,68,100]};
 const STAGEN=['Met','Acquaintance','Friend','Close','Dating','In love'];
-const rankOf=v=>{let r=0;for(let i=0;i<RANKXP.length;i++)if(v>=RANKXP[i])r=i;return r};
+const rankOf=(v,k)=>{const T=RANKXP[k];let r=0;for(let i=0;i<T.length;i++)if(v>=T[i])r=i;return r};
 /* expression helpers for scripts and requirements */
 const met=g=>!!(S&&S.met[g]);
 const aff=g=>S?S.aff[g]||0:0;
 const scn=g=>S?S.sc[g]||0:0;
 const f=k=>!!(S&&S.f[k]);
 const clue=c=>!!(S&&S.clues.includes(c));
-const rank=k=>S?rankOf(S[k]):0;
+const rank=k=>S?rankOf(S[k],k):0;
 const has=i=>!!(S&&S.inv[i]);
 const solved=m=>!!(S&&S.solved[m]);
 const day=()=>S?S.day:0;
@@ -71,7 +72,7 @@ function fx(e){
   }
   else if(k==='foot'){(S.footLog=S.footLog||[]).push({d:S.day,s:S.slot,v,w:S.inBeat?(BEATS[S.inBeat]||{}).t||S.inBeat:((S.log[S.log.length-1]||[])[1]||'').slice(0,90)});S.foot=clamp(S.foot+v,0,60);S.exp=clamp(S.exp+v,0,100);if(S.unl.exp&&v)toast(`Footprint ${v>=0?'+':''}${v} (permanent)`,'var(--coral)')}
   else if(k==='skill'||k==='clout'){
-   const r0=rankOf(S[k]);S[k]=Math.max(0,S[k]+v);const r1=rankOf(S[k]);
+   const r0=rankOf(S[k],k);S[k]=Math.max(0,S[k]+v);const r1=rankOf(S[k],k);
    if(S.unl[k]&&v)toast(`${k==='skill'?'Skill':'Clout'} ${v>=0?'+':''}${v}`,k==='skill'?'var(--mint)':'var(--butter)');
    if(r1>r0&&S.unl[k]){setTimeout(()=>toast(`${k==='skill'?'Skill':'Clout'} rank: ${RANKS[k][r1]}`,k==='skill'?'var(--mint)':'var(--butter)'),400);ach(k+'_r'+r1)}
   }
