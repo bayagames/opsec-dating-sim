@@ -265,7 +265,7 @@ function tripTick(dt){
  if(S&&S.trip&&!S.trip.story&&worldLive())S.trip.el+=dt;
  tripHud()}
 function tripHud(){let el=$('tripHud');const on=!!(S&&S.trip&&!S.trip.story&&WD.reg==='train'&&WD.active);
- if(!el){if(!on)return;el=document.createElement('div');el.id='tripHud';el.innerHTML='<div class="thl"><span class="thk">QUARTERLINE</span><b id="thN"></b><i><em id="thP"></em></i></div><button id="thGo"></button>';$('world').appendChild(el);
+ if(!el){if(!on)return;el=document.createElement('div');el.id='tripHud';el.innerHTML='<div class="thl"><span class="thk">On the Quarterline</span><b id="thN"></b><i><em id="thP"></em></i></div><button id="thGo"></button>';$('world').appendChild(el);
   $('thGo').addEventListener('click',e=>{e.stopPropagation();if(tripReady())tripArrive()});$('thGo').addEventListener('mousedown',e=>e.stopPropagation(),true)}
  el.classList.toggle('on',on);if(!on)return;const D=TDEST[S.trip.dest]||TDEST.con,p=Math.min(1,S.trip.el/10);
  const n='Next stop: '+D.n;if($('thN').textContent!==n)$('thN').textContent=n;$('thP').style.width=(p*100).toFixed(1)+'%';

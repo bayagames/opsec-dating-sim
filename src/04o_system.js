@@ -9,7 +9,7 @@ const owenKeys=()=>keysOf('owen');
 const hasKey=k=>!!(S&&S.sh&&S.sh[k]==='me');
 const keyAt=k=>S&&S.sh?S.sh[k]:null;
 function giveKey(k,to){if(!S||!S.sh||!KEYN[k]||S.sh[k]===to)return;const was=S.sh[k];S.sh[k]=to;S.keylog=S.keylog||[];S.keylog.push({k,to,d:S.day,s:S.slot});
- if(to==='me'){if(S.unl.keys)toast('Key: '+KEYN[k]+' moth badge · '+myKeys()+' of 7','#b8d8a8');if(typeof sfx==='function')sfx('unlock');if(myKeys()>=4)ach('keeper');if(myKeys()>=7)ach('seven')}
+ if(to==='me'){if(S.unl.keys)toast(KEYN[k]+' moth badge. That\'s '+myKeys()+' of 7 keys','#b8d8a8');if(typeof sfx==='function')sfx('unlock');if(myKeys()>=4)ach('keeper');if(myKeys()>=7)ach('seven')}
  else if(was==='me'&&S.unl.keys)toast(KEYN[k]+' badge is out of your hands','var(--coral)');
  if(typeof hud==='function')hud()}
 /* what you know about where each key is: you learn as you go (S.kk[k] = 1) */

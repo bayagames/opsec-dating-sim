@@ -88,7 +88,7 @@ function dbgForce(d){if(!DBGCH||DBGCH.day!==d)return null;const F=CHFORCE[DBGCH.
  for(const f in F){if(f==='plan')S.plan=F.plan;else if(f==='keys4')['pam','tilly','linda','wren'].forEach(k=>S.sh[k]='me');else if(f==='keys7'){KEYS.forEach(k=>S.sh[k]='me');for(let i=1;i<=7;i++)S.calls[i]=1;S.solved.m13=1}else S.f[f]=1}
  const k=DBGCH.k;DBGCH=null;return k}
 async function dbgChapter(k){const C=CHAP[k],h=S.h,hang=DBG.hang;closePhone();
- ov(`<div class="card"><p class="k">Debug</p><h3>Fast-playing…</h3><p class="small">To ${esc(C.t)}${C.day?', Day '+C.day:''}.</p></div>`);
+ ov(`<div class="card"><h3>Fast-playing…</h3><p class="small">To ${esc(C.t)}${C.day?', Day '+C.day:''}.</p></div>`);
  S=fresh(h);S.dbg=1;S.unl={};beatBusy=false;S.day=0;S.slot=0;S.wakeAt='flat';if(G.ok){S.inWorld=1;teleportArea('flat')}hub();
  if(C.day>0){DBGCH={k,day:C.day};await autoplay(()=>S.day===C.day&&S.chaps&&S.chaps[C.day]&&!$('card').classList.contains('on'),{hang})}
  DBGCH=null;if(S.ending)return;closeOv();

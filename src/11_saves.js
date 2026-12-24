@@ -7,7 +7,9 @@ function stamp(){if(G.ok&&S.inWorld)S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];S.saved
 function writeSlot(i){stamp();LS.set(slotKey(i),JSON.stringify(S))}
 function canSave(){return S&&!S.ending&&!$('vn').classList.contains('on')&&($('world').classList.contains('on')||$('hub').classList.contains('on'))}
 function fmtTime(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
-function slotLine(s){if(!s)return'<b>Empty slot</b><small>Nothing saved here yet.</small>';const met=ROM.filter(g=>s.f&&s.f['met_'+g]).length;return`<b>${esc(s.h)} · ${!s.v||s.v<5?'old save (starts again)':s.day?'Day '+s.day+' · '+DAYN[s.day]+' · '+SLOTN[s.slot||0]:'Prologue'}</b><small>${esc(s.where||'')}${s.where?' · ':''}${met} people met · ${fmtTime(s.savedAt)}</small>`}
+/* a save as a line and a row of faces: whoever you'd got closest to */
+function slotLine(s){if(!s)return'<b>Empty</b>';const met=ROM.filter(g=>s.f&&s.f['met_'+g]),top=met.filter(g=>((s.aff||{})[g]||0)>=20).sort((a,b)=>s.aff[b]-s.aff[a]).slice(0,4);
+ return`<b>${esc(s.h)}</b><span>${!s.v||s.v<5?'An old save. It starts again.':s.day?DAYN[s.day]+' '+SLOTN[s.slot||0].toLowerCase()+', day '+s.day:'Prologue'}${s.where?'. '+esc(s.where):''}</span><small>${met.length} ${met.length===1?'person':'people'} met. Saved ${fmtTime(s.savedAt)}</small>${top.length?`<div class="sface">${top.map(g=>`<span class="face" style="--c:${CH[g].col}">${head(g,'n')}</span>`).join('')}</div>`:''}`}
 const encodeSave=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function decodeSave(t){t=(t||'').trim();let o=null;try{o=JSON.parse(t)}catch(e){try{o=JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e2){}}if(!o||typeof o!=='object'||!o.h||o.ch===undefined||!o.aff||!o.stage)throw new Error('That doesn\'t look like an OPSEC Dating Simulator save.');return o}
 function exportSave(o){
@@ -19,11 +21,11 @@ function exportSave(o){
 function savesPanel(el,mode,rerender){
  const live=mode==='phone';const can=live&&canSave();
  const rows=[['auto','Autosave']].concat(Array.from({length:NSLOT},(_,i)=>[String(i+1),'Slot '+(i+1)]));
- el.innerHTML=`${live?`<p class="small">${can?'Save to any slot. Loading replaces your current game.':'You can save while exploring, not in the middle of a conversation.'}</p>`:'<p class="small">Saves live in this browser. Export them to a file to keep them safe or move them to another device.</p>'}
- <div id="saveList">${rows.map(([k,n])=>{const s=readSlot(k);return`<div class="slot"><div class="info"><small style="color:var(--butter);font:15px VT323,monospace">${n}</small>${slotLine(s)}</div><div class="acts">${live&&k!=='auto'?`<button class="btn" data-a="save" data-k="${k}" ${can?'':'disabled'}>${s?'Overwrite':'Save here'}</button>`:''}${s?`<button class="btn pri" data-a="load" data-k="${k}">Load</button><button class="btn" data-a="exp" data-k="${k}">Export</button><button class="btn" data-a="del" data-k="${k}">Delete</button>`:''}</div></div>`}).join('')}</div>
- <p style="margin:16px 0 6px"><b>Import a save</b></p>
- <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose a save file<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label>
- <textarea class="codebox" id="impCode" placeholder="...or paste a save code here"></textarea>
+ el.innerHTML=`${live?`<p class="lead">${can?'Save to any slot. Loading replaces your current game.':'You can save while exploring, not in the middle of a conversation.'}</p>`:'<p class="lead">Saves live in this browser. Export them to a file to keep them safe or move them to another device.</p>'}
+ <div id="saveList">${rows.map(([k,n])=>{const s=readSlot(k);return`<div class="slot ${s?'':'none'}"><div class="sno">${k==='auto'?stk('time'):k}</div><div class="info">${slotLine(s)}</div><div class="acts">${live&&k!=='auto'?`<button class="btn" data-a="save" data-k="${k}" ${can?'':'disabled'}>${s?'Overwrite':'Save here'}</button>`:''}${s?`<button class="btn pri" data-a="load" data-k="${k}">Load</button><button class="btn" data-a="exp" data-k="${k}">Export</button><button class="btn" data-a="del" data-k="${k}">Delete</button>`:''}</div></div>`}).join('')}</div>
+ <h4>Bring in a save</h4><p class="small">Choose a file you exported, or paste its code.</p>
+ <label class="btn">Choose a save file<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label>
+ <textarea class="codebox" id="impCode" placeholder="Paste a save code here"></textarea>
  <div class="row"><button class="btn" id="impGo">Load pasted code</button></div><p class="small" id="impMsg"></p><div id="expBox"></div>`;
  const confirmBtn=(b,fn)=>{if(b.dataset.c){fn();return}b.dataset.c=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){b.textContent=t;delete b.dataset.c}},2500)};
  el.querySelectorAll('#saveList .btn').forEach(b=>b.onclick=()=>{const k=b.dataset.k,a=b.dataset.a;
@@ -32,12 +34,12 @@ function savesPanel(el,mode,rerender){
   if(a==='del')confirmBtn(b,()=>{delSlot(k);toast('Save deleted','var(--coral)');rerender()});
   if(a==='exp'){const s=readSlot(k);if(!s)return;const n=exportSave(s);$('expBox').innerHTML=`<p class="small" style="margin-top:12px">Downloading <b>${esc(n)}</b>. If nothing downloaded (some embedded viewers block downloads), copy this save code and keep it somewhere safe:</p><textarea class="codebox" readonly id="expCode">${encodeSave(s)}</textarea><div class="row"><button class="btn" id="expCopy">Copy code</button></div>`;$('expCopy').onclick=()=>{const t=$('expCode');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Copied','var(--mint)'),()=>{try{document.execCommand('copy');toast('Copied','var(--mint)')}catch(e){}})}catch(e){try{document.execCommand('copy')}catch(e2){}}};$('expBox').scrollIntoView({block:'nearest'})}
  });
- const takeImport=txt=>{try{const o=decodeSave(txt);o.ending=null;$('impMsg').textContent='Save found: '+o.h+', day '+(o.day||0)+'. Loading...';setTimeout(()=>resumeGame(o),250)}catch(e){$('impMsg').textContent=e.message}};
+ const takeImport=txt=>{try{const o=decodeSave(txt);o.ending=null;$('impMsg').textContent='Save found: '+o.h+', day '+(o.day||0)+'. Loading…';setTimeout(()=>resumeGame(o),250)}catch(e){$('impMsg').textContent=e.message}};
  $('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>takeImport(String(r.result));r.readAsText(f)};
  $('impGo').onclick=()=>takeImport($('impCode').value);
 }
 function savesScreen(){
- const draw=()=>{ov(`<div class="card"><h3>Load game</h3><div id="spanel"></div><div class="row"><button class="btn pri" id="sx2">Back</button></div></div>`);savesPanel($('spanel'),'title',draw);$('sx2').onclick=closeOv};draw();
+ const draw=()=>{ov(`<div class="card svc"><h3>Load game</h3><div id="spanel"></div><div class="row"><button class="btn pri" id="sx2">Back</button></div></div>`);savesPanel($('spanel'),'title',draw);$('sx2').onclick=closeOv};draw();
 }
 function resumeGame(s){
  beatBusy=false;

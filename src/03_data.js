@@ -135,7 +135,7 @@ const LEADS={
 const ITEMS={};
 /* texts that want an answer (Messages): filled in by the story */
 const TEXTQ={};
-const DAYCARD={0:['PROLOGUE','Two weeks before','Two weeks before the con'],1:['DAY 1 · MONDAY','','CTRL+ALT+CON opens tonight'],2:['DAY 2 · TUESDAY','','Five days to Sunday at four'],3:['DAY 3 · WEDNESDAY','','Four days to Sunday at four'],4:['DAY 4 · THURSDAY','','Three days to Sunday at four'],5:['DAY 5 · FRIDAY','','Two days to Sunday at four'],6:['DAY 6 · SATURDAY','','Tomorrow at four'],7:['DAY 7 · SUNDAY','','Today at four']};
+const DAYCARD={0:['Prologue','Two weeks before','Two weeks before the con'],1:['Monday, day 1','','CTRL+ALT+CON opens tonight'],2:['Tuesday, day 2','','Five days to Sunday at four'],3:['Wednesday, day 3','','Four days to Sunday at four'],4:['Thursday, day 4','','Three days to Sunday at four'],5:['Friday, day 5','','Two days to Sunday at four'],6:['Saturday, day 6','','Tomorrow at four'],7:['Sunday, day 7','','Today at four']};
 /* endings: title, one line, tier */
 const ENDINFO={
  source:['Source?','All seven keys, all seven messages, and the eighth file. Pam asked you for a source. Here it is.','secret'],

@@ -57,12 +57,12 @@ const PANS={
 };
 /* the title screen's tour: wide, slow and mostly empty. Each one is a single move, ~10s, faded between */
 const TITLESHOTS=[
- {area:'plaza',slot:4,moves:[{eye:[-40,12,132],at:[-88,8,60],to:{eye:[-130,8,124],at:[-90,6,60]},dur:12,fov:50}]},
+ {area:'plaza',slot:4,moves:[{eye:[-40,12,104],at:[-88,7,56],to:{eye:[-128,9,106],at:[-90,6,56]},dur:12,fov:50}]},
  {area:'hallA',slot:3,moves:[{eye:[-5,14,-70],at:[-5,3,-124],to:{eye:[-5,6,-100],at:[-5,3,-126]},dur:12,fov:48}]},
  {area:'foyer',slot:2,moves:[{eye:[-70,9,54],at:[-95,3,-10],to:{eye:[-104,6,40],at:[-80,3,-18]},dur:12,fov:52}]},
  {area:'courtyard',slot:5,moves:[{orbit:[-5,2,-15],r:30,h:10,h1:7,a0:.3,a1:1.2,dur:12,fov:50}]},
  {area:'vendor',slot:2,moves:[{eye:[62,6.5,14],at:[110,2,-40],to:{eye:[70,5,-46],at:[120,2,10]},dur:12,fov:54}]},
- {area:'skygarden',slot:5,moves:[{eye:[-12,16,58],at:[-50,11,34],to:{eye:[-58,14,58],at:[-24,11,34]},dur:12,fov:54}]},
+ {area:'skygarden',slot:5,moves:[{eye:[-60,14.4,40],at:[-20,13,51],to:{eye:[-51,13.5,44.5],at:[-18,13.4,51]},dur:12,fov:54}]},
  {area:'conroof',slot:4,moves:[{orbit:[95,17,-17],r:36,h:26,h1:21,a0:3.3,a1:2.4,dur:12,fov:52}]}
 ];
 WD.cut=null;

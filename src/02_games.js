@@ -42,22 +42,25 @@ const REACT={
  mira:{r:['Precise. I like precise.','Correct. And you said it without wanting applause.'],l:['Bravado is just metadata about insecurity.','Loud. Loud people are easy to find.'],c:['Charming. Wrong, but charming.','A joke as deflection. Noted.']}
 };
 const GAMES={};const gsnd=k=>{if(typeof sfx==='function')sfx(k)};
+/* how far through you are, and how it went: shared by every small game */
+const gDots=(i,n)=>`<div class="gdots" role="img" aria-label="${i+1} of ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</div>`;
+const gEnd=(ic,t,line,ok,n,id,x)=>`<div class="card gend">${stk(ic)}<h3>${t}</h3>${n?`<div class="hstars" role="img" aria-label="${ok} of ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<ok?'on':''}" style="animation-delay:${.15+i*.1}s"></i>`).join('')}</div>`:''}${x||''}<p>${line}</p><div class="row"><button class="btn pri" id="${id}">Continue</button></div></div>`;
 const headX=(who,g)=>g>=6?'h':g>0?'b':g<-3?'a':'s';
 GAMES.quiz=(st,done)=>{
  const who=st.who,n=st.n||3;const qs=shuffle(QUIZ).slice(0,n);let i=0,sum=0;
  const step=()=>{
   if(i>=qs.length){
-   ov(`<div class="card"><h3>Conversation over</h3><p>${CH[who].name} ${sum>14?'is clearly into it.':sum>0?'seems to have enjoyed that.':'is looking at the exit.'}</p><div class="row"><button class="btn pri" id="qd">Continue</button></div></div>`);
+   ov(`<div class="card gtalk" style="--hc:${CH[who].col}"><div class="hbig gpor">${por(lookOf(who),sum>14?'h':sum>0?'b':'n')}</div><div class="gside"><h3>${CH[who].name} ${sum>14?'is clearly into it':sum>0?'enjoyed that':'is looking at the exit'}</h3><p>${sum>14?'That went well. You could do this all day.':sum>0?'You held your own.':'You lost them somewhere around the second answer.'}</p><div class="row"><button class="btn pri" id="qd">Continue</button></div></div></div>`);
    $('qd').onclick=()=>{closeOv();done()};return;
   }
   const q=qs[i];const opts=shuffle([['r',q.r],['l',q.l],['c',q.c]]);
-  ov(`<div class="card"><div class="mhead"><div class="hd">${head(who,'n')}</div><div><h3>Talk shop · ${i+1}/${n}</h3><span class="small">${S.unl.clout?'A real answer builds Skill. A confident bluff builds Clout. ':''}${CH[who].name} has opinions.</span></div></div><div class="q">${CH[who].name}: "${esc(q.q)}"</div><div class="ans">${opts.map(o=>`<button class="ch" data-k="${o[0]}">${esc(o[1])}</button>`).join('')}</div><div id="rx"></div></div>`);
+  ov(`<div class="card gtalk ${i?'still':''}" style="--hc:${CH[who].col}"><div class="hbig gpor">${por(lookOf(who),'n')}</div><div class="gside">${gDots(i,n)}<h3 class="q">${esc(q.q)}</h3>${S.unl.clout?'<p class="small">A real answer builds Skill. A confident bluff builds Clout.</p>':''}<div class="ans">${opts.map(o=>`<button class="ch" data-k="${o[0]}">${esc(o[1])}</button>`).join('')}</div><div id="rx"></div></div></div>`);
   $('ov').querySelectorAll('.ans .ch').forEach(b=>b.onclick=()=>{
    const k=b.dataset.k;const g=PREF[who][k];sum+=g;
    const e={[who]:g};if(k==='r')e.skill=2;if(k==='l')e.clout=4;if(k==='c')e.clout=-1;fx(e);
-   $('ov').querySelector('.mhead .hd').innerHTML=head(who,headX(who,g));
-   $('ov').querySelectorAll('.ans .ch').forEach(x=>{x.disabled=true;if(x.dataset.k==='r')x.style.borderColor='var(--mint)';if(x===b&&k!=='r')x.style.borderColor='var(--coral)'});
-   gsnd(g>=4?'good':g<0?'bad':'select');$('rx').innerHTML=`<div class="react">${esc(pick(REACT[who][k]))}</div><div class="row"><button class="btn pri" id="qn">Next</button></div>`;
+   $('ov').querySelector('.gpor').innerHTML=por(lookOf(who),headX(who,g));
+   $('ov').querySelectorAll('.ans .ch').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.k==='r'?'yes':x===b?'no':'out')});
+   gsnd(g>=4?'good':g<0?'bad':'select');$('rx').innerHTML=`<div class="react"><b>${CH[who].name}</b> ${esc(pick(REACT[who][k]))}</div><div class="row"><button class="btn pri" id="qn">Next</button></div>`;
    $('qn').onclick=()=>{i++;step()};
   });
  };step();
@@ -86,15 +89,17 @@ GAMES.phish=(st,done)=>{
  const step=()=>{
   if(i>=n){
    const e={skill:ok>=n-1?4:1,cred:ok*4};if(ok===n&&!st.noexp)e.exp=-8;if(st.who)e[st.who]=ok*2;
-   ov(`<div class="card"><h3>Inbox triaged: ${ok}/${n}</h3><p>${ok===n?'Flawless. Your inbox fears you.':ok>=n-2?'Decent. A couple got past you.':'Your inbox just became a botnet.'}</p><div class="row"><button class="btn pri" id="pd">Continue</button></div></div>`);
+   ov(gEnd('messages',`${ok} out of ${n}`,ok===n?'Flawless. Your inbox fears you.':ok>=n-2?'Decent. A couple got past you.':'Your inbox just became a botnet.',ok,n,'pd'));
    $('pd').onclick=()=>{closeOv();fx(e);if(st.res)st.res(ok,n);done()};return;
   }
   const m=items[i];
-  ov(`<div class="card"><h3>${esc(st.title||'Phish or legit?')} · ${i+1}/${n}</h3><span class="small">Look at the sender, the link and what it wants from you.${S.unl.exp?' Trusting a phish adds Exposure.':''}</span><div class="msg"><div class="from">From: ${esc(m.f)}</div><div>${esc(m.m)}</div></div><div class="row"><button class="btn" id="pP" style="border-color:var(--coral)">Phish</button><button class="btn" id="pL" style="border-color:var(--mint)">Legit</button></div><div id="py"></div></div>`);
+  const em=/^(.*?)\s*<(.+)>$/.exec(m.f);
+  ov(`<div class="card gphish ${i?'still':''}">${gDots(i,n)}<h3>${esc(st.title||'Is this a phish?')}</h3><p class="small">Look at who sent it, where the link goes, and what it wants from you.${S.unl.exp?' Trusting a phish adds Exposure.':''}</p><div class="msg"><div class="from">${esc(em?em[1]:m.f)}${em?`<small>${esc(em[2])}</small>`:''}</div><p>${esc(m.m)}</p><div id="stmp"></div></div><div class="gtwo"><button class="btn no" id="pP">It's a phish</button><button class="btn yes" id="pL">It's real</button></div><div id="py"></div></div>`);
   const ans=g=>{
    const right=(g===1)===(m.p===1);gsnd(right?'good':'bad');if(right)ok++;else if(m.p&&!st.noexp)fx({exp:7,phish:1});
    $('pP').disabled=$('pL').disabled=true;
-   $('py').innerHTML=`<div class="react" style="border-color:${right?'var(--mint)':'var(--coral)'}"><b>${right?'Correct.':'Nope.'}</b> ${esc(m.y)}</div><div class="row"><button class="btn pri" id="pn">Next</button></div>`;
+   $('stmp').className=m.p?'bad':'good';$('stmp').textContent=m.p?'Phish':'Real';$('ov').querySelector('.gtwo').remove();
+   $('py').innerHTML=`<div class="react ${right?'yes':'no'}"><b>${right?'Correct.':'No.'}</b> ${esc(m.y)}</div><div class="row"><button class="btn pri" id="pn">Next</button></div>`;
    $('pn').onclick=()=>{i++;step()};
   };
   $('pP').onclick=()=>ans(1);$('pL').onclick=()=>ans(0);
@@ -123,15 +128,15 @@ GAMES.pipe=(st,done)=>{
  const step=()=>{
   if(i>=tasks.length){
    const e={skill:ok*2,cred:ok*8};if(st.who)e[st.who]=ok*(st.mult||4);
-   ov(`<div class="card"><h3>${ok}/${n} commands landed</h3><p>${ok===n?'Clean run. Somebody pass this person a hoodie.':ok?'Some of those worked. The rest are now someone else\'s problem.':'The terminal is judging you.'}</p><div class="row"><button class="btn pri" id="xd">Continue</button></div></div>`);
+   ov(gEnd('gadget',ok===n?'Clean run':ok?`${ok} out of ${n}`:'Nothing landed',ok===n?'Somebody pass this person a hoodie.':ok?'Some of those worked. The rest are now someone else\'s problem.':'The terminal is judging you.',ok,n,'xd'));
    $('xd').onclick=()=>{closeOv();fx(e);if(st.res)st.res(ok,n);done()};return;
   }
   const t=tasks[i];const toks=shuffle(t.a.concat(t.d).map((v,j)=>({v,j})));let built=[];let left=T;
-  ov(`<div class="card"><h3>${esc(st.title||'Terminal')} · ${i+1}/${n}</h3><span class="small">Tap the pieces in order to build the command before time runs out.</span><div class="q">${esc(t.g)}</div><div class="timer"><i id="tb" style="width:100%"></i></div><div class="cmd" id="cmd"></div><div class="toks" id="toks">${toks.map((k,j)=>`<button class="tok" data-j="${j}">${esc(k.v)}</button>`).join('')}</div><div class="row"><button class="btn" id="xu">Undo</button><button class="btn" id="xs">Give up</button></div><div id="xr"></div></div>`);
+  ov(`<div class="card gterm ${i?'still':''}"><div class="gthd">${gDots(i,n)}<span>${esc(st.title||'Terminal')}</span></div><h3 class="q">${esc(t.g)}</h3><div class="scrn"><div class="timer"><i id="tb" style="width:100%"></i></div><p class="small">Tap the pieces in the right order before the time runs out.</p><div class="cmd" id="cmd"></div></div><div class="toks" id="toks">${toks.map((k,j)=>`<button class="tok" data-j="${j}">${esc(k.v)}</button>`).join('')}</div><div class="row"><button class="btn" id="xu">Undo</button><button class="btn" id="xs">Give up</button></div><div id="xr"></div></div>`);
   const draw=()=>{$('cmd').textContent=built.map(b=>toks[b].v).join(' ')};
   let over=false;
   const fin=good=>{if(over)return;over=true;clearInterval(tm);gsnd(good?'good':'bad');if(good)ok++;$('ov').querySelectorAll('.tok,#xu,#xs').forEach(b=>b.disabled=true);
-   $('xr').innerHTML=`<div class="react" style="border-color:${good?'var(--mint)':'var(--coral)'}">${good?'Command OK.':'Expected: <span class="term" style="font-size:20px;color:var(--mint)">'+esc(t.a.join(' '))+'</span>'}</div><div class="row"><button class="btn pri" id="xn">Next</button></div>`;$('xn').onclick=()=>{i++;step()}};
+   $('xr').innerHTML=`<div class="react ${good?'yes':'no'}">${good?'<b>It runs.</b>':'<b>Not that.</b> It wanted <span class="term">'+esc(t.a.join(' '))+'</span>'}</div><div class="row"><button class="btn pri" id="xn">Next</button></div>`;$('xn').onclick=()=>{i++;step()}};
   $('ov').querySelectorAll('.tok').forEach(b=>b.onclick=()=>{built.push(+b.dataset.j);b.disabled=true;gsnd('key');draw();
    if(built.length===t.a.length)fin(built.map(x=>toks[x].v).join(' ')===t.a.join(' '))});
   $('xu').onclick=()=>{const x=built.pop();if(x!==undefined)$('ov').querySelector(`.tok[data-j="${x}"]`).disabled=false;draw()};
@@ -146,22 +151,22 @@ const SPOT={
  bakery:{t:'proof-bakery/signup.page',l:[['email = form.email',0],['password = form.password',0],['db.save(email, password)',1],['sendWelcomeEmail(email)',0],['redirect("/thank-you")',0]],y:'The password is saved exactly as typed. If the database leaks, every password leaks. Passwords should be stored as slow, salted hashes.'},
  sponsor:{t:'safesphere/permissions.manifest',l:[['CAMERA  · used for: scanning QR codes',0],['MICROPHONE · used for: "always-on voice tips"',1],['CALL_LOG · used for: "spam protection"',1],['NOTIFICATIONS · used for: alerts',0],['NETWORK · used for: VPN tunnel',0]],y:'An always-on microphone and your full call history have nothing to do with a privacy shield.'},
  graph:{t:'safesphere2/contact_graph.app',l:[['for person in readAllContacts():',0],['    graph.addEdge(me, person)',0],['    graph.enrich(person, broker="Lumen Data Exchange")',1],['score = predictSpending(graph)',1],['showToast("You\'re protected!")',0]],y:'SafeSphere 2 maps who you know, enriches every contact with bought data and scores them for sale. People who never installed it get profiled.'},
- old:{story:1,t:'old_phones.wav · decoded tones · packet_pam, 2011',h:'Tap every tone no telephone keypad makes (3 to find).',l:[['350 Hz + 440 Hz · dial tone',0],['697 Hz + 1336 Hz · "2"',0],['2600 Hz · half a second',1],['941 Hz + 1477 Hz · "#"',0],['900 Hz + 1700 Hz · KP',1],['852 Hz + 1209 Hz · "7"',0],['1100 Hz + 1700 Hz · ST',1]],y:'2600 hertz is the old phreakers\' tone, the one that used to seize a trunk line. KP and ST are operator codes no keypad has. Read in order, the operator codes spell out where to go.'},
- cctv:{story:1,t:'HALCYON NVR · cam 13-SVC-STAIR · export log',h:'Tap every line that doesn\'t add up (3 to find).',l:[['01:02:58 · frame 1873011 · motion: none',0],['01:03:12 · frame 1873025 · motion: none',0],['01:19:40 · frame 1873026 · motion: none',1],['01:19:41 · frame 1873027 · motion: none',0],['02:10:07 · EDIT · range 01:03:13 to 01:19:39 · user conops-admin',1],['02:10:09 · log rotated',0],['02:10:09 · checksum mismatch · segment 0447',1]],y:'Frames 1873025 and 1873026 are one frame apart and sixteen minutes apart. The recorder logged the edit, and who made it, and its own checksum gave it away a second time.'},
- leak:{story:1,t:'conops_badge_export_tue.csv · file details',h:'Tap every line that shows the file\'s been changed (3 to find).',l:[['created: Tue 03:00:02 · nightly export',0],['rows: 41,982',0],['modified: Fri 08:14:51',1],['host: CONOPS-02',1],['01:10:44, 2207, 13F-SVC-STAIR, signal -51',1],['01:10:44, 2207, 13F-R1337, signal -88 (raw)',0],['01:10:45, 1043, 13F-CORRIDOR, signal -70',0]],y:'A nightly export made on Tuesday and saved again on Friday morning, on a Con Ops machine. And one row whose signal is far too strong for where it says the badge was.'}
+ old:{story:1,t:'old_phones.wav, decoded tones, packet_pam, 2011',h:'Highlight every tone no telephone keypad makes. There are three.',l:[['350 Hz + 440 Hz · dial tone',0],['697 Hz + 1336 Hz · "2"',0],['2600 Hz · half a second',1],['941 Hz + 1477 Hz · "#"',0],['900 Hz + 1700 Hz · KP',1],['852 Hz + 1209 Hz · "7"',0],['1100 Hz + 1700 Hz · ST',1]],y:'2600 hertz is the old phreakers\' tone, the one that used to seize a trunk line. KP and ST are operator codes no keypad has. Read in order, the operator codes spell out where to go.'},
+ cctv:{story:1,t:'HALCYON NVR, cam 13-SVC-STAIR, export log',h:'Highlight every line that doesn\'t add up. There are three.',l:[['01:02:58 · frame 1873011 · motion: none',0],['01:03:12 · frame 1873025 · motion: none',0],['01:19:40 · frame 1873026 · motion: none',1],['01:19:41 · frame 1873027 · motion: none',0],['02:10:07 · EDIT · range 01:03:13 to 01:19:39 · user conops-admin',1],['02:10:09 · log rotated',0],['02:10:09 · checksum mismatch · segment 0447',1]],y:'Frames 1873025 and 1873026 are one frame apart and sixteen minutes apart. The recorder logged the edit, and who made it, and its own checksum gave it away a second time.'},
+ leak:{story:1,t:'conops_badge_export_tue.csv, file details',h:'Highlight every line that shows the file\'s been changed. There are three.',l:[['created: Tue 03:00:02 · nightly export',0],['rows: 41,982',0],['modified: Fri 08:14:51',1],['host: CONOPS-02',1],['01:10:44, 2207, 13F-SVC-STAIR, signal -51',1],['01:10:44, 2207, 13F-R1337, signal -88 (raw)',0],['01:10:45, 1043, 13F-CORRIDOR, signal -70',0]],y:'A nightly export made on Tuesday and saved again on Friday morning, on a Con Ops machine. And one row whose signal is far too strong for where it says the badge was.'}
 };
 GAMES.spot=(st,done)=>{
  const keys=[].concat(st.keys);let i=0,score=0,tot=0;
  const step=()=>{
   if(i>=keys.length){
    const good=score>=tot-1;const e={skill:good?5:2,cred:score*4};if(st.who)e[st.who]=good?(st.mult||8):2;
-   ov(`<div class="card"><h3>Review done: ${score}/${tot}</h3><p>${good?'You found the leaks. That\'s evidence-grade reading.':'You caught some of it. The rest is still leaking.'}</p><div class="row"><button class="btn pri" id="sd">Continue</button></div></div>`);
+   ov(gEnd('cases',`${score} out of ${tot} found`,good?'That\'s evidence-grade reading.':'You caught some of it. The rest is still out there.',score,tot,'sd'));
    $('sd').onclick=()=>{closeOv();fx(e);if(st.res)st.res(score,tot);done()};return;
   }
   const sn=SPOT[keys[i]];const sel=new Set();const bad=sn.l.filter(x=>x[1]).length;tot+=bad;
-  ov(`<div class="card"><h3>Spot the leak · ${i+1}/${keys.length}</h3><span class="small">${sn.h?esc(sn.h):'Tap every line that leaks or mishandles people\'s data ('+bad+' to find)'}, then submit.</span><div class="q term" style="font-size:20px;color:var(--butter)">${esc(sn.t)}</div><div class="code" id="code">${sn.l.map((x,j)=>`<button data-j="${j}">${esc(x[0])}</button>`).join('')}</div><div class="row"><button class="btn pri" id="ss">Submit</button></div><div id="sr"></div></div>`);
+  ov(`<div class="card gspot ${i?'still':''}">${keys.length>1?gDots(i,keys.length):''}<h3>Spot the leak</h3><p class="small">${sn.h?esc(sn.h):'Highlight every line that leaks or mishandles people\'s data. There are '+bad+' to find.'}</p><div class="sheet"><div class="sht">${esc(sn.t)}</div><div class="code" id="code">${sn.l.map((x,j)=>`<button data-j="${j}">${esc(x[0])}</button>`).join('')}</div></div><div class="row"><button class="btn pri" id="ss">That's all of them</button></div><div id="sr"></div></div>`);
   $('code').querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(sel.has(j))sel.delete(j);else sel.add(j);gsnd('key');b.classList.toggle('sel')});
   $('ss').onclick=()=>{let s=0;$('code').querySelectorAll('button').forEach(b=>{const j=+b.dataset.j;b.disabled=true;const isBad=sn.l[j][1];if(isBad&&sel.has(j)){s++;b.className='bad'}else if(isBad)b.className='miss';else if(sel.has(j)){s-=.5;b.className='sel'}});s=Math.max(0,Math.round(s));score+=s;gsnd(s>=bad?'good':s?'select':'bad');
-   $('ss').disabled=true;$('sr').innerHTML=`<div class="react">${esc(sn.y)}</div><div class="row"><button class="btn pri" id="sn">Next</button></div>`;$('sn').onclick=()=>{i++;step()}};
+   $('ss').closest('.row').remove();$('sr').innerHTML=`<div class="react">${esc(sn.y)}</div><div class="row"><button class="btn pri" id="sn">Next</button></div>`;$('sn').onclick=()=>{i++;step()}};
  };step();
 };

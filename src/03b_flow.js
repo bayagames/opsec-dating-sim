@@ -49,7 +49,7 @@ function newDay(d){
  if(S.day>=1&&S.exp<=10)ach('lowkey');
  neglectCheck(d);if(typeof dayTurn==='function')dayTurn(d);
  S.day=d;S.ch=Math.min(d,4);S.slot=0;S.oc=0;S.exp=S.foot;S.hang={};delete S.failing;
- if(d>=1&&d<=7){S.money=(S.money||0)+20;if(S.unl.money)setTimeout(()=>toast('+£20 · Brindle per diem','var(--butter)'),2400)}
+ if(d>=1&&d<=7){S.money=(S.money||0)+20;if(S.unl.money)setTimeout(()=>toast('+£20, Brindle per diem','var(--butter)'),2400)}
  evMissCheck();if(typeof hauntText==='function')hauntText();const wake=S.wakeAt||'room1337';tqFlush();snapDay();save();setTimeout(evSoonToast,1800);
  const go=()=>{run([{chapter:d},{hide:1}],hub)};
  if(G.ok&&S.inWorld)fadeTp(()=>{teleportArea(wake);S.pos=null;go()});else go();
@@ -75,19 +75,19 @@ function hangMenu(g,bgk){
  if(typeof areaAt==='function'&&S.inWorld&&typeof G!=='undefined'&&G.ok){const here=areaAt(WD.reg,WD.x,WD.z,WD.y);if(here)bgk=here}
  if(!met(g)){if(elsewhere(g,g+'0'))return;meet(g);adv(g,0);return run([{bg:bgk},...scr(g+'0')],hub)}
  const opts=[],why=sceneWhy(g),i=scn(g),free=isFree();
- if(i<R.n)opts.push({t:i===R.n-1?'Spend time together: the last one':'Spend time together',hint:why?('Locked: '+why):curBeat()?blockedMsg():!free?'Not now':'Uses the '+SLOTN[S.slot].toLowerCase()+(i===R.n-1?' · this is the end of their story':''),if:()=>true,then:()=>{
+ if(i<R.n)opts.push({t:i===R.n-1?'Spend time together: the last one':'Spend time together',hint:why?('Locked: '+why):curBeat()?blockedMsg():!free?'Not now':'Uses the '+SLOTN[S.slot].toLowerCase()+(i===R.n-1?'. This is the end of their story':''),if:()=>true,then:()=>{
    if(why)return[N(CH[g].name+'\'s story '+(why.startsWith('their')?'continues later: ':'needs more: ')+why+'.')];
    if(!freeCheck())return[];
    if(elsewhere(g,g+i))return[];
    seen(g);
    return[N('How do you want to spend it?'),...approachMenu(g,()=>[...scr(g+i),()=>{fx({[g]:8});adv(g,i);seen(g);if(S.day===1&&S.slot===5){S.alibi=g;ach('alibi')}addSum(R.sum?R.sum[i]||'':'');if(S.slot===5)ach('night_owl');ach('first_hang');spend('hang');return[]}])]}});
  const tk=g+':'+S.day;
- opts.push({t:'Talk shop',hint:S.hang[tk]?'Already did that today':'Free · once a day',if:()=>!S.hang[tk],then:()=>{S.hang[tk]=1;seen(g);S.thint=S.thint||{};const first=!S.thint[g];S.thint[g]=1;return[{unlock:'hang'},{game:'quiz',who:g,n:3},...(first&&TASTE[g]?[T('think',TASTE[g][4])]:[])]}});
+ opts.push({t:'Talk shop',hint:S.hang[tk]?'Already did that today':'Free, once a day',if:()=>!S.hang[tk],then:()=>{S.hang[tk]=1;seen(g);S.thint=S.thint||{};const first=!S.thint[g];S.thint[g]=1;return[{unlock:'hang'},{game:'quiz',who:g,n:3},...(first&&TASTE[g]?[T('think',TASTE[g][4])]:[])]}});
  opts.push(...giftOpts(g));
  opts.push({t:'Just chat',then:()=>{seen(g);const ck=g+':c:'+S.day,first=!S.hang[ck];S.hang[ck]=1;return[L(pg,'h',pick(R.idle)),...(first?[FX({[g]:2})]:[])]}});
  opts.push({t:'Leave',then:[]});
  const st=stageOf(g);
- run([{bg:bgk},L(pg,'n',pick(R.hello||R.idle)),N(`${CH[g].name} · ${loved(g)?'In love':st} · ♥ ${aff(g)}${why&&i<R.n?' · next: '+why:''}`),C(...opts)],hub);
+ run([{bg:bgk},L(pg,'n',pick(R.hello||R.idle)),N(`${CH[g].name}. ${loved(g)?'In love':st}, ${aff(g)} out of 100.${why&&i<R.n?' Next: '+why+'.':''}`),C(...opts)],hub);
 }
 /* talks, workshops and practice: Skill (and a little Clout) for a part of the day */
 const TALKS=[

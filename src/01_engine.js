@@ -65,25 +65,36 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 const pick=a=>a[Math.random()*a.length|0];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function toast(t,c){const tb=$('toasts');while(tb.children.length>=4)tb.firstChild.remove();const d=document.createElement('div');d.className='toast';d.style.color=c||'var(--ink)';d.textContent=t;tb.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function toast(t,c){const tb=$('toasts');while(tb.children.length>=4)tb.firstChild.remove();const d=document.createElement('div');d.className='toast';if(c&&c!=='var(--ink)')d.style.setProperty('--c',c);d.textContent=t;tb.appendChild(d);setTimeout(()=>d.remove(),3100)}
+/* the HUD. Day and time stay up; your numbers only come out for a few seconds when they change
+   (Exposure stays out once it's past 60). The phone's home screen always has all of them. */
+const HUDM={s:null,v:{},t:{}};
+function hudStats(){const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RANKXP[k][r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]},ms=[];
+ if(S.unl.skill){const[r,p]=rk('skill');ms.push({k:'skill',n:'Skill',v:S.skill,t:RANKS.skill[r],p,c:'var(--mint)'})}
+ if(S.unl.clout){const[r,p]=rk('clout');ms.push({k:'clout',n:'Clout',v:S.clout,t:RANKS.clout[r],p,c:'var(--butter)'})}
+ if(S.unl.exp)ms.push({k:'exp',n:'Exposure',v:S.exp,t:S.exp+'/100',p:S.exp,c:'var(--coral)',hot:S.exp>=60});
+ if(S.unl.money||S.unl.cred)ms.push({k:'cash',n:'Cash',v:S.money||0,t:'£'+(S.money||0)});
+ if(S.unl.keys&&typeof myKeys==='function')ms.push({k:'keys',n:'Moth keys',v:myKeys(),t:myKeys()+' of 7'});
+ return ms}
 function hud(){
  if(!S)return;
- $('when').innerHTML=S.epilogue?`The week after<span class="t"> · ${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t"> · Two weeks earlier</span>':`Day ${S.day}<span class="t"> · ${DAYN[S.day]} · ${SLOTN[S.slot]}</span>`;
- const ms=[];
- const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RANKXP[k][r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]};
- if(S.unl.skill){const[r,p]=rk('skill');ms.push(['SKL '+r,p,'var(--mint)',RANKS.skill[r]])}
- if(S.unl.clout){const[r,p]=rk('clout');ms.push(['CLT '+r,p,'var(--butter)',RANKS.clout[r]])}
- if(S.unl.exp)ms.push(['EXP '+S.exp,S.exp,'var(--coral)','Exposure '+S.exp+'/100 · resets to '+S.foot+' each morning']);
- $('meters').innerHTML=ms.map(m=>`<div class="m" title="${m[3]}">${m[0]}<b><i style="width:${m[1]}%;background:${m[2]}"></i></b></div>`).join('')+(S.unl.money||S.unl.cred?`<div class="m" style="width:auto;color:var(--butter)">CASH<br>£${S.money||0}</div>`:'')+(S.unl.keys&&typeof myKeys==='function'?`<div class="m mk" title="Moth keys: four opens the box" style="width:auto;color:#cfe6c2">KEYS<br>${myKeys()}/7</div>`:'');
- $('phoneBtn').style.display='block';
- $('phoneBtn').innerHTML='Phone<span class="kn" style="margin:0 0 0 6px">P</span>'+(S.msgs.some(m=>!m.r)?'<span class="dot"></span>':'');
+ $('when').innerHTML=S.epilogue?`The week after<span class="t">${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t">Two weeks earlier</span>':`${DAYN[S.day]}<span class="t">${SLOTN[S.slot]}, day ${S.day}</span>`;
+ const el=$('meters'),now=performance.now(),ms=hudStats();
+ if(HUDM.s!==S){HUDM.s=S;HUDM.v={};HUDM.t={};el.innerHTML=''}
+ for(const m of ms){let e=el.querySelector(`[data-m="${m.k}"]`);
+  if(!e){e=document.createElement('div');e.className='m';e.dataset.m=m.k;e.innerHTML=stk(m.k)+'<div><small></small><span></span>'+(m.p!==undefined?'<b><i></i></b>':'')+'</div>';el.appendChild(e)}
+  if(HUDM.v[m.k]!==undefined&&HUDM.v[m.k]!==m.v)HUDM.t[m.k]=now+4600;HUDM.v[m.k]=m.v;
+  e.querySelector('small').textContent=m.n;e.querySelector('span').textContent=m.t;const i=e.querySelector('i');if(i){i.style.width=m.p+'%';i.style.background=m.c}
+  e.classList.toggle('hot',!!m.hot);e.classList.toggle('on',!!m.hot||(HUDM.t[m.k]||0)>now)}
+ clearTimeout(HUDM.w);const nx=Math.min(...Object.values(HUDM.t).filter(t=>t>now));if(isFinite(nx))HUDM.w=setTimeout(hud,nx-now+30);
+ const pb=$('phoneBtn');pb.style.display='block';const un=S.msgs.some(m=>!m.r);if(pb.dataset.u!==String(un)){pb.dataset.u=un;pb.innerHTML=stk('phone')+'<span class="kn">P</span>'+(un?'<span class="dot"></span>':'')}
 }
 function show(id){document.body.classList.toggle('inworld',id==='world');if(id!=='title'&&typeof titleCamOn==='function'){titleCamOn(false);if(typeof titleCast==='function')titleCast(false)}if(id==='title'&&typeof vcShow==='function')vcShow(false);setTimeout(updBlur,0);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('hud').style.display=id==='title'?'none':'flex';$('gl').style.display=(id!=='title'&&S&&S.inWorld&&G.ok)?'block':'none';if(id!=='world'){WD.active=false;if((id==='title'||id==='hub')&&document.pointerLockElement){WD.selfUnlock=true;try{document.exitPointerLock()}catch(e){}}}}
 
 /* ============ VN ENGINE ============ */
 let Q=[],onDone=null,typing=null,full='',waiting=false;
-const BG={carriage:'QUARTERLINE · COACH B',con:'CTRL+ALT+CON',lock:'LOCKPICK VILLAGE',ctf:'CTF ROOM · SCOREBOARD LIVE',soc:'BLUE TEAM VILLAGE',stream:'● LIVE · CYBERJUNO',hotel:'ROOM 1337',roof:'ROOFTOP',dawn:'ROOFTOP · 5:52 AM',stage:'MAIN STAGE',keynote:'CLOSING KEYNOTE',vendor:'VENDOR HALL',party:'0xFF AFTERPARTY',void:'█████',flat:'YOUR FLAT',bakery:'PROOF · BAKERY',office:'BRINDLE & CO · IT HELPDESK',train:'TRAIN · PLATFORM 4',cos:'COSPLAY HALL',chill:'CHILL-OUT LOUNGE',bar:'THE HOTEL BAR',lobby:'HOTEL LOBBY',undercroft:'THE UNDERCROFT · 2006'};
-function setBG(k){const w=typeof worldBG==='function'&&worldBG(k);const cls='bg '+(w?'bg-dim':'bg-'+(BG[k]?k:'con'));if($('bg').className!==cls){$('bg').className=cls;$('bg').classList.add('bgin')}CURBG=k;if(typeof cutClass==='function')cutClass();const sg=BG[k]||(typeof AREAS!=='undefined'&&AREAS[k]?AREAS[k].n.toUpperCase():'');$('sign').textContent=sg;$('sign').style.display=sg?'block':'none';if(w&&G.ok)G.forceFrame=true}
+const BG={carriage:'Quarterline, Coach B',con:'CTRL+ALT+CON',lock:'Lockpick Village',ctf:'CTF Room',soc:'Blue Team Village',stream:'CyberJuno, live',hotel:'Room 1337',roof:'Rooftop',dawn:'Rooftop, 5:52 AM',stage:'Main Stage',keynote:'Closing keynote',vendor:'Vendor Hall',party:'The 0xFF afterparty',void:'█████',flat:'Your flat',bakery:'Proof, the bakery',office:'Brindle & Co, IT helpdesk',train:'Platform 4',cos:'Cosplay Hall',chill:'Chill-out Lounge',bar:'The hotel bar',lobby:'Hotel lobby',undercroft:'The Undercroft, 2006'};
+function setBG(k){const w=typeof worldBG==='function'&&worldBG(k);const cls='bg '+(w?'bg-dim':'bg-'+(BG[k]?k:'con'));if($('bg').className!==cls){$('bg').className=cls;$('bg').classList.add('bgin')}CURBG=k;if(typeof cutClass==='function')cutClass();const sg=BG[k]||(typeof AREAS!=='undefined'&&AREAS[k]?AREAS[k].n:'');$('sign').textContent=sg;$('sign').style.display=sg?'block':'none';if(w&&G.ok)G.forceFrame=true}
 /* does switching to this background move us somewhere else? (then fade through black) */
 function bgChanges(k){if(k===CURBG||!$('vn').classList.contains('on'))return false;
  if(S&&S.inWorld&&G.ok&&typeof bgArea!=='undefined'&&bgArea(k)){const cur=areaAt(WD.reg,WD.x,WD.z,WD.y);return !(cur&&(AREAS[cur].bg===k||bgArea(k)===cur))}
@@ -117,14 +128,16 @@ function say(st){
  box.className='';
  const pw=$('who').textContent;
  if(who&&CH[who]){if(!st.keep&&!(typeof cutOn==='function'&&cutOn()))setPor(lookOf(who),st.x);$('who').textContent=st.as||CH[who].name;$('who').style.background=CH[who].col}
- else if(who==='whisper'){clearPor();$('who').textContent='WHISPER';$('who').style.background='var(--coral)';box.className='whisper'}
- else if(who==='wh1sper'){clearPor();$('who').textContent='WH1SPER';$('who').style.background='#c0102a';box.className='whisper wh1'}
- else if(who==='moth'){setPor('pam','n');$('por').classList.add('rec');$('who').textContent='PAM · RECORDED';$('who').style.background='#b8d8a8';box.className='moth'}
+ else if(who==='whisper'){clearPor();$('who').textContent='Whisper';$('who').style.background='var(--coral)';box.className='whisper'}
+ else if(who==='wh1sper'){clearPor();$('who').textContent='Wh1sper';$('who').style.background='#c0102a';box.className='whisper wh1'}
+ else if(who==='moth'){setPor('pam','n');$('por').classList.add('rec');$('who').textContent='Pam, recorded';$('who').style.background='#b8d8a8';box.className='moth'}
  else if(who==='think'){$('who').textContent='';box.className='think'}
  else if(who==='me'){$('who').textContent=S.h;$('who').style.background='var(--butter)'}
  else if(who==='sms'){$('who').textContent=sub(st.from);$('who').style.background='var(--mint)';box.className='sms'}
- else if(who){if(st.np)clearPor();$('who').textContent=who;$('who').style.background='var(--dim)'}
+ else if(who){if(st.np)clearPor();$('who').textContent=who;$('who').style.background='var(--lilac)'}
  else{$('who').textContent='';box.className='narr'}
+ // the box takes a little of the speaker's colour
+ $('vn').style.setProperty('--sp',who&&CH[who]?CH[who].col:who==='whisper'||who==='wh1sper'?'#c0102a':who==='moth'?'#6f9a62':'#43307f');
  if(who!=='moth')$('por').classList.remove('rec');
  if(typeof tapeHiss==='function')tapeHiss(who==='moth');
  $('por').classList.toggle('dim',!(who&&CH[who])&&who!=='think'&&who!=='me'&&who!=='moth');
@@ -207,20 +220,20 @@ function unlock(k,cb){
  S.unl[k]=1;hud();
  const t=TUT[k];
  if(typeof sfx==='function')sfx('unlock');
- ov(`<div class="card tut"><div class="k">NEW MECHANIC</div><h3>${t[0]}</h3><p>${t[1]}</p><div class="row"><button class="btn pri" id="tutok">Got it</button></div></div>`);
+ ov(`<div class="card tut">${stk({aff:'hearts',exp:'exp',money:'cash'}[k]||k)}<h3>${t[0]}</h3><p>${t[1]}</p><div class="row"><button class="btn pri" id="tutok">Got it</button></div></div>`);
  $('tutok').onclick=()=>{closeOv();cb()};
 }
 function chapterCard(n,cb){
  const c=$('card');const k=typeof n==='number'&&typeof chapterStart==='function'?chapterStart(n):null;c.classList.toggle('chap',!!k);
  if(k){const C=CHAP[k],dc=DAYCARD[n]||[];
   // a chapter: its banner across the screen, slowly drifting, and the name over the bottom of it
-  c.innerHTML=`<div class="chcard"><div class="chb">${chBanner(k)}</div><div class="chtx"><div class="chk">${esc(CHN[C.n]||'')}${n?' · '+esc(DAYN[n]):' · '+esc(DAYN[0])}</div><h2>${esc(C.t)}</h2><p class="chd">${esc(C.d)}</p>${dc[2]?`<p class="chs">${esc(dc[2])}</p>`:''}<div class="tap">${WD&&WD.touch?'Tap':'Press any key'} to continue</div></div></div>`}
- else{const t=typeof n==='object'?n:DAYCARD[n];c.innerHTML=`<div><div class="k">${esc(t[0])}</div><h2>${esc(t[1])}</h2><p>${esc(t[2]||'')}</p><div class="tap">tap to continue</div></div>`}
+  c.innerHTML=`<div class="chcard"><div class="chb">${chBanner(k,{card:1})}</div><div class="chtx"><div class="chk"><b>${esc(CHN[C.n]||'')}</b>${esc(DAYN[n||0])}</div><h2 style="--lw:${Math.max(...C.t.split(' ').map(w=>w.length))}">${esc(C.t)}</h2><p class="chd">${esc(C.d)}</p>${dc[2]?`<p class="chs">${esc(dc[2])}</p>`:''}</div><div class="tap">${WD&&WD.touch?'Tap':'Press any key'} to continue</div></div>`}
+ else{const t=typeof n==='object'?n:DAYCARD[n];c.innerHTML=`<div class="dcard"><p class="chk"><b>${esc(t[0])}</b></p><h2>${esc(t[1])}</h2><p class="chd">${esc(t[2]||'')}</p></div><div class="tap">${WD&&WD.touch?'Tap':'Press any key'} to continue</div>`}
  c.classList.add('on');c.dataset.at=performance.now();clearPor();if(typeof sfx==='function')sfx('chapter');
  c.onclick=()=>{c.onclick=null;const f=$('fade');f.style.transition='none';f.classList.add('on');void f.offsetWidth;c.classList.remove('on');cb();
   if(typeof G!=='undefined'&&G.ok)G.forceFrame=true;
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{f.style.transition='';f.classList.remove('on')},60)))};
 }
 /* a text that wants an answer: TEXTQ[key] = {t, replies:[{t, fx, a (their reply)}]}. Answer it in Messages. */
-function textQ(from,key){const q=TEXTQ[key];if(!q||S.f['tq_'+key])return;S.f['tq_'+key]=1;S.msgs.push({f:from,t:sub(q.t),c:S.day,s:S.slot,r:0,q:key});if(S.unl.phone){toast('New message · '+(CH[from]?CH[from].name:from)+' (wants a reply)','var(--mint)');if(typeof sfx==='function')sfx('notify')}hud()}
-function addMsg(from,t){S.msgs.push({f:from,t:sub(t),c:S.day,s:S.slot,r:0});if(S.unl.phone){toast('New message · '+(CH[from]?CH[from].name:from),'var(--mint)');if(typeof sfx==='function')sfx('notify')}hud()}
+function textQ(from,key){const q=TEXTQ[key];if(!q||S.f['tq_'+key])return;S.f['tq_'+key]=1;S.msgs.push({f:from,t:sub(q.t),c:S.day,s:S.slot,r:0,q:key});if(S.unl.phone){toast((CH[from]?CH[from].name:from)+' texted. They want a reply','var(--mint)');if(typeof sfx==='function')sfx('notify')}hud()}
+function addMsg(from,t){S.msgs.push({f:from,t:sub(t),c:S.day,s:S.slot,r:0});if(S.unl.phone){toast((CH[from]?CH[from].name:from)+' texted you','var(--mint)');if(typeof sfx==='function')sfx('notify')}hud()}

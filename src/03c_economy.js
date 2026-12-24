@@ -55,16 +55,16 @@ const prefKnown=(g,i)=>!!(S.pk&&S.pk[g]&&S.pk[g][i]);
 /* getting closer: people mention what they love (scene 2 and scene 4 each give one away) */
 function prefReveal(g,n){const loves=GIFTS.filter(i=>prefOf(g,i)===2&&!prefKnown(g,i));for(const i of loves.slice(0,n||1)){prefKnow(g,i);if(S.unl.aff)toast(CH[g].name+' loves: '+ITEMS[i].n,CH[g].col)}}
 /* ---- money ---- */
-function earn(v,why){if(!v)return;S.money=Math.max(0,(S.money||0)+v);if(v>0)META_note('earned',v);if(S.unl.money||S.unl.cred)toast((v>0?'+':'−')+'£'+Math.abs(v)+(why?' · '+why:''),v>0?'var(--butter)':'var(--dim)');if(S.money>=200)ach('rich');if(META.stats&&META.stats.earned>=500)ach('money500');hud()}
+function earn(v,why){if(!v)return;S.money=Math.max(0,(S.money||0)+v);if(v>0)META_note('earned',v);if(S.unl.money||S.unl.cred)toast((v>0?'+':'−')+'£'+Math.abs(v)+(why?', '+why:''),v>0?'var(--butter)':'var(--dim)');if(S.money>=200)ach('rich');if(META.stats&&META.stats.earned>=500)ach('money500');hud()}
 function META_note(k,v){if(typeof META==='undefined')return;META.stats=META.stats||{};META.stats[k]=(META.stats[k]||0)+v}
 /* ---- the shops ---- */
 const SHOPS={
- constore:{n:'Con Store',w:'Vendor Hall',open:()=>S.day>=2,closed:'"Opening tomorrow!" says a sign. The shopkeeper waves a price gun at you menacingly.',stock:['yubi','faraday','hoodie','stickers','zine','gadget','tools','game','starmap','sweets']},
- cafe:{n:'Byte Café',w:'Food Court',open:()=>S.day>=1&&S.slot<=4,closed:'The shutter\'s down. A sign: "BACK AT 7AM. GO TO BED."',stock:['espresso','coffee','pastry','tea','sweets']},
- boutique:{n:'Halcyon Boutique',w:'hotel lobby',open:()=>S.day>=1&&S.slot<=4,closed:'Closed. The mannequins watch you through the glass.',stock:['flowers','plant','pendant','tea','book']},
- bar:{n:'The Bar',w:'Halcyon',open:()=>S.day>=1&&S.slot>=3,closed:'The bar doesn\'t open until the evening.',stock:['wine','coffee','sweets']},
- proof:{n:'Proof',w:'Linden Street',open:()=>S.slot<=2,closed:'Ellie\'s sold out. There is one sad bun left and she\'s eating it.',stock:['pastry','coffee','tea']},
- kiosk:{n:'Paper & Co',w:'Central Station',open:()=>true,stock:['book','notebook','zine','sweets','coffee','record','flowers']}
+ constore:{n:'Con Store',w:'In the Vendor Hall',open:()=>S.day>=2,closed:'"Opening tomorrow!" says a sign. The shopkeeper waves a price gun at you menacingly.',stock:['yubi','faraday','hoodie','stickers','zine','gadget','tools','game','starmap','sweets']},
+ cafe:{n:'Byte Café',w:'In the Food Court',open:()=>S.day>=1&&S.slot<=4,closed:'The shutter\'s down. A sign: "BACK AT 7AM. GO TO BED."',stock:['espresso','coffee','pastry','tea','sweets']},
+ boutique:{n:'Halcyon Boutique',w:'In the hotel lobby',open:()=>S.day>=1&&S.slot<=4,closed:'Closed. The mannequins watch you through the glass.',stock:['flowers','plant','pendant','tea','book']},
+ bar:{n:'The Bar',w:'At the Halcyon',open:()=>S.day>=1&&S.slot>=3,closed:'The bar doesn\'t open until the evening.',stock:['wine','coffee','sweets']},
+ proof:{n:'Proof',w:'On Linden Street',open:()=>S.slot<=2,closed:'Ellie\'s sold out. There is one sad bun left and she\'s eating it.',stock:['pastry','coffee','tea']},
+ kiosk:{n:'Paper & Co',w:'In Central Station',open:()=>true,stock:['book','notebook','zine','sweets','coffee','record','flowers']}
 };
 /* what being known gets you: 5% off at the Con Store for every Clout rank past the first, and better tips */
 const cloutOff=id=>id==='constore'?Math.max(0,rank('clout')-1)*5:0;
@@ -76,19 +76,19 @@ function shopOpen(id){const sh=SHOPS[id];if(!sh)return;
  if(!S.unl.money)return run([{unlock:'money'}],()=>shopOpen(id));
  const draw=(msg)=>{if(msg===undefined&&cloutOff(id))msg='The shopkeeper knows your face. '+cloutOff(id)+'% off.';
   const rows=sh.stock.map(k=>{const it=ITEMS[k],have=S.inv[k]||0,lovers=it.gear?[]:ROM.filter(g=>met(g)&&prefKnown(g,k)&&prefOf(g,k)>0);
-   return`<div class="item"><div><b>${esc(it.n)}</b>${have?` <span class="small">(×${have} in your bag)</span>`:''}<small>${esc(it.d)}${lovers.length?' · '+lovers.map(g=>CH[g].name+(prefOf(g,k)===2?' ♥':'')).join(', '):''}</small></div><span class="price">${priceOf(k,id)<it.p?`<s class="small">£${it.p}</s> `:''}£${priceOf(k,id)}</span><button class="btn" data-k="${k}" ${S.money<priceOf(k,id)?'disabled':''}>Buy</button></div>`}).join('');
-  const sell=Object.keys(S.inv).filter(k=>ITEMS[k]&&!ITEMS[k].gear&&ITEMS[k].p>1);
-  ov(`<div class="card"><h3>${esc(sh.n)}</h3><p class="small">You have <b class="term" style="font-size:20px;color:var(--butter)">£${S.money}</b>.${msg?' '+esc(msg):''}</p>${rows}
-  ${id==='constore'&&sell.length?`<p class="small" style="margin-top:14px"><b>Sell back</b> (half price)</p>${sell.map(k=>`<div class="item"><div><b>${esc(ITEMS[k].n)}</b> <span class="small">×${S.inv[k]}</span></div><span class="price">£${Math.floor(ITEMS[k].p/2)}</span><button class="btn" data-s="${k}">Sell</button></div>`).join('')}`:''}
-  <div class="row"><button class="btn pri" id="sx">Done</button></div></div>`);
-  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const p=priceOf(k,id);if(S.money<p)return;S.money-=p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('Bought: '+ITEMS[k].n+'.')});
+   return`<div class="item">${stk(k)}${have?`<i class="nb" title="In your bag">${have}</i>`:''}<b>${esc(it.n)}</b><small>${esc(it.d)}</small>${lovers.length?`<div class="bwho">${lovers.map(g=>facePin(g,'h')).join('')}<small>${lovers.map(g=>CH[g].name).join(', ')}</small></div>`:''}<button class="btn" data-k="${k}" ${S.money<priceOf(k,id)?'disabled':''}>Buy ${priceOf(k,id)<it.p?`<s>£${it.p}</s>`:''}<span class="price">£${priceOf(k,id)}</span></button></div>`}).join('');
+  const sell=Object.keys(S.inv).filter(k=>ITEMS[k]&&!ITEMS[k].gear&&ITEMS[k].p>1),sc=$('ov').querySelector('.shop'),st0=sc?$('ov').scrollTop:0;
+  ov(`<div class="card shop ${sc?'still':''}"><div class="shd"><div><h3>${esc(sh.n)}</h3><p>${esc(msg||sh.w)}</p></div><div class="shm">${stk('cash')}<b>£${S.money}</b></div><button class="btn pri" id="sx">Done</button></div><div class="sgds">${rows}</div>
+  ${id==='constore'&&sell.length?`<h4>Sell something back, for half</h4><div class="sgds sm">${sell.map(k=>`<div class="item">${stk(k)}<b>${esc(ITEMS[k].n)}</b><small>You have ${S.inv[k]}</small><button class="btn" data-s="${k}">Sell <span class="price">£${Math.floor(ITEMS[k].p/2)}</span></button></div>`).join('')}</div>`:''}</div>`);
+  $('ov').scrollTop=st0;
+  $('ov').querySelectorAll('.item .btn[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const p=priceOf(k,id);if(S.money<p)return;S.money-=p;S.inv[k]=(S.inv[k]||0)+1;ach('shopper');if(typeof sfx==='function')sfx('coin');hud();draw('You bought: '+ITEMS[k].n+'.')});
   $('ov').querySelectorAll('.item .btn[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.money+=Math.floor(ITEMS[k].p/2);hud();draw('Sold.')});
   $('sx').onclick=()=>{closeOv();hub()}};draw()}
 /* ---- gifts: one a day each. What they think of it is a surprise the first time ---- */
 const GIFTLINE={2:['Oh. Oh! How did you know?','This is... this is exactly right. Thank you.','You\'ve been paying attention. I like that a lot.'],1:['That\'s really sweet. Thank you.','Oh, nice! I\'ll use this.','You didn\'t have to. I\'m glad you did.'],0:['Oh. Thanks! That\'s... thoughtful.','Huh. Okay. Thank you.','That\'s nice of you.'],[-1]:['Ah. Right. Thanks. I\'ll... find somewhere for it.','Oh. Um. That\'s not really my thing, but thank you.','I appreciate the thought. Genuinely. The thought.']};
 function giftOpts(g){const tk=g+':g:'+S.day,have=GIFTS.filter(k=>S.inv[k]);
  if(!have.length)return[];
- return[{t:'Give a gift',hint:S.hang[tk]?'Already gave one today':have.length+' in your bag · once a day',if:()=>!S.hang[tk],then:()=>[N('Which one?'),C(...have.map(k=>({t:ITEMS[k].n,hint:prefKnown(g,k)?PREFW[prefOf(g,k)]+' this':'',then:()=>giveGift(g,k)})),{t:'Never mind',then:[]})]}]}
+ return[{t:'Give a gift',hint:S.hang[tk]?'Already gave one today':have.length+' in your bag. One a day',if:()=>!S.hang[tk],then:()=>[N('Which one?'),C(...have.map(k=>({t:ITEMS[k].n,hint:prefKnown(g,k)?PREFW[prefOf(g,k)]+' this':'',then:()=>giveGift(g,k)})),{t:'Never mind',then:[]})]}]}
 function giveGift(g,k){S.hang[g+':g:'+S.day]=1;S.inv[k]--;if(!S.inv[k])delete S.inv[k];const v=prefOf(g,k),first=!prefKnown(g,k);prefKnow(g,k);
  S.gifted[g]=(S.gifted[g]||0)+1;seen(g);if(Object.keys(S.gifted).length>=5)ach('gifts5');if(v===2)ach('perfect_gift');
  const R=ROUTES[g],pg=typeof worldLook==='function'?worldLook(g):g;
@@ -109,5 +109,5 @@ function brokerOpen(){if(S.day<2)return run([N('A booth under a banner: PEOPLEFI
  if(!S.unl.money)return run([{unlock:'money'}],brokerOpen);
  const who=ROM.filter(g=>met(g)&&GIFTS.some(i=>prefOf(g,i)&&!prefKnown(g,i)));
  run([N('PEOPLEFINDR · KNOW WHO YOU\'RE MEETING. A man in a suit too shiny for a hacker con smiles at you with a lot of teeth.'),L('Broker','n','Shopping history, social likes, loyalty cards. Fifteen quid and I\'ll tell you what anyone here likes. They\'ll never know. Probably.'),
-  C(...who.slice(0,8).map(g=>({t:CH[g].name,hint:S.money<15?'£15 · you can\'t afford it':'£15 · Exposure +4',if:()=>S.money>=15,then:()=>{earn(-15,'PEOPLEFINDR');const ks=GIFTS.filter(i=>prefOf(g,i)&&!prefKnown(g,i)).slice(0,3);ks.forEach(i=>prefKnow(g,i));S.f['broker_'+g]=1;ach('broker');
+  C(...who.slice(0,8).map(g=>({t:CH[g].name,hint:S.money<15?'£15. You can\'t afford it':'£15. Adds 4 Exposure',if:()=>S.money>=15,then:()=>{earn(-15,'PEOPLEFINDR');const ks=GIFTS.filter(i=>prefOf(g,i)&&!prefKnown(g,i)).slice(0,3);ks.forEach(i=>prefKnow(g,i));S.f['broker_'+g]=1;ach('broker');
    return[FX({exp:4}),N('A printout, still warm. '+ks.map(i=>PREFW[prefOf(g,i)]+': '+ITEMS[i].n.toLowerCase()).join('. ')+'.'),T('think','It took him eleven seconds. Imagine what LANTERN takes.')]}})),{t:'Walk away',then:()=>[T('think','Fifteen quid to sell out a friend\'s shopping list. Not today.')]})],hub)}

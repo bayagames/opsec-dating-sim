@@ -1,0 +1,132 @@
+/* ============ THE LOOK ============
+   The whole interface is made of what you'd be handed at a hacker con: die-cut stickers, name badges, printed tags.
+   One rule decides everything else:
+     PAPER  anything the game hands you, or asks you to touch, is cool white paper with plum ink: choices, name badges,
+            notifications, prompts, the selected menu item. App icons, items and achievements are stickers.
+     NIGHT  anything you only read sits back on dark, see-through plum, with no outlines: dialogue, panels, the HUD.
+   Colour: night #150c2a, dusk #2b1d57, paper #fbf7ff, coral #ff5d73, butter #ffd166, mint #7df0b8 (and lilac #b9a5ff).
+   Type: Anybody for titles, names, buttons and numbers (condensed and heavy when it's big, wider when it's small);
+   Atkinson Hyperlegible Next for everything you read. VT323 only where something really is a terminal, or WHISPER.
+   Files here are joined in order by build.py. */
+@font-face{font-family:'Anybody';src:url(vendor/fonts/anybody.woff2) format('woff2');font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:'Atkinson Next';src:url(vendor/fonts/atkinson-next.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Atkinson Next';src:url(vendor/fonts/atkinson-next-italic.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url(vendor/fonts/chakra-petch-600.woff2) format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:'Chakra Petch';src:url(vendor/fonts/chakra-petch-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'VT323';src:url(vendor/fonts/vt323.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;
+ --bg:#150c2a;--night:#170d2fe8;--panel:#241748;--panel2:#33235f;--dusk:#2b1d57;
+ --paper:#fbf7ff;--paper2:#e9e0fa;--plum:#1d1138;
+ --ink:#fbf7ff;--dim:#bdb0dc;--line:#ffffff1c;--hair:#ffffff1c;
+ --coral:#ff5d73;--butter:#ffd166;--mint:#7df0b8;--lilac:#b9a5ff;--sky:#7cc4ff;
+ --df:'Anybody','Arial Narrow',system-ui,sans-serif;--bf:'Atkinson Next',system-ui,-apple-system,'Segoe UI',sans-serif;--tf:'VT323',monospace;
+ --lift1:0 2px 0 #1208284d,0 8px 18px #12082859;--lift2:0 3px 0 #12082859,0 18px 44px #12082899;
+ --ez:cubic-bezier(.2,.8,.2,1);--pop:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--bf);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-synthesis:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg,canvas{-webkit-user-drag:none;user-drag:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+canvas:focus-visible{outline:none}
+h1,h2,h3,h4{font-family:var(--df);font-stretch:72%;font-weight:900;line-height:1;margin:0;text-wrap:balance}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#ffffff2e;border-radius:9px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:none}
+*{scrollbar-width:thin;scrollbar-color:#ffffff2e transparent}
+#app{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+.term{font-family:var(--tf)}
+.small{font-size:14px;line-height:1.45;color:var(--dim)}
+.num{font:800 1em var(--df);font-stretch:80%;font-variant-numeric:tabular-nums}
+/* ---- stickers ---- */
+.stk{display:block;flex:none;overflow:visible;filter:drop-shadow(0 2px 0 #12082866) drop-shadow(0 5px 7px #12082859)}
+.hd{display:block;overflow:hidden}.hd svg,.hd img{display:block;width:100%;height:100%}
+.hp .ec,.hp .mt,.face .ec,.face .mt,.hd .ec,.hd .mt,.av .ec,.av .mt{display:none}
+/* a head in a round sticker of its owner's colour */
+.face{--c:var(--lilac);display:block;flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--c);border:3px solid var(--paper);box-shadow:var(--lift1)}
+.face svg,.face img{display:block;width:104%;height:auto;margin:6% 0 0 -2%}
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px 10px;border:0;border-radius:12px;background:#ffffff1f;color:var(--ink);font:700 15px/1.2 var(--df);font-stretch:92%;text-align:center;transition:background .14s,color .14s,transform .12s,box-shadow .12s}
+.btn:not(:disabled):hover,.btn.vhover:not(:disabled){background:var(--paper);color:var(--plum)}
+.btn:not(:disabled):active{transform:translateY(2px)}
+.btn.pri{background:var(--coral);color:var(--plum);box-shadow:inset 0 -3px 0 #c93750}
+.btn.pri:not(:disabled):hover,.btn.pri.vhover:not(:disabled){background:var(--butter);box-shadow:inset 0 -3px 0 #d79d2d}
+.btn.pri:not(:disabled):active{box-shadow:none}
+.btn.danger{background:none;color:#ff9aa8;box-shadow:inset 0 0 0 2px #ff5d7388}.btn.danger:not(:disabled):hover,.btn.danger.vhover:not(:disabled){background:var(--coral);color:var(--plum)}
+.btn:disabled{opacity:.38;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* key hints: little key caps */
+.kn{display:none;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:#ffffff26;font:800 12px/1 var(--df);font-stretch:95%;color:inherit}
+body.desk .kn{display:inline-grid}
+/* ---- fields ---- */
+.inp{width:100%;min-height:46px;padding:9px 14px;border:0;border-radius:12px;background:#0f0822;box-shadow:inset 0 0 0 2px #ffffff1f;color:var(--ink);font:500 16px var(--bf)}
+.inp:focus,.codebox:focus{outline:none;box-shadow:inset 0 0 0 2px var(--butter)}.inp::placeholder{color:#8e80b3}
+.codebox{width:100%;min-height:88px;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#0f0822;box-shadow:inset 0 0 0 2px #ffffff1f;color:var(--mint);font:16px/1.3 var(--tf)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--coral) var(--p),#ffffff24 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--paper);margin-top:-8px;border:0;box-shadow:0 2px 0 #12082880,0 4px 10px #12082880;transition:scale .12s}
+input[type=range]:active::-webkit-slider-thumb{scale:1.15}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:#ffffff24}input[type=range]::-moz-range-progress{height:8px;border-radius:9px;background:var(--coral)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--paper);border:0}
+/* a switch */
+.ck{display:flex;gap:14px;align-items:center;min-height:48px;cursor:pointer}.ck span{flex:1}
+.ck input{-webkit-appearance:none;appearance:none;position:relative;flex:none;order:2;width:52px;height:30px;margin:0;border-radius:99px;background:#ffffff26;transition:background .18s}
+.ck input::after{content:'';position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--paper);transition:translate .2s var(--pop)}
+.ck input:checked{background:var(--mint)}.ck input:checked::after{translate:22px 0;background:var(--plum)}
+/* pick one of a few */
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0f082299}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;font:700 14px var(--df);font-stretch:92%;color:var(--dim)}
+.seg button:hover,.seg button.vhover{color:var(--ink);background:#ffffff14}.seg button.on{background:var(--paper);color:var(--plum)}
+.tabs,.atabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.atabs button{flex:none;min-height:40px;padding:6px 16px 7px;border:0;border-radius:99px;background:#ffffff17;font:700 14px var(--df);font-stretch:90%;color:var(--ink);white-space:nowrap}
+.tabs button:hover,.atabs button:hover,.tabs button.vhover,.atabs button.vhover{background:#ffffff30}
+.tabs button.on,.atabs button.on{background:var(--paper);color:var(--plum)}
+.bar{height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;transition:width .6s var(--ez)}
+.nb{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--coral);color:var(--plum);font:900 12px/22px var(--df);text-align:center}.nb.q{background:var(--mint)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv span{color:var(--dim)}.kv b{font:800 18px/1 var(--df);font-stretch:80%;text-align:right}
+/* nothing here yet */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 20px;text-align:center;color:var(--dim)}
+.empty .stk{width:92px;height:92px;margin-bottom:8px;rotate:-6deg;opacity:.9}.empty b{font:900 26px/1 var(--df);font-stretch:72%;color:var(--ink)}.empty span{max-width:34em}
+/* ---- a panel over the scene: shops, small games, tutorials ---- */
+.ov{position:absolute;inset:0;z-index:40;display:none;overflow-y:auto;padding:24px 18px;background:radial-gradient(90% 90% at 50% 30%,#2b1d5799,#150c2ae0)}
+.ov.on{display:grid;place-items:center;animation:ovIn .22s ease}
+body.talking .ov.on:not(.phoneov){background:#150c2a80}
+@keyframes ovIn{from{opacity:0}}
+.card{width:min(620px,100%);margin:auto;padding:30px 34px 32px;border-radius:26px;background:var(--panel);box-shadow:0 30px 80px #0c0620b3;animation:cardIn .34s var(--ez)}
+@keyframes cardIn{from{opacity:0;translate:0 18px;scale:.97}}
+.card h3{font-size:clamp(28px,3.4vw,38px);margin:0 0 8px}
+.card p{margin:8px 0}
+/* a new mechanic: a sticker, a line, one button */
+.tut{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:start;width:min(600px,100%)}
+.tut .stk{grid-row:1/4;width:104px;height:104px;rotate:-7deg;animation:stkIn .5s .08s var(--pop) backwards}
+@keyframes stkIn{from{scale:0;rotate:-40deg}}
+.tut p{font-size:17px;line-height:1.55}.tut .row{margin-top:10px}
+/* ---- notifications: small paper tags that slide in at the side ---- */
+#toasts{position:absolute;top:18px;right:84px;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px;z-index:65;pointer-events:none;max-width:min(380px,80vw)}
+.toast{display:flex;align-items:center;gap:9px;padding:7px 15px 8px 10px;border-radius:10px;background:var(--paper);color:var(--plum);font:600 14.5px/1.3 var(--bf);box-shadow:var(--lift1);animation:tst 3.1s var(--ez) forwards}
+.toast::before{content:'';flex:none;width:14px;height:14px;border-radius:50%;background:var(--c,var(--lilac));box-shadow:inset 0 0 0 2.5px var(--plum)}
+@keyframes tst{0%{opacity:0;transform:translateX(40px) rotate(3deg)}8%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateX(20px)}}
+body.inworld #toasts{top:206px;right:18px}
+body:has(#ov.on) #toasts,body.pgon #toasts,body:has(#title.on) #toasts{top:auto;bottom:24px;right:24px}
+/* ---- scene changes ---- */
+#fade{position:absolute;inset:0;z-index:70;background:#150c2a;opacity:0;pointer-events:none;transition:opacity .4s cubic-bezier(.4,0,.2,1)}#fade.on{opacity:1}
+/* ---- loading: where you're going, printed big, with the bar along the bottom edge ---- */
+#loading{position:fixed;inset:0;z-index:80;display:none;background:linear-gradient(115deg,#2b1d57,#150c2a 70%);overflow:hidden}
+#loading.on{display:block}
+#loading .ldin{position:absolute;left:clamp(24px,7vw,120px);right:clamp(24px,7vw,120px);bottom:clamp(56px,13vh,130px);animation:ldIn .6s var(--ez)}
+@keyframes ldIn{from{opacity:0;translate:0 16px}}
+#loading .ldk{display:block;font:600 18px var(--bf);color:var(--butter)}
+#loading b{display:block;margin:4px 0 14px;font:900 clamp(52px,10vw,150px)/.86 var(--df);font-stretch:62%;text-wrap:balance}
+#loading .ldtip{margin:0;max-width:40em;min-height:3.2em;font-size:17px;color:#d9cff0;transition:opacity .4s}
+#loading .lbar{position:fixed;left:0;right:0;bottom:0;height:10px;background:#ffffff14}#loading .lbar i{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
+#loading small{position:fixed;right:clamp(24px,7vw,120px);bottom:26px;font:800 20px/1 var(--df);font-stretch:80%;color:var(--ink)}
+/* ---- the cursor: one arrow everywhere, butter over anything you can press ---- */
+html,body,*{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.4 L12.6 19 L9.6 12.6 L15.6 12.6Z' fill='%23fbf7ff' stroke='%231d1138' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2,default!important}
+button:not(:disabled),button:not(:disabled) *,.loc,.loc *,#box,#box *,#card,#card *,label,label *,input[type=range],input[type=checkbox]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.4 L12.6 19 L9.6 12.6 L15.6 12.6Z' fill='%23ffd166' stroke='%231d1138' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2,pointer!important}
+input[type=text],input:not([type]),textarea{cursor:text!important}
+#vcur{position:fixed;left:0;top:0;width:24px;height:24px;margin:-2px 0 0 -2px;z-index:500;pointer-events:none;display:none;background:no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.4 L12.6 19 L9.6 12.6 L15.6 12.6Z' fill='%23fbf7ff' stroke='%231d1138' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");filter:drop-shadow(0 2px 3px #0008)}
+#vcur.hot{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M2 2 L2 18 L6.5 13.8 L9.6 20.4 L12.6 19 L9.6 12.6 L15.6 12.6Z' fill='%23ffd166' stroke='%231d1138' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* stickers (01d_stickers.js): the drawing, and under it the same drawing fattened into a white die-cut edge */
+.stk .sf{stroke:#1d1138;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.stk .sb,.stk .sb *{fill:#fbf7ff!important;stroke:#fbf7ff!important;stroke-width:9!important;stroke-linejoin:round;stroke-linecap:round}
+.stk .sf [stroke="none"]{stroke:none}.stk .sb [fill="none"]{fill:none!important}

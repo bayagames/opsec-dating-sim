@@ -192,7 +192,7 @@ function buildRing(){
  for(const[x,z]of[[-10,-61],[20,31],[53,-25]]){box(x-.3,0,z-.3,x+.3,1.3,z+.3,MT.plain('#1b1026'));box(x-.32,1.05,z-.32,x+.32,1.2,z+.32,MT.glow('#8affc1',1.4),{col:false})}
  // Ring West, Level 2: benches along the glass over the courtyard
  for(const z of[-40,-14,6])box(-53.6,L2,z-1.4,-53,L2+.45,z+1.4,{side:MT.clad,top:MT.woodDark});
- mr(-64,-64,56,-50,0,'Ring · North');mr(-64,-50,-50,20,0,'Ring · West');mr(40,-50,56,20,0,'Ring · East');mr(-64,20,56,34,0,'Ring · South');
+ mr(-64,-64,56,-50,0,'North Ring');mr(-64,-50,-50,20,0,'West Ring');mr(40,-50,56,20,0,'East Ring');mr(-64,20,56,34,0,'South Ring');
  for(const r of BAL)mr(r[0],r[1],r[2],r[3],L1,'','#3a2a4a');mr(10,-60,14,-55.5,L1,'','#3a2a4a');mr(46,0,52,3,L1,'','#3a2a4a');
  mr(-64,-64,56,-50,L2,'Level 2 · Ring','#3a2a4a');mr(-64,-50,-50,20,L2,'','#3a2a4a');mr(40,-50,56,20,L2,'','#3a2a4a');mr(-64,20,56,34,L2,'','#3a2a4a');
 }

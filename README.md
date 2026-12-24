@@ -27,7 +27,7 @@ Source lives in `src/`. To rebuild `index.html` after editing:
 
     python3 build.py
 
-`build.py` concatenates `src/*.js` (in filename order) into `src/template.html`.
+`build.py` joins `src/style/*.css` and `src/*.js` (each in filename order) and the two halves of the logo (`src/style/logo1.svg`, `logo2.svg`) into `src/template.html`, and writes `index.html`. The fonts are in `vendor/fonts` (all Open Font License), so nothing is fetched from anywhere else.
 
 `vendor/three.bundle.js` is three.js r170 plus the post-processing addons the game uses (bloom, GTAO ambient occlusion, FXAA, output), bundled from `tools/three-entry.js`:
 
@@ -40,9 +40,16 @@ Serve the folder (`python3 -m http.server 8123`), then with Playwright installed
     node tools/storytest.js 12
     node tools/storytest.js ends
     node tools/storytest.js routes
-    node tools/uitest.js [folder for screenshots]
+    node tools/uitest.js [folder for screenshots, or -] [address] [only screens matching this pattern]
 
-The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). `uitest.js` opens every phone app, postgame page, minigame and ending card with an empty, a half-finished and a full save, on a wide screen, a laptop, and a phone held both ways, and reports errors, broken text and anything that runs off the side. In game, F9 or the backtick key opens the debug menu.
+The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). `uitest.js` opens the title, a conversation, a chapter card, every phone app, postgame page, shop, minigame and ending card with an empty, a half-finished and a full save, on a wide screen, a laptop, and a phone held both ways, and reports errors, broken text and anything that runs off the side. To photograph a few screens: `node tools/uitest.js shots http://localhost:8123/index.html '^upright half app'`. In game, F9 or the backtick key opens the debug menu.
+
+## How the screens look
+Two materials. **Paper** (white, plum ink, a slight tilt, a crisp shadow) is anything the game hands you or asks you to press: choices, buttons, badges, letters, the map, clues on the case board. **Night** (dark, see-through plum, no outlines) is anything you just read: the dialogue box, panels, the page behind an app. Icons, items and achievements are die-cut stickers, `stk('name')` in `01d_stickers.js`, and every app has its own colour (`APPC`).
+
+Three fonts: Anybody (`--df`) for names, titles and buttons, narrow and heavy when it's big; Atkinson Hyperlegible Next (`--bf`) for everything you read; VT323 (`--tf`) only on things that really are terminals. The colours are at the top of `src/style/01_base.css`. Labels are plain sentences: no capitals for decoration, no dots between facts.
+
+The stylesheets, in order: `01_base` (colours, fonts, buttons, panels, faces), `02_title`, `03_play` (the world, dialogue, choices), `04_phone`, `05_maps`, `06_cards` (chapter cards, small games, shops, the plan, endings), `07_postgame`, `08_horror`, `20_scenes` (painted backdrops for when there's no 3D), `99_last` (reduced motion). Each one ends with its own rules for a phone held upright and sideways.
 
 ## Source map
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
@@ -52,6 +59,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `01a_hair.js`    hair and hats, front and back
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
 - `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use
+- `01d_stickers.js` every icon in the game, drawn as a sticker
 - `02_games.js`    minigames you read: quiz, phishing, terminal pipelines, spot-the-difference
 - `02b_handson.js` minigames you do with your hands, on one shared frame (`mini`): lockpicking, soldering, folding pastry, losing a tail, a speedrunner's jump, and MOTHLIGHT, an arcade cabinet with its own score table. All work with a mouse, a finger or the keyboard
 - `03_data.js`     clues, the thirteen mysteries (one hidden), the witnesses, leads, texts, achievements, the fifteen endings

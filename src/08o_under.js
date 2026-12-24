@@ -85,28 +85,28 @@ function siteAreas(){
  A('mezz','Hotel Mezzanine',[-224,-4,-174,60],[-178,20,PI/2,L1],'lobby',G1);A('hotelL1','Mezzanine corridor',[-264,-24,-128,-4],[-194,-14,PI/2,L1],'lobby',G1);
  A('ballroom','Grand Ballroom',[-174,-64,-144,-24],[-159,-27,0,L1],'lobby',G1);A('lumenlounge','The Lumen Lounge',[-144,-64,-128,-24],[-136,-27,0,L1],'lobby',G1);
  A('meeting','Meeting rooms',[-224,-64,-174,-24],[-187,-27,0,L1],'lobby',G1);A('library','Hotel library',[-264,-64,-224,-24],[-249,-27,0,L1],'lobby',G1);
- A('hotelL2','Hotel · Level 2',[-264,-24,-128,-4],[-194,-14,PI/2,L2],'lobby',G2);A('gym','Gym',[-200,-64,-174,-24],[-187,-27,0,L2],'lobby',G2);A('pool','Pool',[-174,-64,-128,-24],[-151,-27,0,L2],'lobby',G2);A('spa','The Spa',[-264,-64,-200,-24],[-249,-25.6,0,L2],'lobby',G2);
+ A('hotelL2','Hotel, Level 2',[-264,-24,-128,-4],[-194,-14,PI/2,L2],'lobby',G2);A('gym','Gym',[-200,-64,-174,-24],[-187,-27,0,L2],'lobby',G2);A('pool','Pool',[-174,-64,-128,-24],[-151,-27,0,L2],'lobby',G2);A('spa','The Spa',[-264,-64,-200,-24],[-249,-25.6,0,L2],'lobby',G2);
  // the Link between the buildings
  A('link','The Link',[-128,-22,-110,-12],[-122,-17,-PI/2,0],'lobby',{y1:4});A('skybridge','Skybridge',[-128,-22,-110,-12],[-122,-17,-PI/2,L1],'lobby',Object.assign({sub:1},G1));
  // the con: foyer, Hall C, ring, courtyard
- A('foyer','The Foyer',[-110,-24,-64,60],[-90,40,0,0],'con');A('foyerG','Foyer galleries',[-110,-24,-64,60],[-68,36,PI/2,L1],'con',G1);A('foyerG2','Foyer · Level 2',[-82,-24,-64,60],[-68,30,PI/2,L2],'con',G2);
- A('hallC','Hall C · Track 3',[-110,-64,-64,-24],[-66.5,-37,PI/2,0],'stage');A('badgelab','Badge Lab',[-110,-64,-64,-24],[-67,-37,PI/2,L2],'con',G2);
- A('walkway','Ring · West',[-64,-50,-50,20],[-57,0,0,0],'con');A('ringN','Ring · North',[-64,-64,56,-50],[-20,-57,-PI/2,0],'con');A('ringE','Ring · East',[40,-50,56,20],[48,-20,0,0],'con');A('ringS','Ring · South',[-64,20,56,34],[0,27,-PI/2,0],'con');
- A('gallery','Ring balcony',[-64,-64,56,34],[0,-62,-PI/2,L1],'con',G1);A('ring2','Ring · Level 2',[-64,-64,56,34],[-20,-57,-PI/2,L2],'con',G2);
+ A('foyer','The Foyer',[-110,-24,-64,60],[-90,40,0,0],'con');A('foyerG','Foyer galleries',[-110,-24,-64,60],[-68,36,PI/2,L1],'con',G1);A('foyerG2','Foyer, Level 2',[-82,-24,-64,60],[-68,30,PI/2,L2],'con',G2);
+ A('hallC','Hall C, Track 3',[-110,-64,-64,-24],[-66.5,-37,PI/2,0],'stage');A('badgelab','Badge Lab',[-110,-64,-64,-24],[-67,-37,PI/2,L2],'con',G2);
+ A('walkway','West Ring',[-64,-50,-50,20],[-57,0,0,0],'con');A('ringN','North Ring',[-64,-64,56,-50],[-20,-57,-PI/2,0],'con');A('ringE','East Ring',[40,-50,56,20],[48,-20,0,0],'con');A('ringS','South Ring',[-64,20,56,34],[0,27,-PI/2,0],'con');
+ A('gallery','Ring balcony',[-64,-64,56,34],[0,-62,-PI/2,L1],'con',G1);A('ring2','Upper Ring',[-64,-64,56,34],[-20,-57,-PI/2,L2],'con',G2);
  A('courtyard','Courtyard',[-50,-50,40,20],[-40,0,-PI/2,0],'con',{out:1,y0:-3});
  // halls and back of house
- A('hallA','Hall A · Main Stage',[-60,-136,50,-64],[-55,-67,0,0],'stage',{y1:13});A('backstage','Backstage',[-40,-150,30,-136],[-5,-139,PI,1.6],'stage',{hide:1});
+ A('hallA','Main Stage, Hall A',[-60,-136,50,-64],[-55,-67,0,0],'stage',{y1:13});A('backstage','Backstage',[-40,-150,30,-136],[-5,-139,PI,1.6],'stage',{hide:1});
  A('hallB','Hall B',[62,-111,110,-64],[86,-67,0,0],'stage');A('hallBback','Hall B backstage',[62,-150,110,-111],[86,-114,PI,0],'con',{hide:1});
  A('stafffw','Staff corridor',[-64,-150,-60,-64],[-62,-68,0,0],'con',{sub:1});A('security','Security Office',[-110,-100,-64,-64],[-70,-82,PI/2,0],'con');A('stores','Con stores',[-110,-150,-64,-100],[-70,-125,PI/2,0],'con',{hide:1});
  A('staffc','Staff corridor',[50,-150,56,-64],[53,-68,0,0],'con',{sub:1});A('mdf','Network closet',[56,-100,62,-86],[57.5,-93,-PI/2,0],'con');A('service','Service corridor',[-110,-158,176,-150],[-5,-154,-PI/2,0],'con');
  A('kitchenC','Con kitchen',[110,-111,134,-64],[122,-67,0,0],'con',{hide:1});A('breakroom','Staff break room',[110,-150,134,-111],[122,-114,PI,0],'con',{hide:1});A('dock','Loading Dock',[134,-150,176,-64],[146,-67,0,0],'con');
- A('neconc','North-east concourse',[56,-64,168,-54],[66,-59,-PI/2,0],'con');A('neconc2','Level 2 · north-east',[56,-64,110,-54],[60,-59,-PI/2,L2],'con',G2);
+ A('neconc','North-east concourse',[56,-64,168,-54],[66,-59,-PI/2,0],'con');A('neconc2','Level 2, north-east',[56,-64,110,-54],[60,-59,-PI/2,L2],'con',G2);
  A('conops','Con Ops',[62,-111,80,-64],[71,-67,0,L2],'con',G2);A('press','Press room',[80,-111,92,-64],[86,-67,0,L2],'con',G2);A('speakers','Speaker lounge',[92,-111,110,-64],[101,-67,0,L2],'con',G2);
  // expo + south-east concourse
  A('vendor','Expo Hall',[56,-54,134,20],[60,-38,-PI/2,0],'vendor');A('constore','Con Store',[57,10,73,20],[65,9,PI,0],'vendor',{sub:1});A('demostage','Demo stage',[112,-54,132,-30],[116,-28,0,0],'vendor',{sub:1});
- A('seconc','South-east concourse',[56,20,158,34],[60,27,-PI/2,0],'con');A('seconc1','South-east · Level 1',[56,20,158,34],[60,27,-PI/2,L1],'con',G1);
+ A('seconc','South-east concourse',[56,20,158,34],[60,27,-PI/2,0],'con');A('seconc1','South-east, Level 1',[56,20,158,34],[60,27,-PI/2,L1],'con',G1);
  // village row
- A('villagerow','Village Row',[158,-54,168,34],[163,-50,PI,0],'con');A('vrL1','Village Row · Level 1',[158,-54,168,34],[163,-36,PI,L1],'con',G1);
+ A('villagerow','Village Row',[158,-54,168,34],[163,-50,PI,0],'con');A('vrL1','Village Row, Level 1',[158,-54,168,34],[163,-36,PI,L1],'con',G1);
  A('lockpick','Lockpick Village',[134,-54,158,-30],[155,-42,PI/2,0],'lock');A('ctf','CTF Arena',[134,-30,158,0],[155,-15,PI/2,0],'ctf');A('soc','Blue Team SOC',[134,0,158,20],[155,10,PI/2,0],'soc');
  A('carhack','Car Hacking Village',[168,-64,196,-36],[171,-45,-PI/2,0],'con');A('ics','ICS Village',[168,-36,196,-10],[171,-23,-PI/2,0],'con');A('soceng','Social Engineering Village',[168,-10,196,16],[171,3,-PI/2,0],'con');A('aero','Aerospace Village',[168,16,196,34],[171,25,-PI/2,0],'con');
  A('workshopA','Workshop A',[134,-54,158,-30],[155,-42,PI/2,L1],'con',G1);A('workshop','Workshop B',[134,-30,158,-8],[155,-19,PI/2,L1],'con',G1);A('hwv','Hardware Hacking Village',[134,-8,158,20],[155,6,PI/2,L1],'con',G1);

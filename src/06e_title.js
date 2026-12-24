@@ -6,7 +6,7 @@
    Views: files (choose a save file) · main · name (your handle) · load (your saves). The camera itself is titleCam
    (09c_cut.js); the 3D loop draws it while the title is up. */
 const TS={stage:'boot',view:'main',pressed:false,t0:0,boot:null,focus:{}};
-const TPLACE={plaza:'Arrival Plaza',hallA:'Hall A · Main Stage',foyer:'The Foyer',courtyard:'The Courtyard',vendor:'Expo Hall',skygarden:'Sky Garden',conroof:'The Roof'};
+const TPLACE={plaza:'Arrival Plaza',hallA:'Main Stage, Hall A',foyer:'The Foyer',courtyard:'The Courtyard',vendor:'Expo Hall',skygarden:'Sky Garden',conroof:'The Roof'};
 const TSLOT=['Morning','Morning','Afternoon','Afternoon','Evening','Night'];
 function titleScreen(){
  show('title');closeOv();const t=$('title');
@@ -39,7 +39,7 @@ function tcPool(){const a=[...ROM];for(let i=a.length-1;i>0;i--){const j=Math.fl
 function titleCast(on){const box=$('tcast');if(!box)return;
  if(!on){TC.on=false;clearInterval(TC.t);clearInterval(TC.smile);return}
  if(TC.on)return;TC.on=true;box.querySelectorAll('.tc').forEach(e=>e.remove());TC.pool=tcPool();TC.i=0;
- const next=delay=>{const el=tcFig(TC.pool[TC.i++%TC.pool.length]);box.appendChild(el);void el.offsetWidth;setTimeout(()=>el.classList.add('s0'),delay);TC.el=el};
+ const next=delay=>{const el=tcFig(TC.pool[TC.i++%TC.pool.length]);box.appendChild(el);void el.offsetWidth;setTimeout(()=>el.classList.add('s0'),delay);TC.el=el;box.parentNode.style.setProperty('--cc',(CH[el.dataset.id]||{}).col||'#ff5d73')};
  next(450);
  TC.t=setInterval(()=>{if(document.hidden)return;const old=TC.el;old.classList.remove('s0');old.classList.add('gone');setTimeout(()=>old.remove(),1300);next(700)},10000);
  TC.smile=setInterval(()=>{const f=TC.el&&TC.el.querySelector('.tcface');if(!f||document.hidden)return;const b=TC.el.querySelector('.tcbase');f.style.opacity=1;if(b)b.style.opacity=0;setTimeout(()=>{f.style.opacity=0;if(b)b.style.opacity=1},2600)},6500)}
@@ -65,7 +65,7 @@ function titleBoot(){if(TS.boot)return;TS.t0=performance.now();
    if(lit&&!G.lmBusy){p=1;msg='Ready'}
    else{const f=G.lmBusy?(G.bakeP||0):0;p=.15+.85*f;msg=G.lmBusy==='con'?'Lighting the convention':'Getting ready'}
   }else msg='Building the convention';
-  bar.style.width=Math.round(p*100)+'%';el.textContent=msg+(p<1&&p>.15?' · '+Math.round(p*100)+'%':'');
+  bar.style.width=Math.round(p*100)+'%';el.textContent=msg+(p<1&&p>.15?', '+Math.round(p*100)+'%':'');
   if(p>=1&&performance.now()-TS.t0>900){setTimeout(titleReady,350);TS.boot=null;return}
   TS.boot=requestAnimationFrame(tick)};
  TS.boot=requestAnimationFrame(tick)}
@@ -73,12 +73,12 @@ function titleReady(){if(TS.stage!=='boot')return;titleStage('press');$('tfade')
 function titlePress(){if(TS.stage!=='press')return;TS.pressed=true;if(typeof sfx==='function')sfx('select');titleStage('menu')}
 /* views */
 function titleView(v){TS.view=v;const t=$('title');t.dataset.view=v;
- const kick={main:'',files:'Choose a file',name:'New game',load:'Load game'}[v];
+ const kick={main:'',files:'Pick up your badge',name:'New game',load:'Load game'}[v];
  if(v==='files')titleFiles();if(v==='main')titleMain();if(v==='load')titleLoad();
  if(v==='name'){setTimeout(()=>{if(!WD.touch)$('hIn').focus()},450)}
  $('tkick').textContent=v==='main'?(META.name||'File '+PROF):kick;
  // stagger: each line comes in a beat after the one above
- t.querySelectorAll('#'+{main:'tmain',files:'tprof',name:'tname',load:'tload'}[v]+' .ti').forEach((b,i)=>{b.style.setProperty('--i',i);b.style.transition='none';b.style.opacity='0';b.style.transform='translateX(-46px)';void b.offsetWidth;b.style.transition='';b.style.opacity='';b.style.transform=''});
+ t.querySelectorAll('#'+{main:'tmain',files:'tprof',name:'tname',load:'tload'}[v]+' .ti').forEach((b,i)=>{b.style.setProperty('--i',i);b.style.transition='none';b.style.opacity='0';b.style.transform=b.classList.contains('pfile')?'':'translateX(-46px)';void b.offsetWidth;b.style.transition='';b.style.opacity='';b.style.transform=''});
  titleCorner();if(TS.stage==='menu')titleFocus()}
 function titleItems(){const id={main:'tmain',files:'tprof',name:'tname',load:'tload'}[TS.view];return[...$(id).querySelectorAll('.ti')].filter(b=>!b.disabled&&b.offsetParent!==null)}
 function titleFocus(b){const it=titleItems();if(!it.length)return;if(!b)b=it.includes(TS.focus[TS.view])?TS.focus[TS.view]:it[0];
@@ -91,27 +91,25 @@ function titleMain(){
  const e=Object.keys(META.ends).length;
  $('bLoad').disabled=!['auto',1,2,3,4,5].some(k=>readSlot(k));
  $('bPost').style.display=pgOpen()?'':'none';
- // numbers follow what's on screen
- let n=0;$('tmain').querySelectorAll('.ti').forEach(b=>{if(b.style.display!=='none')b.querySelector('em').textContent=String(++n).padStart(2,'0')});
  $('bLoad').dataset.d=$('bLoad').disabled?'No saves in this file yet.':'Pick up a run where you saved it.';
 }
-/* the file's numbers, bottom right. Runs and endings stay hidden until the postgame is open */
+/* the file's numbers, beside its name. Runs and endings stay hidden until the postgame is open */
 function titleCorner(){const el=$('tfile');if(TS.view==='files'||!PROF){el.classList.remove('on');return}
  const e=Object.keys(META.ends).length,pg=pgOpen();
- el.innerHTML=`<span class="tfp">${achPct()}%</span><b>${esc(META.name||'File '+PROF)}</b><small>${META.play?fmtDur(META.play)+' played':'New file'}${pg?' · '+e+'/'+ENDORDER.length+' endings · '+(META.runs||0)+' runs':''}</small>`;el.classList.add('on')}
+ el.innerHTML=(META.play?fmtDur(META.play)+' played, '+achPct()+'% done':'A brand new file')+(pg?`<span>. ${e} of ${ENDORDER.length} endings in ${META.runs||0} runs</span>`:'');el.classList.toggle('on',TS.view==='main')}
 function titleFiles(){PROF=0;const el=$('tprof');
  const row=n=>{const p=readProf(n);
-  if(!p)return`<div class="pfrow"><button class="ti pfile empty" data-n="${n}" data-d="A fresh file: its own saves, achievements and endings."><em>F${n}</em><span><i class="pfplus">+</i>Empty slot<small class="pfm">Start a new file here</small></span></button></div>`;
+  if(!p)return`<div class="pfrow"><button class="ti pfile empty" data-n="${n}" data-d="A new file, with its own saves, achievements and endings."><span class="pft">CTRL+ALT+CON</span><span class="pfn pfplus">+</span><span class="pfb">Start a new file</span></button></div>`;
   const m=p.meta||{},a=achPct(m),pg=Object.keys(m.ends||{}).length>0;
-  const meta=[m.play?fmtDur(m.play)+' played':'',pg?Object.keys(m.ends).length+'/'+ENDORDER.length+' endings':'',pg&&m.runs?m.runs+' runs':'',p.last?'last played '+fmtTime(p.last):''].filter(Boolean).join(' · ');
-  return`<div class="pfrow"><button class="ti pfile" data-n="${n}" data-d="${esc(meta)}"><em>F${n}</em><span class="pfn">${esc(p.name||'File '+n)}<small class="pfp">${a}%</small></span></button><button class="tfdel" data-del="${n}">Delete file</button></div>`};
+  const meta=[m.play?fmtDur(m.play)+' played':'',pg?Object.keys(m.ends).length+'/'+ENDORDER.length+' endings':'',pg&&m.runs?m.runs+' runs':'',p.last?'last played '+fmtTime(p.last):''].filter(Boolean).join(', ');
+  return`<div class="pfrow"><button class="ti pfile" data-n="${n}" data-d="${esc(meta[0]?meta[0].toUpperCase()+meta.slice(1):'')}"><span class="pft">CTRL+ALT+CON</span><span class="pfn" style="--n:${Math.max(5,(p.name||'File '+n).length)}">${esc(p.name||'File '+n)}</span><span class="pfb"><span>${m.play?fmtDur(m.play):'Just started'}</span><b>${a}%</b></span></button><button class="tfdel" data-del="${n}">Delete this file</button></div>`};
  el.innerHTML=[1,2,3].map(row).join('');
  el.querySelectorAll('.pfile').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!readProf(n)){loadProf(n);saveMeta()}else loadProf(n);if(typeof sfx==='function')sfx('select');titleView('main')});
  el.querySelectorAll('.tfdel').forEach(b=>b.onclick=e=>{e.stopPropagation();tconfDelete(+b.dataset.del)});
  el.querySelectorAll('.pfrow').forEach(r=>r.onmouseenter=()=>titleFocus(r.querySelector('.ti')))}
 /* deleting a file asks first, properly: what goes, and that it can't come back */
 function tconfDelete(n){const p=readProf(n);if(!p)return;const m=p.meta||{},c=$('tconf'),pg=Object.keys(m.ends||{}).length>0;
- c.innerHTML=`<div class="tconfc" role="dialog" aria-modal="true"><h3>Delete ${esc(p.name||'File '+n)}?</h3><p>Everything in File ${n} goes:</p><ul><li>${achPct(m)}% of achievements${m.play?' and '+fmtDur(m.play)+' of play':''}</li><li>every saved game in this file</li>${pg?`<li>${Object.keys(m.ends).length} endings found, hints and the postgame</li>`:''}</ul><p><b style="color:var(--coral)">This can't be undone.</b></p>
+ c.innerHTML=`<div class="tconfc" role="dialog" aria-modal="true"><h3>Delete ${esc(p.name||'File '+n)}?</h3><p>Everything in File ${n} goes:</p><ul><li>${achPct(m)}% of achievements${m.play?' and '+fmtDur(m.play)+' of play':''}</li><li>every saved game in this file</li>${pg?`<li>${Object.keys(m.ends).length} endings found, hints and the postgame</li>`:''}</ul><p class="warn">This can't be undone.</p>
   <div class="row"><button class="btn" id="tcNo">Keep it</button><button class="btn danger" id="tcYes" disabled>Delete forever</button></div></div>`;
  c.classList.add('on');$('tcNo').focus();
  // a moment's pause before the red button works, so a double-click can't get through
@@ -143,8 +141,8 @@ addEventListener('keydown',e=>{if(!titleOn())return;const k=e.key,tag=(document.
  if(TS.stage==='press'){if(['Shift','Control','Alt','Meta','Tab'].includes(k))return;e.preventDefault();titlePress();return}
  if($('tconf').classList.contains('on')){if(k==='Escape'){e.preventDefault();tconfClose()}return}
  if(tag==='INPUT'||tag==='TEXTAREA')return;
- if(k==='ArrowDown'||k==='s'||k==='S'){e.preventDefault();titleMove(1)}
- else if(k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();if(TS.view==='name'&&TS.focus.name===$('bGo')){$('hIn').focus();return}titleMove(-1)}
+ if(k==='ArrowDown'||k==='s'||k==='S'||k==='ArrowRight'&&(TS.view==='files'||TS.view==='name')){e.preventDefault();titleMove(1)}
+ else if(k==='ArrowUp'||k==='w'||k==='W'||k==='ArrowLeft'&&(TS.view==='files'||TS.view==='name')){e.preventDefault();if(TS.view==='name'&&TS.focus.name===$('bGo')){$('hIn').focus();return}titleMove(-1)}
  else if(k==='Enter'){e.preventDefault();const b=TS.focus[TS.view];if(b&&!b.disabled&&b.offsetParent)b.click()}
  else if(k===' '){e.preventDefault()}
  else if(k==='Escape'||k==='Backspace'){e.preventDefault();titleBack()}
@@ -154,4 +152,4 @@ $('title').addEventListener('pointerdown',e=>{if(TS.stage==='press'){e.preventDe
 addEventListener('keyup',e=>{if(e.key===' '&&titleOn()&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))e.preventDefault()},true);
 $('title').addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.ti');if(b&&!b.disabled&&TS.stage==='menu'&&TS.focus[TS.view]!==b){titleFocus(b);if(typeof sfx==='function')sfx('hover')}});
 /* the place on screen, top right, as the camera moves on */
-function titlePlace(k,slot){const el=$('tplace');if(!el)return;el.classList.remove('on');setTimeout(()=>{$('tplaceN').textContent=(TPLACE[k]||'')+' · '+TSLOT[slot||0];el.classList.add('on')},500)}
+function titlePlace(k,slot){const el=$('tplace');if(!el)return;el.classList.remove('on');setTimeout(()=>{$('tplaceN').textContent=(TPLACE[k]||'')+', '+TSLOT[slot||0].toLowerCase();el.classList.add('on')},500)}
