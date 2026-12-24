@@ -37,7 +37,7 @@ rin.n: The family. She's got a daughter. I looked it up. The daughter hasn't sig
 `;
 SC.rin2=`
 [bg hotel]
-~ Rin's room on the 11th floor. On the bed, laid out like evidence: a grey suit, a white shirt, a navy tie. On the back of the door, on a hanger: a pleated lilac skirt and a cardigan with a cat on the pocket.
+~ Rin's room on the 11th floor. On the bed, laid out like evidence: a grey suit, a white shirt, a navy tie. On the back of the door, on a hanger: a pleated lilac skirt and a short pink hoodie with a cat on the front.
 rin.n: These are the two Rins. Mr Takahashi, Bastion, grey. And Rin. Who only exists four days a year, in this building.
 rin.n: At work nobody's ever seen the second one. I've been there six years. They think I'm "a bit quiet".
 ? "Which one's you?"
