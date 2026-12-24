@@ -207,6 +207,11 @@ function glInit(cv){
  G.r=r;G.cv=cv;G.T=T;
  // the level was lit with a bounded (1-d/R)^2 falloff; keep that look instead of inverse-square,
  // which blows out ceilings that sit right next to their lights
+ // a bump-mapped face seen exactly edge-on divides nought by nought in the library, and one such pixel in a room's
+ // reflection map turns everything in the room black: keep the plain normal there, and let nothing invalid out of any material
+ {const C=T.ShaderChunk,b0=C.bumpmap_pars_fragment,o0=C.opaque_fragment,b1=b0.replace('return normalize( abs( fDet ) * surf_norm - vGrad );','vec3 bmN = abs( fDet ) * surf_norm - vGrad;\n\t\tfloat bmL = dot( bmN, bmN );\n\t\treturn bmL > 0. ? bmN / sqrt( bmL ) : surf_norm;'),
+   o1=o0.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if( ! ( dot( abs( outgoingLight ), vec3( 1. ) ) < 6e4 ) ) outgoingLight = vec3( 0. );\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+  if(b0===b1||o0===o1)console.warn('normals: shader chunks not patched');C.bumpmap_pars_fragment=b1;C.opaque_fragment=o1}
  T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );','float x_ = saturate( 1.0 - lightDistance / max( cutoffDistance, 0.001 ) ); return x_ * x_; float distanceFalloff = 1.0;');
  // baked lightmaps are stored as 8-bit RGBM (rgb * a * range): decode where three reads the lightmap
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
@@ -526,24 +531,26 @@ function buildAtlases(){
   X.atlas=A.n;X.rect=[(px+1)/W,1-(py+X.h-1)/H,(X.w-2)/W,(X.h-2)/H];sx+=w;sh=Math.max(sh,h)}
  for(const A of G.atlas){const t=new T.CanvasTexture(A.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;A.tex=t;A.c=null;A.x=null}
 }
-/* ---- lightmap packing: each lit quad is a rectangle of texels (its real size x density), shelf-packed onto square pages.
-   Density is chosen per region so the whole region fits the page budget; a 1-texel gutter stops neighbours bleeding. */
+/* ---- lightmap packing: each lit quad is a rectangle of texels (its real size x density) with a texel of gutter round it.
+   Zones are shared out evenly between the pages (a zone on one page is fewer draws), and each page is filled bottom-up,
+   tallest first, against a skyline; the small change is gathered into strips first. That leaves a few per cent
+   of a page unused, so a region gets the finest light its page budget can hold. */
+function skyPut(K,S,W,H){let bi=-1,bx=0,by=1e9;for(let i=0;i<K.length;i++){const x=K[i][0];if(x+W>S)break;let y=0,j=i;const r=x+W;while(j<K.length&&K[j][0]<r){if(K[j][1]>y)y=K[j][1];if(y>=by)break;j++}if(y<by&&y+H<=S){by=y;bx=x;bi=i}}
+ if(bi<0)return null;const r=bx+W;let j=bi,e=bx;while(j<K.length&&K[j][0]<r){e=j+1<K.length?K[j+1][0]:S;j++}const ins=[[bx,by+H]];if(e>r)ins.push([r,K[j-1][1]]);K.splice(bi,j-bi,...ins);
+ if(bi+1<K.length&&K[bi+1][1]===by+H)K.splice(bi+1,1);if(bi>0&&K[bi-1][1]===by+H)K.splice(bi,1);return[bx,by]}
 function packLM(Q,reg){
- const R=G.regions[reg]||{},S=2048,maxP=(R.lmPages||{high:4,medium:3,low:2})[G.q]||3;let area=0;for(const q of Q)area+=(q.w+.25)*(q.h+.25);
- let D=Math.min(G.lmTry||R.lmCap||9,Math.max(1.5,Math.sqrt(maxP*S*S*.62/Math.max(1,area))));
- const order=Q.map((q,i)=>i);
- const za={};for(const q of Q)za[q.z||0]=(za[q.z||0]||0)+(q.w+.25)*(q.h+.25);const cap=area/maxP*.9,zc={};let acc=0,c=0;
- for(const z of Object.keys(za).map(Number).sort((p,q)=>p-q)){if(acc>0&&acc+za[z]>cap){c++;acc=0}zc[z]=c;acc+=za[z]}const cl=Q.map(q=>zc[q.z||0]);
- for(let tries=0;tries<12;tries++){
-  for(const q of Q){q.cw=Math.max(q.mw||2,Math.ceil(q.w*D));q.ch=Math.max(q.mh||2,Math.ceil(q.h*D))}
-  // zones are gathered into page-sized clusters (so a zone's meshes rarely straddle two pages), tallest first within each cluster
-  order.sort((a,b)=>(cl[a]-cl[b])||(Q[b].ch-Q[a].ch));let pg=0,x=0,y=0,sh=0,ok=true;
-  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){pg++;x=0;y=0;sh=0;if(pg>=maxP){ok=false;break}}q.pg=pg;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}
-  if(ok){if(pg===0&&S>1024){const r=packAt(Q,order,1024,D);if(r)return r}return{S,D,pages:pg+1}}D*=.85}
- return{S,D,pages:maxP};
+ const R=G.regions[reg]||{},maxP=(R.lmPages||{high:4,medium:3,low:2})[G.q]||3,n=Q.length;let D=G.lmTry||R.lmCap||9;
+ for(;;D*=.96){let t=0,mx=0;for(const q of Q){q.cw=Math.max(q.mw||1,Math.ceil(q.w*D-.35));q.ch=Math.max(q.mh||1,Math.ceil(q.h*D-.35));t+=(q.cw+2)*(q.ch+2);if(q.cw>mx)mx=q.cw;if(q.ch>mx)mx=q.ch}
+  const S=t<=1024*1024*.9&&mx<1000?1024:2048,A=S*S;if(D>.5&&(mx+2>S||t>maxP*A*.97))continue;
+  const zt={};for(const q of Q)zt[q.z||0]=(zt[q.z||0]||0)+(q.cw+2)*(q.ch+2);const zs=Object.keys(zt).sort((a,b)=>zt[b]-zt[a]);
+  for(let np=Math.max(1,Math.ceil(t/(A*.97)));np<=maxP;np++){
+   const bin=Array(np).fill(0),zb={},L=bin.map(()=>[]),sky=bin.map(()=>[[0,0]]);let left=[];for(const z of zs){let b=0;for(let k=1;k<np;k++)if(bin[k]<bin[b])b=k;zb[z]=b;bin[b]+=zt[z]}for(const q of Q)L[zb[q.z||0]].push(q);
+   const put=(it,p)=>{const r=skyPut(sky[p],S,it[0],it[1]);if(!r)return false;let x=r[0];for(const q of it[2]){q.pg=p;q.x=x+1;q.y=r[1]+1;x+=q.cw+2}return true},tall=(a,b)=>b[1]-a[1]||b[0]-a[0];
+   for(let p=0;p<np;p++){const it=[],by={};for(const q of L[p])if(q.ch>10||q.cw>126)it.push([q.cw+2,q.ch+2,[q]]);else(by[q.ch]=by[q.ch]||[]).push(q);
+    for(const h in by){let c=null;for(const q of by[h].sort((a,b)=>b.cw-a.cw)){if(!c||c[0]+q.cw+2>256)it.push(c=[0,+h+2,[]]);c[2].push(q);c[0]+=q.cw+2}}
+    for(const q of it.sort(tall))if(!put(q,p))left.push(q)}
+   if(left.sort(tall).every(q=>{for(let p=0;p<np;p++)if(put(q,p))return true;return false})||D<=.5)return{S,D,pages:np}}}
 }
-function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
- for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
 // make a geometry stand for one slice of its (shared) buffers, with bounds of its own
 function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
  const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}

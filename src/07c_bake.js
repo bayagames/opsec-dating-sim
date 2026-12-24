@@ -40,11 +40,12 @@ function bakeMats(){
  const dist=new T.ShaderMaterial({uniforms:{lp:{value:new T.Vector3()},far:{value:1}},
   vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
   fragmentShader:'uniform vec3 lp;uniform float far;varying vec3 wp;void main(){gl_FragColor=vec4(length(wp-lp)/far,1.,0.,1.);}',side:T.DoubleSide});
- // gutter dilation + RGBM encode into an 8-bit page
+ // gutter dilation + RGBM encode into an 8-bit page. A gutter texel takes the patch it touches, not the one across
+ // the gap (that one counts a thousandth): mixing the two drew a faint line of the neighbour's light along every edge
  const fin=new T.ShaderMaterial({uniforms:{src:{value:null},px:{value:1},M:{value:BAKE.rgbm},kn:{value:BAKE.knee},wt:{value:BAKE.white}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D src;uniform float px,M,kn,wt;varying vec2 v;void main(){vec4 c=texture2D(src,v);
-   if(c.a<.5){vec3 a=vec3(0.);float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);if(s.a>.5){a+=s.rgb;n+=1.;}}if(n>0.)c.rgb=a/n;}
+   if(c.a<.5){vec3 a=vec3(0.);float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);float w=max(abs(x),abs(y))<2?1.:.001;if(s.a>.5){a+=s.rgb*w;n+=w;}}if(n>0.)c.rgb=a/n;}
    // a soft shoulder on the brightest light: where several lamps overlap, the sum eases towards a white point instead of
    // blowing out flat; everything below the knee (mid-tones and shadow) is left exactly as it was
    vec3 h=max(c.rgb,0.);float Lm=max(max(h.r,h.g),h.b);if(Lm>kn){float e=Lm-kn,Ln=kn+e/(1.+e/(wt-kn));h*=Ln/Lm;}
@@ -85,7 +86,7 @@ function bakeMats(){
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D src,sun,dir;uniform float px,hs,dm;varying vec2 v;vec4 at(vec2 o){vec4 c=texture2D(src,o);vec2 d=texture2D(dir,o).rg/max(dot(c.rgb,vec3(.3,.59,.11)),1e-4);return vec4(c.a-1.,hs>.5?texture2D(sun,o).r:0.,d);}
   void main(){vec4 k=vec4(0.);if(texture2D(src,v).a>.5)k=at(v);
-   else{float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=v+vec2(float(x),float(y))*px;if(texture2D(src,o).a>.5){k+=at(o);n+=1.;}}k/=max(n,1.);}
+   else{float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=v+vec2(float(x),float(y))*px;float w=max(abs(x),abs(y))<2?1.:.001;if(texture2D(src,o).a>.5){k+=at(o)*w;n+=w;}}k/=max(n,1e-6);}
    gl_FragColor=vec4(clamp(k.rg,0.,1.),clamp(k.ba/dm*.5+.5,0.,1.));}`,
   depthTest:false,depthWrite:false,blending:T.NoBlending});
  return G.bk={cov,light,dist,fin,sun,sdep,sky,fsky,bnc};
@@ -167,7 +168,9 @@ function roomLight(reg,q){const R=G.regions[reg],L=(G.lights[reg]||[]).filter(l=
  {const t=[0,0,0];for(const p of P)for(let k=0;k<3;k++)t[k]+=(p.E[k]+(p.I?p.I[k]:0))*p.A;const l=t[0]*.3+t[1]*.59+t[2]*.11;q.ill=l>1e-5?t.map(v=>Math.min(1.8,Math.max(.4,v/l))):null}
  let A=0;for(const p of P){A+=p.A;for(let k=0;k<3;k++)q.amb[k]+=p.B[k]*p.A}for(let k=0;k<3;k++)q.amb[k]*=BAKE.bounce/A}
 function bakeBounce(reg){const r=G.r,R=G.regions[reg],BK=bakeMats(),u=BK.bnc.uniforms,ac=r.autoClear;R.rooms=null;const Q=roomScan(reg);r.autoClear=false;
- for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;u.b0.value.set(q.x0-.12,q.y0-.5,q.z0-.12);u.b1.value.set(q.x1+.12,q.y1+.5,q.z1+.12);
+ for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;// a room's light stops half way through the floor between it and the room above or below
+  let lo=q.y0-.5,hi=q.y1+.5;for(const o of Q)if(o!==q&&Math.min(o.x1,q.x1)-Math.max(o.x0,q.x0)>1&&Math.min(o.z1,q.z1)-Math.max(o.z0,q.z0)>1){if(o.y0>=q.y1-.4)hi=Math.min(hi,(q.y1+o.y0)/2);if(o.y1<=q.y0+.4)lo=Math.max(lo,(o.y1+q.y0)/2)}
+  u.b0.value.set(q.x0-.12,lo,q.z0-.12);u.b1.value.set(q.x1+.12,hi,q.z1+.12);
   for(let s=0;s<q.P.length;s+=64){const n=Math.min(64,q.P.length-s);u.pn.value=n;for(let i=0;i<n;i++){const p=q.P[s+i];u.pp.value[i].set(p.p[0],p.p[1],p.p[2],p.A);u.pc.value[i].set(p.B[0]*BAKE.bounce,p.B[1]*BAKE.bounce,p.B[2]*BAKE.bounce,p.ax)}
    for(let k=0;k<R.bk.rt.length;k++){let any=false;for(const b of R.bk.scn[k].children){const B=b.userData.bb;b.visible=B.max.x>q.x0-.2&&B.min.x<q.x1+.2&&B.max.z>q.z0-.2&&B.min.z<q.z1+.2&&B.max.y>q.y0-.5&&B.min.y<q.y1+.5;any=any||b.visible}
     if(!any)continue;R.bk.scn[k].overrideMaterial=BK.bnc;r.setRenderTarget(R.bk.rt[k]);r.render(R.bk.scn[k],R.bk.cam);R.bk.scn[k].overrideMaterial=null}}}
@@ -238,7 +241,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v14',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v15',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the

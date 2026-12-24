@@ -10238,6 +10238,11 @@ function glInit(cv){
  G.r=r;G.cv=cv;G.T=T;
  // the level was lit with a bounded (1-d/R)^2 falloff; keep that look instead of inverse-square,
  // which blows out ceilings that sit right next to their lights
+ // a bump-mapped face seen exactly edge-on divides nought by nought in the library, and one such pixel in a room's
+ // reflection map turns everything in the room black: keep the plain normal there, and let nothing invalid out of any material
+ {const C=T.ShaderChunk,b0=C.bumpmap_pars_fragment,o0=C.opaque_fragment,b1=b0.replace('return normalize( abs( fDet ) * surf_norm - vGrad );','vec3 bmN = abs( fDet ) * surf_norm - vGrad;\n\t\tfloat bmL = dot( bmN, bmN );\n\t\treturn bmL > 0. ? bmN / sqrt( bmL ) : surf_norm;'),
+   o1=o0.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','if( ! ( dot( abs( outgoingLight ), vec3( 1. ) ) < 6e4 ) ) outgoingLight = vec3( 0. );\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+  if(b0===b1||o0===o1)console.warn('normals: shader chunks not patched');C.bumpmap_pars_fragment=b1;C.opaque_fragment=o1}
  T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );','float x_ = saturate( 1.0 - lightDistance / max( cutoffDistance, 0.001 ) ); return x_ * x_; float distanceFalloff = 1.0;');
  // baked lightmaps are stored as 8-bit RGBM (rgb * a * range): decode where three reads the lightmap
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
@@ -10557,24 +10562,26 @@ function buildAtlases(){
   X.atlas=A.n;X.rect=[(px+1)/W,1-(py+X.h-1)/H,(X.w-2)/W,(X.h-2)/H];sx+=w;sh=Math.max(sh,h)}
  for(const A of G.atlas){const t=new T.CanvasTexture(A.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;A.tex=t;A.c=null;A.x=null}
 }
-/* ---- lightmap packing: each lit quad is a rectangle of texels (its real size x density), shelf-packed onto square pages.
-   Density is chosen per region so the whole region fits the page budget; a 1-texel gutter stops neighbours bleeding. */
+/* ---- lightmap packing: each lit quad is a rectangle of texels (its real size x density) with a texel of gutter round it.
+   Zones are shared out evenly between the pages (a zone on one page is fewer draws), and each page is filled bottom-up,
+   tallest first, against a skyline; the small change is gathered into strips first. That leaves a few per cent
+   of a page unused, so a region gets the finest light its page budget can hold. */
+function skyPut(K,S,W,H){let bi=-1,bx=0,by=1e9;for(let i=0;i<K.length;i++){const x=K[i][0];if(x+W>S)break;let y=0,j=i;const r=x+W;while(j<K.length&&K[j][0]<r){if(K[j][1]>y)y=K[j][1];if(y>=by)break;j++}if(y<by&&y+H<=S){by=y;bx=x;bi=i}}
+ if(bi<0)return null;const r=bx+W;let j=bi,e=bx;while(j<K.length&&K[j][0]<r){e=j+1<K.length?K[j+1][0]:S;j++}const ins=[[bx,by+H]];if(e>r)ins.push([r,K[j-1][1]]);K.splice(bi,j-bi,...ins);
+ if(bi+1<K.length&&K[bi+1][1]===by+H)K.splice(bi+1,1);if(bi>0&&K[bi-1][1]===by+H)K.splice(bi,1);return[bx,by]}
 function packLM(Q,reg){
- const R=G.regions[reg]||{},S=2048,maxP=(R.lmPages||{high:4,medium:3,low:2})[G.q]||3;let area=0;for(const q of Q)area+=(q.w+.25)*(q.h+.25);
- let D=Math.min(G.lmTry||R.lmCap||9,Math.max(1.5,Math.sqrt(maxP*S*S*.62/Math.max(1,area))));
- const order=Q.map((q,i)=>i);
- const za={};for(const q of Q)za[q.z||0]=(za[q.z||0]||0)+(q.w+.25)*(q.h+.25);const cap=area/maxP*.9,zc={};let acc=0,c=0;
- for(const z of Object.keys(za).map(Number).sort((p,q)=>p-q)){if(acc>0&&acc+za[z]>cap){c++;acc=0}zc[z]=c;acc+=za[z]}const cl=Q.map(q=>zc[q.z||0]);
- for(let tries=0;tries<12;tries++){
-  for(const q of Q){q.cw=Math.max(q.mw||2,Math.ceil(q.w*D));q.ch=Math.max(q.mh||2,Math.ceil(q.h*D))}
-  // zones are gathered into page-sized clusters (so a zone's meshes rarely straddle two pages), tallest first within each cluster
-  order.sort((a,b)=>(cl[a]-cl[b])||(Q[b].ch-Q[a].ch));let pg=0,x=0,y=0,sh=0,ok=true;
-  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){pg++;x=0;y=0;sh=0;if(pg>=maxP){ok=false;break}}q.pg=pg;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}
-  if(ok){if(pg===0&&S>1024){const r=packAt(Q,order,1024,D);if(r)return r}return{S,D,pages:pg+1}}D*=.85}
- return{S,D,pages:maxP};
+ const R=G.regions[reg]||{},maxP=(R.lmPages||{high:4,medium:3,low:2})[G.q]||3,n=Q.length;let D=G.lmTry||R.lmCap||9;
+ for(;;D*=.96){let t=0,mx=0;for(const q of Q){q.cw=Math.max(q.mw||1,Math.ceil(q.w*D-.35));q.ch=Math.max(q.mh||1,Math.ceil(q.h*D-.35));t+=(q.cw+2)*(q.ch+2);if(q.cw>mx)mx=q.cw;if(q.ch>mx)mx=q.ch}
+  const S=t<=1024*1024*.9&&mx<1000?1024:2048,A=S*S;if(D>.5&&(mx+2>S||t>maxP*A*.97))continue;
+  const zt={};for(const q of Q)zt[q.z||0]=(zt[q.z||0]||0)+(q.cw+2)*(q.ch+2);const zs=Object.keys(zt).sort((a,b)=>zt[b]-zt[a]);
+  for(let np=Math.max(1,Math.ceil(t/(A*.97)));np<=maxP;np++){
+   const bin=Array(np).fill(0),zb={},L=bin.map(()=>[]),sky=bin.map(()=>[[0,0]]);let left=[];for(const z of zs){let b=0;for(let k=1;k<np;k++)if(bin[k]<bin[b])b=k;zb[z]=b;bin[b]+=zt[z]}for(const q of Q)L[zb[q.z||0]].push(q);
+   const put=(it,p)=>{const r=skyPut(sky[p],S,it[0],it[1]);if(!r)return false;let x=r[0];for(const q of it[2]){q.pg=p;q.x=x+1;q.y=r[1]+1;x+=q.cw+2}return true},tall=(a,b)=>b[1]-a[1]||b[0]-a[0];
+   for(let p=0;p<np;p++){const it=[],by={};for(const q of L[p])if(q.ch>10||q.cw>126)it.push([q.cw+2,q.ch+2,[q]]);else(by[q.ch]=by[q.ch]||[]).push(q);
+    for(const h in by){let c=null;for(const q of by[h].sort((a,b)=>b.cw-a.cw)){if(!c||c[0]+q.cw+2>256)it.push(c=[0,+h+2,[]]);c[2].push(q);c[0]+=q.cw+2}}
+    for(const q of it.sort(tall))if(!put(q,p))left.push(q)}
+   if(left.sort(tall).every(q=>{for(let p=0;p<np;p++)if(put(q,p))return true;return false})||D<=.5)return{S,D,pages:np}}}
 }
-function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
- for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
 // make a geometry stand for one slice of its (shared) buffers, with bounds of its own
 function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
  const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
@@ -10754,11 +10761,12 @@ function bakeMats(){
  const dist=new T.ShaderMaterial({uniforms:{lp:{value:new T.Vector3()},far:{value:1}},
   vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
   fragmentShader:'uniform vec3 lp;uniform float far;varying vec3 wp;void main(){gl_FragColor=vec4(length(wp-lp)/far,1.,0.,1.);}',side:T.DoubleSide});
- // gutter dilation + RGBM encode into an 8-bit page
+ // gutter dilation + RGBM encode into an 8-bit page. A gutter texel takes the patch it touches, not the one across
+ // the gap (that one counts a thousandth): mixing the two drew a faint line of the neighbour's light along every edge
  const fin=new T.ShaderMaterial({uniforms:{src:{value:null},px:{value:1},M:{value:BAKE.rgbm},kn:{value:BAKE.knee},wt:{value:BAKE.white}},
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D src;uniform float px,M,kn,wt;varying vec2 v;void main(){vec4 c=texture2D(src,v);
-   if(c.a<.5){vec3 a=vec3(0.);float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);if(s.a>.5){a+=s.rgb;n+=1.;}}if(n>0.)c.rgb=a/n;}
+   if(c.a<.5){vec3 a=vec3(0.);float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 s=texture2D(src,v+vec2(float(x),float(y))*px);float w=max(abs(x),abs(y))<2?1.:.001;if(s.a>.5){a+=s.rgb*w;n+=w;}}if(n>0.)c.rgb=a/n;}
    // a soft shoulder on the brightest light: where several lamps overlap, the sum eases towards a white point instead of
    // blowing out flat; everything below the knee (mid-tones and shadow) is left exactly as it was
    vec3 h=max(c.rgb,0.);float Lm=max(max(h.r,h.g),h.b);if(Lm>kn){float e=Lm-kn,Ln=kn+e/(1.+e/(wt-kn));h*=Ln/Lm;}
@@ -10799,7 +10807,7 @@ function bakeMats(){
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D src,sun,dir;uniform float px,hs,dm;varying vec2 v;vec4 at(vec2 o){vec4 c=texture2D(src,o);vec2 d=texture2D(dir,o).rg/max(dot(c.rgb,vec3(.3,.59,.11)),1e-4);return vec4(c.a-1.,hs>.5?texture2D(sun,o).r:0.,d);}
   void main(){vec4 k=vec4(0.);if(texture2D(src,v).a>.5)k=at(v);
-   else{float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=v+vec2(float(x),float(y))*px;if(texture2D(src,o).a>.5){k+=at(o);n+=1.;}}k/=max(n,1.);}
+   else{float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=v+vec2(float(x),float(y))*px;float w=max(abs(x),abs(y))<2?1.:.001;if(texture2D(src,o).a>.5){k+=at(o)*w;n+=w;}}k/=max(n,1e-6);}
    gl_FragColor=vec4(clamp(k.rg,0.,1.),clamp(k.ba/dm*.5+.5,0.,1.));}`,
   depthTest:false,depthWrite:false,blending:T.NoBlending});
  return G.bk={cov,light,dist,fin,sun,sdep,sky,fsky,bnc};
@@ -10881,7 +10889,9 @@ function roomLight(reg,q){const R=G.regions[reg],L=(G.lights[reg]||[]).filter(l=
  {const t=[0,0,0];for(const p of P)for(let k=0;k<3;k++)t[k]+=(p.E[k]+(p.I?p.I[k]:0))*p.A;const l=t[0]*.3+t[1]*.59+t[2]*.11;q.ill=l>1e-5?t.map(v=>Math.min(1.8,Math.max(.4,v/l))):null}
  let A=0;for(const p of P){A+=p.A;for(let k=0;k<3;k++)q.amb[k]+=p.B[k]*p.A}for(let k=0;k<3;k++)q.amb[k]*=BAKE.bounce/A}
 function bakeBounce(reg){const r=G.r,R=G.regions[reg],BK=bakeMats(),u=BK.bnc.uniforms,ac=r.autoClear;R.rooms=null;const Q=roomScan(reg);r.autoClear=false;
- for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;u.b0.value.set(q.x0-.12,q.y0-.5,q.z0-.12);u.b1.value.set(q.x1+.12,q.y1+.5,q.z1+.12);
+ for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;// a room's light stops half way through the floor between it and the room above or below
+  let lo=q.y0-.5,hi=q.y1+.5;for(const o of Q)if(o!==q&&Math.min(o.x1,q.x1)-Math.max(o.x0,q.x0)>1&&Math.min(o.z1,q.z1)-Math.max(o.z0,q.z0)>1){if(o.y0>=q.y1-.4)hi=Math.min(hi,(q.y1+o.y0)/2);if(o.y1<=q.y0+.4)lo=Math.max(lo,(o.y1+q.y0)/2)}
+  u.b0.value.set(q.x0-.12,lo,q.z0-.12);u.b1.value.set(q.x1+.12,hi,q.z1+.12);
   for(let s=0;s<q.P.length;s+=64){const n=Math.min(64,q.P.length-s);u.pn.value=n;for(let i=0;i<n;i++){const p=q.P[s+i];u.pp.value[i].set(p.p[0],p.p[1],p.p[2],p.A);u.pc.value[i].set(p.B[0]*BAKE.bounce,p.B[1]*BAKE.bounce,p.B[2]*BAKE.bounce,p.ax)}
    for(let k=0;k<R.bk.rt.length;k++){let any=false;for(const b of R.bk.scn[k].children){const B=b.userData.bb;b.visible=B.max.x>q.x0-.2&&B.min.x<q.x1+.2&&B.max.z>q.z0-.2&&B.min.z<q.z1+.2&&B.max.y>q.y0-.5&&B.min.y<q.y1+.5;any=any||b.visible}
     if(!any)continue;R.bk.scn[k].overrideMaterial=BK.bnc;r.setRenderTarget(R.bk.rt[k]);r.render(R.bk.scn[k],R.bk.cam);R.bk.scn[k].overrideMaterial=null}}}
@@ -10952,7 +10962,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v14',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v15',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the
@@ -12455,13 +12465,6 @@ function homeTextures(){
  tex('sack',128,128,(c,w,h)=>{c.fillStyle='#d2c19a';c.fillRect(0,0,w,h);for(let i=0;i<h;i+=3){c.fillStyle='#00000012';c.fillRect(0,i,w,1);c.fillRect(i,0,1,h)}blotch(c,w,h,10,'#ffffff',.25,6,20);grain(c,w,h,14)});
  tex('tvshow',256,144,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ffd9a0');g.addColorStop(1,'#ff9a7a');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#e9e3da';c.fillRect(150,30,70,80);c.fillStyle='#3a5a8a';c.fillRect(160,40,50,40);c.fillStyle='#7a4a3a';c.beginPath();c.arc(80,70,22,0,7);c.fill();c.fillStyle='#2a4a8a';c.fillRect(56,92,48,52);c.fillStyle='#c0304a';c.fillRect(0,112,w,32);c.fillStyle='#fff';c.font='bold 15px sans-serif';c.fillText('NEVER REUSE PASSWORDS',10,133);c.fillStyle='#ffd166';c.fillRect(0,104,60,8)});
  tex('shopwin',256,128,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9ab8d0');g.addColorStop(.5,'#3a4858');g.addColorStop(1,'#1a1e26');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<9;i++){c.fillStyle=['#e9b06a','#ff5d73','#7cc4ff','#ffd166','#e9e3da'][i%5];c.globalAlpha=.55;c.fillRect(10+i*27,70+rnd()*20,18,30)}c.globalAlpha=1;c.fillStyle='#ffffff40';c.beginPath();c.moveTo(20,0);c.lineTo(70,0);c.lineTo(20,h);c.lineTo(0,h);c.fill()});
- // facades for the buildings around: storeys of sash windows reflecting a morning sky, a few with curtains or plants
- const fac=(key,wall,trim,rows)=>tex(key,256,512,(c,w,h)=>{c.fillStyle=wall;c.fillRect(0,0,w,h);blotch(c,w,h,20,'#00000030',.5,10,40);const rh=h/rows;
-  for(let r=0;r<rows;r++){c.fillStyle=trim;c.fillRect(0,r*rh+rh-6,w,4);for(let i=0;i<3;i++){const x=22+i*80,y=r*rh+rh*.22,ww=50,hh=rh*.6;c.fillStyle=trim;c.fillRect(x-5,y-6,ww+10,hh+14);
-   const g=c.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,'#c8dcec');g.addColorStop(.6,'#6a7c90');g.addColorStop(1,'#3a4450');c.fillStyle=g;c.fillRect(x,y,ww,hh);
-   if(rnd()<.35){c.fillStyle=['#c9a46a','#8a3a4a','#e9e3da','#4a6a8a'][rnd()*4|0];c.fillRect(x,y,ww*.3,hh);c.fillRect(x+ww*.7,y,ww*.3,hh)}if(rnd()<.15){c.fillStyle='#ffe0a0';c.globalAlpha=.6;c.fillRect(x+4,y+4,ww-8,hh-8);c.globalAlpha=1}
-   c.fillStyle=trim;c.fillRect(x,y+hh/2-1.5,ww,3);c.fillRect(x+ww/2-1.5,y,3,hh);c.fillStyle='#ffffff40';c.fillRect(x+3,y+3,8,hh/2-6);if(rnd()<.2){c.fillStyle='#3f7a44';c.fillRect(x-4,y+hh+2,ww+8,8)}}}grain(c,w,h,10)});
- fac('facBrick','#8a4a38','#efe8dc',4);fac('facYellow','#c9a86a','#f4efe6',4);fac('facRender','#e3ddd2','#5a6a7a',5);fac('facGrey','#6a6a72','#e9e3da',5);fac('facTall','#7a5a4a','#d8cfc0',8);
 }
 function buildHome(){
  homeTextures();
@@ -12740,7 +12743,7 @@ function buildHome(){
 
  /* ================= OUTSIDE ================= */
  G.lmK=.32; // scenery gets lightmap texels too, at a third of the density of the rooms
- {const pav=MT.pavers,road=MT.road,kerb=M.stone;
+ {const pav=MT.pavers,road=MT.road,kerb=M.stone,FAC={facBrick:MT.city(4,'#a8604a'),facYellow:MT.city(4,'#cfb07a'),facRender:MT.city(4,'#dcd4c6'),facGrey:MT.city(1,'#9a98a2'),facTall:MT.city(1,'#a87f68')};
   floorQ(-372,HZ1+.25,-286,16,-.12,pav);floorQ(-289.8,-90,-286,HZ1+.25,-.12,pav);floorQ(-372,16,-232,24,-.27,road);floorQ(-286,-90,-278,16,-.27,road);
   floorQ(-372,24,-232,27.5,-.12,pav);floorQ(-278,-90,-274,24,-.12,pav);floorQ(-372,-90,HX0,HZ0-.2,-.12,MT.concrete);floorQ(HX0,-90,-289.8,HZ0-.2,-.12,MT.concrete);
   box(-372,-.27,15.85,-286,-.105,16,kerb,{col:false});box(-286.15,-.27,-90,-286,-.105,15.85,kerb,{col:false});box(-372,-.27,24,-232,-.105,24.15,kerb,{col:false});box(-278,-.27,-90,-277.85,-.105,24,kerb,{col:false});
@@ -12759,10 +12762,10 @@ function buildHome(){
   // the terrace across Linden Street: shops below, sash windows above, chimneys
   const row=[[-372,-356,15,'facYellow','LAUNDERETTE','#7cc4ff'],[-356,-342,12.5,'facBrick','MIGHTY KEBAB','#ff5d73'],[-342,-326,17,'facRender','LINDEN PHARMACY','#8affc1'],[-326,-312,13.5,'facBrick','BOOKS & ZINES','#ffd166'],
    [-312,-298,15,'facGrey','DANNY\'S BARBERS','#c9b6ff'],[-298,-280,12.5,'facYellow','CORNER SHOP · OPEN 24H','#ffb347'],[-280,-258,18,'facRender','THE CROWN','#e9c46a'],[-258,-232,14,'facBrick','FLOWERS','#ff8fc8']];
-  for(const[x0,x1,h,ft,nm,col]of row){const z0=27.5,z1=40,w=x1-x0;box(x0,-.12,z0,x1,h,z1,{side:mt(ft,0,.09,0,{r:.85}),top:M.lead});box(x0-.05,h-.4,z0-.3,x1+.05,h,z0,M.stone,{col:false});
+  for(const[x0,x1,h,ft,nm,col]of row){const z0=27.5,z1=40,w=x1-x0;box(x0,-.12,z0,x1,h,z1,{side:FAC[ft],top:M.lead});box(x0-.05,h-.4,z0-.3,x1+.05,h,z0,M.stone,{col:false});
    box(x0+.3,-.12,z0-.05,x1-.3,3.4,z0,M.black,{col:false});tq((x0+x1)/2,.4,z0-.06,w-1.4,2.3,'n',mt('shopwin',0,1,1,{k:.65}),4.6,2.3);sg((x0+x1)/2,2.75,z0-.07,Math.min(w-1,nm.length*.42+1),.6,'n',nm,col,'#1b1026');
    for(let k=0;k<2;k++){const cx=x0+3+k*(w-6);box(cx-.5,h,z0+3,cx+.5,h+1.6,z0+4,{side:M.brick,top:M.stone},{col:false});for(let p=0;p<3;p++)box(cx-.4+p*.3,h+1.6,z0+3.3,cx-.25+p*.3,h+1.9,z0+3.5,MT.plain('#b0603a'),{col:false});if(k===0&&(x0|0)%2===0)vfx('smoke',{b0:[cx,h+1.9,z0+3.4],n:16,size:.5,col:[.85,.83,.8],op:.14,sp:.6})}}
-  for(const[x0,x1,h,ft,nm,col]of[[-330,-310.2,10.3,'facBrick','SUDS · SELF-SERVICE LAUNDRY','#7cc4ff'],[-352,-330,13.5,'facRender','KAPOOR & CO · NEWSAGENT','#ffd166']]){const w=x1-x0;box(x0,-.12,HZ0,x1,h,HZ1,{side:mt(ft,0,.09,0,{r:.85}),top:M.lead});box(x0-.05,h-.3,HZ1,x1,h,HZ1+.3,M.stone,{col:false});
+  for(const[x0,x1,h,ft,nm,col]of[[-330,-310.2,10.3,'facBrick','SUDS · SELF-SERVICE LAUNDRY','#7cc4ff'],[-352,-330,13.5,'facRender','KAPOOR & CO · NEWSAGENT','#ffd166']]){const w=x1-x0;box(x0,-.12,HZ0,x1,h,HZ1,{side:FAC[ft],top:M.lead});box(x0-.05,h-.3,HZ1,x1,h,HZ1+.3,M.stone,{col:false});
    tq((x0+x1)/2,.4,HZ1+.06,w-1.6,2.4,'s',mt('shopwin',0,1,1,{k:.65}),4.6,2.4);sg((x0+x1)/2,2.95,HZ1+.07,Math.min(w-1.2,nm.length*.38+1),.6,'s',nm,col,'#1b1026');
    for(let k=0;k<3;k++)box(x0+2+k*6,h,-3,x0+3.2+k*6,h+1.4,-2,{side:M.brick,top:M.stone},{col:false});box(x0+3,h,4,x0+5,h+.6,6,MT.glass,{col:false})}
   // Linden Square across Mill Lane
@@ -12771,9 +12774,9 @@ function buildHome(){
   for(const[x,z]of[[-266,-48],[-266,-30],[-266,-4],[-266,14],[-238,-44],[-238,-26],[-236,4],[-238,20],[-258,8],[-244,-52]])tree(x,z,-.12);
   for(const[x,z,s]of[[-253.6,-6,1],[-253.6,8,1],[-246.4,-30,-1]]){box(x-.25,-.12,z-1,x+.25,.42,z+1,M.walnut,{col:false});box(x-s*.25,.42,z-1,x-s*.2,.85,z+1,M.walnut,{col:false})}
   box(-250.5,-.12,-16.5,-249.5,1,-15.5,M.stone,{col:false});box(-250.3,1,-16.3,-249.7,1.1,-15.7,MT.chrome,{col:false});
-  box(-226,-.12,-70,-206,26,30,{side:mt('facTall',0,.08,0,{r:.85}),top:M.lead});box(-226,-.12,-120,-200,32,-70,{side:mt('facGrey',0,.06,0,{r:.85}),top:M.lead});
+  box(-226,-.12,-70,-206,26,30,{side:FAC.facTall,top:M.lead});box(-226,-.12,-120,-200,32,-70,{side:FAC.facGrey,top:M.lead});
   // the backs of Albion Road: pitched slate roofs, chimneys, yard fences
-  for(let i=0;i<5;i++){const x0=-352+i*12,x1=x0+11.6,z0=-46,z1=-34,h=7.5+(i%3)*.6,mz=(z0+z1)/2;box(x0,-.12,z0,x1,h,z1,{side:mt(i%2?'facBrick':'facYellow',0,.12,0,{r:.85}),top:M.lead});
+  for(let i=0;i<5;i++){const x0=-352+i*12,x1=x0+11.6,z0=-46,z1=-34,h=7.5+(i%3)*.6,mz=(z0+z1)/2;box(x0,-.12,z0,x1,h,z1,{side:i%2?FAC.facBrick:FAC.facYellow,top:M.lead});
    quad([x0,h,z1],[x1,h,z1],[x1,h+3,mz],[x0,h+3,mz],M.slate,6,2);quad([x1,h,z0],[x0,h,z0],[x0,h+3,mz],[x1,h+3,mz],M.slate,6,2);
    quad([x0,h,z0],[x0,h,z1],[x0,h+3,mz],[x0,h+3,mz],M.brick,1,1);quad([x1,h,z1],[x1,h,z0],[x1,h+3,mz],[x1,h+3,mz],M.brick,1,1);
    box(x1-1.2,h+1.4,mz-.6,x1-.2,h+4.4,mz+.6,{side:M.brick,top:M.stone},{col:false});if(i%2)vfx('smoke',{b0:[x1-.7,h+4.4,mz],n:14,size:.45,col:[.86,.84,.82],op:.12,sp:.7});
@@ -12786,11 +12789,11 @@ function buildHome(){
   box(-340,10.4,-69.5,-276,14.2,-66.5,{side:MT.trainside,top:MT.plain('#8a8a94')},{col:false});
   G.lmK=1;
   // the rest of the world: ground to the horizon, and the city all round in the morning haze (unlit, in the fog)
-  floorQ(-900,-700,300,700,-.4,mt('concrete','#8a8a84',.02,1,{k:.55}));
-  const far=[mt('facTall',0,.06,1,{k:.75}),mt('facGrey',0,.06,1,{k:.72}),mt('facRender',0,.07,1,{k:.75}),mt('facBrick',0,.07,1,{k:.7})];
-  for(let i=0;i<64;i++){const a=i/64*Math.PI*2,R=110+(i*37%29),x=-298+Math.cos(a)*R,z=Math.sin(a)*R*.95,w=16+(i*13%11),h=14+(i*29%23);box(x-w/2,-.4,z-w/2,x+w/2,h,z+w/2,{side:far[i%4],top:MT.plain('#5a5a66')},{col:false})}
-  for(let i=0;i<40;i++){const a=i/40*Math.PI*2+.3,R=170+(i*53%90),x=-298+Math.cos(a)*R,z=Math.sin(a)*R,w=12+(i*7%14),h=30+(i*41%70);box(x-w/2,-.4,z-w/2,x+w/2,h,z+w/2,{side:far[(i+1)%4],top:MT.plain('#5a5a66')},{col:false})}
-  {const sp=mt('concrete','#c9c2b4',.2,1,{k:.8});box(-262,-.4,-128,-254,34,-120,sp,{col:false});for(let k=0;k<6;k++){const s=3.6-k*.6;box(-258-s,34+k*3,-124-s,-258+s,37+k*3,-124+s,sp,{col:false})}}
+  floorQ(-900,-700,300,700,-.4,MT.city(5,'#8f8f86'));
+  // rows of terraces and mansion blocks close in, towers further off; every one its own size and colour
+  for(let i=0;i<46;i++){const a=i/46*Math.PI*2+.05*hsh(i,1),R=(i%2?142:116)+14*hsh(i,2),x=-298+Math.cos(a)*R,z=Math.sin(a)*R*.95,w=13+9*hsh(i,3),d=13+9*hsh(i,4);if(x+w/2>-232&&x-w/2<-194&&z+d/2>-126&&z-d/2<34||z<-50&&z>-90&&x>-392&&x<-206||x>-272&&x<-244&&z<-108&&z>-140)continue;cityBuilding(x-w/2,z-d/2,x+w/2,z+d/2,-.4,13+15*hsh(i,5),i)}
+  for(let i=0;i<54;i++){const a=i/54*Math.PI*2+.3,R=176+100*hsh(i,6),x=-298+Math.cos(a)*R,z=Math.sin(a)*R,w=13+13*hsh(i,7),d=13+13*hsh(i,8);cityBuilding(x-w/2,z-d/2,x+w/2,z+d/2,-.4,(i%4===1?52+44*hsh(i,9):22+26*hsh(i,9)),i+60)}
+  {const sp=MT.city(5,'#cfc6b4');box(-262,-.4,-128,-254,34,-120,sp,{col:false});for(let k=0;k<6;k++){const s=3.6-k*.6;box(-258-s,34+k*3,-124-s,-258+s,37+k*3,-124+s,sp,{col:false})}}
  }
  G.lmK=1;
 
