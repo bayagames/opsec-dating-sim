@@ -13,7 +13,7 @@ await Promise.all(Object.entries(SIZES).map(async([sz,[w,h]])=>{const phone=w<90
  const ev=x=>p.evaluate(x=>__dbg.evalIn(x),x);
  const see=async(name,js)=>{if(ONLY&&!ONLY.test(sz+' '+name))return;where=name;n++;try{await ev(js+';1')}catch(e){bad.push(`${sz} ${name}: ${e.message.split('\n').slice(0,2).join(' ')}`);return}
   // for pictures, let everything finish sliding in and clear any notifications first
-  if(OUT){await ev(`$('toasts').innerHTML='';1`);await p.waitForTimeout(650)}else await p.waitForTimeout(60);
+  if(OUT){await ev(`$('toasts').innerHTML='';1`);await p.waitForTimeout(+process.env.WAIT||650)}else await p.waitForTimeout(60);
   const o=await ev(`(()=>{const W=innerWidth,o=[],vis=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const s=getComputedStyle(q);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return 0;if(q!==e&&/(auto|scroll|hidden)/.test(s.overflowX))return 0}return 1};
    if(document.documentElement.scrollWidth>W+1)o.push('page is '+document.documentElement.scrollWidth+' wide');
    document.querySelectorAll('button,.card,canvas,h2,h3').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>2&&r.height>2&&(r.right>W+2||r.left<-2)&&vis(e))o.push((e.id||e.className||e.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right)+' "'+(e.textContent||'').trim().slice(0,20)+'"')});

@@ -172,3 +172,4 @@ body.cutscene #chs{left:auto!important;right:max(24px,4vw)!important;transform:n
 
 /* a shop, a small game or a card is open over the scene: the line and the numbers behind it step out of the way */
 #box,#hud{transition:opacity .2s}body:has(#ov.on) #box,body:has(#ov.on) #hud,body:has(#ov.on) #por{opacity:0;pointer-events:none}
+@media(max-width:899px) and (orientation:portrait){#keys{display:none}.card.tut{display:block}.card.tut>.stk{width:84px;height:84px;margin:0 0 12px -6px}}

@@ -119,7 +119,7 @@
 @media(max-width:899px) and (orientation:portrait){
  #title{--tx:24px}
  .tlogo{--lw:86vw}#title[data-stage=menu] .tlogo{--lw:58vw;top:26px}
- .tcast{right:-8vw;width:68vw;top:0;bottom:45vh;-webkit-mask-image:linear-gradient(#000 76%,#0000 99%);mask-image:linear-gradient(#000 76%,#0000 99%)}.tc{scale:.68;top:-4vh}.tfile span{display:none}
+ .tcast{right:-8vw;width:84vw;top:0;bottom:45vh;-webkit-mask-image:linear-gradient(#000 76%,#0000 99%);mask-image:linear-gradient(#000 76%,#0000 99%)}.tcglow{left:22%}.tc{scale:.68;left:59.5%;top:-4vh;transform:translateX(calc(-73.5% + 20vw))}.tc.s0{transform:translateX(-73.5%)}.tc.gone{transform:translateX(calc(-73.5% - 20vw))}.tfile span{display:none}
  .tshade{background:linear-gradient(0deg,#1a0f35 22%,#1a0f35d9 44%,#1a0f3500 62%)!important}
  .tmenu{top:auto;bottom:64px;width:calc(100% - 48px);justify-content:flex-end}
  .ti{font-size:clamp(38px,11vw,54px)}

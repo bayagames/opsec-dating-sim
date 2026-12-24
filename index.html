@@ -259,7 +259,7 @@ input[type=text],input:not([type]),textarea{cursor:text!important}
 @media(max-width:899px) and (orientation:portrait){
  #title{--tx:24px}
  .tlogo{--lw:86vw}#title[data-stage=menu] .tlogo{--lw:58vw;top:26px}
- .tcast{right:-8vw;width:68vw;top:0;bottom:45vh;-webkit-mask-image:linear-gradient(#000 76%,#0000 99%);mask-image:linear-gradient(#000 76%,#0000 99%)}.tc{scale:.68;top:-4vh}.tfile span{display:none}
+ .tcast{right:-8vw;width:84vw;top:0;bottom:45vh;-webkit-mask-image:linear-gradient(#000 76%,#0000 99%);mask-image:linear-gradient(#000 76%,#0000 99%)}.tcglow{left:22%}.tc{scale:.68;left:59.5%;top:-4vh;transform:translateX(calc(-73.5% + 20vw))}.tc.s0{transform:translateX(-73.5%)}.tc.gone{transform:translateX(calc(-73.5% - 20vw))}.tfile span{display:none}
  .tshade{background:linear-gradient(0deg,#1a0f35 22%,#1a0f35d9 44%,#1a0f3500 62%)!important}
  .tmenu{top:auto;bottom:64px;width:calc(100% - 48px);justify-content:flex-end}
  .ti{font-size:clamp(38px,11vw,54px)}
@@ -463,6 +463,7 @@ body.cutscene #chs{left:auto!important;right:max(24px,4vw)!important;transform:n
 
 /* a shop, a small game or a card is open over the scene: the line and the numbers behind it step out of the way */
 #box,#hud{transition:opacity .2s}body:has(#ov.on) #box,body:has(#ov.on) #hud,body:has(#ov.on) #por{opacity:0;pointer-events:none}
+@media(max-width:899px) and (orientation:portrait){#keys{display:none}.card.tut{display:block}.card.tut>.stk{width:84px;height:84px;margin:0 0 12px -6px}}
 
 /* ============ THE PHONE ============ */
 .ov.phoneov.on:not(.appov):not(.mapov){padding:18px;overflow:hidden;background:radial-gradient(70% 90% at 70% 50%,#3b2a74b8,#150c2ae0)}
@@ -970,6 +971,8 @@ body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 #hzflash{position:fixed;inset:0;z-index:280;display:none;background:#000;color:#fff;font:bold 12vw/100vh 'Chakra Petch',sans-serif;text-align:center;letter-spacing:-.02em;mix-blend-mode:difference}#hzflash.on{display:block}
 
 body.hzhide #hud,body.hzhide #obj,body.hzhide #mini{opacity:0}
+/* the only thing on the screen: small, but readable in the dark */
+body.hz #hud{font-size:max(1em,19px)}body.hz #hud *{font-size:inherit}
 
 /* ============ SCENE BACKGROUNDS (used when there is no 3D world to look at) ============ */
 .bg{position:absolute;inset:0;transition:background .6s}

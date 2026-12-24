@@ -28,3 +28,5 @@ body.hzhide::before{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 #hzflash{position:fixed;inset:0;z-index:280;display:none;background:#000;color:#fff;font:bold 12vw/100vh 'Chakra Petch',sans-serif;text-align:center;letter-spacing:-.02em;mix-blend-mode:difference}#hzflash.on{display:block}
 
 body.hzhide #hud,body.hzhide #obj,body.hzhide #mini{opacity:0}
+/* the only thing on the screen: small, but readable in the dark */
+body.hz #hud{font-size:max(1em,19px)}body.hz #hud *{font-size:inherit}
