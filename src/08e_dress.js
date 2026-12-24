@@ -2,9 +2,13 @@
 /* The con's own kit: a bare hall hired for a week and filled with oak slats, hung felt, trussing, light and a great
    deal of signage. Wall pieces are given the way kWall is (o, face or line, s, along); kDress and kSuper find the
    doorways in a wall for themselves and stay clear of them. Nothing here draws from rnd(). */
+/* fx is for the bodies of lamps: a flat near-black that takes no light and throws no shadow, so a fitting never smudges the
+   ceiling it hangs from */
 const DR={};
-const dr=()=>DR.k?DR:Object.assign(DR,{k:mt('white','#1d1b24',.5,0,{r:.42,m:.3}),st:mt('white','#33333c',.5,0,{r:.38,m:.55}),wh:mt('white','#efeaf4',.5,0,{r:.32}),oak:mt('oak','#ece2d6',.6,0,{r:.45}),slat:mt('slats',0,.5,0,{r:.5}),
+const dr=()=>DR.k?DR:Object.assign(DR,{fx:mt('white','#25232d',.5,1,{k:.42}),k:mt('white','#1d1b24',.5,0,{r:.42,m:.3}),st:mt('white','#33333c',.5,0,{r:.38,m:.55}),wh:mt('white','#efeaf4',.5,0,{r:.32}),oak:mt('oak','#ece2d6',.6,0,{r:.45}),slat:mt('slats',0,.5,0,{r:.5}),
  tc:mt('terrCon',0,.5,0,{r:.16}),truss:Object.assign(mt('truss',0,1,0,{cut:1,r:.4,m:.6}),{}),seat:c=>mt('seat',c,.5,0,{r:.9}),lock:mt('lockers',0,.5,0,{r:.45,m:.35}),conc:mt('white','#b9b4bd',.5,0,{r:.7}),pol:mt('polish',0,.5,0,{r:.3})});
+/* one colour part of the way to another */
+const mixc=(a,b,t)=>{const p=q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const CORAL='#ff5d73',BUTTER='#ffd166',MINT='#7df0b8',LILAC='#b9a5ff',SKY='#7cc4ff';
 /* ---- walls ---- */
 /* the stretches of a wall that have no doorway in them, between heights Y and Y+h */
@@ -37,14 +41,14 @@ function kFins(x0,z0,x1,z1,y,o){o=o||{};const h=o.h||.32,t=o.t||.05,g=o.gap||1.2
 /* felt rafts floating flat under a ceiling, each on four wires */
 function kRaft(x0,z0,x1,z1,y,col,led){const m=MT.fabric(col);box(x0,y,z0,x1,y+.09,z1,m,{col:false,b:1});if(led){const g=MT.glow(led,1.5);for(const[a,b,c,d]of[[x0+.1,z0+.1,x1-.1,z0+.13],[x0+.1,z1-.13,x1-.1,z1-.1],[x0+.1,z0+.13,x0+.13,z1-.13],[x1-.13,z0+.13,x1-.1,z1-.13]])floorDn(a,b,c,d,y-.004,g)}}
 /* a slim light hung on two wires; n lamps' worth of light along it */
-function kLine(x0,z0,x1,z1,y,top,col,rng,int,n){const D=dr(),hz=Math.abs(x1-x0)>Math.abs(z1-z0),w=.05,X0=hz?x0:x0-w,X1=hz?x1:x0+w,Z0=hz?z0-w:z0,Z1=hz?z0+w:z1;box(X0,y,Z0,X1,y+.09,Z1,D.k,{col:false,sharp:1});floorDn(X0+.012,Z0+.012,X1-.012,Z1-.012,y-.003,MT.glow(col||'#fff4ea',1.5));
- for(const t of[.12,.88]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(top>y+.12)box(x-.006,y+.09,z-.006,x+.006,top,z+.006,D.k,{col:false,sharp:1,nt:1})}
+function kLine(x0,z0,x1,z1,y,top,col,rng,int,n){const D=dr(),hz=Math.abs(x1-x0)>Math.abs(z1-z0),w=.05,X0=hz?x0:x0-w,X1=hz?x1:x0+w,Z0=hz?z0-w:z0,Z1=hz?z0+w:z1;box(X0,y,Z0,X1,y+.09,Z1,D.fx,{col:false,sharp:1});floorDn(X0+.012,Z0+.012,X1-.012,Z1-.012,y-.003,MT.glow(col||'#fff4ea',1.5));
+ for(const t of[.12,.88]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(top>y+.12)box(x-.006,y+.09,z-.006,x+.006,top,z+.006,D.fx,{col:false,sharp:1,nt:1})}
  n=n||1;for(let i=0;i<n;i++){const t=(i+.5)/n;addLight(x0+(x1-x0)*t,y-.35,z0+(z1-z0)*t,hx(col||'#fff4ea'),rng||8,int||.6,1)}}
 /* a hoop of light, square in section: dark outside, bright inside and below. tilt leans it, dir says which way */
 function kHalo(cx,cy,cz,R,o){o=o||{};const w=o.w||.1,h=o.h||.22,N=o.n||Math.max(20,Math.round(R*14)),D=dr(),g=MT.glow(o.col||'#fff0e0',o.k||1.6),ti=o.tilt||0,di=o.dir||0,cd=Math.cos(di),sd=Math.sin(di),ct=Math.cos(ti),st=Math.sin(ti);
  const X=v=>{const a=v[0]*cd+v[2]*sd,b=-v[0]*sd+v[2]*cd,a2=a*ct-v[1]*st,y=a*st+v[1]*ct;return[a2*cd-b*sd,y,a2*sd+b*cd]},P=(a,r,y)=>{const q=X([Math.cos(a)*r,y,Math.sin(a)*r]);return[cx+q[0],cy+q[1],cz+q[2]]},V=(a,r,y)=>X([Math.cos(a)*r,y,Math.sin(a)*r]);
- const O=[0,1,2,3].map(i=>({w:6.283*R,h:i%2?w:h,mw:8,mh:2}));for(let i=0;i<N;i++){const a=i/N*6.28318,b=(i+1)/N*6.28318;let fi=0;const F=(r0,y0,r1,y1,nr,ny,m)=>pq(P(a,r0,y0),P(b,r0,y0),P(b,r1,y1),P(a,r1,y1),m,[V(a,nr,ny),V(b,nr,ny),V(b,nr,ny),V(a,nr,ny)],null,O[fi++],[[i/N,0],[(i+1)/N,0],[(i+1)/N,1],[i/N,1]]);F(R+w,0,R+w,h,1,0,o.m||D.k);F(R,h,R+w,h,0,1,o.m||D.k);F(R,0,R,h,-1,0,o.in?g:o.m||D.k);F(R,0,R+w,0,0,-1,g)}
- if(o.top)for(let i=0;i<3;i++){const p=P(i/3*6.283+.4,R+w/2,h);box(p[0]-.008,p[1],p[2]-.008,p[0]+.008,o.top,p[2]+.008,D.k,{col:false,sharp:1,nt:1})}}
+ const O=[0,1,2,3].map(i=>({w:6.283*R,h:i%2?w:h,mw:8,mh:2}));for(let i=0;i<N;i++){const a=i/N*6.28318,b=(i+1)/N*6.28318;let fi=0;const F=(r0,y0,r1,y1,nr,ny,m)=>pq(P(a,r0,y0),P(b,r0,y0),P(b,r1,y1),P(a,r1,y1),m,[V(a,nr,ny),V(b,nr,ny),V(b,nr,ny),V(a,nr,ny)],null,O[fi++],[[i/N,0],[(i+1)/N,0],[(i+1)/N,1],[i/N,1]]);F(R+w,0,R+w,h,1,0,o.m||D.fx);F(R,h,R+w,h,0,1,o.m||D.fx);F(R,0,R,h,-1,0,o.in?g:o.m||D.fx);F(R,0,R+w,0,0,-1,g)}
+ if(o.top)for(let i=0;i<3;i++){const p=P(i/3*6.283+.4,R+w/2,h);box(p[0]-.008,p[1],p[2]-.008,p[0]+.008,o.top,p[2]+.008,D.fx,{col:false,sharp:1,nt:1})}}
 /* a drum of cloth inside a hoop of light, with a name round it */
 function kDrum(cx,y,cz,R,h,col,top,name){kLathe(cx,y,cz,[[0,R],[h,R]],MT.fabric(col),28);kDisc(cx,y+.01,cz,R*.97,MT.glow('#fff4ea',.9),24,1);kHalo(cx,y-.1,cz,R-.02,{w:.06,h:.1,col});if(top)for(let i=0;i<3;i++){const a=i*2.094;box(cx+Math.cos(a)*R*.8-.008,y+h,cz+Math.sin(a)*R*.8-.008,cx+Math.cos(a)*R*.8+.008,top,cz+Math.sin(a)*R*.8+.008,dr().k,{col:false,sharp:1,nt:1})}
  if(name)for(const[d,dx,dz]of[['s',0,1],['n',0,-1],['e',1,0],['w',-1,0]])panel(cx+dx*(R+.03),y+h*.16,cz+dz*(R+.03),R*1.25,h*.68,d,superM(name,'#1d1138',R*1.25,h*.68))}
@@ -213,3 +217,5 @@ const STREETSHOPS=[['NOODLE BAR','#c8483a'],['PHONE REPAIRS','#2f6fa8'],['24H PH
 function shopfront(o,face,s,c,w,i){const[n,col]=STREETSHOPS[((i%16)+16)%16],K=dr(),B=(a,b,y0,y1,d0,d1,m)=>kWall(o,face,s,a,b,y0,y1,d0,d1,m),m=mt('white',col,.5,0,{r:.45}),a0=c-w/2,a1=c+w/2;B(a0,a1,0,4.1,0,.1,m);B(a0,a1,0,.5,.1,.16,mt('white',shade(col,.7),.5,0,{r:.5}));for(const a of[a0,a1-.34])B(a,a+.34,.5,3.3,.1,.2,m);
  const dw=1.3,dl=i%2?a0+.5:a1-.5-dw,g0=i%2?dl+dw+.2:a0+.45,g1=i%2?a1-.45:dl-.2;kOnWall(o,face+s*.105,s,(g0+g1)/2,g1-g0,.55,2.6,mt('shop'+(((i%4)+4)%4),0,1,1,{k:.85}));for(let q=g0;q<=g1+.01;q+=(g1-g0)/3)B(q-.04,q+.04,.5,3.2,.1,.17,K.k);B(g0,g1,2.52,2.58,.1,.17,K.k);kOnWall(o,face+s*.105,s,dl+dw/2,dw,.1,2.95,mt('shop'+(((i%4)+4)%4),'#8a94a4',.5,1,{k:.7}));B(dl,dl+.09,.1,3.1,.1,.18,K.k);B(dl+dw-.09,dl+dw,.1,3.1,.1,.18,K.k);B(dl,dl+dw,2.2,2.28,.1,.18,K.k);
  B(a0,a1,3.3,3.36,.1,.3,m);kSuper(o,face+s*.1,s,c,w*.8,3.42,.56,n,PAL.paper);B(a0-.05,a1+.05,4.05,4.16,0,.34,m);if(i%3!==1)kAwning(o,face+s*.1,s,(g0+g1)/2,g1-g0+.3,3.34,1.35,.5,col,'#fbf3ea')}
+/* an air-conditioning unit on a roof: louvred sides, a fan (or two, or three) going round on top */
+function kAirUnit(x,z,w,d,y){const K=dr(),PV=mt('white','#cfd2d8',.5,0,{r:.45}),SIL=mt('white','#a9adb6',.5,0,{r:.3,m:.8});box(x,y+.18,z,x+w,y+1.6,z+d,PV);for(const a of[.2,w-.5])box(x+a,y,z+.1,x+a+.3,y+.18,z+d-.1,K.k,{col:false});for(let k=0;k<5;k++)box(x+.15,y+.42+k*.2,z+d,x+w-.15,y+.46+k*.2,z+d+.02,K.st,{col:false,sharp:1});const n=Math.max(1,Math.round(w/1.7));for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n,cz=z+d/2,r=Math.min(w/n,d)*.42;kLathe(cx,y+1.6,cz,[[0,r+.06],[.16,r+.04],[.16,r-.02],[.02,r-.05]],K.st,22);kDisc(cx,y+1.62,cz,r-.04,K.k,20);for(let k=0;k<5;k++){const a=k*1.257+x,q=.4;pq([cx,y+1.68,cz],[cx+Math.cos(a)*r*.9,y+1.66,cz+Math.sin(a)*r*.9],[cx+Math.cos(a+q)*r*.9,y+1.73,cz+Math.sin(a+q)*r*.9],[cx,y+1.7,cz],PV,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]])}for(let k=0;k<3;k++)kRing(cx,y+1.77,cz,r*(.3+k*.3),.012,SIL,16,3)}}

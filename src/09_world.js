@@ -286,7 +286,7 @@ function render(dt){
  if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
- if(G.skyU){const SU=G.sun&&G.sun[WD.reg];if(SU)G.skyU.dir.value.set(...SU.d).normalize();G.sunT=G.sunT||new T.Color();
+ if(G.skyU){G.skyU.base.value=R.streetY||0;const SU=G.sun&&G.sun[WD.reg];if(SU)G.skyU.dir.value.set(...SU.d).normalize();G.sunT=G.sunT||new T.Color();
   // a separately baked sun (the station): full at midday, warm and low at dusk, gone at night
   if(SU&&R.sunSep){const q=TOD?SU.k*LOOK.bake*TOD.sun1:0,c=TOD?TOD.sc:SU.c;G.sunT.setRGB(lin(c[0])*q,lin(c[1])*q,lin(c[2])*q)}else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
   const k=TOD?TOD.day*LOOK.sky*(R.skyK||1):0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();

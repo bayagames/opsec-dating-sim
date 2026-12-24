@@ -98,13 +98,13 @@ function buildSite(){
  siteTextures();
  Object.assign(MT,{lime:mt('limestone',0,.4,0,{r:.7}),wpan:mt('woodPanel',0,.5,0,{r:.55}),coffer:mt('coffer',0,.25,0,{r:.85}),mdark:mt('marbleDark',0,.25,0,{r:.15}),terr:mt('terrazzo',0,.2,0,{r:.25}),
   wpaper:mt('wallpaper',0,.5,0,{r:.8}),acou:mt('acoustic',0,.4,0,{r:.9}),expo:mt('expoCarpet',0,.3,0,{r:.95}),aisle:mt('aisle',0,.3,0,{r:.95}),deck:mt('deck',0,.25,0,{r:.6,m:.3}),rubber:mt('rubber',0,.5,0,{r:.9}),
-  mosaic:mt('mosaic',0,.5,0,{r:.2}),pooltile:mt('poolTile',0,.5,0,{r:.25}),park:mt('parkFloor',0,.2,0,{r:.85}),timber:mt('timber',0,.4,0,{r:.7}),velvet:mt('velvet',0,.5,0,{r:.9}),drape:mt('drape',0,.4,0,{r:.95}),
+  mosaic:mt('mosaic',0,.5,0,{r:.2}),pooltile:mt('poolTile',0,.5,0,{r:.25}),park:mt('parkFloor',0,.2,0,{r:.85}),timber:mt('timber',0,.4,0,{r:.7}),velvet:mt('velvet','#8a2436',.5,0,{r:.9}),drape:mt('drape',0,.4,0,{r:.95}),
   hfac:mt('city3','#d6c2a0',.5,1,{k:1}),cfac:mt('city2','#c6c0d8',.5,1,{k:1}),clad:mt('cladding',0,.25,0,{r:.5,m:.3}),screenBig:mt('screenBig',0,1,1,{k:1.35}),screenSide:mt('screenSide',0,1,1,{k:1.3}),
   expoBanner:mt('expoBanner',0,1,1,{k:1.2}),hazard:mt('hazard',0,1,0,{r:.6}),mapBoard:mt('mapBoard',0,1,1,{k:1.1}),scoreBig:mt('scoreBig',0,1,1,{k:1.35}),menuBoard:mt('menuBoard',0,1,1,{k:.9}),menuCafe:mt('menuCafe',0,1,1,{k:.9}),
   pressWall:mt('pressWall',0,.5,0,{r:.6}),books:mt('bookshelf',0,1,0,{r:.8}),locker2:mt('locker2',0,.5,0,{r:.5,m:.3}),rugH:mt('carpetHotel','#d8c8b0',.4,0,{r:1})});
- region('con',{fog:[.07,.04,.1],fr:[30,190],lmPages:{high:8,medium:5,low:3},lmCap:9});G.regions.con.amb=[.36,.32,.42];G.regions.con.lk=1.15;G.regions.con.sky=1;G.regions.con.skyK=.72;
+ region('con',{fog:[.07,.04,.1],fr:[30,190],lmPages:{high:8,medium:5,low:3},lmCap:9});G.regions.con.amb=[.42,.4,.445];G.regions.con.lk=1.15;G.regions.con.sky=1;G.regions.con.skyK=.72;
  // the sun over the site: over your shoulder as you cross the plaza, down through the atrium roof, long across the Foyer
- G.sun.con={d:[-.46,.62,.6],c:[1,.95,.86],k:2.5,c0:[-30,0,-6],half:206,res:4096};
+ G.regions.con.skyBox=[-304,-8,-178,206,60,132];G.sun.con={d:[-.46,.62,.6],c:[1,.95,.86],k:2.5,c0:[-30,0,-6],half:206,res:4096};
  const Z=zone,Y0=-.3;
  // outdoors: the plaza and the boulevard, the hotel garden and the lane between the buildings, the bar terrace
  Z('plaza',-300,60,300,140,-.3,80,['lobby','foyer','food','cosplay','boutique','ramp','seConc','seConc1','skygarden','plazaE','garden','hotelL1','hotelL2']);Z('plazaE',80,34,300,60,-.3,80,['seConc','seConc1','cosplay','chill','naps','vcorr','vcorr1','aero','film']);

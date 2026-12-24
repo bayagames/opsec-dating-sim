@@ -1,6 +1,6 @@
 /* ============ WORLD CONTENT: who stands where, what you can use, what's locked ============ */
 const BG2AREA={carriage:'coachB',train:'platform',con:'foyer',lock:'lockpick',ctf:'ctf',soc:'soc',stream:'creator',hotel:'room1337',roof:'roof',stage:'hallA',keynote:'hallA',vendor:'vendor',flat:'flat',bakery:'bakery',cos:'cosplay',chill:'lounge',bar:'bar',lobby:'lobby',office:'office'};
-const FAR={home:330,con:1400,f13:900,office:440,station:600,train:820,under:120};
+const FAR={home:330,con:1400,f13:1400,office:440,station:600,train:820,under:120};
 /* Day 1 onboarding steps: badge → opening ceremony → hotel check-in → drop your bag → (the whole con) */
 const d1=k=>S&&(S.ch>1||(S.ch===1&&!!S.f['d1_'+k]));
 const onboarding=()=>S&&(S.ch===0||(S.ch===1&&!S.f.d1_room));

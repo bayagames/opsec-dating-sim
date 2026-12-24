@@ -197,6 +197,8 @@ const SKYDIRS=(()=>{const D=[[0,1,0,.15]];for(let i=0;i<8;i++){const a=i*Math.PI
 function bakeSky(reg){
  const T=G.T,r=G.r,R=G.regions[reg],BK=bakeMats();
  const box=new T.Box3();R.obj.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox)}});
+ // skyBox: the part of a region where shadows from the sky matter; past it (the distant city) everything is in the open
+ if(R.skyBox)box.set(new T.Vector3(...R.skyBox.slice(0,3)),new T.Vector3(...R.skyBox.slice(3)));
  const c=box.getCenter(new T.Vector3()),rad=box.getSize(new T.Vector3()).length()/2+2,res=2048,far=rad*2.2;
  const ft=r.extensions.has('EXT_color_buffer_float')?T.FloatType:T.HalfFloatType;
  const rt=new T.WebGLRenderTarget(res,res,{type:ft,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});
@@ -236,7 +238,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v13',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v14',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the

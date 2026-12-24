@@ -238,7 +238,7 @@ function glInit(cv){
 	irradiance += lightMapIrradiance;`.replace(/DIRMAX/g,BAKE.dir.toFixed(1)));
   const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
   if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
- G.glossU={value:0};G.envU={value:new T.Vector2(1,1)};G.skyU={dir:{value:new T.Vector3(0,1,0)},col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0}};
+ G.glossU={value:0};G.envU={value:new T.Vector2(1,1)};G.skyU={dir:{value:new T.Vector3(0,1,0)},col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0},base:{value:0}};
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -412,18 +412,21 @@ function waterPatch(m,W){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.wt=G.water
 /* ---- the city: walls drawn from where they stand in the world, so every storey is a real 3.4 m or so, whatever the size of
    the block. 0 curtain-wall glass, 1 masonry with punched windows, 2 ribbon windows, 3 tall fins, 4 brick with sashes.
    By day the panes mirror the sky and the blocks across the road; by night rooms come on in ones and in whole floors ---- */
-const CITY={facade:2,city0:0,city1:1,city2:2,city3:3,city4:4},CUTGLOW={};
-function cityPatch(m,style){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.facDay=G.skyU.day;U.facFog=G.skyU.fog;U.facDir=G.skyU.dir;U.facSun=G.skyU.sun;
+const CITY={facade:2,city0:0,city1:1,city2:2,city3:3,city4:4,city5:5},CUTGLOW={};
+function cityPatch(m,style){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.facDay=G.skyU.day;U.facFog=G.skyU.fog;U.facDir=G.skyU.dir;U.facSun=G.skyU.sun;U.facBase=G.skyU.base;
  sh.vertexShader='varying vec3 vCp;varying vec3 vCn;flat varying float vSd;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSd=floor(fract(dot(floor(color.rgb*255.+.5),vec3(.137,.291,.0531)))*90.);vCp=(modelMatrix*vec4(transformed,1.)).xyz;vCn=normal;');
  sh.fragmentShader='#define STYLE '+style+`
-uniform float facDay;uniform vec3 facFog,facDir,facSun;varying vec3 vCp;varying vec3 vCn;flat varying float vSd;
+uniform float facDay,facBase;uniform vec3 facFog,facDir,facSun;varying vec3 vCp;varying vec3 vCn;flat varying float vSd;
 float cH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+1.),f.x),f.y);}
 float cB(float f,float a,float b,float w){return mix(clamp((f-a)/w+.5,0.,1.)*clamp((b-f)/w+.5,0.,1.),b-a,smoothstep(.45,1.2,w));}
 vec3 cityC(vec3 wall){
  vec3 n=normalize(vCn),V=normalize(vCp-cameraPosition);bool zx=abs(n.x)>.5;vec2 u=vec2(zx?vCp.z:vCp.x,vCp.y);float sd=vSd;
  float mx=max(facSun.r,max(facSun.g,facSun.b));vec3 sc=mx>.001?facSun/mx:vec3(1.,.95,.88);float sun=max(dot(n,normalize(facDir)),0.);
- vec3 L=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;L*=mix(.55,1.,smoothstep(-2.,16.,vCp.y));
+ vec3 L=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;float hgt=vCp.y-facBase;L*=mix(.55,1.,smoothstep(-2.,16.,hgt));
+#if STYLE==5
+ {vec3 r=wall*(.84+.3*cN(vCp.xz*.55+sd)+.1*(cN(vCp.xz*3.)-.5));vec3 L5=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;return mix(r*(vec3(.045,.045,.08)+vec3(.20,.12,.07)*exp(-max(hgt,0.)/6.)),r*L5,facDay);}
+#endif
  if(n.y>.5){vec3 r=vec3(.42,.40,.42)*(.85+.3*cN(vCp.xz*.7));return mix(r*vec3(.05,.05,.09),r*L,facDay);}
 #if STYLE==0
  vec2 sz=vec2(1.7,3.7),wa=vec2(.045,.12),wb=vec2(.955,.985);
@@ -467,7 +470,7 @@ vec3 cityC(vec3 wall){
  vec3 day=mix(wc*L,gl,win);
  // after dark
  float on=step(.60,hf*.55+hr*.45);on=max(on,step(.93,hr));vec3 lamp=mix(vec3(1.,.70,.38),vec3(.74,.86,1.),step(.72,cH(id*1.7+sd)))*(.35+.75*cH(id+9.));lamp*=.75+.25*smoothstep(wa.y,wb.y,f.y);
- vec3 nw=wall*(vec3(.030,.030,.055)+vec3(.30,.17,.10)*exp(-max(vCp.y,0.)/7.)),ng=mix(vec3(.016,.020,.040),lamp,on);
+ vec3 nw=wall*(vec3(.030,.030,.055)+vec3(.30,.17,.10)*exp(-max(hgt,0.)/7.)),ng=mix(vec3(.016,.020,.040),lamp,on);
  return mix(mix(nw,ng,win),day,smoothstep(0.,1.,facDay));}
 `+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=cityC(vColor.rgb);').replace('#include <fog_fragment>',`
    // the city is always outdoors: it fades into the sky's haze, even when you're looking at it from inside a room
@@ -508,7 +511,7 @@ function texObj(t){
 function buildAtlases(){
  G.atlas=[];const T=G.T;const W=2048,H=2048;let A=null,sx=0,sy=0,sh=0;
  const fresh=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;A={c,x:c.getContext('2d'),n:G.atlas.length};G.atlas.push(A);sx=sy=sh=0};
- const list=Object.entries(G.tx).filter(([k,X])=>X.used&&!X.rep&&!X.sf&&k!=='white'&&X.w<=512&&X.h<=512).sort((a,b)=>b[1].h-a[1].h);
+ const list=Object.entries(G.tx).filter(([k,X])=>X.used&&!X.rep&&!X.sf&&!CUTGLOW[k]&&k!=='white'&&X.w<=512&&X.h<=512).sort((a,b)=>b[1].h-a[1].h);
  for(const[k,X]of list){const w=X.w+6,h=X.h+6;if(!A)fresh();if(sx+w>W){sx=0;sy+=sh;sh=0}if(sy+h>H){fresh()}
   const px=sx+3,py=sy+3;const x=A.x;
   if(!X.cut)for(const[ox,oy]of[[-2,0],[2,0],[0,-2],[0,2]])x.drawImage(X.c,px+ox,py+oy);x.drawImage(X.c,px,py);

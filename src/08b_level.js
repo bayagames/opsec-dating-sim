@@ -77,7 +77,7 @@ function cityBuilding(x0,z0,x1,z1,y0,h,sd){const r=k=>hsh(sd*3.1+k,x0*.7+k*2.3),
  const cx=(X0+X1)/2,cz=(Z0+Z1)/2,q=Math.min(X1-X0,Z1-Z0);box(cx-q*.22,h+.4,cz-q*.18,cx+q*.18,h+2.6+2*r(8),cz+q*.2,lip,O);if(r(9)<.5)box(X0+q*.12,h+.4,Z0+q*.12,X0+q*.3,h+2,Z0+q*.32,lip,O);
  if(tall&&r(10)<.5){box(cx-.14,h+3,cz-.14,cx+.14,h+11+6*r(11),cz+.14,MT.plain('#3a3a44'),O);box(cx-.3,h+11+6*r(11),cz-.3,cx+.3,h+11.6+6*r(11),cz+.3,MT.glow('#ff5d73',2.4),O)}}
 /* a whole block of them, with narrow streets between */
-function cityBlock(x0,z0,x1,z1,h,sd){const nx=Math.max(1,Math.round((x1-x0)/34)),nz=Math.max(1,Math.round((z1-z0)/30)),dx=(x1-x0)/nx,dz=(z1-z0)/nz;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=sd*31+i*7+j*13,g=i%3===2?2.6:.02;cityBuilding(x0+i*dx,z0+j*dz,x0+(i+1)*dx-g,z0+(j+1)*dz-.02,0,h*(.55+.75*hsh(k,sd)),k)}}
+function cityBlock(x0,z0,x1,z1,h,sd,y,cw){y=y||0;const nx=Math.max(1,Math.round((x1-x0)/(cw||34))),nz=Math.max(1,Math.round((z1-z0)/(cw||30))),dx=(x1-x0)/nx,dz=(z1-z0)/nz;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=sd*31+i*7+j*13,g=i%3===2?2.6:.02;cityBuilding(x0+i*dx,z0+j*dz,x0+(i+1)*dx-g,z0+(j+1)*dz-.02,y,y+h*(.55+.75*hsh(k,sd)),k)}}
 function skyline(cx,cz,r0,r1,n,yb,ex){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd()*.1,R=r0+rnd()*(r1-r0),x=cx+Math.cos(a)*R,z=cz+Math.sin(a)*R,w=8+rnd()*14,h=yb+20+rnd()*90;if(ex&&x+w/2>ex[0]&&x-w/2<ex[2]&&z+w/2>ex[1]&&z-w/2<ex[3])continue;cityBuilding(x-w/2,z-w/2,x+w/2,z+w/2,yb,h,i);rnd();}}
 
 /* ============ LEVELS ============ */
