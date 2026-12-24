@@ -114,7 +114,7 @@ function paintTextures(){
 /* t texture, c tint, s texture scale (repeats per metre), e emissive; o.r roughness, o.m metalness, o.k emissive gain, o.cut alpha cut-out */
 /* a painted surface (07d) has a true size, so it's laid at that size whatever is asked for; canvas ones scale by s */
 const JOIN={wood:'oak',woodDark:'walnut',vinyl:'oak'};
-const mt=(t,c,s,e,o)=>{const m=Object.assign({t,c:c?hx(c):[1,1,1],s:SURF[t]&&!e?1/SURF[t].M:s||.5,e:!!e},o||{});if(!e&&SURF[t]&&SURF[t].gr)m.gr=1;if(!e&&JOIN[t])m.fx=mt(JOIN[t],c,s,0,o);return m};
+const mt=(t,c,s,e,o)=>{t=t.replace(/\|/g,'¦');const m=Object.assign({t,c:c?hx(c):[1,1,1],s:SURF[t]&&!e?1/SURF[t].M:s||.5,e:!!e},o||{});if(!e&&SURF[t]&&SURF[t].gr)m.gr=1;if(!e&&JOIN[t])m.fx=mt(JOIN[t],c,s,0,o);return m};
 let MT;
 function mats(){MT={
  carpetCon:mt('carpetCon',0,.5,0,{r:.95}),carpetHotel:mt('carpetHotel',0,.5,0,{r:.95}),carpetDark:mt('carpetDark',0,.5,0,{r:.95}),carpetGrey:mt('carpetGrey',0,.5,0,{r:.95}),carpetGallery:mt('carpetGallery',0,.4,0,{r:.95}),

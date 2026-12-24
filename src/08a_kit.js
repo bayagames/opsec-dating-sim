@@ -62,9 +62,10 @@ function kSpire(cx,cz,y,r,h,m,n){n=n||8;for(let i=0;i<n;i++){const s=r*(1-i/n),y
 /* ---- shapes that aren't boxes ---- */
 // a square table with chairs stacked on it, under a dust sheet: square at the table top, slumped over the chairs, and
 // gathering into folds on its way to the floor. seed makes each one hang its own way
-function kSheeted(x,z,m,seed){const N=28,R=[[0,.73,.085],[.22,.69,.06],[.52,.655,.03],[.77,.635,0],[.81,.6,0],[.86,.45,.02],[1.04,.36,.035],[1.2,.3,.03],[1.31,.2,.015],[1.36,.07,0],[1.365,0,0]],ph=(seed*7.13)%6.28,lx=Math.cos(ph)*.12,lz=Math.sin(ph)*.12,ctr=[x,.55,z];
+function kSheeted(x,z,m,seed){const N=54,R=[[0,.73,.085],[.22,.69,.06],[.52,.655,.03],[.77,.635,0],[.81,.6,0],[.86,.45,.02],[1.04,.36,.035],[1.2,.3,.03],[1.31,.2,.015],[1.36,.07,0],[1.365,0,0]],ph=(seed*7.13)%6.28,lx=Math.cos(ph)*.12,lz=Math.sin(ph)*.12,ctr=[x,.55,z];
  const P=(k,i)=>{const[h,r,f]=R[k],a=i/N*6.2832,c=Math.cos(a),s=Math.sin(a),sq=h<.84?.86:.35,box1=1/Math.max(Math.abs(c),Math.abs(s)),rr=r*(1+(Math.min(box1,1.28)-1)*sq)+f*Math.sin(a*9+ph+Math.sin(a*2+ph)*1.4)*r*1.3,q=h<.84?0:(h-.84)/.52;return[x+c*rr+lx*q,h+(k>5&&k<9?Math.sin(a*2+ph)*.05:0),z+s*rr+lz*q]};
- for(let k=0;k<R.length-1;k++)for(let i=0;i<N;i++){const a=P(k,i),b=P(k,(i+1)%N),c=P(k+1,(i+1)%N),d=P(k+1,i);kTriOut(a,b,c,ctr,m);if(R[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
+ const NN=(k,i)=>{const a=P(k,(i+N-1)%N),b=P(k,(i+1)%N),c=P(Math.max(0,k-1),i),d=P(Math.min(R.length-1,k+1),i),n=vcross(vsub(d,c),vsub(b,a));return n[0]*(P(k,i)[0]-x)+n[1]*.4+n[2]*(P(k,i)[2]-z)<0?nrm(n.map(v=>-v)):nrm(n)};
+ for(let k=0;k<R.length-1;k++)for(let i=0;i<N;i++){const j=(i+1)%N;if(R[k+1][1]>.001)pq(P(k,i),P(k,j),P(k+1,j),P(k+1,i),m,[NN(k,i),NN(k,j),NN(k+1,j),NN(k+1,i)]);else pt(P(k,i),P(k,j),P(k+1,i),m,[NN(k,i),NN(k,j),[0,1,0]])}}
 // a bean bag somebody's just got out of
 function kBean(x,z,col,y,s,turn){s=s||1;const m=MT.fabric(col),a=turn||0;kLathe(x,y||0,z,[[0,.46*s],[.14*s,.62*s],[.34*s,.6*s],[.56*s,.4*s],[.74*s,.2*s],[.8*s,.05*s],[.81*s,0]],m,16,[Math.cos(a)*.2*s,Math.sin(a)*.2*s],a);
  colBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,y||0,(y||0)+.6*s)}

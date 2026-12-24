@@ -48,23 +48,25 @@ function buildTrain(){
  const mapR=(x0,z0,x1,z1,n,c)=>(MAPR.train=MAPR.train||[]).push({x0,z0,x1,z1,y:0,n,c:c||'#3a4a5a'});
  // a seat: cushion, back (moquette in front, a grey shell behind), headrest cover, a grab handle on the aisle side
  const seat=(sx0,sx1,z,f,aisle)=>{const pz0=f<0?z:z+.12,pz1=pz0+.5,bz0=f<0?z+.5:z,bz1=bz0+.12;
-  box(sx0+.06,.14,pz0+.08,sx1-.06,.4,pz1-.08,M.shell,{col:false});box(sx0,.4,pz0,sx1,.5,pz1,M.moq,{col:false});
-  if(f<0){box(sx0,.5,bz0,sx1,1.2,bz0+.08,M.moq,{col:false});box(sx0,.5,bz0+.08,sx1,1.22,bz1,M.shell,{col:false});box(sx0+.07,1.07,bz0-.012,sx1-.07,1.19,bz0,M.head,{col:false})}
-  else{box(sx0,.5,bz1-.08,sx1,1.2,bz1,M.moq,{col:false});box(sx0,.5,bz0,sx1,1.22,bz1-.08,M.shell,{col:false});box(sx0+.07,1.07,bz1,sx1-.07,1.19,bz1+.012,M.head,{col:false})}
+  box(sx0+.06,.14,pz0+.08,sx1-.06,.38,pz1-.08,M.shell,{col:false});kSoft(sx0+.005,.36,pz0,sx1-.005,.51,pz1,.045,M.moq,{b:1});
+  // the back leans in at the shoulders and swells at the headrest; the cover on it has the line's name and somebody's hair
+  if(f<0){kSoft(sx0+.005,.48,bz0-.01,sx1-.005,1.24,bz0+.085,.035,M.moq,{});kSoft(sx0,.44,bz0+.07,sx1,1.26,bz1,.03,M.shell,{});kSoft(sx0+.05,1.02,bz0-.035,sx1-.05,1.21,bz0+.02,.022,M.head,{b:1})}
+  else{kSoft(sx0+.005,.48,bz1-.085,sx1-.005,1.24,bz1+.01,.035,M.moq,{});kSoft(sx0,.44,bz0,sx1,1.26,bz1-.07,.03,M.shell,{});kSoft(sx0+.05,1.02,bz1-.02,sx1-.05,1.21,bz1+.035,.022,M.head,{b:1})}
   if(aisle){const ax=aisle<0?sx0:sx1-.05;box(ax,.5,pz0+.06,ax+.05,.66,pz1-.04,M.shell,{col:false});const gx=aisle<0?sx0+.02:sx1-.1;box(gx,1.22,bz0+.02,gx+.08,1.3,bz1-.02,M.chrome,{col:false})}
   TRN.seats.push({x:(sx0+sx1)/2,z:(pz0+pz1)/2,f})};
  const row=(xa,xb,z,f,aisle)=>{const w2=(xb-xa)/2;seat(xa+.01,xa+w2-.01,z,f,aisle<0?0:0);seat(xa+w2+.01,xb-.01,z,f,0);
-  const ax=aisle<0?xa:xb-.05;box(ax,.5,z+(f<0?.06:.18),ax+.05,.66,z+(f<0?.5:.62),M.shell,{col:false});const gx=aisle<0?xa+.02:xb-.1,bz=f<0?z+.5:z;box(gx,1.22,bz+.02,gx+.08,1.3,bz+.1,M.chrome,{col:false});
+  const ax=aisle<0?xa:xb-.055;kSoft(ax,.6,z+(f<0?.04:.16),ax+.055,.66,z+(f<0?.48:.6),.018,M.shell,{b:1});box(ax+.012,.4,z+(f<0?.4:.18),ax+.043,.6,z+(f<0?.46:.24),M.shell,{col:false});const gx=aisle<0?xa+.03:xb-.03,bz=(f<0?z+.5:z)+.06;kTube([[gx,1.16,bz],[gx,1.31,bz],[gx+(aisle<0?.05:-.05),1.35,bz],[gx+(aisle<0?.16:-.16),1.35,bz],[gx+(aisle<0?.21:-.21),1.31,bz],[gx+(aisle<0?.21:-.21),1.24,bz]],.016,M.yellow,7);
   colBox(xa,z,xb,z+.62,0,1.22)};
  // what people leave on tables
  const PROPS=[(x,z)=>kMug(x,.745,z,['#e9e3da','#c0304a','#1f8a8a'][(x*7|0)%3&3]),(x,z)=>kPaper(x,.745,z,2),(x,z)=>{box(x-.17,.745,z-.12,x+.17,.765,z+.12,MT.plain('#2a2a30'),{col:false});box(x-.17,.765,z+.1,x+.17,.99,z+.12,MT.plain('#2a2a30'),{col:false});box(x-.15,.79,z+.098,x+.15,.97,z+.1,MT.glow('#7cc4ff',.7),{col:false})},
   (x,z)=>box(x-.04,.745,z-.08,x+.04,.755,z+.08,MT.plain('#16161c'),{col:false}),(x,z)=>box(x-.05,.745,z-.05,x+.05,.98,z+.05,MT.gloss('#7cc4ff'),{col:false}),
   (x,z)=>box(x-.1,.745,z-.14,x+.1,.785,z+.14,MT.gloss(['#c0304a','#2a4a8a','#ffd166','#3a6a3a'][(z*5|0)&3]),{col:false}),(x,z)=>quad([x-.1,.747,z+.13],[x+.1,.747,z+.13],[x+.1,.747,z-.13],[x-.1,.747,z-.13],mt('trNews',0,1,0,{r:.8}),1,1),
   (x,z)=>{box(x-.09,.745,z-.06,x+.09,.79,z+.06,MT.plain('#f4efe6'),{col:false});box(x-.08,.79,z-.05,x+.08,.792,z+.05,MT.plain('#7a3a1a'),{col:false})}];
- const tableAt=(xa,xb,z0,z1,wall)=>{box(xa,.70,z0,xb,.745,z1,M.lam,{col:false});box(xa,.69,z0,xb,.70,z1,M.frame,{col:false});const px=wall<0?xa:xb-.12;box(px,0,(z0+z1)/2-.08,px+.12,.69,(z0+z1)/2+.08,M.shell,{col:false});
+ const tableAt=(xa,xb,z0,z1,wall)=>{kSoft(xa,.70,z0,xb,.745,z1,.018,M.lam,{b:1});const px=wall<0?xa:xb-.12;box(px,0,(z0+z1)/2-.08,px+.12,.69,(z0+z1)/2+.08,M.shell,{col:false});
   colBox(xa,z0,xb,z1,0,.75);TRN.tables.push({x:(xa+xb)/2,z:(z0+z1)/2});const n=1+((rnd()*3)|0);for(let i=0;i<n;i++){const p=PROPS[(rnd()*PROPS.length)|0];p(xa+.15+rnd()*(xb-xa-.3),z0+.15+rnd()*(z1-z0-.3))}};
- const bag=(x0,x1,y,z0,z1)=>{const c=['#3a3a44','#c0304a','#1f4a8a','#2a2a30','#8a5a3a','#ffd166','#3a6a5a'][(rnd()*7)|0];box(x0,y,z0,x1,y+.18+rnd()*.12,z1,MT.fabric(c),{col:false})};
+ const bag=(x0,x1,y,z0,z1)=>{const c=['#3a3a44','#c0304a','#1f4a8a','#2a2a30','#8a5a3a','#ffd166','#3a6a5a'][(rnd()*7)|0];const h=.18+rnd()*.12;kSoft(x0,y,z0,x1,y+h,z1,.06,MT.fabric(c),{b:1});const zm=(z0+z1)/2,xm=(x0+x1)/2;kTube([[xm,y+h-.01,zm-.09],[xm,y+h+.04,zm-.05],[xm,y+h+.04,zm+.05],[xm,y+h-.01,zm+.09]],.011,M.frame,5);box(x0-.003,y+h*.45,z0+.04,x1+.003,y+h*.45+.012,z1-.04,M.frame,{col:false})};
  const LAYOUT=[['AATTLTTAA','PATTTTLAA'],['WWTTLTTAA','CCTTTTLAA'],['AATTTTLBB','PATTLTTAA']];
+ const PTr=c=>mt('white',c,.5,0,{r:.35});
  G.lmK=.9;
  TRN.cars.forEach(([z0,z1],k)=>{
   const vA=z0+2.7,vB=z1-2.7,dz=[z0+1.35,z1-1.35];
@@ -75,7 +77,7 @@ function buildTrain(){
   ceilQ(X-CX,z0,X+CX,z1,CEIL,M.ceil);
   for(const s of[-1,1]){const a=[X+s*HW,UPW],b=[X+s*CX,CEIL];if(s<0)quad([a[0],a[1],z1],[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],M.up,(z1-z0)/2,.5);else quad([a[0],a[1],z0],[a[0],a[1],z1],[b[0],b[1],z1],[b[0],b[1],z0],M.up,(z1-z0)/2,.5);
    box(X+s*CX-(s>0?.06:0),CEIL-.05,vA,X+s*CX+(s<0?.06:0),CEIL-.01,vB,M.strip,{col:false,b:1})}
-  for(let z=vA+1.5;z<vB;z+=3)addLight(X,2.15,z,[.95,.97,1],4.6,.5);for(const z of[z0+1.35,z1-1.35]){addLight(X,2.15,z,[1,.96,.9],3.6,.45);box(X-.25,CEIL-.03,z-.25,X+.25,CEIL-.005,z+.25,MT.glow('#fff8ee',1.4),{col:false,b:1})}
+  for(let z=vA+1.5;z<vB;z+=3){addLight(X,2.15,z,[1,.97,.93],4.6,.5);for(const s of[-1,1])addLight(X+s*.72,2.12,z+1.2,[1,.95,.88],1.9,.35)}for(const z of[z0+1.35,z1-1.35]){addLight(X,2.15,z,[1,.96,.9],3.6,.45);box(X-.25,CEIL-.03,z-.25,X+.25,CEIL-.005,z+.25,MT.glow('#fff8ee',1.4),{col:false,b:1})}
   // the sides: lower panels, window pillars, an upper band; glass, rubber frames, sills; doors in the vestibules
   for(const s of[-1,1]){const wx0=s<0?X-HW-.12:X+HW,wx1=s<0?X-HW:X+HW+.12;
    const solid=(za,zb,y0,y1,m)=>box(wx0,y0,za,wx1,y1,zb,m||M.low,{col:false});
@@ -133,7 +135,7 @@ function buildTrain(){
     else if(ch==='L'){// floor-to-ceiling luggage stack: three shelves, suitcases
      const x0=xa+.02,x1=xb-.06;for(const xx of[x0,x1-.04])for(const zz of[zb+.2,zb+1.76])box(xx,0,zz,xx+.04,1.9,zz+.04,M.chrome,{col:false});
      for(const y of[.06,.72,1.38])box(x0,y,zb+.2,x1,y+.03,zb+1.8,MT.plain('#8a8e96'),{col:false});colBox(x0,zb+.2,x1,zb+1.8,0,1.9);
-     for(const y of[.09,.75,1.41]){let z=zb+.26;while(z<zb+1.6){const w=.22+rnd()*.25,h=.35+rnd()*.25;if(rnd()<.8)box(x0+.06,y,z,x1-.06,Math.min(y+h,y+.62),z+w,MT.gloss(['#1a1a20','#c0304a','#2a4a8a','#5a5e66','#ffd166','#3a6a5a','#8a5a3a'][(rnd()*7)|0]),{col:false});z+=w+.04}}
+     for(const y of[.09,.75,1.41]){let z=zb+.26;while(z<zb+1.6){const w=.22+rnd()*.25,h=.35+rnd()*.25;if(rnd()<.8){const cm=PTr(['#26262e','#c0304a','#2a4a8a','#7a7e88','#e8b23a','#2f7f7c','#8a5a3a'][(rnd()*7)|0]),yt=Math.min(y+h,y+.58),Q=.06+hsh(z,y)*.12;kSoft(x0+Q,y+.02,z,x1-.08,yt,z+w,.04,cm,{b:1});for(const q of[.3,.7])box(x0+Q-.004,y+.06,z+w*q-.008,x1-.076,yt+.003,z+w*q+.008,M.frame,{col:false});kTube([[x0+Q,yt-.12,z+w*.3],[x0+Q-.04,yt-.1,z+w*.3],[x0+Q-.04,yt-.1,z+w*.7],[x0+Q,yt-.12,z+w*.7]],.01,M.frame,5)}z+=w+.04}}
      kSign(s<0?X-HW+.005:X+HW-.005,1.95,zb+1,.5,.12,s<0?'e':'w','LUGGAGE','#fff','#1f8a8a')}
     else if(ch==='W'){// the wheelchair space: open floor, tip-up seats folded against the wall, the call-for-aid button
      if(L[b-1]!=='W'){kTq(s<0?X-HW+.006:X+HW-.006,.9,zb+2,.5,.5,s<0?'e':'w',mt('trWheel',0,1,0,{r:.6}));floorQ(xa+.1,zb+.4,xb-.2,zb+3.6,.004,MT.plain('#2a4a8a'));
@@ -147,7 +149,7 @@ function buildTrain(){
      if(L[b-1]!=='C'){const x0=xa-.02,x1=xb+.04,za=zb+.1,zc=zb+3.9;box(x0,0,za,x1,2.15,zc,MT.gloss('#e4e6ea'));box(x0,2.15,za,x1,CEIL,zc,M.up,{col:false});
       const fx=s<0?x1+.004:x0-.004;kTq(fx,0,zb+2,.9,1.95,s<0?'e':'w',M.door);kSign(fx,2.0,zb+2,.6,.12,s<0?'e':'w','TOILET','#fff','#1f8a8a');box(Math.min(fx,fx+(s<0?.02:-.02)),1.6,zb+2.5,Math.max(fx,fx+(s<0?.02:-.02)),1.7,zb+2.75,MT.glow('#8affc1',1.6),{col:false})}}}}
   // a few things on the floor and seats: a rucksack, a forgotten lanyard, a crisp packet
-  for(let i=0;i<3;i++){const z=vA+1+rnd()*15,s=rnd()<.5?-1:1;box(X+s*.25-.12,0,z-.1,X+s*.25+.12,.36,z+.12,MT.fabric(['#2a2a30','#c0304a','#3a6a5a'][i]),{col:false})}
+  for(let i=0;i<3;i++){const z=vA+1+rnd()*15,s=rnd()<.5?-1:1;kSoft(X+s*.27-.12,0,z-.1,X+s*.27+.12,.38,z+.1,.06,MT.fabric(['#3a3a48','#c0304a','#2f7f7c'][i]),{});kSoft(X+s*.27-.09,.05,z+.08,X+s*.27+.09,.2,z+.14,.03,MT.fabric(['#3a3a48','#c0304a','#2f7f7c'][i]),{});kTube([[X+s*.27-.03,.37,z],[X+s*.27-.02,.43,z],[X+s*.27+.02,.43,z],[X+s*.27+.03,.37,z]],.008,M.frame,5)}
   mapR(X-HW,z0,X+HW,z1,['Coach A','Coach B','Coach C'][k],'#3a4a5a');
   area(['coachA','coachB','coachC'][k],['Coach A · Quiet coach','Coach B','Coach C'][k],'train',[X-HW,z0,X+HW,z1],[X,z0+(k===1?11.5:12),0,0],'carriage',{y0:-1,y1:3})});
  // the gangways: chequer plate, concertina bellows, a low ceiling

@@ -14,7 +14,7 @@ const QUALITY={
    blooming into fog; bloom only catches what is genuinely bright */
 const LOOK={lsat:.5,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
-function tex(key,w,h,paint){
+function tex(key,w,h,paint){key=key.replace(/\|/g,'¦'); // '|' separates a material's name from its settings
  if(G.tx[key])return key;
  if(SURF[key]){G.tx[key]={c:null,w,h,rep:true,used:false,paint,sf:1};return key} // painted by the graphics card (07d_surface.js)
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');paint(x,w,h);
@@ -303,7 +303,7 @@ function setQuality(q){
    room's overall tint too, and half of that is taken back out, as eyes do: lamplight stays warm without going orange.
    All on the GPU, no readback. */
 const METER={vs:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fs:'uniform sampler2D f,p;uniform float k,tgt;void main(){float s=0.;vec3 a=vec3(0.);for(int i=0;i<12;i++)for(int j=0;j<8;j++){vec3 c=texture2D(f,vec2((float(i)+.5)/12.,(float(j)+.5)/8.)).rgb;s+=dot(c,vec3(.3,.59,.11));a+=c;}a=clamp(a/max(s,.01),.62,1.5);s=clamp(s/96.,.015,.85);float g=clamp(mix(1.,log(tgt)/log(s),.6),.6,1.12);vec4 o=texture2D(p,vec2(.5)),q=vec4(g,a);gl_FragColor=o.r<=0.?q:mix(o,q,k);}'};
+ fs:'uniform sampler2D f,p;uniform float k,tgt;void main(){float s=0.;vec3 a=vec3(0.);for(int i=0;i<12;i++)for(int j=0;j<8;j++){vec3 c=texture2D(f,vec2((float(i)+.5)/12.,(float(j)+.5)/8.)).rgb;if(!(c.r+c.g+c.b<1e4))c=vec3(.2);s+=dot(c,vec3(.3,.59,.11));a+=c;}a=clamp(a/max(s,.01),.62,1.5);s=clamp(s/96.,.015,.85);float g=clamp(mix(1.,log(tgt)/log(s),.6),.6,1.12);vec4 o=texture2D(p,vec2(.5)),q=vec4(g,a);gl_FragColor=o.r>0.&&o.r<9.?mix(o,q,k):q;}'};
 function meterStep(r,tx){const T=G.T;let m=G.meter;if(!m||m.r!==r){const rt=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   m=G.meter={r,a:rt(),b:rt(),cam:new T.Camera(),sc:new T.Scene(),t:performance.now(),m:new T.ShaderMaterial({uniforms:{f:{value:null},p:{value:null},k:{value:1},tgt:{value:.34}},vertexShader:METER.vs,fragmentShader:METER.fs,depthTest:false,depthWrite:false,toneMapped:false})};const q=new T.Mesh(new T.PlaneGeometry(2,2),m.m);q.frustumCulled=false;m.sc.add(q);
   for(const x of[m.a,m.b]){const c=r.getClearColor(new T.Color()),al=r.getClearAlpha(),o=r.getRenderTarget();r.setRenderTarget(x);r.setClearColor(0,0);r.clear();r.setRenderTarget(o);r.setClearColor(c,al)}}
@@ -404,7 +404,7 @@ function waterPatch(m,W){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.wt=G.water
    ${W.tile?`vec2 u=q/${W.tile.toFixed(3)},f=fract(u),id=floor(u);float w=max(fwidth(u.x),fwidth(u.y)),g=smoothstep(.0,.07+w,min(min(f.x,1.-f.x),min(f.y,1.-f.y))),fd=smoothstep(.9,.25,w),h=hm(vec3(id,3.));
     bed=mix(vec3(.30,.62,.72),vec3(.52,.82,.86),mix(.5,h,fd));bed=mix(vec3(.72,.86,.88),bed,mix(.9,g,fd));vec3 ab=exp(-path*vec3(1.15,.17,.10));bed*=.62+1.5*ca2;vec3 c=bed*ab+vec3(.0,.10,.15)*(1.-ab);c*=mix(1.,.16,wh);`
    :`float s1=vm(vec3(q*9.,1.)),s2=vm(vec3(q*23.,5.));bed=mix(vec3(.10,.13,.11),vec3(.36,.36,.29),smoothstep(.35,.75,s1)*(.55+.6*s2));vec3 ab=exp(-path*vec3(1.5,.7,.9));vec3 c=(bed*(.6+1.6*ca2*day)*ab+vec3(.02,.07,.07)*(1.-ab))*mix(.07,.95,day);`}
-   float fr=pow(1.-max(dot(V,wN),0.),5.);totalEmissiveRadiance=c*diffuseColor.rgb*(1.-fr);diffuseColor.rgb=vec3(0.);}`)
+   float fr=pow(clamp(1.-dot(V,wN),0.,1.),5.);totalEmissiveRadiance=c*diffuseColor.rgb*(1.-fr);diffuseColor.rgb=vec3(0.);}`)
   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=1.-gk*.92;')
   .replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))
   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=1.-gk*.55;')};
@@ -445,7 +445,7 @@ vec3 cityC(vec3 wall){
  vec3 R=reflect(V,n);R.y+=(hr-.5)*.05*near;float cl=cN(R.xz/(abs(R.y)+.3)*2.2+sd)*.6+cN(R.xz/(abs(R.y)+.3)*5.)*.4;
  vec3 sk=mix(facFog*1.05+.04,facFog*vec3(.42,.62,.95),clamp(R.y*1.5,0.,1.));sk=mix(sk,vec3(1.)*max(facFog.g,.7),smoothstep(.45,.8,cl)*.55);
  vec2 rb=floor(vec2(atan(R.x,R.z)*9.,sd));sk=mix(facFog*vec3(.42,.46,.54),sk,smoothstep(-.02,.03,R.y-.05-.2*cH(rb)));
- float fr=.38+.62*pow(1.-abs(dot(V,n)),2.5);vec3 room=mix(vec3(.05,.07,.10),vec3(.17,.16,.16),hr);
+ float fr=.38+.62*pow(clamp(1.-abs(dot(V,n)),0.,1.),2.5);vec3 room=mix(vec3(.05,.07,.10),vec3(.17,.16,.16),hr);
  float bl=step(.62,hr)*step(1.-fract(hr*7.)*.75,(f.y-wa.y)/(wb.y-wa.y));room=mix(room,vec3(.62,.58,.52)*L,bl*near);
  vec3 gl=mix(room,sk,fr);gl*=1.-near*.45*smoothstep(wb.y-.13,wb.y,f.y);
 #if STYLE==0

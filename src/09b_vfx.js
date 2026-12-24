@@ -44,7 +44,7 @@ function vfxBeam(e){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('bt',new T.Float32BufferAttribute(at,2));
  const m=new T.ShaderMaterial({uniforms:{t:VFXU.t,fy:{value:e.floor},col:{value:new T.Color(...(e.col||[1,.86,.62]))},op:{value:e.op||.06}},
   vertexShader:'attribute vec2 bt;varying vec2 v;varying vec3 wp;void main(){v=bt;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
-  fragmentShader:'uniform float t,fy,op;uniform vec3 col;varying vec2 v;varying vec3 wp;void main(){if(wp.y<fy)discard;float f=pow(1.-v.x,1.6)*smoothstep(0.,.25,v.y)*smoothstep(1.,.75,v.y)*smoothstep(fy,fy+.4,wp.y);'+
+  fragmentShader:'uniform float t,fy,op;uniform vec3 col;varying vec2 v;varying vec3 wp;void main(){if(wp.y<fy)discard;float f=pow(clamp(1.-v.x,0.,1.),1.6)*smoothstep(0.,.25,v.y)*smoothstep(1.,.75,v.y)*smoothstep(fy,fy+.4,wp.y);'+
    'float n=.85+.15*sin(wp.x*3.+wp.z*2.+t*.4);gl_FragColor=vec4(col*f*op*n,1.);}',
   transparent:true,depthWrite:false,side:T.DoubleSide,...glowBlend()});
  const mesh=new T.Mesh(g,m);mesh.renderOrder=4;return mesh;

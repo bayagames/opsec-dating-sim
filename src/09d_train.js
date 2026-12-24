@@ -220,24 +220,22 @@ function trainTick(dt){
 }
 /* the camera on a moving train: a slow sway, a little dip over every rail joint */
 function trainSway(cam){if(WD.reg!=='train')return;const t=performance.now()/1000,j=(t%1.02);cam.position.y+=Math.sin(t*2.3)*.006+Math.sin(t*7.7)*.002-.007*Math.exp(-j*14)-.005*Math.exp(-Math.abs(j-.52)*14);cam.rotation.z+=Math.sin(t*.8)*.004+Math.sin(t*2.9)*.0015}
-/* ---------- the 16:12 at Platform 4 ---------- */
-function stationTrainBuild(){if(TRV.stn||!G.ok)return;const T=G.T,TX=TRV.tx||trvTextures();TRV.tx=TX;const g=new T.Group();
- const c=736,zf=10.4,L=24,body=bMat(null,'#e9ece8',{vc:1}),roof=bMat(null,'#8a8e96',{vc:1}),dark=bMat(null,'#16161c',{vc:1}),nose=bMat(null,'#ffd166',{vc:1});
- for(let k=0;k<3;k++){const za=zf-k*(L+.25),zm=za-L/2;const b=new T.Mesh(sGeo(2.9,4.2,L),body);b.position.set(c,-.9,zm);g.add(b);const rf=new T.Mesh(sGeo(2.5,.25,L-.6),roof);rf.position.set(c,3.3,zm);g.add(rf);
-  for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(L,1.75),bMat(TX.trainSide,'#ffffff'));p.rotation.y=s*Math.PI/2;p.position.set(c+s*1.456,.2+.875,zm);g.add(p)}
-  for(const bz of[za-3.5,za-L+3.5]){const bg=new T.Mesh(sGeo(2.5,.55,3),dark);bg.position.set(c,-1.1,bz);g.add(bg)}
-  if(k<2){const gw=new T.Mesh(sGeo(2.2,3.1,.3),dark);gw.position.set(c,-.4,za-L-.12);g.add(gw)}}
- for(const[e,s]of[[zf,1],[zf-3*L-.5,-1]]){const n=new T.Mesh(sGeo(2.8,4,.6),nose);n.position.set(c,-.9,e+s*.3);g.add(n);const w=new T.Mesh(sGeo(2.3,1,.05),dark);w.position.set(c,1.6,e+s*.62);g.add(w);
-  for(const x of[c-1,c+1]){const l=new T.Mesh(sGeo(.3,.2,.05),bMat(null,s>0?'#ff2a3a':'#fff4d8',{glow:1}));l.position.set(x,.35,e+s*.63);g.add(l)}}
- // the open door on Platform 4, lit warm inside
- const od=new T.Mesh(new T.PlaneGeometry(1.4,2.15),bMat(null,'#ffe2b0',{glow:1}));od.rotation.y=-Math.PI/2;od.position.set(c-1.47,1.1,4.4);g.add(od);g.userData.door=od;
- G.scene.add(g);g.visible=false;TRV.stn=g}
+/* ---------- the train at Platform 4 ---------- */
+function stationTrainBuild(){if(TRV.stn||!G.ok)return;const T=G.T,TX=TRV.tx||trvTextures();TRV.tx=TX;const g=new T.Group(),B={},c=736,zf=7.35,L=23.4;
+ const vec=h=>{const q=new T.Color(h);return[q.r,q.g,q.b]},add=(k,q,n,uv,col)=>{const b=B[k]||(B[k]={p:[],n:[],c:[],u:[]}),C=vec(col),e1=[0,1,2].map(i=>q[1][i]-q[0][i]),e2=[0,1,2].map(i=>q[3][i]-q[0][i]),f=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],up=f[0]*n[0][0]+f[1]*n[0][1]+f[2]*n[0][2]>0,U=k==='win'?[[0,0],[1,0],[1,1],[0,1]]:[[0,0],[uv[0],0],[uv[0],uv[1]],[0,uv[1]]];for(const i of up?[0,1,2,0,2,3]:[0,2,1,0,3,2]){b.p.push(...q[i]);b.n.push(...n[i]);b.c.push(...C);b.u.push(...U[i])}};
+ trainForm(c,zf,3,L,{body:'#f3f0ea',band:'#1f8a80',door:'#1f8a80',roof:'#b8bcc6'},add,{tail:1});
+ const win=soloTex('trainWin'),std=o=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,side:T.DoubleSide},o)),M={body:std({roughness:.26,metalness:.12}),glass:std({roughness:.07,metalness:.5}),win:new T.MeshBasicMaterial({map:win,vertexColors:true,side:T.DoubleSide}),lampR:new T.MeshBasicMaterial({color:'#ff3040'}),lampW:new T.MeshBasicMaterial({color:'#fff6e0'})};
+ for(const k in B){const b=B[k],q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(b.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));q.setAttribute('color',new T.Float32BufferAttribute(b.c,3));q.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));const m=new T.Mesh(q,M[k]);m.userData.k=k;g.add(m)}
+ // the open door, lit warm inside, with somebody's idea of a welcome mat
+ const od=new T.Group(),pm=(w,h,mt,x,y,z)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),mt);p.rotation.y=-Math.PI/2;p.position.set(x,y,z);od.add(p);return p},dz=zf-3.2;
+ pm(1.4,2.05,new T.MeshBasicMaterial({map:cTex(128,192,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fff0d0');q.addColorStop(1,'#d8a468');x.fillStyle=q;x.fillRect(0,0,w,h);x.fillStyle='#f6ead2';x.fillRect(8,20,w-16,h-60);x.fillStyle='#1f8a80';x.fillRect(8,96,w-16,10);x.fillStyle='#c8d0d6';x.fillRect(60,0,6,h-34);x.fillStyle='#6a5a54';x.fillRect(0,h-34,w,34);x.fillStyle='#ffc23a';x.fillRect(0,h-8,w,8)})}),c-1.505,1.06,dz);pm(1.5,.07,new T.MeshBasicMaterial({color:'#8affc1'}),c-1.5,2.2,dz);
+ g.add(od);g.userData.door=od;g.userData.mats=M;G.scene.add(g);g.visible=false;TRV.stn=g}
 function stationTrainTick(){const on=WD.reg==='station'&&G.ok;if(!on){if(TRV.stn)TRV.stn.visible=false;return}
  if(!TRV.stn)stationTrainBuild();const g=TRV.stn;g.visible=true;
  const dep=WD.cut&&WD.cut.k==='depart'&&cutOn();let dz=0;if(dep){const t=(performance.now()-WD.cut.t0)/1000-1.6;if(t>0)dz=-.5*1.1*t*t}
  g.position.z=dz;g.userData.door.visible=!dep;
- // the evening: the body darkens with the light
- const k=S&&S.day>=1?TRTINT[clamp(S.slot,0,5)]:TRTINT[1];for(const o of g.children){const m=o.material;if(m&&m.userData.base&&!m.userData.glow)m.color.copy(m.userData.base).multiplyScalar(Math.max(.45,(k[0]+k[1]+k[2])/3))}}
+ // the light on it: the same daylight the platform gets, and lamps after dark
+ const k=S&&S.day>=1?TRTINT[clamp(S.slot,0,5)]:TRTINT[1],l=Math.max(.42,(k[0]+k[1]+k[2])/3),M=g.userData.mats;M.body.color.setRGB(1.5*l,1.47*l,1.42*l);M.win.color.setScalar(l>.8?.62:.95)}
 CUTS.depart={reg:'station',moves:[{eye:[733.3,1.85,15.8],at:[736.4,1.7,-14],to:{eye:[732.9,1.7,13.6],at:[736.3,1.5,-60]},dur:12,fov:44,fov1:40}],marks:[]};
 /* ---------- the trip ---------- */
 const TDEST={con:{n:'Conference Quarter',area:'plaza',arrive:'Twenty minutes, and the doors open onto the Conference Quarter. The Halcyon\'s neon is still shouting.'},

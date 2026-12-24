@@ -61,7 +61,7 @@ function sky(){
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.)),f.x),f.y);}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
   void main(){vec3 d=normalize(vp);float y=clamp(d.y,0.,1.);vec3 S=normalize(sd);float sa=max(dot(d,S),0.),day=1.-st;
-   vec3 c=mix(hz,zn,pow(y,.5));c+=hz*.3*pow(1.-y,9.);c+=sc*(pow(sa,6.)*.16+pow(sa,60.)*.35)*day;
+   vec3 c=mix(hz,zn,pow(y,.5));c+=hz*.3*pow(max(1.-y,0.),9.);c+=sc*(pow(sa,6.)*.16+pow(sa,60.)*.35)*day;
    // stars: one per cell at most, a round point, brighter ones rarer, gently twinkling
    if(st>0.){vec2 q=vec2(atan(d.z,d.x)*60.,asin(clamp(d.y,-1.,1.))*60.);vec2 i=floor(q);float r=h(i);if(r>.9){vec2 o=fract(q)-.5-(vec2(h(i+7.),h(i+19.))-.5)*.7;o.x*=cos(asin(clamp(d.y,-1.,1.)));float b=pow(fract(r*91.7),5.);c+=st*mix(vec3(.75,.85,1.),vec3(1.,.88,.7),h(i+3.))*smoothstep(.09+.07*b,0.,length(o))*(.25+1.1*b)*(.75+.25*sin(t*1.5+r*400.))*smoothstep(.03,.25,d.y);}}
    // the sun by day, the moon by night
