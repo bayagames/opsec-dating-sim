@@ -7,12 +7,12 @@ const G={lmTry:+new URLSearchParams(location.search).get('lm')||0,qlog:window.__
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const QUALITY={
  low:{dpr:1,lights:6,bloom:false,msaa:0,std:false,shadowBlobs:true},
- medium:{dpr:1.5,lights:10,bloom:true,msaa:0,std:true,env:true,grade:true,ao:true,aoS:10,bump:true,ssr:14},
- high:{dpr:2,lights:16,bloom:true,msaa:0,fxaa:true,std:true,env:true,grade:true,ao:true,aoS:16,bump:true,ssr:30,envc:true}
+ medium:{dpr:1.5,lights:10,bloom:true,msaa:0,fxaa:true,std:true,env:true,grade:true,ao:true,aoS:10,bump:true,ssr:14,air:10},
+ high:{dpr:2,lights:16,bloom:true,msaa:0,fxaa:true,std:true,env:true,grade:true,ao:true,aoS:16,bump:true,ssr:30,envc:true,air:18}
 };
 /* the look, in one place: emissive gain is compressed above 1 so signs and fixtures read as lit without
    blooming into fog; bloom only catches what is genuinely bright */
-const LOOK={lsat:.5,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
+const LOOK={lsat:.5,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.11,con:1.09,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:2.15,sun:1.75,skyHemi:.5,key:.2,exLo:.4,exHi:1.9};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
 function tex(key,w,h,paint){key=key.replace(/\|/g,'¦'); // '|' separates a material's name from its settings
  if(G.tx[key])return key;
@@ -205,6 +205,9 @@ function glInit(cv){
   dep.setReversed(false);ext.clipControlEXT(ext.LOWER_LEFT_EXT,ext.NEGATIVE_ONE_TO_ONE_EXT)}catch(e){console.warn(e);G.revZ=false}}
  r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping||T.ACESFilmicToneMapping;r.toneMappingExposure=LOOK.exposure;
  G.r=r;G.cv=cv;G.T=T;
+ // the tone curve. The stock one takes the weakest channel away from everything dark, which turns every shadow in a warm
+ // room magenta and every dark carpet violet. This one keeps the hue: a toe on brightness, a long soft shoulder
+ {const C=T.ShaderChunk,a=C.tonemapping_pars_fragment,b=a.replace('float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;','float lm = dot( color, vec3( .2126, .7152, .0722 ) );').replace('color -= offset;','color *= lm / ( lm + .016 ) * 1.04;').replace('0.8 - 0.04','0.62').replace('Desaturation = 0.15','Desaturation = 0.22');if(a===b)console.warn('tone curve not patched');C.tonemapping_pars_fragment=b}
  // the level was lit with a bounded (1-d/R)^2 falloff; keep that look instead of inverse-square,
  // which blows out ceilings that sit right next to their lights
  // a bump-mapped face seen exactly edge-on divides nought by nought in the library, and one such pixel in a room's
@@ -220,6 +223,8 @@ function glInit(cv){
  {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;',`
 	#ifdef USE_LM2
 		vec4 lm2 = texture2D( skyMap, vLightMapUv );
+		// evenings are pools of lamplight with the dark let back in between them
+		if( moodC.w > 0. ) lightMapIrradiance *= moodC.rgb * clamp( pow( max( dot( lightMapIrradiance, vec3( .3, .59, .11 ) ), .001 ) * moodR, moodC.w ), .12, 1.7 );
 	#endif
 	#ifdef USE_DIRMAP
 		// which way this texel's light comes from, across the surface (see bakeLight): lights relief from the right side
@@ -241,17 +246,27 @@ function glInit(cv){
 		#endif
 		lightMapIrradiance += skyI;
 		#ifdef USE_SUNMAP
+			float sunV = lm2.g;
+			#ifdef USE_SUNRT
+				sunV = sunLive( vWP, wNg, lm2.g );
+			#endif
 			#ifdef USE_SURF
-				lightMapIrradiance += lm2.g * sunCol * clamp( dot( wNs, sunDir ) / max( dot( wNg, sunDir ), .12 ), 0., 2.4 );
+				lightMapIrradiance += sunV * sunCol * clamp( dot( wNs, sunDir ) / max( dot( wNg, sunDir ), .12 ), 0., 2.4 );
 			#else
-				lightMapIrradiance += lm2.g * sunCol;
+				lightMapIrradiance += sunV * sunCol;
+			#endif
+			#ifdef USE_SUNRT
+				// the sun's own glint, on anything polished it falls on
+				if( sunV > 0. ) {	PhysicalMaterial sm_ = material; sm_.roughness = max( sm_.roughness, .16 ); vec3 sL = normalize( ( viewMatrix * vec4( sunDir, 0. ) ).xyz );
+					reflectedLight.directSpecular += sunV * sunCol * min( BRDF_GGX( sL, geometryViewDir, normal, sm_ ), vec3( 6. ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ); }
 			#endif
 		#endif
 	#endif
 	irradiance += lightMapIrradiance;`.replace(/DIRMAX/g,BAKE.dir.toFixed(1)));
   const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
   if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
- G.glossU={value:0};G.envU={value:new T.Vector2(1,1)};G.skyU={dir:{value:new T.Vector3(0,1,0)},col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0},base:{value:0}};
+ G.glossU={value:0};G.sunU={sunSM:{value:null},sunSMm:{value:new T.Matrix4()},sunSMp:{value:new T.Vector3()},sunSMf:{value:1},sunOn:{value:0},sunFr:{value:0},sunS:{value:0}};G.envU={value:new T.Vector2(1,1)};G.skyU={dir:{value:new T.Vector3(0,1,0)},col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0},base:{value:0}};
+ G.moodU={value:new T.Vector4(1,1,1,0)};G.moodR={value:.85};G.wetU.rnM.value=new T.Matrix4();G.wetU.rnP.value=new T.Vector3();G.wetU.rnD.value=new T.Vector3(0,1,0);
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -275,7 +290,7 @@ function setQuality(q){
  for(const k in G.regions){const R=G.regions[k];if(R.obj)regionMats(k,!(R.lmTex||k===WD.reg))}
  // post-processing
  if(G.composer){G.composer.renderTarget1.dispose();G.composer.renderTarget2.dispose();G.composer=null}
- if(G.ssr)G.ssr.dispose();G.ssr=null;G.bloom=null;G.gtao=null;G.grade=null;G.fxaa=null;
+ if(G.ssr)G.ssr.dispose();if(G.post)G.post.dispose();if(G.dof)G.dof.dispose();G.post=G.dof=null;G.ssr=null;G.bloom=null;G.gtao=null;G.grade=null;G.fxaa=null;
  if(Q.bloom||G.revZ){
   const size=G.r.getDrawingBufferSize(new T.Vector2());
   const rt=new T.WebGLRenderTarget(Math.max(1,size.x),Math.max(1,size.y),{type:T.HalfFloatType,samples:Q.msaa});
@@ -283,7 +298,8 @@ function setQuality(q){
   const c=new T.EffectComposer(G.r,rt);
   // (a cloned target would share the first one's depth, and the AO pass reads one while drawing into the other)
   if(G.revZ)c.renderTarget2.depthTexture=new T.DepthTexture(rt.width,rt.height,T.FloatType);
-  c.addPass(new T.RenderPass(G.scene,G.cam));
+  // (the scene is drawn into whichever target is being read, so that one's depth is the scene's for the rest of the frame)
+  {const rp=new T.RenderPass(G.scene,G.cam),r0=rp.render.bind(rp);rp.render=(r,wb,rb,...a)=>{c.sceneDepth=rb.depthTexture;r0(r,wb,rb,...a)};c.addPass(rp)}
   // polished floors mirror the room (07e_reflect.js)
   G.glossU.value=0;if(Q.ssr&&G.revZ){G.ssr=ssrPass(Q.ssr);c.addPass(G.ssr);G.glossU.value=1}
   // glossy floors right under bright lights can overflow half-float to Inf; bloom would smear that into NaN
@@ -301,11 +317,13 @@ function setQuality(q){
     bm.fragmentShader='uniform float intensity,nr;uniform sampler2D tDiffuse,dM,dA;varying vec2 vUv;void main(){vec4 x=texture2D(tDiffuse,vUv);float m=nr/max(texture2D(dM,vUv).r,1e-5),a=nr/max(texture2D(dA,vUv).r,1e-5);gl_FragColor=vec4(mix(vec3(1.),x.rgb,intensity*(1.-smoothstep(.1,.35,a-m))),x.a);}';bm.needsUpdate=true;
     const rr=ao.render.bind(ao);ao.render=(r,wb,rb,...q)=>{U.dM.value=rb.depthTexture;U.dA.value=ao.depthTexture;rr(r,wb,rb,...q)}}
    const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
-  c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=vec4(c.rgb,1.);}'}));
+  // light in the air, people's shadows, temporal anti-aliasing and focus (07g_post.js); it also lets nothing invalid through
+  if(Q.air&&G.revZ){G.post=postPass(Q);G.post.depth=null;const p0=G.post.render;G.post.render=(...a)=>{G.post.depth=c.sceneDepth;p0(...a)};c.addPass(G.post);G.dof=dofPass(Q);c.addPass(G.dof)}
+  else c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=vec4(c.rgb,1.);}'}));
   if(Q.bloom){G.bloom=new T.UnrealBloomPass(new T.Vector2(size.x/2,size.y/2),LOOK.bloomStr,LOOK.bloomRad,LOOK.bloomThr);c.addPass(G.bloom)}
   c.addPass(new T.OutputPass());
   if(Q.grade){G.grade=new T.ShaderPass(GRADE);const gr=G.grade.render.bind(G.grade);G.grade.render=(rr,wb,rb,...a)=>{G.grade.uniforms.tM.value=meterStep(rr,rb.texture);gr(rr,wb,rb,...a)};c.addPass(G.grade)}
-  if(Q.fxaa){G.fxaa=new T.ShaderPass(T.FXAAShader);c.addPass(G.fxaa)}G.composer=c;
+  if(Q.fxaa&&!G.post){G.fxaa=new T.ShaderPass(T.FXAAShader);c.addPass(G.fxaa)}G.composer=c;
  }
  G.dprCap=Q.dpr;G.dprK=1;G.sizeKey='';
 }
@@ -365,16 +383,28 @@ const BUMP={brick:1.1,tile:.6,tileDark:.6,concrete:.5,wood:.4,woodDark:.4,marble
 const MACRO=`float hm(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float vm(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hm(i),hm(i+vec3(1.,0.,0.)),f.x),mix(hm(i+vec3(0.,1.,0.)),hm(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hm(i+vec3(0.,0.,1.)),hm(i+vec3(1.,0.,1.)),f.x),mix(hm(i+vec3(0.,1.,1.)),hm(i+vec3(1.)),f.x),f.y),f.z);}
 `;
+/* sunlight on surfaces, live: the shadow map drawn round the camera (07g_post.js) read with a penumbra that widens with
+   the distance to whatever is in the way: a window bar is crisp on the sill and soft across the room. Past the edge of
+   that map it hands over to the baked version. Returns the same thing the bake stores: how much sun, times how square on */
+const SUNLIVE=`#define USE_SUNRT
+uniform sampler2D sunSM;uniform mat4 sunSMm;uniform vec3 sunSMp;uniform float sunSMf,sunOn,sunFr;
+float sunLive(vec3 p,vec3 n,float bk){float nl=dot(n,sunDir);if(sunOn<.5)return bk;if(nl<=0.)return 0.;p+=n*(.03+.09*(1.-nl));vec4 c=sunSMm*vec4(p,1.);float e=max(abs(c.x),abs(c.y)),k=1.-smoothstep(.84,.97,e);if(k<=0.)return bk;
+ vec2 u=c.xy*.5+.5;float d=dot(sunSMp-p,sunDir),m=.5*length(vec3(sunSMm[0].x,sunSMm[1].x,sunSMm[2].x)),b=0.,w=0.,g=fract(52.9829189*fract(dot(gl_FragCoord.xy+sunFr*5.588238,vec2(.06711056,.00583715))))*6.2832;
+ for(int i=0;i<5;i++){float a=g+float(i)*2.39996,r=sqrt((float(i)+.5)/5.)*.5*m;float z=d-texture2D(sunSM,u+vec2(cos(a),sin(a))*r).r*sunSMf;if(z>.05){b+=z;w+=1.;}}
+ float s=1.;if(w>0.){float R=clamp(b/w*.011,.025,.7)*m;s=0.;for(int i=0;i<8;i++){float a=g+1.+float(i)*2.39996,r=sqrt((float(i)+.5)/8.)*R;s+=d-texture2D(sunSM,u+vec2(cos(a),sin(a))*r).r*sunSMf>.05?0.:1.;}s/=8.;}
+ return mix(bk,s*nl,k);}
+`;
 function litPatch(m,o){
  const T=G.T,std=m.isMeshStandardMaterial;
  m.onBeforeCompile=sh=>{let V=sh.vertexShader,F=sh.fragmentShader,H='';const U=sh.uniforms;
   if(o.bev){V='#define USE_BEV\nattribute vec4 bev;\nvarying vec4 vBv;\n'+V;H+='#define USE_BEV\nvarying vec4 vBv;\nfloat bvE=0.;\n'}
   V='varying vec3 vWP;\nvarying vec3 vWN;\nvarying vec2 vSU;\n'+V.replace('#include <begin_vertex>','#include <begin_vertex>\n\t'+(o.bev?'vBv=bev;':'')+'vSU=uv;vWP=(modelMatrix*vec4(position,1.)).xyz;vWN=mat3(modelMatrix)*normal;');
   H+='varying vec3 vWP;\nvarying vec3 vWN;\nvarying vec2 vSU;\nvec3 wNg;\nvec3 wNs;\n';
-  if(o.sky){H+='#define USE_SKYMAP\n'+(o.sun?'#define USE_SUNMAP\n':'')+'uniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nuniform vec3 sunDir;\nfloat skyV=0.;\n';U.skyCol=G.skyU.col;U.skyFog=G.skyU.fog;U.sunCol=G.skyU.sun;U.sunDir=G.skyU.dir}
-  if(o.lm2){H+='#define USE_LM2\nuniform sampler2D skyMap;\n'+(std?'#define USE_DIRMAP\n':'');U.skyMap={value:o.lm2}}
+  if(o.sky){H+='#define USE_SKYMAP\n'+(o.sun?'#define USE_SUNMAP\n':'')+'uniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nuniform vec3 sunDir;\nfloat skyV=0.;\n';U.skyCol=G.skyU.col;U.skyFog=G.skyU.fog;U.sunCol=G.skyU.sun;U.sunDir=G.skyU.dir;if(o.sun&&std&&QUALITY[G.q].air&&G.revZ){H+=SUNLIVE;Object.assign(U,G.sunU)}}
+  if(o.lm2){H+='#define USE_LM2\nuniform vec4 moodC;\nuniform float moodR;\nuniform sampler2D skyMap;\n'+(std?'#define USE_DIRMAP\n':'');U.skyMap={value:o.lm2};U.moodC=G.moodU;U.moodR=G.moodR}
+  const wet=o.sky&&o.lm2&&std&&QUALITY[G.q].air;
   if(std){
-   H+=MACRO;let nrm='';
+   H+=MACRO;let nrm='';if(wet){H+=(o.soft?'#define WETPU .12\n':'')+WETGL;Object.assign(U,G.wetU)}
    if(o.sf){H+='#define USE_SURF\nuniform sampler2D sfA,sfB;\nvec4 sA,sB;\n';U.sfA={value:o.sf.a};U.sfB={value:o.sf.n};
     F=F.replace('#include <map_fragment>',`sA=texture2D(sfA,vSU);sB=texture2D(sfB,vSU);
  {float dn=length(vWP-cameraPosition),nr=smoothstep(5.,.8,dn);if(nr>0.){float dt=texture2D(sfB,vSU*5.37+.31).a-textureLod(sfB,vSU*5.37+.31,5.).a;sA.rgb*=1.+dt*.16*nr;sA.a+=dt*.08*nr;}
@@ -390,6 +420,10 @@ function litPatch(m,o){
     nrm+=`if(vBv.z>0.){vec3 q0=dFdx(vWP),q1=dFdy(vWP);vec2 s0=dFdx(vBv.xy),s1=dFdy(vBv.xy);vec3 a=cross(q1,wNg),b=cross(wNg,q0),X=a*s0.x+b*s1.x,Y=a*s0.y+b*s1.y;float lx=length(X),ly=length(Y),fw=max(length(s0),length(s1));
      if(lx>0.&&ly>0.){float R=min(9.,.2*min(vBv.z,vBv.w)),r=max(R,fw*1.3),k=pow(R/r,.75);vec2 e=smoothstep(vec2(r),vec2(0.),vBv.zw-vBv.xy)-smoothstep(vec2(r),vec2(0.),vBv.xy);bvE=max(abs(e.x),abs(e.y))*k;wNs=normalize(wNs+(X/lx*e.x+Y/ly*e.y)*.95*k);normal=normalize((viewMatrix*vec4(wNs,0.)).xyz);}}`}
    F=F.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n wNg=normalize(vWN)*(gl_FrontFacing?1.:-1.);wNs=wNg;'+nrm);
+   // rain: darker, shinier, and standing water where the ground dips, with rings where drops land
+   if(wet)F=F.replace('#include <lights_physical_fragment>',`if(wetK>.01){vec2 wt=wetness(vWP,wNg,texture2D(skyMap,vLightMapUv).r);if(wt.x>0.){float por=smoothstep(.15,.8,roughnessFactor)*(1.-metalnessFactor);diffuseColor.rgb*=mix(1.,.5,wt.x*por);diffuseColor.rgb*=1.-.3*wt.y;roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34),wt.x*.85);roughnessFactor=mix(roughnessFactor,.05,wt.y);
+    wNs=normalize(mix(wNs,wNg,wt.y*.96+wt.x*.25));if(rainK>.02&&wt.y>.05){float dn=length(vWP-cameraPosition);if(dn<18.){vec2 r=ripple(vWP.xz)*rainK*.22*wt.y*smoothstep(18.,5.,dn);wNs=normalize(wNs+vec3(r.x,0.,r.y));}}normal=normalize((viewMatrix*vec4(wNs,0.)).xyz);}}
+#include <lights_physical_fragment>`);
    if(o.sf)F=F.replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(1.,sB.z,.85);reflectedLight.indirectSpecular*=sB.z;reflectedLight.directSpecular*=sB.z;');
    if(o.gloss){U.glossK=G.glossU;H+='uniform float glossK;\n';F=F.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=1.-glossK*smoothstep(.6,.12,roughnessFactor)*smoothstep(.9,.97,wNg.y)*(1.-metalnessFactor*.6);');
     // where the reflection pass will draw the room into a floor, the soft general reflection steps back
@@ -398,7 +432,7 @@ function litPatch(m,o){
   // the environment map's soft light is already in the lightmap: only what it adds as a reflection is wanted in full
   if(std){U.envDS=G.envU;H+='uniform vec2 envDS;\n';F=F.replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))}
   sh.vertexShader=V;sh.fragmentShader=H+F};
- const key=['lp',std?1:0,o.sf?1:0,o.rm?1:0,o.sky?1:0,o.sun?1:0,o.lm2?1:0,o.gloss?1:0,o.bev?1:0].join('');m.customProgramCacheKey=()=>key;
+ const key=['lp',std?1:0,o.sf?1:0,o.rm?1:0,o.sky?1:0,o.sun?(QUALITY[G.q].air&&G.revZ?2:1):0,o.lm2?1:0,o.gloss?1:0,o.bev?1:0,o.sky&&o.lm2&&std&&QUALITY[G.q].air?1+(o.soft?1:0):0].join('');m.customProgramCacheKey=()=>key;
  return m}
 /* water: what lies under it is drawn by the shader (tiles or stones, bent by the ripples and netted with light), the
    ripples are three slow swells and some noise, and the surface reflects like any polished floor. A pool is lit from
@@ -436,9 +470,9 @@ float cB(float f,float a,float b,float w){return mix(clamp((f-a)/w+.5,0.,1.)*cla
 vec3 cityC(vec3 wall){
  vec3 n=normalize(vCn),V=normalize(vCp-cameraPosition);bool zx=abs(n.x)>.5;vec2 u=vec2(zx?vCp.z:vCp.x,vCp.y);float sd=vSd;
  float mx=max(facSun.r,max(facSun.g,facSun.b));vec3 sc=mx>.001?facSun/mx:vec3(1.,.95,.88);float sun=max(dot(n,normalize(facDir)),0.);
- vec3 L=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;float hgt=vCp.y-facBase;L*=mix(.55,1.,smoothstep(-2.,16.,hgt));
+ vec3 L=vec3(.33,.40,.53)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*1.25;float hgt=vCp.y-facBase;L*=mix(.55,1.,smoothstep(-2.,16.,hgt));
 #if STYLE==5
- {vec3 r=wall*(.84+.3*cN(vCp.xz*.55+sd)+.1*(cN(vCp.xz*3.)-.5));vec3 L5=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;return mix(r*(vec3(.045,.045,.08)+vec3(.20,.12,.07)*exp(-max(hgt,0.)/6.)),r*L5,facDay);}
+ {vec3 r=wall*(.84+.3*cN(vCp.xz*.55+sd)+.1*(cN(vCp.xz*3.)-.5));vec3 L5=vec3(.33,.40,.53)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*1.25;return mix(r*(vec3(.045,.045,.08)+vec3(.20,.12,.07)*exp(-max(hgt,0.)/6.)),r*L5,facDay);}
 #endif
  if(n.y>.5){vec3 r=vec3(.42,.40,.42)*(.85+.3*cN(vCp.xz*.7));return mix(r*vec3(.05,.05,.09),r*L,facDay);}
 #if STYLE==0
@@ -497,11 +531,19 @@ function getMat(mk,lmk){
   // a cut-out picture that shines: lettering in lights
   if(CUTGLOW[t]){m.alphaTest=.5;m.side=T.DoubleSide}
   if(CITY[t]!==undefined)cityPatch(m,CITY[t])}
- else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=Q.std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
+ else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=Q.std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:0,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
   // a torch shone at a window goes through it: only the glint comes back
-  G.glassDiff=G.glassDiff||{value:1};m.onBeforeCompile=sh=>{sh.uniforms.glassDiff=G.glassDiff;sh.fragmentShader='uniform float glassDiff;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n\treflectedLight.directDiffuse*=glassDiff;')};m.customProgramCacheKey=()=>'glass'}
+  G.glassDiff=G.glassDiff||{value:1};m.onBeforeCompile=sh=>{sh.uniforms.glassDiff=G.glassDiff;sh.fragmentShader='uniform float glassDiff;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n\treflectedLight.directDiffuse*=glassDiff;');
+   // clear seen straight on, a mirror seen edge-on: what it lets through depends on the angle, and what it adds is only reflection
+   if(Q.std&&Q.air){Object.assign(sh.uniforms,G.wetU);sh.vertexShader='varying vec3 vGP,vGN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGP=(modelMatrix*vec4(position,1.)).xyz;vGN=mat3(modelMatrix)*normal;');
+    sh.fragmentShader=`uniform float rainK,wetK,wetT;varying vec3 vGP,vGN;${RAINPT}
+ // drops on a pane: beads that sit there, and runs that wander down and leave a trail
+ vec3 dropsOn(vec2 p){vec3 o=vec3(0.);{vec2 q=p*30.,i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5),k=fract(h*57.3);f-=(vec2(k,fract(k*31.7))-.5)*.4;float r=.12+.22*fract(h*9.1),l=length(f),m=step(.45,h)*smoothstep(r,r*.7,l)*smoothstep(0.,.3,fract(h*3.+wetT*.03));o+=vec3(m,f/r*m);}
+  {vec2 q=p*vec2(11.,1.5);float c=floor(q.x),h=fract(sin(c*91.7)*4378.5);q.y+=wetT*(.35+.5*h)+h*7.;float i=floor(q.y),y=fract(q.y),k=fract(sin(c*7.7+i*3.1)*6537.3);float x=fract(q.x)-.5-(k-.5)*.5-sin(p.y*17.+h*30.)*.09;float hd=smoothstep(.13,.06,length(vec2(x,(y-.18)*4.6))),tr=smoothstep(.055,.02,abs(x))*smoothstep(.18,.24,y)*smoothstep(1.,.35,y)*.55;float m=step(.42,k)*max(hd,tr);o+=vec3(m,x*7.*m,(y-.18)*4.*m);}return o;}
+`+sh.fragmentShader}
+   if(Q.std)sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','{float gf=.04+.96*pow(1.-clamp(abs(dot(normal,geometryViewDir)),0.,1.),5.),ga=clamp(.07+gf*.75,0.,.88);vec3 gs=min(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(5.))+(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*.05;outgoingLight=gs/ga;diffuseColor.a=ga;'+(Q.air?'if(rainK>.02){float dn=length(vGP-cameraPosition);vec3 gn=normalize(vGN);if(dn<14.&&max(rainAt(vGP+gn*.4),rainAt(vGP-gn*.4))>.5){vec3 dr=dropsOn(vec2(abs(gn.x)>abs(gn.z)?vGP.z:vGP.x,abs(gn.y)>.7?vGP.z:vGP.y))*smoothstep(14.,5.,dn)*min(1.,rainK*1.6);if(dr.x>.01){float up=clamp(.5+dr.z*.5,0.,1.);vec3 dc=fogColor*mix(.25,1.5,up)+gs*2.;float da=dr.x*.5;outgoingLight=mix(outgoingLight*diffuseColor.a,dc,da)/max(mix(diffuseColor.a,1.,da),.01);diffuseColor.a=mix(diffuseColor.a,1.,da);}}}':'')+'}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'glass'+(Q.std?1:0)+(Q.air?1:0)}
  else{const rm=prof==='rm',pr=rm?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1],sf=SURF[t]&&Q.std?surfTex(t):null;
-  const o={map:t==='white'||sf?null:texObj(t),vertexColors:true},x={sf,rm,gloss:Q.ssr&&kind==='lit',bev:Q.std&&kind==='lit'};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
+  const o={map:t==='white'||sf?null:texObj(t),vertexColors:true},x={sf,rm,soft:['grass','gravel','leaves'].includes(t),gloss:Q.ssr&&kind==='lit',bev:Q.std&&kind==='lit'};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
   if(Q.std){o.roughness=sf?1:Math.max(.3,rough);o.metalness=metal;
    // canvas-painted things (signs, labels, posters) take a little relief from their own picture
    const bk=Q.bump&&o.map&&BUMP[t];if(bk){o.bumpMap=o.map;o.bumpScale=bk}
@@ -644,7 +686,7 @@ function cutout(texture,w,h,o){
  const geo=new T.PlaneGeometry(w,h);geo.translate(0,h/2,0);
  const mat=new T.MeshLambertMaterial({map:texture,alphaTest:.5,emissive:0xffffff,emissiveMap:texture,emissiveIntensity:o.glow!==undefined?o.glow:.22});
  const m=new T.Mesh(geo,mat);m.userData.noAO=1;
- if(!o.noShadow){const s=new T.Mesh(new T.PlaneGeometry(w*.95,w*.5),new T.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.y=.025;s.renderOrder=1;s.userData.noAO=1;const gg=new T.Group();gg.add(s);gg.add(m);gg.userData.body=m;return gg}
+ if(!o.noShadow){const s=new T.Mesh(new T.PlaneGeometry(w*.95,w*.5),new T.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.y=.025;s.renderOrder=1;s.userData.noAO=1;const gg=new T.Group();gg.add(s);gg.add(m);gg.userData.body=m;cutLight(gg,w,h);return gg}
  const gg=new T.Group();gg.add(m);gg.userData.body=m;return gg;
 }
 function markObj(){

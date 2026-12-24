@@ -265,11 +265,13 @@ function buildCourtyard(){
  // trees, lamps with string lights between them, picnic tables, planters
  for(const[x,z]of[[-40,-40],[-40,10],[30,10],[8,-42],[-30,-6],[10,6]])tree(x,z);
  const LP=[[-44,-44],[-44,14],[34,14],[34,-44],[-24,-30],[14,-2],[-26,6],[4,-34]];for(const[x,z]of LP)lamp(x,z,0,'#ffd98a');
- for(const[a,b]of[[0,4],[1,6],[2,5],[3,7],[4,7],[5,6]]){const p=LP[a],q=LP[b];kFestoon([p[0],3.45,p[1]],[q[0],3.45,q[1]],Math.round(Math.hypot(p[0]-q[0],p[1]-q[1])/1.15),.7,'#ffd98a')}
+ for(const[a,b]of[[0,4],[1,6],[2,5],[3,7],[4,7],[5,6]]){const p=LP[a],q=LP[b];kFestoon([p[0],3.45,p[1]],[q[0],3.45,q[1]],Math.round(Math.hypot(p[0]-q[0],p[1]-q[1])/1.15),.7,'#ffd98a');addLight((p[0]+q[0])/2,2.9,(p[1]+q[1])/2,[1,.8,.52],11,.55)}
  for(const[x,z,c]of[[-34,-24,CORAL],[-34,-2,BUTTER],[12,-20,0],[30,-10,MINT],[-18,12,0]]){for(let i=0;i<5;i++)box(x-1.2,.72,z-.4+i*.162,x+1.2,.765,z-.4+i*.162+.148,K.oak,{col:false,b:1});colBox(x-1.2,z-.4,x+1.2,z+.4,0,.76);for(const s of[-1,1]){for(const q of[-.075,.085])box(x-1.2,.42,z+s*.75+q-.072,x+1.2,.46,z+s*.75+q+.07,K.oak,{col:false,b:1});colBox(x-1.2,z+s*.75-.15,x+1.2,z+s*.75+.15,0,.46)}
   for(const dx of[-.88,.88]){for(const s of[-1,1])kBeam([x+dx,0,z+s*.72],[x+dx,.72,z+s*.2],.07,.05,K.k);box(x+dx-.03,.38,z-.8,x+dx+.03,.42,z+.8,K.k,{col:false,b:1});box(x+dx-.03,.68,z-.36,x+dx+.03,.72,z+.36,K.k,{col:false,b:1})}if(c)kParasol(x,z,0,1.7,c,'#fbf7ff');else kLathe(x,.765,z,[[0,.05],[.12,.07],[.12,.06]],MT.gloss('#fbf7ff'),10)}
  for(const[x0,z0,x1,z1]of[[-48,-26,-46,-18],[38,-31,39.4,-20],[-20,18,-10,19.4],[-46.6,-49.6,-30,-48.4],[-22,-49.6,-14,-48.4],[2,-49.6,16,-48.4],[26,-49.6,37,-48.4],[-49.6,4,-48.4,16],[24,18.4,37,19.6],[-46,18.4,-34,19.6]])kPlanter(x0,z0,x1,z1,.5,0,K.k);
  for(const[x,z]of[[-9,-49.4],[-26,19],[36,-2]])kBins('h',z+(z<0?-.4:.4),z<0?1:-1,x,0);
+ // what the Ring spills out through its glass after dark
+ for(const[x,z]of[[-46,-38],[-46,-8],[-46,8],[36,-38],[36,-14],[36,12],[-32,-46],[-12,-46],[14,-46],[-34,16],[-10,16],[12,16]])addLight(x,2.4,z,[.96,.92,1],14,.42);
  // a food truck parked on the paving by Ring East (closed for the night, but lit)
  {const x=31,z=4,c=MT.gloss(CORAL),cr=MT.gloss('#fff4e2');kExt([[x-1.3,z-3.2],[x-1.1,z-3.4],[x+1.1,z-3.4],[x+1.3,z-3.2],[x+1.3,z+2.2],[x+1.15,z+3.4],[x-1.15,z+3.4],[x-1.3,z+2.2]],.42,1.25,c,c,{sm:1});kExt([[x-1.3,z-3.2],[x-1.1,z-3.4],[x+1.1,z-3.4],[x+1.3,z-3.2],[x+1.28,z+1.9],[x+1.05,z+2.5],[x-1.05,z+2.5],[x-1.28,z+1.9]],1.25,3,cr,cr,{sm:1});kSoft(x-1.34,2.98,z-3.45,x+1.34,3.16,z+2.5,.08,c,{b:1});colBox(x-1.3,z-3.4,x+1.3,z+3.4,.4,3.2);
   kExt([[x-1.05,z+2.4],[x+1.05,z+2.4],[x+1.02,z+2.9],[x-1.02,z+2.9]],1.25,2.3,MT.gloss('#16202c'),c);box(x-1.32,.98,z-3.2,x+1.32,1.04,z+2.2,cr,{col:false});

@@ -33,7 +33,7 @@ function ssrPass(steps){
  const rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});
  const q=new T.Mesh(new T.PlaneGeometry(2,2),A),sc=new T.Scene(),cam=new T.Camera();q.frustumCulled=false;sc.add(q);let fr=0;
  return{enabled:true,needsSwap:false,clear:false,renderToScreen:false,setSize(w,h){w=Math.max(8,w>>1);h=Math.max(8,h>>1);rt.setSize(w,h);A.uniforms.res.value.set(w,h);B.uniforms.res.value.set(w,h)},
-  render(r,wb,rb){if(!G.glossU.value||!rb.depthTexture)return;const u=A.uniforms,c=G.cam;u.tC.value=rb.texture;u.tD.value=rb.depthTexture;u.P.value=c.projectionMatrix;u.VR.value.setFromMatrix4(c.matrixWorldInverse);u.nf.value.set(c.near,c.far);u.fr.value=(fr=(fr+1)%8)*0;
+  render(r,wb,rb){if(!G.glossU.value||!rb.depthTexture)return;const u=A.uniforms,c=G.cam;u.tC.value=rb.texture;u.tD.value=rb.depthTexture;u.P.value=c.projectionMatrix;u.VR.value.setFromMatrix4(c.matrixWorldInverse);u.nf.value.set(c.near,c.far);u.fr.value=G.post?(fr=(fr+1)%16):0;
    const ac=r.autoClear;r.autoClear=false;q.material=A;r.setRenderTarget(rt);r.render(sc,cam);B.uniforms.tR.value=rt.texture;q.material=B;r.setRenderTarget(rb);r.render(sc,cam);r.autoClear=ac},
   dispose(){rt.dispose();A.dispose();B.dispose()}}}
 /* What brass, chrome and glass reflect: the room itself. Walking into a new space takes a small picture in every
@@ -54,9 +54,9 @@ function envCapture(){
 /* ---- the sky: haze at the horizon, drifting clouds lit from the sun's side, a sun or a moon, and stars ---- */
 function sky(){
  const T=G.T;
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},t:{value:0},st:{value:1},sd:{value:new T.Vector3(.4,.5,.3)},sc:{value:new T.Color(1,.95,.85)},cv:{value:.5}},
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},t:{value:0},st:{value:1},sd:{value:new T.Vector3(.4,.5,.3)},sc:{value:new T.Color(1,.95,.85)},cv:{value:.5},ov:{value:0}},
   vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}',
-  fragmentShader:`uniform vec3 hz,zn,sd,sc;uniform float t,st,cv;varying vec3 vp;
+  fragmentShader:`uniform vec3 hz,zn,sd,sc;uniform float t,st,cv,ov;varying vec3 vp;
   float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.)),f.x),f.y);}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
@@ -70,7 +70,9 @@ function sky(){
    if(d.y>.01){vec2 p=d.xz/(d.y+.16)*1.5+vec2(t*.006,t*.002);float w=fb(p*.6+9.),f=fb(p+w*1.1),e=1.-cv*.55,a=smoothstep(e-.16,e+.16,f+.12*(w-.5));
     float l=clamp((f-fb(p+w*1.1+normalize(S.xz+.001)*.16))*3.2+.55,0.,1.);
     vec3 lit=mix(hz*1.05+sc*.12,sc*1.02+hz*.12,l),dk=mix(zn,hz,.62)*.82;vec3 cl=mix(dk,lit,.25+.75*l)*day+st*mix(hz*1.25,zn*2.,smoothstep(0.,.5,d.y))*(.7+.6*l);cl+=sc*pow(sa,14.)*(1.-a)*.5*day;
-    c=mix(c,cl,a*smoothstep(.02,.2,d.y)*(.82*day+.55*st));}
+    c=mix(c,cl,a*smoothstep(.02,.2,d.y)*mix(.82*day+.55*st,.97,ov));}
+   // a closed sky hides the sun, the moon and the stars
+   if(ov>0.){float w2=d.y>.01?fb(d.xz/(d.y+.2)*1.1+vec2(t*.01,t*.004)):.5;c=mix(c,mix(hz,zn,smoothstep(0.,.7,d.y))*(.72+.5*w2),ov*.8*smoothstep(-.02,.06,d.y));}
    gl_FragColor=vec4(c,1.);}`});
  G.sky=new T.Mesh(new T.SphereGeometry(300,48,24),m);G.sky.userData.noAO=1;G.sky.renderOrder=-10;G.sky.frustumCulled=false;G.scene.add(G.sky);
 }

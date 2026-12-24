@@ -49,7 +49,7 @@ function buildHalls(){
   addLight(-5,9,-124,[1,.92,.85],22,1.1);addLight(-5,6,-112,[1,.9,.8],16,.6);
   kTruss([sx0-2,SY+18.9,sz1+1],[sx1+2,SY+18.9,sz1+1],.6);for(const x of[sx0-1,-5,sx1+1])box(x-.03,SY+19.2,sz1+.97,x+.03,H-2.2,sz1+1.03,K.st,{col:false});for(let i=0;i<13;i++){const x=sx0+3+i*4.5;kHead(x,SY+18.6,sz1+1,[-5+(x+5)*.55,SY,-126],i%3===0?CORAL:i%3===1?'#fff0e0':'#b48cff')}
   // floor seats: two blocks either side of the centre aisle, rows of 1 m, the front-of-house desk behind them
-  for(let r=0;r<24;r++){const z=-114+r*1.05,c=r%2?'#a83c56':'#93345a';if(z>-96&&z<-89.5){seatRow(-46,-8,z,0,'s',c);continue}seatRow(-46,-8,z,0,'s',c);seatRow(-2,36,z,0,'s',c)}
+  for(let r=0;r<24;r++){const z=-114+r*1.05,c=r%2?'#8a3f4c':'#74343f';if(z>-96&&z<-89.5){seatRow(-46,-8,z,0,'s',c);continue}seatRow(-46,-8,z,0,'s',c);seatRow(-2,36,z,0,'s',c)}
   {const fx0=4,fx1=14,fz0=-95.6,fz1=-89.8;box(fx0,0,fz0,fx1,.4,fz1,{side:K.k,top:MT.carpetDark},{walk:1});box(fx0,.34,fz0-.01,fx1,.38,fz0,MT.glow(SKY,1.7),{col:false});box(fx0+.5,.4,fz0+.5,fx1-.5,1.22,fz0+.62,K.slat);box(fx0+.4,1.22,fz0+.42,fx1-.4,1.3,fz0+1.36,K.oak,{b:1});for(const x of[fx0+.6,fx1-.6])box(x-.05,.4,fz0+1.2,x+.05,1.22,fz0+1.3,K.k,{col:false});
    for(let i=0;i<4;i++)kMonitor(fx0+1.6+i*2.2,1.3,fz0+.78,'s',[MT.dash,MT.scope,MT.code,MT.dash][i],.6);for(let i=0;i<3;i++){const x=fx0+1.7+i*2.6;box(x-.8,1.3,fz0+.92,x+.8,1.37,fz0+1.3,K.k,{col:false});for(let j=0;j<16;j++){box(x-.74+j*.096,1.37,fz0+.98+.18*hsh(i,j),x-.7+j*.096,1.39,fz0+1.04+.18*hsh(i,j),MT.gloss('#e9e3f2'),{col:false});if(j%2)box(x-.74+j*.096,1.37,fz0+.94,x-.71+j*.096,1.38,fz0+.96,MT.glow([MINT,BUTTER,CORAL][(i+j)%3],1.5),{col:false})}}
    kChair(fx0+3,fz0+2.4,'n',.4,'#2a2a34');kChair(fx0+7,fz0+2.4,'n',.4,'#2a2a34');kSuper('h',fz1,1,(fx0+fx1)/2,3.4,.06,.3,'SOUND & LIGHT',SKY);for(let i=0;i<3;i++)kFlight(fx1-1.2,fz0+2.6+i*1.1,1.2,.8,.7,.4);addLight(9,3,-92,[.6,.8,1],7,.8)}
@@ -57,9 +57,11 @@ function buildHalls(){
   floorQ(X0,-88,-50,Z1,.01,MT.aisle);floorQ(40,-88,X1,Z1,.01,MT.aisle);
   // the lower bowl: 20 rows rising from the floor to the Level 1 cross-aisle, aisles at three places
   const AIS=[[-26,-24],[-6,-4],[14,16]];
-  {const rows=20,dz=.9,dy=L1/rows;for(let i=0;i<rows;i++){const z0=-88+i*dz,y=(i+1)*dy;box(-50,0,z0,40,y,z0+dz,{side:mt('white','#241b3a',.5,0,{r:.6}),top:MT.carpetDark},{walk:1});
-    let a=-49.6;for(const[p,q]of AIS.concat([[39.6,40]])){if(p-a>1)seatRow(a,p-.2,z0+.55,y,'s',i%2?'#a83c56':'#93345a');a=q+.2}
+  {const rows=20,dz=.9,dy=L1/rows;for(let i=0;i<rows;i++){const z0=-88+i*dz,y=(i+1)*dy;box(-50,0,z0,40,y,z0+dz,{side:mt('slats','#6a4a42',.5,0,{r:.7}),top:MT.carpetDark},{walk:1});
+    let a=-49.6;for(const[p,q]of AIS.concat([[39.6,40]])){if(p-a>1)seatRow(a,p-.2,z0+.55,y,'s',i%2?'#8a3f4c':'#74343f');a=q+.2}
     for(const[p,q]of AIS)box(p,y,z0,q,y+.012,z0+.06,MT.glow('#ffd166',1.2),{col:false})}
+   // the bowl's flanks: dark slats, a line of light at the foot, and which block this is in letters taller than you
+   for(const[x,s,t,c]of[[-50,-1,'A',CORAL],[40,1,'C',BUTTER]]){const d=s*.03;box(Math.min(x,x+d),.05,-88,Math.max(x,x+d),.1,-70,MT.glow(c,1.8),{col:false,b:1});kSuper('v',x,s,-73.4,3,.75,2.3,t,PAL.paper);for(let i=0;i<4;i++)addLight(x+s*1.1,.5,-86+i*4.6,hx(c),4.5,.5)}
    railing(-50,-88,-50,-70,0,{y2:L1,m:CH,glass:GL});railing(40,-88,40,-70,0,{y2:L1,m:CH,glass:GL})}
   // the Level 1 cross-aisle deck, and the Level 2 deck above it
   sFloor(X0+.2,-70,X1-.2,Z1,L1,MT.carpetDark,[],.45,MT.plain('#1a1428'));railing(X0,-70,-50,-70,L1,{m:CH,glass:GL});railing(40,-70,X1,-70,L1,{m:CH,glass:GL});

@@ -16,6 +16,7 @@ const CROWDAT={foyer:[90,.35,CRW_DAY],vestibule:[8,.4,CRW_DAY],foyerG:[26,.3,CRW
 const CRW_WEEK=[1,1,.85,.95,.9,.8,.6,.75,.35];
 /* scenes that need Hall A full: [day, part] -> how full the seats are */
 const HALLFULL={'1:2':.85,'1:3':.6,'3:0':.4,'3:1':.92,'6:1':.7,'7:2':.96,'7:3':.9};
+const wxRain=()=>WXK[wxKey()].rain>.3?1:0;
 const CRL=new Map(),CR={ready:false,n:0,key:''};
 /* ---- the atlas: every person, front then back ---- */
 function crowdAtlas(){if(CR.tex)return;const T=G.T,hq=G.q==='high'&&G.r.capabilities.maxTextureSize>=8192,W=hq?4096:2048,H=2048,ch=hq?512:384,cw=Math.round(ch*SPUW/SPU),cols=Math.floor(W/cw),rows=Math.floor(H/ch);
@@ -27,22 +28,26 @@ function crowdMesh(){const T=G.T;if(CR.mesh)return;crowdAtlas();
  const quad=(ground)=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ground?[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5]:[-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);for(const k of['a0','a1','a2','a3'])g.setAttribute(k,CR[k]);g.instanceCount=0;return g};
  for(const k of['a0','a1','a2','a3'])CR[k]=new T.InstancedBufferAttribute(new Float32Array(CRMAX*4),4);
  const U=CR.u={map:{value:CR.tex},t:{value:0},cell:{value:new T.Vector4(CR.cw,CR.ch,CR.cols,CR.n36)},amb:{value:new T.Color()},sky:{value:new T.Color()},fogColor:{value:new T.Color()},fogNear:{value:1},fogFar:{value:100},px:{value:new T.Vector3()},dim:{value:1}};
- const head=`attribute vec4 a0,a1,a2,a3;uniform float t;uniform vec4 cell;uniform vec3 px;varying vec2 vU;varying vec3 vC;varying float vD;uniform vec3 amb,sky;
+ const head=`attribute vec4 a0,a1,a2,a3;uniform float t;uniform vec4 cell;uniform vec3 px;varying vec2 vU;varying vec3 vC;varying float vD;varying float vSh;uniform vec3 amb,sky,sunCol;${SUNPT}
   // where they are now: standing, or somewhere along their stretch, slowing to turn round at each end
   vec3 spot(out float face,out float bob){vec3 p=a0.xyz;face=a2.y;bob=0.;if(a1.z>0.){vec2 A=a0.xz,B=a1.xy;float L=max(.5,distance(A,B)),u=mod(t*a1.z/L+a1.w*2.,2.),k=u<1.?u:2.-u;k=mix(k,smoothstep(0.,1.,k),.35);p.xz=mix(A,B,k);vec2 d=(B-A)/L*(u<1.?1.:-1.);face=atan(d.x,d.y);bob=abs(sin(t*a1.z*2.9+a1.w*40.))*.03;}
    vec2 q=p.xz-px.xz;float l=length(q);if(l<1.1&&abs(p.y-px.y)<2.)p.xz+=(l<.01?vec2(1.,0.):q/l)*(1.1-l);return p;}`;
  const body=new T.ShaderMaterial({uniforms:U,vertexShader:head+`void main(){float face,bob;vec3 p=spot(face,bob);vec2 v=normalize(cameraPosition.xz-p.xz+1e-4);vec3 r=vec3(v.y,0.,-v.x);
    float back=dot(v,vec2(sin(face),cos(face)))<-.12?cell.w:0.,c=a2.x+back,sway=sin(t*.9+a1.w*30.)*.006*position.y;
    vec3 w=p+r*(position.x*${SPW.toFixed(3)}+sway)*a2.z+vec3(0.,position.y*${SPM.toFixed(3)}*(1.+sin(t*1.6+a1.w*50.)*.003)-.012+bob,0.);
-   vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vC=a3.rgb+amb+sky*a3.a;vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`,
-  fragmentShader:`uniform sampler2D map;uniform vec3 fogColor;uniform float fogNear,fogFar,dim;varying vec2 vU;varying vec3 vC;varying float vD;void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;vec3 x=c.rgb*vC*dim;x=mix(x,fogColor,smoothstep(fogNear,fogFar,vD));gl_FragColor=vec4(x,1.);
+   vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vC=a3.rgb+amb+sky*a3.a;{float sv=sunPt(p+vec3(0.,1.25,0.));vC+=sunCol*(sv*.11);vSh=dot(r,sunDir)*(.1+.24*sv*sunS)*2.*position.x;}vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform sampler2D map;uniform vec3 fogColor;uniform float fogNear,fogFar,dim;varying vec2 vU;varying vec3 vC;varying float vD,vSh;void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;vec3 x=c.rgb*vC*dim*(1.+vSh);x=mix(x,fogColor,smoothstep(fogNear,fogFar,vD));gl_FragColor=vec4(x,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`,side:T.DoubleSide});
  const shade=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:head+`void main(){float face,bob;vec3 p=spot(face,bob);vU=position.xz*2.;vec4 m=viewMatrix*vec4(p+vec3(position.x*.8,.022,position.z*.62),1.);vD=-m.z;vC=vec3(a2.w);gl_Position=projectionMatrix*m;}`,
   fragmentShader:`uniform float fogNear,fogFar;varying vec2 vU;varying vec3 vC;varying float vD;void main(){float a=(1.-smoothstep(.15,1.,length(vU)))*.5*(1.-smoothstep(fogNear,fogFar,vD))*vC.r;if(a<.01)discard;gl_FragColor=vec4(0.,0.,0.,a);}`});
  const mk=(g,m,o)=>{const x=new T.Mesh(g,m);x.frustumCulled=false;x.userData.noAO=1;x.renderOrder=o;x.matrixAutoUpdate=false;G.scene.add(x);return x};
- CR.mesh=mk(quad(false),body,0);CR.shade=mk(quad(true),shade,1)}
+ // in the sun, their own outline laid out along the ground
+ const sun=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:head+`varying vec3 vP;varying float vL;void main(){float face,bob;vec3 p=spot(face,bob);vec2 d=-normalize(sunDir.xz),v=normalize(cameraPosition.xz-p.xz+1e-4);float back=dot(v,vec2(sin(face),cos(face)))<-.12?cell.w:0.,c=a2.x+back,H=${SPM.toFixed(3)}*length(sunDir.xz)/max(sunDir.y,.15);
+   vec3 w=p+vec3(d.x,0.,d.y)*(position.y*H-.05)+vec3(d.y,0.,-d.x)*(position.x*${SPW.toFixed(3)}*.85*a2.z)+vec3(0.,.026,0.);vP=w;vL=position.y;vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;vC=vec3(a2.w);gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform sampler2D map;uniform float fogNear,fogFar;${SUNPT}varying vec2 vU;varying vec3 vC,vP;varying float vD,vL;void main(){float a=texture2D(map,vU,vL*2.6).a*.64*sunS*vC.r*(1.-.35*vL)*(1.-smoothstep(fogNear,fogFar,vD));if(a<.01)discard;a*=sunPt(vP);gl_FragColor=vec4(0.,0.,.01,a);}`});Object.assign(U,G.sunU,{sunDir:G.skyU.dir,sunCol:G.skyU.sun});
+ CR.mesh=mk(quad(false),body,0);CR.shade=mk(quad(true),shade,1);CR.sun=mk(quad(false),sun,1)}
 /* ---- who stands where ---- */
 function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();r();let n=0;const A0=CR.a0.array,A1=CR.a1.array,A2=CR.a2.array,A3=CR.a3.array,dens=(G.q==='low'?.4:G.q==='medium'?.75:1)*(CRW_WEEK[day]===undefined?.35:CRW_WEEK[day]);
  const busy=[];for(const c of WCH)if(c.reg===reg&&c.when&&S&&(()=>{try{return c.when()}catch(e){return false}})())busy.push([c.x,c.z,c.y||0,1.7]);for(const i of INTS)if(i.reg===reg)busy.push([i.x,i.z,i.y||0,1.1]);for(const p of WD.npcs)if(p.reg===reg)busy.push([p.hx,p.hz,p.y||0,1]);
@@ -51,7 +56,7 @@ function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();
  const put=(x,z,y,face,out,walk,sit)=>{if(n>=CRMAX)return;const i=n++*4;A0[i]=x;A0[i+1]=y-(sit?.47:0);A0[i+2]=z;A0[i+3]=1;A1[i]=walk?walk[0]:0;A1[i+1]=walk?walk[1]:0;A1[i+2]=walk?walk[2]:0;A1[i+3]=r();A2[i]=Math.floor(r()*CROWDN);A2[i+1]=face;A2[i+2]=r()<.5?-1:1;A2[i+3]=sit?0:1;
   {const lk=reg+Math.round(x/2.5)+','+Math.round(y)+','+Math.round(z/2.5);let v=CRL.get(lk);if(!v){probeAt(reg,Math.round(x/2.5)*2.5,y+1.2,Math.round(z/2.5)*2.5,L);CRL.set(lk,v=[L.r,L.g,L.b])}L.r=v[0];L.g=v[1];L.b=v[2]}let k=1/Math.PI;const mx=Math.max(L.r,L.g,L.b)*k;if(mx>.62)k*=(.62+(mx-.62)*.25)/mx;A3[i]=L.r*k;A3[i+1]=L.g*k;A3[i+2]=L.b*k;A3[i+3]=out?1:.12;if(!walk&&!sit)addB([x,z,y,.62])};
  const ok=(x,z,y,rad)=>{const h=heightAt(reg,x,z,y);return h!==null&&Math.abs(h-y)<.06&&!blockedAt(reg,x,z,y,rad||.32)};
- for(const k in CROWDAT){const a=AREAS[k];if(!a||a.reg!==reg)continue;if(S&&!TT.on&&!S.epilogue&&areaLock(k)&&day<=1&&!['ringE','ringS','courtyard','vendor','food'].includes(k))continue;const[max,wk,when]=CROWDAT[k],y=a.sp[3]||0,[x0,z0,x1,z1]=a.r;let left=Math.round(max*when[slot]*dens),tries=left*14;const long=x1-x0>=z1-z0;
+ for(const k in CROWDAT){const a=AREAS[k];if(!a||a.reg!==reg)continue;if(S&&!TT.on&&!S.epilogue&&areaLock(k)&&day<=1&&!['ringE','ringS','courtyard','vendor','food'].includes(k))continue;const[max,wk,when]=CROWDAT[k],y=a.sp[3]||0,[x0,z0,x1,z1]=a.r;let left=Math.round(max*when[slot]*dens*(a.out?1-.8*wxRain():1)),tries=left*14;const long=x1-x0>=z1-z0;
   while(left>0&&tries-->0){const x=x0+.8+r()*(x1-x0-1.6),z=z0+.8+r()*(z1-z0-1.6);if(!ok(x,z,y,.4)||areaAt(reg,x,z,y+.1)!==k)continue;
    if(r()<wk){// a stretch of clear floor to walk, mostly the long way
     const al=(r()<.82)===long,dx=al?1:0,dz=al?0:1,run=s=>{let d=0;while(d<26&&ok(x+dx*s*(d+.5),z+dz*s*(d+.5),y,.36))d+=.5;return d-.4};const p=run(1),q=run(-1);if(p+q<7)continue;put(x-dx*q,z-dz*q,y,0,a.out,[x+dx*p+dz*(r()-.5),z+dz*p+dx*(r()-.5),.9+r()*.65]);left--;continue}
@@ -63,12 +68,12 @@ function crowdFill(key,reg,day,slot){CR.key=key;const r=seedR('crowd:'+key);r();
  const full=TT.on?(TITLESHOTS[TT.i].area==='hallA'?.6:0):HALLFULL[day+':'+slot]||0,seats=G.seats&&G.seats[reg]||[];
  if(seats.length){const spare=CRMAX-n,all=[];for(const[sx0,sx1,z,y,d]of seats){const h=z<-64&&sx0<50?1:0,f=h?full:(slot>0&&slot<4?.16:0);if(!f&&!h)continue;const near=h?Math.min(1,Math.max(.1,1.25-(z+126)/70)):1;for(let x=sx0+.3;x<sx1;x+=.55)if(r()<(f||.012)*near)all.push([x+(r()-.5)*.1,z,y,d])}
   if(all.length>spare){const p=spare/all.length;for(const s of all)if(r()<p)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}else for(const s of all)put(s[0],s[1],s[2],s[3]==='n'?0:Math.PI,0,null,1)}
- CR.n=n;for(const k of['a0','a1','a2','a3'])CR[k].needsUpdate=true;CR.mesh.geometry.instanceCount=CR.shade.geometry.instanceCount=n}
+ CR.n=n;for(const k of['a0','a1','a2','a3'])CR[k].needsUpdate=true;CR.mesh.geometry.instanceCount=CR.shade.geometry.instanceCount=CR.sun.geometry.instanceCount=n}
 /* every frame: right people for the hour, lit by the place's own light and the sky */
 function crowdTick(TOD,out){if(!G.ok||window.__nocrowd)return;const title=TT.on,reg=WD.reg;if(!title&&!S)return;
  const day=title?2:clamp(S.day,0,8),slot=title?TITLESHOTS[TT.i].slot:clamp(S.slot,0,5),off=!title&&(S.hz||S.day<1&&reg==='con');
- if(off||!['con','station','f13'].includes(reg)){if(CR.mesh)CR.mesh.visible=CR.shade.visible=false;return}
- crowdMesh();const key=reg+':'+day+':'+slot+':'+G.q+(title?':t'+TT.i:'')+(!title&&S.day===1?':'+[f('d1_badge'),f('d1_open'),f('d1_checkin')].filter(Boolean).length:'');
+ if(off||!['con','station','f13'].includes(reg)){if(CR.mesh)CR.mesh.visible=CR.shade.visible=CR.sun.visible=false;return}
+ crowdMesh();const key=reg+':'+day+':'+slot+':'+G.q+(wxRain()?':w':'')+(title?':t'+TT.i:'')+(!title&&S.day===1?':'+[f('d1_badge'),f('d1_open'),f('d1_checkin')].filter(Boolean).length:'');
  if(key!==CR.key)crowdFill(key,reg,day,slot);
- CR.mesh.visible=CR.shade.visible=CR.n>0;const u=CR.u;u.t.value=(performance.now()/1000)%36000;u.fogColor.value.copy(G.fog.color);u.fogNear.value=G.fog.near;u.fogFar.value=G.fog.far;u.px.value.set(WD.x,WD.y,WD.z);if(title||cutOn())u.px.value.set(0,-99,0);
+ CR.mesh.visible=CR.shade.visible=CR.n>0;CR.sun.visible=CR.n>0&&G.sunU.sunOn.value>0;const u=CR.u;u.t.value=(performance.now()/1000)%36000;u.fogColor.value.copy(G.fog.color);u.fogNear.value=G.fog.near;u.fogFar.value=G.fog.far;u.px.value.set(WD.x,WD.y,WD.z);if(title||cutOn())u.px.value.set(0,-99,0);
  const hk=G.hemi.intensity/Math.PI;u.amb.value.copy(G.hemi.color).multiplyScalar(hk*.72).addScalar(.035);u.sky.value.copy(G.skyU.col.value).multiplyScalar(.16)}

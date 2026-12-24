@@ -96,7 +96,7 @@ function kGlobe(x,y,z,len,r,col,rng,int){kTube([[x,y,z],[x,y-len,z]],.008,MT.bra
 // a lamp post for squares and paths: a cast base, a slender shaft, a lantern under a hat
 function kPost(x,z,y,h,col,lit){const m=mt('white','#26282e',.5,0,{r:.45,m:.4});kLathe(x,y,z,[[0,.17],[.06,.17],[.1,.12],[.34,.095],[.4,.11],[.45,.06],[h*.55,.05],[h*.56,.062],[h*.58,.045],[h-.12,.036],[h-.06,.09],[h,.12]],m,10);
  kLathe(x,y+h,z,[[0,.1],[.3,.16],[.32,.16]],lit?MT.glow(col||'#ffd98a',1.25):MT.plain('#efe9dc'),10);kLathe(x,y+h+.31,z,[[0,.21],[.03,.2],[.13,.07],[.18,.035],[.24,0]],m,10);colBox(x-.12,z-.12,x+.12,z+.12,y,y+h)}
-function lamp(x,z,y,col){y=y||0;kPost(x,z,y,3.55,col,1);addLight(x,y+3.3,z,hx(col||'#ffd98a'),9,.9)}
+function lamp(x,z,y,col){y=y||0;kPost(x,z,y,3.55,col,1);addLight(x,y+3.3,z,hx(col||'#ffd98a'),13,1.35)}
 function kStreetLamp(x,z,y){kPost(x,z,y||0,4.9,null,0)}
 /* a chandelier: brass hoops of candle bulbs, one under another, strung with drops */
 function chandelier(x,y,z,r,col,stem){const g=MT.glow(col||'#ffe2b0',1.7),cr=mt('white','#f4efe6',.5,1,{k:.75}),st=stem===undefined?1.2:stem;kTube([[x,y,z],[x,y-st-1.35,z]],.018,MT.brass,6);kLathe(x,y-.08,z,[[0,.12],[.05,.2],[.08,.22]],MT.brass,14);

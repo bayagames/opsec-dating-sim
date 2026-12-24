@@ -159,6 +159,9 @@ function buildPlaza(){
   colBox(x0-.3,zb,x0,zt,BY,1);colBox(x1,zb,x1+.3,zt,BY,1);for(const x of[x0-.3,x1+.1])box(x,0,zt-.3,x+.2,3.2,zt-.1,MT.plain('#2a2a34'));box(x0-.4,3.2,zt-2,x1+.4,3.6,zt+.2,MT.plain('#2a2a34'),{col:false,b:1});kSign(-68,3.65,zt+.21,7.6,.6,'s','CAR PARK · HALCYON GUESTS','#ffd166','#2a2a34');
   for(let z=64;z<92;z+=6)box(x0+.2,BY+(z-zb)/(zt-zb)*5+.02,z,x1-.2,BY+(z-zb)/(zt-zb)*5+.03,z+.1,MT.plain('#e9e3da'),{col:false});
   (MAPR.con=MAPR.con||[]).push({x0,z0:zb,x1,z1:zt,y:0,n:'Ramp',c:'#3a3a3a'})}
+ // the forecourt: two rows of tall light blades and a pair of lines in the paving that walk you to the con's doors
+ {const w='#fff0e0';for(const z of[72.5,80,87.5])for(const x of[-101.5,-75.6]){kLathe(x,0,z,[[0,.3],[.05,.3],[.06,.12]],K.k,18);box(x-.09,.05,z-.09,x+.09,6.4,z+.09,K.k,{col:false});for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])box(x+a*.091-Math.abs(b)*.045,.7,z+b*.091-Math.abs(a)*.045,x+a*.096+Math.abs(b)*.045,6.3,z+b*.096+Math.abs(a)*.045,MT.glow(w,1.8),{col:false});colBox(x-.16,z-.16,x+.16,z+.16,0,6.4);addLight(x+(x<-88?1.2:-1.2),4.6,z,[1,.92,.82],15,1.15)}
+  for(const x of[-96.5,-79.5])box(x-.05,0,68.6,x+.05,.012,97,MT.glow(CORAL,1.7),{col:false,b:1})}
  // the giant neon sign, the taxi rank, the bus stop, the coffee cart
  {const cx=-37,cz=80,NW=19.4;box(cx-10.4,0,cz-1,cx+10.4,.9,cz+1,MT.lime);box(cx-10.5,.9,cz-1.1,cx+10.5,1,cz+1.1,K.k,{col:false,b:1});box(cx-10.4,.1,cz+1,cx+10.4,.16,cz+1.03,MT.glow(CORAL,1.8),{col:false});box(cx-10.4,.1,cz-1.03,cx+10.4,.16,cz-1,MT.glow(CORAL,1.8),{col:false});
   const T=superM('CTRL+ALT+CON',CORAL,NW,3.5),TB=superM('CTRL+ALT+CON','#7a1f3a',NW,3.5),TG=mt(superM('CTRL+ALT+CON','#ffe4e4',NW,3.5).t,0,1,1,{k:1.25,cut:1});for(const s of[-1,1]){for(let k=0;k<5;k++)kOnWall('h',cz+s*(.05+k*.06),s,cx,NW,1.35,3.5,k===4?TG:k===3?T:TB)}for(let i=0;i<7;i++)kTube([[cx-9+i*3,1,cz],[cx-9+i*3,1.7,cz]],.07,K.k,8);colBox(cx-10.4,cz-.6,cx+10.4,cz+.6,0,5);
