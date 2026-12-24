@@ -119,6 +119,7 @@ function buildSite(){
  Z('pdining',-224,-64,-200,-36,Y0,5.5,['grill','kitchenH']);
  Z('kitchenH',-264,-64,-224,-24,Y0,5.5,['promenade','pdining']);
  Z('backoffice',-264,-4,-244,20,Y0,5.5,['luggage']);Z('luggage',-244,-4,-224,20,Y0,5.5,['lobby','backoffice']);
+ Z('hotelWC',-264,-35,-251,-24,Y0,3.9,['promenade']);Z('lanes',-264,16,-224,40,5.3,10.1,['hotelL1','lobby','karaoke']);Z('karaoke',-264,-4,-224,16,5.3,9,['lanes','hotelL1']);
  Z('hstairs',-264,20,-224,40,-6,5.5,['lobby','hotelB']);Z('boutique',-264,40,-224,60,Y0,5.5,['lobby','plaza']);
  Z('hotelL1',-264,-24,-128,-4,5.5,11,['lobby','liftH','ballroom','lumenlounge','meeting','library','garden','skybridge','hotelL2','plaza']);
  Z('ballroom',-174,-64,-144,-24,5.5,9.4,[]);Z('lumenlounge',-144,-64,-128,-24,5.5,9.1,['terrace']);Z('meeting',-224,-64,-174,-24,5.5,8.9,[]);Z('library',-264,-64,-224,-24,5.5,10.55,[]);
@@ -131,18 +132,20 @@ function buildSite(){
  Z('hallC',-110,-64,-64,-24,Y0,10.55,['foyer','ringW']);Z('badgelab',-110,-64,-64,-24,10.55,16.5,['foyer','ringW2']);
  Z('courtyard',-50,-50,40,20,-3,60,['ringN','ringE','ringS','ringW','ringN2','ringE2','ringS2','ringW2','roof']);
  const RG=['courtyard','ringN','ringE','ringS','ringW','ringN2','ringE2','ringS2','ringW2'];
- Z('ringN',-64,-64,56,-50,Y0,11,RG.concat(['hallA','staffE','staffW','neConc','expo']));Z('ringW',-64,-50,-50,20,Y0,11,RG.concat(['foyer','hallC']));
+ Z('ringN',-64,-64,56,-50,Y0,11,RG.concat(['hallA','staffE','staffW','neConc','expo','wcN1']));Z('ringW',-64,-50,-50,20,Y0,11,RG.concat(['foyer','hallC']));
  Z('ringE',40,-50,56,20,Y0,11,RG.concat(['expo','neConc','seConc','seConc1']));Z('ringS',-64,20,56,34,Y0,11,RG.concat(['foyer','food','cosplay','chill','quiet','seConc','seConc1']));
  Z('ringN2',-64,-64,56,-50,11,16.5,RG.concat(['hallA','neConc2','expo']));Z('ringW2',-64,-50,-50,20,11,16.5,RG.concat(['foyer','badgelab']));Z('ringE2',40,-50,56,20,11,16.5,RG);Z('ringS2',-64,20,56,34,11,16.5,RG.concat(['skygarden']));
  // halls and back of house
- Z('hallA',-60,-136,50,-64,Y0,26,['ringN','ringN2','backstage','courtyard']);Z('backstage',-40,-150,30,-136,Y0,5,['hallA','service']);
- Z('staffW',-64,-150,-60,-64,Y0,4,['ringN','security','stores','service']);Z('security',-110,-100,-64,-64,Y0,4,[]);Z('stores',-110,-150,-64,-100,Y0,4,['service']);
- Z('staffE',50,-150,56,-64,Y0,4,['mdf','service','hallBback','hallA']);Z('mdf',56,-100,62,-86,Y0,3,[]);
- Z('service',-110,-158,176,-150,Y0,4,['hallBback','kitchenC','breakroom','dock']);
+ Z('hallA',-60,-136,50,-64,Y0,26,['ringN','ringN2','backstage','courtyard']);Z('backstage',-40,-150,30,-136,Y0,5,['hallA','service','greenroom','production']);
+ Z('staffW',-64,-150,-60,-64,Y0,4,['ringN','security','stores','service','crew','greenroom']);Z('security',-110,-100,-64,-64,Y0,4,[]);Z('stores',-110,-150,-64,-118,Y0,4,['service']);Z('crew',-92,-118,-64,-100,Y0,4,['staffW','lostprop']);Z('lostprop',-110,-118,-92,-100,Y0,4,['crew']);
+ Z('greenroom',-60,-150,-40,-136,Y0,4.05,['staffW','service','backstage']);Z('production',30,-150,50,-136,Y0,4.05,['staffE','service','backstage']);
+ Z('wcN',56,-86,62,-64,Y0,3.4,['neConc']);Z('wcN1',50,-84,56,-64,5.2,9,['ringN','ringE']);
+ Z('staffE',50,-150,56,-64,Y0,4,['mdf','service','hallBback','hallA','production']);Z('mdf',56,-100,62,-86,Y0,3,[]);
+ Z('service',-110,-158,176,-150,Y0,4,['hallBback','kitchenC','breakroom','dock','greenroom','production']);
  Z('hallB',62,-111,110,-64,Y0,11,['neConc','hallBback']);Z('hallBback',62,-150,110,-111,Y0,4.4,[]);
  Z('kitchenC',110,-111,134,-64,Y0,4.4,['neConc','breakroom','dock']);Z('breakroom',110,-150,134,-111,Y0,4,[]);
  Z('dock',134,-150,176,-64,-6,10,['tunnel']);
- Z('neConc',56,-64,168,-54,Y0,11,['ringE','expo','vcorr','carhack']);Z('neConc2',56,-64,110,-54,11,16.5,['ringE2','conops','press','speakers','expo']);
+ Z('neConc',56,-64,168,-54,Y0,11,['ringE','expo','vcorr','carhack','wcN']);Z('neConc2',56,-64,110,-54,11,16.5,['ringE2','conops','press','speakers','expo']);
  Z('conops',62,-111,80,-64,11,16.5,[]);Z('press',80,-111,92,-64,11,16.5,[]);Z('speakers',92,-111,110,-64,11,16.5,[]);
  Z('expo',56,-54,134,20,Y0,16.5,['ringE','neConc','seConc','seConc1','neConc2','ringE2']);
  // village row (two storeys)
@@ -152,7 +155,9 @@ function buildSite(){
  Z('carhack',168,-64,196,-36,Y0,5.5,[]);Z('ics',168,-36,196,-10,Y0,5.5,[]);Z('soceng',168,-10,196,16,Y0,5.5,[]);Z('aero',168,16,196,34,Y0,5.5,['seConc','seConc1']);
  Z('wsA',134,-54,158,-30,5.5,11,[]);Z('wsB',134,-30,158,-8,5.5,11,[]);Z('hwv',134,-8,158,20,5.5,11,[]);
  Z('creator',168,-64,196,-40,5.5,11,[]);Z('arcade',168,-40,196,-16,5.5,11,[]);Z('tabletop',168,-16,196,10,5.5,11,[]);Z('film',168,10,196,34,5.5,11,[]);
- Z('seConc',56,20,158,34,Y0,5.5,['ringS','ringE','expo','vcorr','chill','seConc1']);Z('seConc1',56,20,158,34,5.5,11,['ringS','ringE','expo','vcorr1','quiet']);
+ Z('seConc',56,20,158,34,Y0,5.5,['ringS','ringE','expo','vcorr','chill','seConc1','cloak','wcS','aid','calm','kids']);Z('seConc1',56,20,158,34,5.5,11,['ringS','ringE','expo','vcorr1','quiet']);
+ // the wing off the south-east concourse
+ {const see=['seConc','outside','plazaE'];Z('cloak',84,34,96,48,Y0,3.6,['seConc']);Z('wcS',96,34,110,48,Y0,4.3,see);Z('aid',110,34,120,48,Y0,4.3,see);Z('calm',120,34,130,48,Y0,4.3,see);Z('kids',130,34,142,48,Y0,3.6,see)}
  // south block
  Z('food',-64,34,-10,60,Y0,11,['ringS','foyer','plaza','cosplay']);Z('skygarden',-64,34,-10,60,11,24,['ringS2','plaza','foyer']);
  Z('cosplay',-10,34,50,76,Y0,11,['ringS','food']);Z('chill',50,34,80,56,Y0,5.5,['ringS','naps']);Z('naps',50,56,80,72,Y0,3.4,[]);Z('quiet',50,34,80,56,5.5,11,['ringS']);
@@ -169,7 +174,7 @@ function buildSite(){
  // under the open sky everything outdoors is in view of everything else outdoors: a room with a window onto any of it
  // draws all of it (otherwise you see straight through the far side of the street into the sky)
  for(const n of['outside','plaza','plazaE','garden','lane','terrace','courtyard','skygarden','roof'])G.zones.con.find(q=>q.n===n).sky=true;
- G.wallNT=true;placed(HX,buildHotel);buildCore();buildHalls();buildEast();buildSouth();buildUnder();furnishBack();buildBooth();buildCellarWays();G.wallNT=false;siteAreas();
+ roomDoors();G.wallNT=true;placed(HX,buildHotel);buildCore();buildHalls();buildEast();buildSouth();buildUnder();buildRooms();furnishBack();buildBooth();buildExits();buildCellarWays();G.wallNT=false;siteAreas();
 }
 /* the underside and the two side stringers of a stair that floats above the floor (seen from below or the side) */
 function stairShell(x0,z0,x1,z1,ya,yb,dir,m,th){th=th||.35;const ax=dir[0],up=dir[1]==='+';

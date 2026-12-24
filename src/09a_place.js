@@ -45,6 +45,7 @@ const NPCLINES={
  plaza:['Taxi driver asked if I was "one of the hacker lot". I said no. He said "sure".','The big CTRL+ALT+CON sign was sponsored by Lumen. Someone put a sticker over the logo. Iconic.'],
  terrace:['Best seat in the hotel. Fairy lights, a heater, and a wall between you and four thousand hackers.','You can hear Hall C through that wall. Someone in there just said "and that\'s why you never trust the printer".'],
  skybridge:['A glass bridge between a hotel and a con. Peak architecture. Mild vertigo.'],link:['Hotel that way, con that way. I\'ve been standing in the middle for ten minutes deciding.'],garden:['The hotel garden. Grass, a fountain and, at last, no lanyards.'],hallC:['Track 3 talks are the weird ones. "I hacked my cat flap." Packed.'],badgelab:['I\'ve soldered my badge to my badge. I\'m not sure how. It still lights up.'],
+ cloak:['I\'ve lost my ticket. It was a 1. No, a 7. It\'s a coat. It\'s black. They\'re all black.'],wcS:['(you nod at each other in the mirror, as is the law)'],firstaid:['I\'m fine. I sat down on a soldering iron. It was off. It had been on.'],calm:['(someone smiles at you, with their eyes shut)'],kids:['MY MUM CAN HACK YOUR MUM.','I made a password. It\'s "dinosaur". Don\'t tell. It\'s dinosaur.'],crew:['Fourteen hours. Two more. Then there\'s a curry with my name on it. My actual name.','If a sign says PULL, some poor sod in here had to decide that.'],greenroom:['Do I look like I\'m going to be sick? Be honest. No, don\'t be honest.'],lanes:['My wrist\'s gone, my back\'s gone, my shoes are a six and a seven. Best night of the week.','See lane five? Never breaks. The other seven break all the time. Nobody knows.','Linda from accounts holds the record. Who\'s Linda? Nobody\'s ever met her.'],karaoke:['Our turn\'s next. Our turn\'s been next since Tuesday.','He\'s in room four with a ballad. Leave him. He needs it.'],hotelwc:['Four kinds of soap! One of them\'s for the soul.'],
  hotelL1:['The gym looks out over the pool. Nobody at this con has used either.'],
  carpark:['Down here it smells like petrol and secrets.','That black car with the PRIV4CY plate? Lumen. Victor Hale\'s. Of course it is.'],
  noc:['Fourteen hundred devices on the con network. Three hundred are named "iPhone".','If the con goes offline, we go offline. Then we go home.'],
@@ -96,6 +97,7 @@ function genCrowd(){
   promenade:[[-240,-12],[-194,-20],[-144,-10,0,1]],bar:[[-164.5,-57.6,0,1],[-148,-57.6,0,1],[-158,-42.8,0,1],[-138,-32.8,0,1],[-168.6,-45.8,0,1],[-144,-50]],terrace:[[-124.8,-47,.05,1],[-117.2,-31,.05,1],[-119,-40]],
   grill:[[-189,-55.05,0,1],[-178,-31.05,0,1],[-192,-44]],ballroom:[[-159,-40,L1],[-166.6,-49.6,L1,1]],meeting:[[-191.6,-50.2,L1,1]],library:[[-245,-31,L1,1],[-240,-44,L1]],
   pool:[[-163,-26.6,L2,1],[-144,-32.4,L2]],gym:[[-180.4,-55,L2,1],[-189,-40,L2]],spa:[[-221,-58.8,L2,1],[-244,-40,L2]],plaza:[[-90,74],[-60,72],[-6,95.6,0,1],[24,97.4,0,1],[-30,90],[-140,80],[120,76]],
+  cloak:[[89,31.8,0,1],[92.4,32.4]],wcs:[[104,46]],kids:[[133,41],[138,42]],firstaid:[[112.6,39,0,1]],calm:[[122.4,44,0,1]],lanes:[[-233.6,32.2,L1,1],[-229.4,27,L1],[-229,36.4,L1],[-254.6,20.6,L1,1]],karaoke:[[-253,6,L1],[-243,6.8,L1]],crew:[[-78,-104.6,0,1],[-84,-111]],
   carpark:[[-120,-26,BY],[-90,13,BY]],noc:[[-55,5.9,BY,1],[-46,6.6,BY,1]],plant:[[-239,-20,BY]],security:[[-80,-75]],dock:[[150,-100]],service:[[20,-154]],
   station:[[720,30],[750,40],[715,34.6,0,1],[760,28.6,0,1],[740,26]],platform:[[720,14.5],[750,9.6],[730,16,0,1],[760,14.5],[727.5,-4]],office:[[514.3,3.4,0,1],[520.7,12.3,0,1],[510,6.5],[528,9]]};
  let i=0;
@@ -123,7 +125,7 @@ opens('bar terrace garden',()=>S.day>1||f('d1_room'),'The bar opens tonight. Dro
 opens('hallC badgelab villagerow ctf lockpick soc hwv aero carhack soceng ics workshopA workshop vendor constore demostage lounge naps quiet food fcterrace vrL1 creator arcade tabletop film cosplay skygarden speakers hallB hallBback hotelL2 pool gym spa conroof noc carpark basement',()=>S.day>=2,'Tomorrow. Tonight is for the bar and your bed.');
 opens('lumenlounge ballroom meeting stairwell hotelL1',()=>S.day>2||S.day===2&&S.slot>=3,'Private event setup. Closed until this evening.');
 opens('library grill boutique press roof plantdeck housekeeping conops security backoffice pdining hkitchen plant',()=>S.day>=3,'Closed today.');
-opens('mdf stafffw staffc service stores kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');
+opens('mdf stafffw staffc service stores crew lostprop greenroom production kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');
 const OPENOF={};
 function areaLock(a){if(!S||window.__allOpen||S.epilogue)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()?o.msg:null}
 /* ---------------- gates: ropes, locked doors and card readers that open with the story ---------------- */
@@ -186,7 +188,7 @@ function placeWorld(){
  BR='con';
  /* everyone with a name is one entry; where they are depends on the day and the part of the day (WHERE, below) */
  for(const id of Object.keys(WHERE))WCH.push({id,reg:'con',x:0,z:0,y:0,on:false,when(){return this.on}});
- genCrowd();placeGates();
+ genCrowd();placeGates();roomThings();
  const N1=t=>()=>run([N(t)],hub);
  const once=(k,a,b)=>()=>{const key=k+S.ch;if(S.room[key])return run([N(b)],hub);S.room[key]=1;run(a(),hub)};
  /* ---- home: Proof and Flat 1A ---- */

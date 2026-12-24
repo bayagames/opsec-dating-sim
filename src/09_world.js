@@ -19,7 +19,7 @@ function worldBG(k){const ak=bgArea(k);if(!(S&&S.inWorld&&G.ok)||!ak)return fals
 function heightAt(reg,x,z,cy){const L=G.regions[reg].shash[Math.floor(x/4)+','+Math.floor(z/4)]||[];let best=-1e9;
  for(const s of L){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;let h=s.y;if(h===undefined){const t=s.ax==='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);h=s.ya+(s.yb-s.ya)*t}if(h<=cy+.62&&h>best)best=h}
  return best>-1e9?best:null}
-function blockedAt(reg,x,z,y,r){const H=G.regions[reg].hash,a=y+.4,b=y+1.75;
+function blockedAt(reg,x,z,y,r,ht){const H=G.regions[reg].hash,a=y+.4,b=y+(ht||WD.hgt||1.75);
  for(let gx=Math.floor((x-r)/4);gx<=Math.floor((x+r)/4);gx++)for(let gz=Math.floor((z-r)/4);gz<=Math.floor((z+r)/4);gz++){const L=H[gx+','+gz];if(!L)continue;for(const q of L){if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}}
  if(gateClosedAt(reg,x,z,y,r))return true;
  for(const d of DYN){if(d.reg!==reg||!d.when())continue;const q=d.b;if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}
@@ -57,8 +57,12 @@ function setupInput(){
  addEventListener('keydown',e=>{if(!S||!S.inWorld)return;const k=e.key.toLowerCase();WD.keys[k]=true;
   if(!worldLive())return;
   if(k==='e'||k==='enter'||k==='f'){e.preventDefault();doInteract()}
+  if(k===' '){e.preventDefault();moveJump()}
+  if((k==='c'||k==='control')&&!e.repeat)moveCrouch(true);
+  if(k==='shift'&&!e.repeat&&SETTINGS.togrun)WD.runT=!WD.runT;
+  if(k==='o'&&!e.repeat&&S.day>=0&&!(S.hz)){e.preventDefault();snapStart();return}
   if(k==='m'&&S.unl.map){e.preventDefault();mapOpen(false)}});
- addEventListener('keyup',e=>{WD.keys[e.key.toLowerCase()]=false;if(e.key==='Escape'){WD.escDown=false;if(WD.lockAfterEsc){WD.lockAfterEsc=false;setTimeout(tryLock,30)}}});
+ addEventListener('keyup',e=>{WD.keys[e.key.toLowerCase()]=false;if(e.key==='c'||e.key==='C'||e.key==='Control')moveCrouch(false);if(e.key==='Escape'){WD.escDown=false;if(WD.lockAfterEsc){WD.lockAfterEsc=false;setTimeout(tryLock,30)}}});
  addEventListener('keydown',e=>{if(e.key==='Escape')WD.escDown=true},true);
  addEventListener('blur',()=>{WD.keys={};WD.blurAt=performance.now()});
  document.addEventListener('pointerlockerror',()=>{if(!WD.clickLock)return;WD.clickLock=false;WD.lockFails=(WD.lockFails||0)+1;if(WD.lockFails>=3&&!WD.everLocked){WD.noLock=true;$('lockHint').innerHTML='<b>Drag</b> to look around'}});
@@ -124,7 +128,7 @@ function tryLock(){if(WD.touch||WD.noLock||!S||!S.inWorld||S.ending||$('title').
 if(SETTINGS.nolock)WD.noLock=true;
 function setTouch(on){WD.touch=on;document.body.classList.toggle('touchui',on);document.body.classList.toggle('desk',!on)}
 /* dx>0 (mouse/finger moves right) turns right; dy<0 (moves up) looks up. Never inverted. */
-function look(dx,dy,k){const s=lookSens();WD.yaw-=dx*k*s;WD.pit=clamp(WD.pit-dy*k*s,-1.25,1.25)}
+function look(dx,dy,k){const s=lookSens()*(WD.zoomK?1-.55*WD.zoomK:1);WD.yaw-=dx*k*s;WD.pit=clamp(WD.pit-dy*k*s*(SETTINGS.invy?-1:1),-1.35,1.35)}
 function lookSens(){return (typeof SETTINGS!=='undefined'&&SETTINGS.sens)||1}
 function showJoy(){const j=$('joy');const kn=$('knob');if(!WD.joy){kn.style.transform='';j.classList.remove('run');return}const d=Math.hypot(WD.joy.dx,WD.joy.dy),R=52,m=Math.min(d,R),a=Math.atan2(WD.joy.dy,WD.joy.dx);kn.style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`;j.classList.toggle('run',d>R*.92)}
 const worldLive=()=>S&&S.inWorld&&WD.active&&$('world').classList.contains('on')&&!$('ov').classList.contains('on')&&!$('card').classList.contains('on');
@@ -132,18 +136,19 @@ const worldLive=()=>S&&S.inWorld&&WD.active&&$('world').classList.contains('on')
 function update(dt){
  let f=0,r=0;const K=WD.keys;
  if(K.w||K.arrowup||K.z)f+=1;if(K.s||K.arrowdown)f-=1;if(K.a||K.arrowleft||K.q)r-=1;if(K.d||K.arrowright)r+=1;
- let run=K.shift;
+ let run=SETTINGS.togrun?!!WD.runT:K.shift;if(PAD.on&&(PAD.lx||PAD.ly)){f=-PAD.ly;r=PAD.lx;if(PAD.run)run=true}
  if(WD.joy){const R=52,d=Math.hypot(WD.joy.dx,WD.joy.dy);if(d>7){const mag=Math.min(1,(d-7)/(R-7)),c=mag*mag*.35+mag*.65;f=-WD.joy.dy/d*c;r=WD.joy.dx/d*c;if(d>R*.92)run=true}}
  if(typeof hzOn==='function'&&hzOn()){if(HZ.hide||HZ.dead){f=0;r=0}if(HZ.stam<=0||HZ.tired>0)run=false}
  const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
- const spd=(run&&!back?8.6:5.1)*(back?.8:1);
+ if(m<.05&&SETTINGS.togrun)WD.runT=false;
+ const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6:5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
  const fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),rx=Math.cos(WD.yaw),rz=-Math.sin(WD.yaw);
  const tvx=(fx*f+rx*r)*spd,tvz=(fz*f+rz*r)*spd;
  // quick to get going, quicker to stop: responsive, but with enough weight that turns feel smooth
  const want=Math.hypot(tvx,tvz),have=Math.hypot(WD.vx,WD.vz);
- const k=WD.ground?(want<.01?16:want<have-.5?12:9):2.5,acc=1-Math.exp(-dt*k);
+ const k=WD.slide>0?1.1:WD.ground?(want<.01?16:want<have-.5?12:9):2.5,acc=1-Math.exp(-dt*k);if(WD.climb){climbStep(dt);return}
  WD.vx+=(tvx-WD.vx)*acc;WD.vz+=(tvz-WD.vz)*acc;if(want<.01&&have<.05){WD.vx=WD.vz=0}
  const R=.3,reg=WD.reg;
  const nx=WD.x+WD.vx*dt,nz=WD.z+WD.vz*dt;
@@ -152,13 +157,13 @@ function update(dt){
  if(Math.abs(WD.vz)>1e-4){if(!blockedAt(reg,WD.x,nz,WD.y,R)&&!lockedAt(reg,WD.x,nz,WD.y))WD.z=nz;else WD.vz=0}
  // vertical
  const gh=heightAt(reg,WD.x,WD.z,WD.y);let gy=gh===null?WD.y:gh;if(WD.y>gy+.25){const pt=propTopAt(reg,WD.x,WD.z,WD.y,R*.7);if(pt!==null&&pt>gy)gy=pt}
- if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-4){stepSound(.3,'land');WD.land=Math.min(.09,-WD.vy*.012)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
+ if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-3){const h=-WD.vy;stepSound(Math.min(1,.18+h*.04),'land');WD.land=Math.min(.2,h*.016);WD.noise=Math.max(WD.noise||0,h*1.1)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
  else{WD.y=gy;WD.vy=0;WD.ground=true}
- const target=WD.y+(typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
+ const target=WD.y+(typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:WD.slide>0?.78:cro?1.0:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
  const sp=Math.hypot(WD.vx,WD.vz);
  // one gentle dip per footstep, timed to a real stride (longer when sprinting); no side-to-side sway
  WD.bobAmp=(WD.bobAmp||0)+((WD.ground&&sp>.6?Math.min(1,sp/5.1):0)-(WD.bobAmp||0))*Math.min(1,dt*8);
- if(WD.ground&&sp>.6){const stride=sp>6.5?2.55:1.95,ph=WD.bob;WD.bob+=dt*sp/stride*Math.PI;if(Math.floor(ph/Math.PI)!==Math.floor(WD.bob/Math.PI))stepSound(sp>6.5?1:.72,null,WD.foot=!WD.foot)}
+ if(WD.ground&&sp>.6){const stride=sp>6.5?2.55:1.95,ph=WD.bob;WD.bob+=dt*sp/stride*Math.PI;if(Math.floor(ph/Math.PI)!==Math.floor(WD.bob/Math.PI))stepSound(cro?.28:sp>6.5?1:.72,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise||0,cro?1.5:sp>6.5?11:5)}
  else if(WD.bobAmp<.05)WD.bob=Math.round(WD.bob/Math.PI)*Math.PI;
  WD.land=(WD.land||0)*Math.exp(-dt*9);
  WD.fovk+=((run&&sp>6?1:0)-WD.fovk)*Math.min(1,dt*5);
@@ -220,7 +225,9 @@ function interactCheck(){
  $('world').classList.toggle('near',!!best);
  if(best){p.style.display='flex';$('promptT').textContent=best.label;p.style.setProperty('--pc',best.col||'var(--butter)');$('actL').textContent=best.kind==='talk'?'Talk':'Use';$('cross').classList.add('hot')}else{p.style.display='none';$('cross').classList.remove('hot')}
 }
-function doInteract(){if(!worldLive()||!WD.near)return;const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
+/* whatever you're about to read, you're reading it here: the room stays behind the words */
+function bgHere(){const A=AREAS[WD.area];if(A&&A.bg&&S.inWorld&&G.ok)setBG(A.bg)}
+function doInteract(){if(!worldLive()||!WD.near)return;WD.slide=0;WD.zoom=false;bgHere();const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
 function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:wxTalk().concat(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[],FAMELINES[rank('clout')]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
 /* ---------- objective ---------- */
 function objective(){
@@ -279,7 +286,7 @@ function render(dt){
  if(QUALITY[G.q].env){const cap=envCapture(),env=cap||buildEnv(WD.reg),mir=!!(R.lmTex&&cap);if(G.envU)G.envU.value.set(R.lmTex?(cap?.12:.5):1,mir?1.15:1);if(G.scene.environment!==env)G.scene.environment=env;const ek=(LOOK.env[WD.reg]||.7)*(A&&A.out?.55:1)*(A&&A.envk||1)*(G.baked&&!(A&&A.out)?LOOK.bakeEnv:1)*(mir?0:1)+(mir?1:0);
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
  if(G.meterReg!==WD.reg+(TT.on?TT.i:'')){G.meterReg=WD.reg+(TT.on?TT.i:'');G.meterCut=true}G.meterTgt=A&&A.out?(TOD?.24+.12*TOD.day:.22):S&&S.slot>=4&&WD.reg==='home'?.26:.37;
- if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);u.sat.value=LOOK.sat;u.con.value=LOOK.con;u.vig.value=LOOK.vig;
+ if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);{const q=SNAP.on?SNAPLOOK[SNAP.look]:[0,1,1,1];u.sat.value=LOOK.sat*q[1];u.con.value=LOOK.con*q[2];u.vig.value=LOOK.vig*q[3]}
   // white balance: whatever colour the lamps in this room are, you get used to about two thirds of it
   {u.wb.value=u.wb.value||new T.Vector3(1,1,1);const Q=R.rooms,am=A&&A.wb!==undefined?A.wb:A&&A.out?.2:.66;let il=null,ar=1e9;if(Q)for(const q of Q)if(q.ill&&WD.x>q.x0&&WD.x<q.x1&&WD.z>q.z0&&WD.z<q.z1&&WD.y+1>q.y0&&WD.y+1<q.y1+.5){const a=(q.x1-q.x0)*(q.z1-q.z0);if(a<ar){ar=a;il=q.ill}}
    const v=[0,1,2].map(k=>il?Math.pow(il[k],am):1),l=v[0]*.3+v[1]*.59+v[2]*.11,f=Math.min(1,ease*1.6);u.wb.value.x+=(v[0]/l-u.wb.value.x)*f;u.wb.value.y+=(v[1]/l-u.wb.value.y)*f;u.wb.value.z+=(v[2]/l-u.wb.value.z)*f}
@@ -296,10 +303,11 @@ function render(dt){
   if(TOD&&TOD.day>0){G.skyF=G.skyF||new T.Color();G.skyF.setRGB(TOD.fog[0],TOD.fog[1],TOD.fog[2],T.SRGBColorSpace);sf.lerp(G.skyF,ease)}else sf.lerp(G.fog.color,ease)}
  // camera
  const sp=Math.hypot(WD.vx,WD.vz),bamp=(WD.bobAmp||0)*(sp>6.5?.024:.016)*(SETTINGS.bob===false?0:1),bob=-bamp*(1-Math.cos(WD.bob*2))*.5-(WD.land||0);
- const asp=w/h,vf=clamp(2*Math.atan(Math.tan(.75+WD.fovk*.045)/asp),1.05,1.8);
+ const asp=w/h,fk=(SETTINGS.fov||0)*Math.PI/360,vf=clamp(2*Math.atan(Math.tan((.75+fk+WD.fovk*.045)*(1-.42*(WD.zoomK||0)))/asp),.5,1.9);
  cam.fov=vf*180/Math.PI;cam.far=(FAR[WD.reg]||180)+40;cam.updateProjectionMatrix();
  if(TT.on&&$('title').classList.contains('on')){const p=titleCam(cam);zoneCull(WD.reg,p[0],p[1],p[2])}
  else if(WD.cut&&cutOn()){const p=cutCam(cam);zoneCull(WD.reg,p[0],p[1],p[2])}
+ else if(WG.on&&WG.on.cam){const p=WG.on.cam(cam,WG.paused?0:dt);zoneCull(WD.reg,p[0],p[1],p[2])}
  else{cam.position.set(WD.x,WD.eye+bob,WD.z);WD.roll=(WD.roll||0)+((worldLive()?-(Math.cos(WD.yaw)*WD.vx-Math.sin(WD.yaw)*WD.vz)*.0022:0)-(WD.roll||0))*Math.min(1,dt*6);cam.rotation.set(WD.pit,WD.yaw,WD.roll,'YXZ');talkCam(cam);if(typeof trainSway==='function')trainSway(cam);zoneCull(WD.reg,WD.x,WD.eye,WD.z)}
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
  const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;su.ov.value=tod.ov||0;if(WX.flash>0){su.hz.value.addScalar(WX.flash*.5);su.zn.value.addScalar(WX.flash*.35)}const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize()}
@@ -516,7 +524,7 @@ let mmT=0,icT=0,perfAcc=0,perfN=0,perfT=0;
 function loop(t){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-(WD.t||t))/1000);WD.t=t;
- if(typeof audioTick==='function')audioTick(dt);
+ if(typeof audioTick==='function'){audioTick(dt);spaceTick(dt)}
  // the place you're in needs its lightmaps on the GPU (loaded from cache, or baked on a first visit)
  if(S&&S.inWorld&&G.ok&&G.baked){const R=G.regions[WD.reg];if(R&&!R.lmTex&&!R.lmSkip){if(!G.lmBusy)regionNeed(WD.reg,true);else lmUI(true,G.lmBusy,null,G.bakeP)}}
  vcShow(vcActive());
@@ -525,8 +533,8 @@ function loop(t){
   if($('gl').style.display==='none')$('gl').style.display='block';G.skip=(G.skip||0)+1;if(!window.__nr)render(dt);if(typeof adaptRes==='function')adaptRes(dt);return}
  if(!S||!S.inWorld||S.ending){vcShow(vcActive());return}
  if(!G.ok||G.baking||$('gl').style.display==='none')return;
- const live=worldLive();
- if(live)update(dt);
+ if(typeof padTick==='function')padTick(dt);const live=worldLive();
+ if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
  if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function')hauntTick(dt,live);
  // behind a menu the world is blurred: a few frames a second is plenty. Behind a conversation, where it's only out of focus, half
  const behind=!live&&!cutOn()&&($('vn').classList.contains('on')||$('ov').classList.contains('on'));

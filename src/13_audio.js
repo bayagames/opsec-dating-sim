@@ -12,8 +12,8 @@ function audioOn(){
  // the limiter only ever catches the frights
  const lim=AC.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;comp.connect(lim);lim.connect(AC.destination);
  const mk=()=>{const g=AC.createGain();return g};
- AU={master:mk(),music:mk(),amb:mk(),sfx:mk(),out:lim,buf:{},pending:{},pos:{},rot:null,cur:{music:null,amb:null},want:{music:null,amb:null},t:0,bg:null};
- AU.master.connect(comp);AU.music.connect(AU.master);AU.amb.connect(AU.master);AU.sfx.connect(AU.master);
+ AU={master:mk(),music:mk(),amb:mk(),sfx:mk(),world:mk(),out:lim,buf:{},pending:{},pos:{},rot:null,cur:{music:null,amb:null},want:{music:null,amb:null},t:0,bg:null};
+ AU.master.connect(comp);AU.music.connect(AU.master);AU.amb.connect(AU.master);AU.sfx.connect(AU.master);AU.world.connect(AU.sfx);
  const n=AC.sampleRate*.12;AU.nb=AC.createBuffer(1,n,AC.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
  applyVolumes();
  // warm up the loops you're most likely to hear first, when the browser is idle
@@ -33,6 +33,7 @@ const AREA_AUD={undercroft:['tense','plantroom'],undstairs:['tense','plantroom']
  workshopA:['con','room'],workshop:['con','room'],hwv:['con','room'],creator:['con','room'],arcade:['arcade','arcade'],conops:['con','room'],press:['con','room'],speakers:['hotel','room'],quiet:['night',null],
  basement:['tense','hotel'],carpark:['tense','hotel'],noc:['tense','plantroom'],plant:['tense','plantroom'],tunnel:['tense','plantroom'],conroof:['night','wind'],
  promenade:['hotel','lobby'],lifts:['hotel','lobby'],grill:['bar','bar'],pdining:['bar','bar'],hkitchen:['tense','hotel'],backoffice:['hotel','hotel'],boutique:['hotel','lobby'],ballroom:['hotel','lobby'],library:['hotel','room'],
+ lanes:['bar','bar'],karaoke:['party','bar'],hotelwc:['hotel','lobby'],crew:['con','room'],lostprop:['con','room'],greenroom:['hall','room'],production:['hall','room'],wcn:['con','room'],wcn1:['con','room'],wcs:['con','room'],cloak:['con','hum'],firstaid:['night','room'],calm:['night',null],kids:['con','room'],
  hotelL2:['hotel','hotel'],pool:['night','pool'],spa:['night','pool'],foyerG:['con','hum'],foyerG2:['con','hum'],ring2:['con','hum'],link:['hotel','lobby'],garden:['night','garden'],hallC:['con','hum'],badgelab:['con','hum'],hallBback:['tense','hotel'],stores:['tense','hotel'],
  kitchenC:['tense','hotel'],breakroom:['tense','room'],neconc:['con','hum'],neconc2:['con','hum'],constore:['con','hum'],demostage:['con','hum'],seconc:['con','hum'],seconc1:['con','hum'],aero:['con','room'],
  tabletop:['con','room'],film:['night','room'],skygarden:['night','garden'],tunnelN:['tense','plantroom'],
@@ -252,7 +253,7 @@ function stepSound(v,kind,left){if(!AU||!AC)return;try{if(AC.state==='suspended'
  const s=AC.createBufferSource();const rec=STEPREC[kind];s.buffer=rec&&rec.length?rec[Math.random()*rec.length|0]:stepBuf(kind,Math.random()*6|0);s.playbackRate.value=(.95+Math.random()*.1)*(v>.9?1.04:1);
  const g=AC.createGain();g.gain.value=(v||.7)*.24*(STEPVOL[kind]||.7)*(st?1.15:1)*(.88+Math.random()*.24);
  let out=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=(left?-1:1)*.1;g.connect(p);out=p}
- s.connect(g);out.connect(AU.sfx);s.start()}catch(e){}}
+ s.connect(g);out.connect(AU.world);s.start()}catch(e){}}
 /* hover/tap feedback for every button, without wiring each one */
 let hovT=0;
 document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('button:not([disabled])');if(!b||b===AU?.lastHover)return;if(AU)AU.lastHover=b;const n=performance.now();if(n-hovT<45)return;hovT=n;sfx('hover')},{passive:true});

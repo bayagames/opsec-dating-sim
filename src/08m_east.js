@@ -66,14 +66,17 @@ function buildEast(){
   mr(X0,Z0,X1,Z1,0,'Expo Hall','#5a4a2a');
  }
  /* ================= SOUTH-EAST CONCOURSE (two levels) ================= */
- {sFloor(56,22,158,34,0,K.tc);sFloor(56,20,158,22,0,MT.carpetCon);floorQ(56,21.97,158,22.03,.004,K.st);W('h',20,56,134,0,L1,WC,1);W('h',34,56,80,0,L1,WC,-1);W('h',34,80,158,0,L1,GL,-1);
+ {sFloor(56,22,158,34,0,K.tc);sFloor(56,20,158,22,0,MT.carpetCon);floorQ(56,21.97,158,22.03,.004,K.st);W('h',20,56,134,0,L1,WC,1);W('h',34,56,80,0,L1,WC,-1);W('h',34,80,84,0,L1,GL,-1);W('h',34,84,142,0,L1,WC,-1);W('h',34,142,158,0,L1,GL,-1);
   sFloor(56,20,158,34,L1,MT.carpetGallery,[[155,22,158,32]],.45,MT.ceilDark);sCeil(56,20,158,34,L2-.45,MT.ceilDark);
   W('h',20,56,134,L1,1,WC,1);W('h',34,56,80,L1,L2-L1,WC,-1);W('h',34,80,158,L1,L2-L1,GL,-1);
   for(let x=60;x<158;x+=10){downl(x,L1-.45,27,'#fff0ec',8,.55);kHalo(x,L2-1.5-hsh(x,1)*.8,27.6,1+.4*hsh(x,2),{w:.1,h:.16,col:x%20?'#fff0e4':MINT,k:1.8,in:1,top:L2-.45,n:20});addLight(x,L2-1.6,27,[1,.95,.95],10,.6)}
   kDress('h',20,1,56.2,133.8,0,{m:K.oak,y1:3,led:MINT,foot:MINT});kDress('h',34,-1,56.2,79.8,0,{m:MT.fabric('#5fae92'),y1:3,d:.06,led:MINT});kDress('h',34,-1,56.2,79.8,L1,{m:MT.fabric('#7f6fc0'),y1:2.8,d:.06,led:LILAC});kFins(56.4,22,157.6,33.6,L1-.45,{gap:1.5,h:.26,along:'z',m:K.oak});
-  for(let x=84;x<158;x+=4.6)box(x-.06,0,34.05,x+.06,L2,34.5,CH,{col:false});
+  for(let x=84;x<158;x+=4.6)box(x-.06,x<142.1?WINGR+.05:0,34.05,x+.06,L2,34.5,CH,{col:false});
+  // the wing's front: each door in its own colour, its name over it as big as the wall allows
+  {const F=(a,b,m,led)=>kDress('h',34,-1,a+.1,b-.1,0,{m:m[0]==='#'?MT.fabric(m):m,y1:3,d:.06,led});F(84,96,'#c86a5a',CORAL);F(96,110,K.oak,BUTTER);F(110,120,'#4f9a78',MINT);F(120,130,K.slat,'#ffdcae');F(130,142,'#e0a040',BUTTER);
+   for(const[x,w,t,c]of[[90,9,'CLOAKROOM',CORAL],[115,6,'FIRST AID',MINT],[125,6,'QUIET SPACE','#ffdcae'],[136,8,'KIDS',BUTTER]])kSuper('h',33.78,-1,x,w,3.35,1.15,t,c);kWall('h',33.8,-1,112.3,113.1,1.1,1.75,0,.16,mt('white','#e8503a',.5,0,{r:.3}));kOnWall('h',33.64,-1,112.7,.5,1.2,.42,MT.aidX);kSuper('h',33.76,-1,112.7,.9,1.82,.24,'AED',PAL.paper)}
   kSuper('h',20.2,1,75,6,4.6,.76,'EXPO',BUTTER);kSuper('h',20.2,1,115,6,4.6,.76,'EXPO',BUTTER);kSuper('h',20.2,1,95,26,1.02,2,'EXPO HALL',BUTTER);kSuper('h',33.8,-1,70,5,3.15,.8,'CHILL OUT',LILAC);kSuper('h',33.8,-1,70,5,L1+2.75,.7,'QUIET ROOM',LILAC);kSuper('h',20.2,1,146,12,L1+1,1.5,'VILLAGES →',MINT);
-  for(const[x,i]of[[61,2],[65.4,5],[126,3],[130.4,1]])kLightbox('h',20.26,1,x,.95,.95,1.42,MT.poster(i));for(const x of[90,110,130]){kSeatBench(x,33,2.8,'x',0,{led:MINT});kSeatBench(x,33,2.8,'x',L1,{led:LILAC})}for(const x of[100,120,140])kPotTree(x,32.4,0,.6,.55,3.6,1.05);for(const x of[62,145])kPlant(x,22,1.4,0,'#efeaf4');for(const x of[100,140])kPlant(x,22,1.3,L1,'#efeaf4');kBins('h',20.2,1,85,0);kVend('h',20.2,1,104,0,1);kVend('h',20.2,1,105.1,0,2);
+  for(const[x,i]of[[61,2],[65.4,5],[126,3],[130.4,1]])kLightbox('h',20.26,1,x,.95,.95,1.42,MT.poster(i));for(const x of[98.6,120,150])kSeatBench(x,33,2.6,'x',0,{led:MINT});for(const x of[90,110,130])kSeatBench(x,33,2.8,'x',L1,{led:LILAC});for(const x of[95.4,109.4,130.9,146.6])kPotTree(x,32.6,0,.6,.55,3.6,1.05);for(const x of[62,145])kPlant(x,22,1.4,0,'#efeaf4');for(const x of[100,140])kPlant(x,22,1.3,L1,'#efeaf4');kBins('h',20.2,1,85,0);kVend('h',20.2,1,104,0,1);kVend('h',20.2,1,105.1,0,2);
   mr(56,20,158,34,0,'SE concourse','#5a2a4a');mr(56,20,158,34,L1,'','#3a2a4a')}
  /* ================= VILLAGE ROW ================= */
  // the corridor: two storeys, stairs at both ends, a light strip down the middle

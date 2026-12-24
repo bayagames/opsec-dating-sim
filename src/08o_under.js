@@ -168,7 +168,9 @@ function siteAreas(){
  A('hkitchen','Hotel kitchen',[-264,-64,-224,-24],[-249,-27,0,0],'lobby',{y1:4,hide:1});A('luggage','Luggage room',[-244,-4,-224,20],[-227,8,-PI/2,0],'lobby',{y1:4});A('backoffice','Hotel back office',[-264,-4,-244,20],[-252,4,-PI/2,0],'lobby',{y1:4,hide:1});
  A('backstairs','Back stairs',[-264,20,-224,40],[-234,30,-PI/2,0],'lobby',{hide:1,y0:-1,y1:4});A('boutique','Halcyon Boutique',[-264,40,-224,60],[-227,50,-PI/2,0],'lobby',{y1:4});
  A('terrace','Bar Terrace',[-128,-64,-110,-22],[-119,-24.5,0,.05],'bar',{out:1,y1:4});
+ A('hotelwc','Washrooms',[-264,-35,-251,-24],[-256,-25.4,0,0],'lobby',{sub:1,y1:4});
  // hotel level 1 + 2
+ A('lanes','Halcyon Lanes',[-264,16,-224,40],[-226,22,PI/2,L1],'bar',G1);A('karaoke','Karaoke',[-264,-4,-224,16],[-250,14.6,0,L1],'bar',G1);
  A('mezz','Hotel Mezzanine',[-224,-4,-174,60],[-178,20,PI/2,L1],'lobby',G1);A('hotelL1','Mezzanine corridor',[-264,-24,-128,-4],[-194,-14,PI/2,L1],'lobby',G1);
  A('ballroom','Grand Ballroom',[-174,-64,-144,-24],[-159,-27,0,L1],'lobby',G1);A('lumenlounge','The Lumen Lounge',[-144,-64,-128,-24],[-136,-27,0,L1],'lobby',G1);
  A('meeting','Meeting rooms',[-224,-64,-174,-24],[-187,-27,0,L1],'lobby',G1);A('library','Hotel library',[-264,-64,-224,-24],[-249,-27,0,L1],'lobby',G1);
@@ -184,7 +186,10 @@ function siteAreas(){
  // halls and back of house
  A('hallA','Main Stage, Hall A',[-60,-136,50,-64],[-55,-67,0,0],'stage',{y1:13});A('backstage','Backstage',[-40,-150,30,-136],[-5,-139,PI,1.6],'stage',{hide:1});
  A('hallB','Hall B',[62,-111,110,-64],[86,-67,0,0],'stage');A('hallBback','Hall B backstage',[62,-150,110,-111],[86,-114,0,0],'con',{hide:1});
- A('stafffw','Staff corridor',[-64,-150,-60,-64],[-62,-68,0,0],'con',{sub:1});A('security','Security Office',[-110,-100,-64,-64],[-70,-82,PI/2,0],'con');A('stores','Con stores',[-110,-150,-64,-100],[-70,-125,PI/2,0],'con',{hide:1});
+ A('stafffw','Staff corridor',[-64,-150,-60,-64],[-62,-68,0,0],'con',{sub:1});A('security','Security Office',[-110,-100,-64,-64],[-70,-82,PI/2,0],'con');A('stores','Con stores',[-110,-150,-64,-118],[-70,-125,PI/2,0],'con',{hide:1});A('crew','Crew room',[-92,-118,-64,-100],[-66.4,-109,PI/2,0],'con',{hide:1});A('lostprop','Lost property',[-110,-118,-92,-100],[-94,-109,PI/2,0],'con',{hide:1});
+ A('greenroom','Green room',[-60,-150,-40,-136],[-50,-143.4,PI,0],'con',{hide:1});A('production','Production office',[30,-150,50,-136],[40,-147.6,PI,0],'con',{hide:1});
+ A('wcn','Toilets',[56,-86,62,-64],[59,-65.2,0,0],'con',{sub:1});A('wcn1','Toilets, Level 1',[50,-84,56,-64],[53,-65.2,0,L1],'con',Object.assign({sub:1},G1));
+ A('cloak','Cloakroom',[84,34,96,48],[92.6,35.6,PI,0],'con',{sub:1});A('wcs','Toilets, south',[96,34,110,48],[103,35.1,PI,0],'con',{sub:1});A('firstaid','First aid',[110,34,120,48],[116.2,37.4,PI,0],'con');A('calm','Quiet space',[120,34,130,48],[125,35.6,PI,0],'chill');A('kids',"Kids' village",[130,34,142,48],[136,35.4,PI,0],'con');
  A('staffc','Staff corridor',[50,-150,56,-64],[53,-68,0,0],'con',{sub:1});A('mdf','Network closet',[56,-100,62,-86],[57.5,-93,-PI/2,0],'con');A('service','Service corridor',[-110,-158,176,-150],[-5,-154,-PI/2,0],'con');
  A('kitchenC','Con kitchen',[110,-111,134,-64],[122,-67,0,0],'con',{hide:1});A('breakroom','Staff break room',[110,-150,134,-111],[122,-114,0,0],'con',{hide:1});A('dock','Loading Dock',[134,-150,176,-64],[146,-67,0,0],'con');
  A('neconc','North-east concourse',[56,-64,168,-54],[66,-59,-PI/2,0],'con');A('neconc2','Level 2, north-east',[56,-64,110,-54],[60,-59,-PI/2,L2],'con',G2);

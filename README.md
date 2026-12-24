@@ -94,6 +94,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `08b_level.js`   level helpers + home (flat and bakery)
 - `08c_forms.js`   everything that isn't a flat box: turned shapes, bent tubes, soft-edged boxes, and the furniture, plants and lamps made of them
 - `08e_dress.js`   what the convention is made of: cladding, felt, big lettering, lightboxes, trussing, shelves, cartons, stage and work lights
+- `08u_rooms.js`   the rooms a real building needs: toilets, first aid, the cloakroom, the green room, production, the crew room, lost property, fire exits; and the hotel's bowling lanes, karaoke rooms and washroom
 - `08s_suites.js`  the hotel's big rooms, one function each, called from `08j_hotel.js`
 - `08t_flat.js`    the paint, joinery and furniture of Flat 1A, the bakery, the bakehouse and the stairs, called from `08f_home.js`
 - `08i_site.js`    the site: textures, builder helpers (floors with holes, stair shells, escalators, booths, chandeliers) and the visibility zones (which part of the building can see which)
@@ -116,6 +117,10 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `09a_place.js`   who stands where, interactions (phones, the booth, the steel door), crowd, story gates, lifts, train and taxi
 - `09b_vfx.js`     cheap GPU effects that make places feel alive: dust, steam, smoke, sunbeams, birds
 - `09c_cut.js`    cutscenes (camera moves, close-ups on whoever's speaking, establishing pans) and the title screen's camera
+- `09f_weather.js` the week's weather: rain, wet ground, fog and wind, by day and part of day
+- `09g_feel.js`    how it feels to be in it: camera focus, jumping, crouching, sliding, climbing, the controller, photo mode
+- `09h_play.js`    games you play in the world itself (`WG`: `wgStart({hud, tick, cam, move, down, up, key, pad, end})`): bowling with real pin physics, and karaoke you sing by pitch
+- `09i_things.js`  what you can do in the con's and the hotel's smaller rooms
 - `09e_crowd.js`   the crowd: drawn passers-by in the con's own fashions, standing in groups, sitting in the seats and walking routes
 - `10_phone.js`    phone UI and apps (Messages, Calendar, Hearts, Case board, Moth, Stats, Story, Achievements, Bag, Saves, Log, Settings)
 - `10c_debug.js`   the debug menu (F9): jump to any day, give keys, clues or Pam's messages, force chapters
@@ -125,6 +130,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `12_input.js`    keyboard + device detection
 - `12b_cursor.js`  virtual cursor, so the mouse stays captured through conversations
 - `13_audio.js`    the mixer: what plays where and when, crossfades, loudness, one-off sounds, a murmur for each speaker's voice, tape hiss, and surface-aware footsteps (carpet, marble, wood, metal, concrete, grass, gravel)
+- `13c_space.js`   sound with a place: the echo of the room you're in, and things that make a noise from where they are (`EMIT`)
 - `13b_music.js`   the score and the ambience: instruments, the tune "Lacewing" (Pam's wrong bar and Nell's right one), every loop, and `SCORE`, which says what a scene plays. Loops are rendered in the background the first time they're needed
 - `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
 - `99_boot.js`     startup
@@ -137,7 +143,9 @@ rooms, library, Lumen Lounge), Level 2 (pool, gym, spa), the 13th floor and the 
 between its glass front and the Foyer. The Convention Centre is east: the Foyer, Hall C and the Badge Lab,
 the Ring around an open courtyard, Hall A and Hall B, the Expo Hall, Village Row, Food Court, Cosplay
 Hall, Chill-out, back of house (service corridor, security, MDF, loading dock) and Level 1 (gallery,
-workshops, hardware hacking, Creator Corner, Retro Arcade, Con Ops, press, quiet room). Underneath:
+workshops, hardware hacking, Creator Corner, Retro Arcade, Con Ops, press, quiet room), with a cloakroom, toilets on both levels, first aid,
+a kids' room, a green room, production, a crew room and lost property. The hotel's Level 1 has Halcyon Lanes
+(four lanes, bookable) and three karaoke rooms. Underneath:
 the car park, network ops, the plant room and the service tunnel, and below the hotel the Undercroft,
 sealed since 2010, reached through a steel door in the plant room or the cellar steps behind Fern's
 potting shed in the Halcyon Garden. The Confessional, the Moth's booth, stands on Ring South. Areas open as the story needs them

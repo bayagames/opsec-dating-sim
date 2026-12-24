@@ -157,6 +157,7 @@ const ENDINFO={
 const ENDORDER=Object.keys(ENDINFO);
 /* achievements: [name, description, hidden until earned] */
 const ACH={
+ shutter:['Say Cheese','Take a photo in photo mode.'],lanes142:['Sorry, Linda','Beat Linda\'s 118 at the Halcyon Lanes.'],turkey:['Turkey','Bowl three strikes in one game.'],sing90:['Somebody Clapped','Sing a song at 90% or better.'],
  first_hang:['Quality Time','Spend part of a day with someone.'],
  tastes:['Read the Room','Pick exactly the right way to spend time with someone.'],
  first_event:['On the Programme','Go to a con event.'],events6:['Con Veteran','Go to six con events in one run.'],

@@ -119,7 +119,7 @@ function buildPlaza(){
  const G0=G.lmK,K=dr(),GL=MT.glass;G.lmK=.45;
  const pz=(x0,z0,x1,z1,m)=>{floorQ(x0,z0,x1,z1,0,m||MT.pavers);surf(x0,z0,x1,z1,0)};
  // pavement in front of everything, the boulevard, the far pavement; the plaza east, by the villages
- pz(-296,60,-220,100);surf(-220,60,-178,76,0);pz(-220,76,-178,100);pz(-178,60,-96,100);pz(-96,68,-80,100);pz(-80,60,-72,100);pz(-72,92,-64,100);pz(-64,60,-10,100);pz(-10,76,80,100);pz(80,72,296,100);pz(50,72,80,76);pz(80,34,215,72);pz(215,56,296,72);pz(196,-64,215,34);
+ pz(-296,60,-220,100);surf(-220,60,-178,76,0);pz(-220,76,-178,100);pz(-178,60,-96,100);pz(-96,68,-80,100);pz(-80,60,-72,100);pz(-72,92,-64,100);pz(-64,60,-10,100);pz(-10,76,80,100);pz(80,72,296,100);pz(50,72,80,76);for(const r of rectsMinus(80,34,215,72,[WING]))pz(...r);pz(215,56,296,72);pz(196,-64,215,34);
  pz(-296,100,296,114,MT.road);pz(-296,114,296,124);
  // past the barriers the boulevard runs on between city blocks to a junction (seen, not walked; lit coarsely)
  G.lmK=.08;

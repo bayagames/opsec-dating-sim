@@ -18,6 +18,7 @@ function buildHotel(){
  D('h',-24,-123,5,3.2);D('v',-136,-50,2,2.6);D('v',-160,-44,1.6,2.4);D('h',-24,-185,1.6,2.4); // grill, private dining, kitchen pass, kitchen staff door
  D('v',-160,8,1.6,2.4);D('v',-180,4,1.2,2.3);D('v',-160,30,1.6,2.4);D('v',-160,50,4,3.2); // luggage, back office, back stairs, boutique
   // level 1
+ D('h',-24,-192,1.5,2.5);D('v',-160,22,2.4,2.7,L1);gap('h',16,-186,2.6,2.6,L1);D('h',-4,-184,1.4,2.4,L1);// washrooms; the lanes, karaoke
  D('h',-24,-95,4,3.4,L1);D('h',-24,-72,2,2.6,L1);D('h',-24,-123,2,2.6,L1);D('h',-24,-185,2.4,2.8,L1);
  D('v',-136,-50,1.6,2.4,L1);
  // level 2
@@ -113,7 +114,7 @@ function buildHotel(){
  for(const x of[-104,-92,-80,-70])column(x,-3.7,0,L1-.45,.5,LIM,null);
  kSign(-64.22,3.9,-17,5,.5,'w','THE LINK · CTRL+ALT+CON →','#ffe0a0','#2a1a12');
  for(let x=-196;x<=-68;x+=8){if(x>-161&&x<-109||Math.abs(x+87)<4)continue;kWall('h',-24,1,x-.32,x+.32,0,.24,.1,.5,MD);kWall('h',-24,1,x-.26,x+.26,.24,L1-.8,.1,.44,LIM);kWall('h',-24,1,x-.3,x+.3,L1-.8,L1-.74,.1,.48,BR_);kWall('h',-24,1,x-.34,x+.34,L1-.74,L1-.45,.1,.54,LIM);kSconce('h',-23.56,1,x,2.5,null,5,.3)}
- for(const x of[-192,-176,-168,-104,-96,-78,-70])kPicture('h',-23.86,1,x,2.2,1.5,1.5,MT['art'+(Math.round(Math.abs(x))%4)]);
+ for(const x of[-176,-168,-104,-96,-78,-70])kPicture('h',-23.86,1,x,2.2,1.5,1.5,MT['art'+(Math.round(Math.abs(x))%4)]);
  for(let x=-194;x<=-66;x+=8)downl(x,L1-.45,-14,'#ffe2b0',7,.55);
  hotelGallery(0,L1-.45);for(const x of[-180,-76])kBench(x,-22.6,2.4,0,'#6a3a4a');
  // the lift lobby: three lifts each side, a call panel, the floor indicator
@@ -137,7 +138,7 @@ function buildHotel(){
   for(let k=0;k<5;k++){const z=-58+k*8.4;kFestoon([x0,4.4,z],[x1,4.4,z],16,.7)}
   for(const z of[-56,-42,-28])addLight(-55,3.4,z,[1,.76,.48],11,.7);
   mr({x0,z0,x1,z1,n:'Bar terrace',c:'#4a3a2a'})}
- hotelGrill();hotelKitchen();hotelBack();
+ hotelGrill();hotelKitchen();hotelBack();hotelWashroom();hotelLanes();
  buildHotelUp();buildHotelOut();
 }
 /* ---------------- hotel levels 1 and 2 ---------------- */
@@ -158,11 +159,11 @@ function buildHotelUp(){
   for(let x=-194;x<=-66;x+=8)downl(x,y+(y===L1?h-.45:h-.4),-14,'#ffe2b0',7,.5);
   quad([-190,y+.012,-11],[-66,y+.012,-11],[-66,y+.012,-17],[-190,y+.012,-17],MT.rugH,62,3);for(const z of[-17.06,-11])floorQ(-190,z,-66,z+.06,y+.013,BR_);hotelGallery(y,y+h-(y===L1?.45:.4));
   for(let i=0;i<3;i++){const x=-180+i*8;kPicture('h',-4.14,-1,x+1.2,1.8,y+1.4,1.2,MT['art'+(Math.round(Math.abs(x))%4)])}
-  for(const x of[-190,-175])kSign(x,y+2.5,-4.22,1.6,.3,'n','STAFF ONLY','#ffe0a0','#2a1a12');for(const x of[-190,-175])kOnWall('h',-4.2,-1,x,1,y,2.2,MT.door);
+  for(const x of y===L1?[-193,-175]:[-190,-175]){kSign(x,y+2.5,-4.22,1.6,.3,'n','STAFF ONLY','#ffe0a0','#2a1a12');kOnWall('h',-4.2,-1,x,1,y,2.2,MT.door)}if(y===L1)kSuper('h',-4.22,-1,-184,2.4,y+2.6,.46,'KARAOKE','#ff9fd0');
   lifts(y);
   // the atrium galleries at this level: armchairs by the balustrade, plants, doors to staff rooms on the west wall
   for(const z of[16,30,44]){for(const[x,f]of[[-157.5,'e']]){sofa(x,z,.96,'w','#2f5a56',y);kRound(x+.1,z+.95,.26,.54,MD,y,{base:BR_});kLamp(x+.1,z+.95,y+.54,.5,'#ffe2b0',null,4.5,.35)}
-   kOnWall('v',-159.8,1,z+6,1,y,2.2,MT.door);kSign(-159.78,y+2.4,z+6,1.4,.26,'e','PRIVATE','#ffe0a0','#2a1a12')}
+   if(y===L1&&z===16)kSuper('v',-159.78,1,22,4.4,y+2.95,.62,'HALCYON LANES','#c8452f');else{kOnWall('v',-159.8,1,z+6,1,y,2.2,MT.door);kSign(-159.78,y+2.4,z+6,1.4,.26,'e','PRIVATE','#ffe0a0','#2a1a12')}}
   for(const z of[20,36,52]){sofa(-112.95,z,.96,'e','#2f5a56',y);kRound(-113,z+.95,.26,.54,MD,y,{base:BR_});kLamp(-113,z+.95,y+.54,.5,'#ffe2b0',null,4.5,.35)};
   for(const z of[8,58])kPlant(-156,z,1.2,y,'#2a2026');kPlant(-114,58,1.2,y,'#2a2026');
   mr(-160,-4,-110,60,y,'',y===L1?'#4a3a40':'#3a3040');mr(-200,-24,-64,-4,y,y===L1?'Mezzanine':'Level 2','#5a3a40');
