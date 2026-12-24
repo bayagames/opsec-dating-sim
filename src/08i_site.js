@@ -93,23 +93,13 @@ function escalator(x0,z0,x1,z1,ya,yb,dir,o){o=o||{};stairs(x0,z0,x1,z1,ya,yb,dir
  else{for(const z of[z0,z1]){const up=dir[1]==='-';railing(up?x1:x0,z,up?x0:x1,z,ya,{y2:yb,m:MT.plain('#14141a'),h:1})}}}
 /* a run of glazing with a glass door/opening list (just wallLine with glass) */
 const gwall=(o,at,a0,a1,y,h,inw)=>wallLine(o,at,a0,a1,y,h,MT.glass,inw);
-/* a booth for the expo hall: back wall with graphic, counter, a screen, a banner up high */
-function booth(cx,cz,w,d,face,col,name,o){o=o||{};const f={s:1,n:-1}[face]||1,bz=cz-f*d/2,fz=cz+f*d/2,m=MT.plain('#2a2a34');
- box(cx-w/2,0,Math.min(bz,bz-f*.12),cx+w/2,2.8,Math.max(bz,bz-f*.12),m);kOnWall('h',bz,f,cx,w-.2,.3,2.3,signM(name,col,'#1b1026',w-.2,2.3));
- for(const s of[-1,1])box(cx+s*w/2-(s>0?.08:0),0,Math.min(bz,cz),cx+s*w/2+(s<0?.08:0),2.4,Math.max(bz,cz),m);
- const cz2=cz+f*(d/2-.7);box(cx-w*.3,0,cz2-.3,cx+w*.3,1.05,cz2+.3,{side:MT.plain(col),top:MT.plain('#f6eefc')});
- for(let k=0;k<5;k++)box(cx-w*.25+k*w*.12,1.05,cz2-.12,cx-w*.25+k*w*.12+.22,1.18+rnd()*.12,cz2+.12,MT.plain(['#fff','#222',col][k%3]),{col:false});
- box(cx-w/2,2.8,Math.min(bz,cz),cx+w/2,2.95,Math.max(bz,cz),MT.plain(col),{col:false,b:1});
- if(o.screen)kMonitor(cx+w*.32,1.05,cz2,face,o.screen,.7);
- boothSkin(cx,cz,w,d,f,col,name);
- if(!o.nolamp)addLight(cx,3.4,cz+f*.5,hx(col).map(v=>.7+v*.3),7,.55)}
 /* ---------------- the whole site ---------------- */
 function buildSite(){
  siteTextures();
  Object.assign(MT,{lime:mt('limestone',0,.4,0,{r:.7}),wpan:mt('woodPanel',0,.5,0,{r:.55}),coffer:mt('coffer',0,.25,0,{r:.85}),mdark:mt('marbleDark',0,.25,0,{r:.15}),terr:mt('terrazzo',0,.2,0,{r:.25}),
   wpaper:mt('wallpaper',0,.5,0,{r:.8}),acou:mt('acoustic',0,.4,0,{r:.9}),expo:mt('expoCarpet',0,.3,0,{r:.95}),aisle:mt('aisle',0,.3,0,{r:.95}),deck:mt('deck',0,.25,0,{r:.6,m:.3}),rubber:mt('rubber',0,.5,0,{r:.9}),
   mosaic:mt('mosaic',0,.5,0,{r:.2}),pooltile:mt('poolTile',0,.5,0,{r:.25}),park:mt('parkFloor',0,.2,0,{r:.85}),timber:mt('timber',0,.4,0,{r:.7}),velvet:mt('velvet',0,.5,0,{r:.9}),drape:mt('drape',0,.4,0,{r:.95}),
-  hfac:mt('hotelFac',0,.125,1,{k:.5}),cfac:mt('conFac',0,.125,1,{k:.5}),clad:mt('cladding',0,.25,0,{r:.5,m:.3}),screenBig:mt('screenBig',0,1,1,{k:1.35}),screenSide:mt('screenSide',0,1,1,{k:1.3}),
+  hfac:mt('city3','#d6c2a0',.5,1,{k:1}),cfac:mt('city2','#c6c0d8',.5,1,{k:1}),clad:mt('cladding',0,.25,0,{r:.5,m:.3}),screenBig:mt('screenBig',0,1,1,{k:1.35}),screenSide:mt('screenSide',0,1,1,{k:1.3}),
   expoBanner:mt('expoBanner',0,1,1,{k:1.2}),hazard:mt('hazard',0,1,0,{r:.6}),mapBoard:mt('mapBoard',0,1,1,{k:1.1}),scoreBig:mt('scoreBig',0,1,1,{k:1.35}),menuBoard:mt('menuBoard',0,1,1,{k:.9}),menuCafe:mt('menuCafe',0,1,1,{k:.9}),
   pressWall:mt('pressWall',0,.5,0,{r:.6}),books:mt('bookshelf',0,1,0,{r:.8}),locker2:mt('locker2',0,.5,0,{r:.5,m:.3}),rugH:mt('carpetHotel','#d8c8b0',.4,0,{r:1})});
  region('con',{fog:[.07,.04,.1],fr:[30,190],lmPages:{high:8,medium:5,low:3},lmCap:9});G.regions.con.amb=[.36,.32,.42];G.regions.con.lk=1.15;G.regions.con.sky=1;G.regions.con.skyK=.72;

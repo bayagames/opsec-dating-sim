@@ -4,7 +4,7 @@
 #gl{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0;background:#150c2a;transition:filter .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 #world{z-index:3}
 #tzone{position:absolute;inset:0;touch-action:none;cursor:crosshair}
-#world::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,#12082873 100%),radial-gradient(60vw 26vh at 0 0,#120828a6,transparent 72%)}
+#world::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 68%,#12082852 100%),radial-gradient(52vw 20vh at 0 0,#12082880,transparent 74%)}
 #hud{position:absolute;inset:0 0 auto 0;z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;pointer-events:none}
 #hud>*{pointer-events:auto}
 .when{font:800 17px/1.2 var(--df);font-stretch:84%;color:var(--paper);text-shadow:0 1px 3px #120828cc,0 0 14px #12082899;white-space:nowrap;pointer-events:none}

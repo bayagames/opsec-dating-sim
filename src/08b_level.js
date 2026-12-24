@@ -57,24 +57,32 @@ function glassSeg(o,fixed,a,b,y0,y1,t0,t1,lintel){const g=MT.glass,c=MT.chrome,t
  for(const yy of[y0,Math.min(y1,y0+3.2),y1-.092])if(yy<y1-.05){if(o==='h')box(a,yy,tm-.05,b,yy+.08,tm+.05,c,{col:false});else box(tm-.05,yy,a,tm+.05,yy+.08,b,c,{col:false})}}
 /* top surface only, for roofs you can see but not walk on */
 function roofTop(x0,z0,x1,z1,y,m){floorQ(x0,z0,x1,z1,y,m||MT.gravel)}
-/* a run of theatre seats as one long seat + back (much cheaper than single chairs) */
-function seatRow(x0,x1,z,y,dir,col){((G.seats=G.seats||{})[BR]=G.seats[BR]||[]).push([x0+(G.ox||0),x1+(G.ox||0),z,y,dir]);const m=MT.fabric(col),d=dir==='n'?-1:1,k=MT.plain('#1a1420');box(x0,y,z-.3,x1,y+.42,z+.3,k,{col:false});box(x0,y+.42,z-.3,x1,y+.5,z+.3,m,{col:false});box(x0,y+.5,z+d*.3-(d>0?.08:0),x1,y+1.02,z+d*.3+(d<0?.08:0),m,{col:false});
- for(let x=x0;x<=x1;x+=.55)box(x-.025,y+.5,z-.3,x+.025,y+.7,z+.3,k,{col:false});colBox(x0,z-.32,x1,z+.32,y,y+.9)}
+/* a row of theatre seats along x (kSeats, 08e); the crowd sits in these */
+function seatRow(x0,x1,z,y,dir,col){((G.seats=G.seats||{})[BR]=G.seats[BR]||[]).push([x0+(G.ox||0),x1+(G.ox||0),z,y,dir]);kSeats('h',x0,x1,z,y,dir==='n'?-1:1,col);colBox(x0,z-.32,x1,z+.32,y,y+.9)}
 // a box van, nose to +z
 function kVan(x,z,col,y){const b=MT.gloss(col),dk=MT.plain('#14121a');box(x-1,y+.4,z-2.6,x+1,y+2.3,z+1.4,b);box(x-.98,y+.4,z+1.4,x+.98,y+1.15,z+2.5,b,{col:false});box(x-.92,y+1.15,z+1.4,x+.92,y+2,z+2,MT.gloss('#2a3444'),{col:false});colBox(x-1,z+1.4,x+1,z+2.5,y,y+1.4);
  for(const c of[-1.03,.79])for(const a of[-1.6,1.5])box(x+c,y,z+a-.38,x+c+.24,y+.72,z+a+.38,dk,{col:false});for(const s of[-1,1]){box(x+s*.7-.16,y+.75,z+2.48,x+s*.7+.16,y+.93,z+2.52,MT.glow('#fff4d8',.9),{col:false});kSign(x+s*1.006,y+1.2,z-.7,2.8,.7,s>0?'e':'w','AV HIRE · WE LIFT WITH OUR KNEES','#1b1026',col,false)}}
-function rack(x,z,dir,y){y=y||0;box(x-.32,y,z-.5,x+.32,y+2.1,z+.5,MT.gloss('#16161c'));const f=dir==='e'?x+.33:x-.33;for(let i=0;i<9;i++){const yy=y+.2+i*.21;box(Math.min(f,f+(dir==='e'?.01:-.01)),yy,z-.4,Math.max(f,f+(dir==='e'?.01:-.01)),yy+.03,z+.4,MT.glow(['#8affc1','#7cc4ff','#ffd166','#8affc1'][i%4],1.6),{col:false})}}
+function rack(x,z,dir,y){kRackUnit(x,z,dir,y)}
 function area(k,n,reg,r,sp,bg,o){AREAS[k]=Object.assign({k,n,reg,r,sp,bg,y0:-2,y1:4.9},o||{})}
 function card(x,y,z,w,h,a,m){const c=Math.cos(a)*w/2,d=Math.sin(a)*w/2;quad([x-c,y,z-d],[x+c,y,z+d],[x+c,y+h,z+d],[x-c,y+h,z-d],m,1,1);if(!m.cut)quad([x+c,y,z+d],[x-c,y,z-d],[x-c,y+h,z-d],[x+c,y+h,z+d],m,1,1)}
 function screen(x,y,z,w,h,dir,m){panel(x,y,z,w,h,dir,m)}
 function int(reg,x,z,label,act,o){INTS.push(Object.assign({reg,x,z,y:0,label,act,r:2.2},o||{}))}
 const doorSign=(x,y,z,dir,t,fg)=>panel(x,y,z,Math.min(6,t.length*.3+1),.65,dir,sign(t,fg||'#ffd166'));
 function skyBox(cx,cz,s,y0,y1){return;/* replaced by the sky dome */const x0=cx-s,x1=cx+s,z0=cz-s,z1=cz+s,m=MT.sky;quad([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],m,1,1);quad([x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],m,1,1);quad([x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],m,1,1);quad([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],m,1,1);quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],m,1,1)}
-function skyline(cx,cz,r0,r1,n,yb,ex){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd()*.1,R=r0+rnd()*(r1-r0),x=cx+Math.cos(a)*R,z=cz+Math.sin(a)*R,w=8+rnd()*14,h=yb+20+rnd()*90;if(ex&&x+w/2>ex[0]&&x-w/2<ex[2]&&z+w/2>ex[1]&&z-w/2<ex[3])continue;box(x-w/2,yb,z-w/2,x+w/2,h,z+w/2,{side:MT.facade,top:MT.plain('#1a1826')},{col:false});if(rnd()<.35){box(x-.15,h,z-.15,x+.15,h+6,z+.15,MT.plain('#2a2a30'),{col:false});box(x-.35,h+6,z-.35,x+.35,h+6.5,z+.35,MT.glow('#ff5d73',3),{col:false,b:1})}}}
+/* one building of the city: a body, sometimes a slimmer top standing on it, a parapet, plant on the roof, a mast */
+const CITYCOL=[['#6f8fae','#8fb0b8','#5f7a9a','#a8b4c4'],['#d2bd9a','#c8b8a8','#b8a48c','#d8c8b0'],['#cfccd2','#b8bcc8','#d8d2c8','#a8b0b8'],['#dcd6cc','#c4b49c','#b4bcc8','#d0c0ae'],['#9a5a44','#b8745a','#8a5648','#a86a4a']];
+function cityBuilding(x0,z0,x1,z1,y0,h,sd){const r=k=>hsh(sd*3.1+k,x0*.7+k*2.3),w=Math.min(x1-x0,z1-z0),tall=h-y0>44;let st=tall?[0,2,3,0,1][Math.floor(r(1)*5)]:[4,1,2,4,3][Math.floor(r(1)*5)];const m=MT.city(st,CITYCOL[st][Math.floor(r(2)*4)]),lip=MT.city(1,['#b8b0a8','#8a8890','#c8c0b4'][Math.floor(r(3)*3)]),O={col:false,sharp:1,nt:1};
+ const two=h-y0>30&&w>12&&r(4)<.6,h1=two?y0+(h-y0)*(.55+.25*r(5)):h;box(x0,y0,z0,x1,h1,z1,m,O);box(x0-.35,h1-.2,z0-.35,x1+.35,h1+.7,z1+.35,lip,O);let X0=x0,X1=x1,Z0=z0,Z1=z1;
+ if(two){const a=w*(.1+.12*r(6)),b=w*(.1+.12*r(7));X0+=a;X1-=b;Z0+=b;Z1-=a;box(X0,h1+.6,Z0,X1,h,Z1,m,O);box(X0-.3,h-.2,Z0-.3,X1+.3,h+.6,Z1+.3,lip,O)}
+ const cx=(X0+X1)/2,cz=(Z0+Z1)/2,q=Math.min(X1-X0,Z1-Z0);box(cx-q*.22,h+.4,cz-q*.18,cx+q*.18,h+2.6+2*r(8),cz+q*.2,lip,O);if(r(9)<.5)box(X0+q*.12,h+.4,Z0+q*.12,X0+q*.3,h+2,Z0+q*.32,lip,O);
+ if(tall&&r(10)<.5){box(cx-.14,h+3,cz-.14,cx+.14,h+11+6*r(11),cz+.14,MT.plain('#3a3a44'),O);box(cx-.3,h+11+6*r(11),cz-.3,cx+.3,h+11.6+6*r(11),cz+.3,MT.glow('#ff5d73',2.4),O)}}
+/* a whole block of them, with narrow streets between */
+function cityBlock(x0,z0,x1,z1,h,sd){const nx=Math.max(1,Math.round((x1-x0)/34)),nz=Math.max(1,Math.round((z1-z0)/30)),dx=(x1-x0)/nx,dz=(z1-z0)/nz;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=sd*31+i*7+j*13,g=i%3===2?2.6:.02;cityBuilding(x0+i*dx,z0+j*dz,x0+(i+1)*dx-g,z0+(j+1)*dz-.02,0,h*(.55+.75*hsh(k,sd)),k)}}
+function skyline(cx,cz,r0,r1,n,yb,ex){for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd()*.1,R=r0+rnd()*(r1-r0),x=cx+Math.cos(a)*R,z=cz+Math.sin(a)*R,w=8+rnd()*14,h=yb+20+rnd()*90;if(ex&&x+w/2>ex[0]&&x-w/2<ex[2]&&z+w/2>ex[1]&&z-w/2<ex[3])continue;cityBuilding(x-w/2,z-w/2,x+w/2,z+w/2,yb,h,i);rnd();}}
 
 /* ============ LEVELS ============ */
 function buildLevels(){
- mats();
+ artTextures();mats();
  buildHome();
   buildOffice();buildStation();buildSite();buildTower();buildTrain();buildUndercroft();
 }

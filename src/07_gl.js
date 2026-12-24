@@ -48,7 +48,7 @@ function zonesAt(reg,x,y,z,m){const Z=G.zones[reg],o=[];if(!Z)return o;for(let i
 /* dn: a ceiling fitting that shines downward (see the bake) */
 function addLight(x,y,z,col,range,inten,dn){G.lights[BR].push([x+(G.ox||0),y,z,col[0],col[1],col[2],range,inten||1,dn?1:0])}
 function grp(m,cx,cz,cy,n,pts){
- const R=G.regions[BR],t=m.t||'white',kind=m.glass?'glass':m.e?'emit':(m.cut?'cut':'lit');
+ const R=G.regions[BR],t=m.t||'white',kind=m.glass?'glass':m.e?'emit':(m.cut?'cut':'lit');if(m.e&&m.cut)CUTGLOW[t]=1;
  // plain surfaces have no texture, so their texture coordinates are free to carry roughness and metalness: every plain
  // thing in a room, matt or chrome, is then one material and one draw
  const plain=kind==='lit'&&t==='white',prof=m.e?'':plain?'rm':(m.r!==undefined?m.r:.85)+':'+(m.m||0);
@@ -58,6 +58,8 @@ function grp(m,cx,cz,cy,n,pts){
  const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
  const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[],b:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
+/* a patch of lightmap shared by many faces: w x h metres, at least mw x mh texels. One for each zone it turns up in */
+const lmShare=(o,z)=>{const k=BR+z;if(o.k!==k){o.k=k;const Q=G.qd[BR]||(G.qd[BR]=[]);o.i=(o.ids=o.ids||{})[k];if(o.i===undefined)o.i=o.ids[k]=Q.push({w:o.w*G.lmK,h:o.h*G.lmK,z,mw:o.mw,mh:o.mh})-1}return o.i};
 function quad(a,b,c,d,m,uw,vh){
  if(G.ox){a=[a[0]+G.ox,a[1],a[2]];b=[b[0]+G.ox,b[1],b[2]];c=[c[0]+G.ox,c[1],c[2]];d=[d[0]+G.ox,d[1],d[2]]}
  const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
@@ -65,7 +67,7 @@ function quad(a,b,c,d,m,uw,vh){
  if(!(nl>1e-7))return; // zero-area quads give NaN normals, which bloom smears across the screen
  nx/=nl;ny/=nl;nz/=nl;
  const cx=(a[0]+c[0])/2,cz=(a[2]+c[2])/2;const g=grp(m,cx,cz,(a[1]+c[1])/2,[nx,ny,nz],(Math.hypot(e1[0],e1[2])>3||Math.hypot(e2[0],e2[2])>3)?[a,b,c,d]:null);
- const T=G.tx[m.t||'white'];if(T){T.used=true;if(uw>1.01||vh>1.01||uw<0||vh<0)T.rep=true}
+ const T=G.tx[m.t||'white'];if(T){T.used=true;if(uw>1.01||vh>1.01||uw<0||vh<0)T.rep=true;if(m.cut)T.cut=1}
  // painted surfaces are laid out in world space at their true size, so courses, boards and stripes run on across every
  // doorway and join; the ones made to fit (coffers) get a whole number of tiles instead
  let u0=0,v0=0;const SF=!m.e&&SURF[m.t];if(SF){const l1=Math.hypot(e1[0],e1[1],e1[2]),l2=Math.hypot(e2[0],e2[1],e2[2]),k=m.s;uw=l1*k;vh=l2*k;
@@ -85,10 +87,11 @@ function quad(a,b,c,d,m,uw,vh){
  const ao=y=>vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
  // every lit quad gets its own patch in the region's lightmap (packed later); (s,t) place each vertex inside it
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0],d[0]),Math.min(a[1],b[1],c[1],d[1]),Math.min(a[2],b[2],c[2],d[2]),Math.max(a[0],b[0],c[0],d[0]),Math.max(a[1],b[1],c[1],d[1]),Math.max(a[2],b[2],c[2],d[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+(m.cut?'c':'')+(m.c?m.c.join(','):'')]);
- const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
+ // (the faces of something round share one patch, unrolled: G.lms says whose, and where in it each corner is)
+ const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
  const nk=m.cut?2:1,bw=Math.hypot(e1[0],e1[1],e1[2])*1000,bh=Math.hypot(e2[0],e2[1],e2[2])*1000,be=G.be&&!vn&&!m.e&&!m.cut&&!m.glass&&bw<32000&&bh<32000&&bw>8&&bh>8;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);if(vn){const x=mix4(vn,s,t,0),y=mix4(vn,s,t,1),z=mix4(vn,s,t,2),l=Math.hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}else g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(mix4(qv,s,t,0),mix4(qv,s,t,1));else g.u.push(u0+uw*s,v0+vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq);g.b.push(be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)};
+ const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);if(vn){const x=mix4(vn,s,t,0),y=mix4(vn,s,t,1),z=mix4(vn,s,t,2),l=Math.hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}else g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(mix4(qv,s,t,0),mix4(qv,s,t,1));else g.u.push(u0+uw*s,v0+vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);if(ls)g.l.push(mix4(ls.c,s,t,0),mix4(ls.c,s,t,1));else g.l.push(s,t);g.q.push(lmq);g.b.push(be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)};
  for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
@@ -100,10 +103,10 @@ function tri(a,b,c,m,uw,vh){
  uw=uw===undefined?1:uw;vh=vh===undefined?1:vh;
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
- const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
+ const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
  const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;let vi=0;
  for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);if(vn){const v=vn[vi];g.n.push(v[0],v[1],v[2])}else g.n.push(nx*nk,ny*nk,nz*nk);
-  if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(qv[vi][0],qv[vi][1]);else if(SF)g.u.push((ax===0?p[2]:p[0])*m.s,(ax===1?p[2]:p[1])*m.s);else g.u.push(uw*s,vh*t);vi++;g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq);g.b.push(0,0,0,0)}
+  if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(qv[vi][0],qv[vi][1]);else if(SF)g.u.push((ax===0?p[2]:p[0])*m.s,(ax===1?p[2]:p[1])*m.s);else g.u.push(uw*s,vh*t);if(ls)g.l.push(ls.c[vi][0],ls.c[vi][1]);else g.l.push(s,t);vi++;g.c.push(lc[0],lc[1],lc[2]);g.q.push(lmq);g.b.push(0,0,0,0)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
 /* a box in a floorboard material is joinery, not flooring: it gets solid timber (mt's fx), with the grain along the
@@ -214,7 +217,8 @@ function glInit(cv){
 		#endif
 		{	PhysicalMaterial bm = material; bm.roughness = max( bm.roughness, .22 );
 			vec3 bL = normalize( ( viewMatrix * vec4( dW + wNg * .8, 0. ) ).xyz );
-			reflectedLight.directSpecular += lightMapIrradiance * BRDF_GGX( bL, geometryViewDir, normal, bm ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6; }
+			// a slope turned away from the eye or the lamp has no highlight (unclamped, the two near-zero cosines there divide into a white flare)
+			reflectedLight.directSpecular += lightMapIrradiance * min( BRDF_GGX( bL, geometryViewDir, normal, bm ), vec3( 5. ) ) * smoothstep( 0., .3, dot( normal, bL ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6; }
 	#endif
 	#ifdef USE_SKYMAP
 		skyV = lm2.r;
@@ -405,21 +409,78 @@ function waterPatch(m,W){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.wt=G.water
   .replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))
   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=1.-gk*.55;')};
  m.customProgramCacheKey=()=>'water'+W.sky}
+/* ---- the city: walls drawn from where they stand in the world, so every storey is a real 3.4 m or so, whatever the size of
+   the block. 0 curtain-wall glass, 1 masonry with punched windows, 2 ribbon windows, 3 tall fins, 4 brick with sashes.
+   By day the panes mirror the sky and the blocks across the road; by night rooms come on in ones and in whole floors ---- */
+const CITY={facade:2,city0:0,city1:1,city2:2,city3:3,city4:4},CUTGLOW={};
+function cityPatch(m,style){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.facDay=G.skyU.day;U.facFog=G.skyU.fog;U.facDir=G.skyU.dir;U.facSun=G.skyU.sun;
+ sh.vertexShader='varying vec3 vCp;varying vec3 vCn;flat varying float vSd;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSd=floor(fract(dot(floor(color.rgb*255.+.5),vec3(.137,.291,.0531)))*90.);vCp=(modelMatrix*vec4(transformed,1.)).xyz;vCn=normal;');
+ sh.fragmentShader='#define STYLE '+style+`
+uniform float facDay;uniform vec3 facFog,facDir,facSun;varying vec3 vCp;varying vec3 vCn;flat varying float vSd;
+float cH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+1.),f.x),f.y);}
+float cB(float f,float a,float b,float w){return mix(clamp((f-a)/w+.5,0.,1.)*clamp((b-f)/w+.5,0.,1.),b-a,smoothstep(.45,1.2,w));}
+vec3 cityC(vec3 wall){
+ vec3 n=normalize(vCn),V=normalize(vCp-cameraPosition);bool zx=abs(n.x)>.5;vec2 u=vec2(zx?vCp.z:vCp.x,vCp.y);float sd=vSd;
+ float mx=max(facSun.r,max(facSun.g,facSun.b));vec3 sc=mx>.001?facSun/mx:vec3(1.,.95,.88);float sun=max(dot(n,normalize(facDir)),0.);
+ vec3 L=vec3(.50,.58,.72)*(.75+.25*n.y)+sc*vec3(1.02,.96,.86)*sun*.95;L*=mix(.55,1.,smoothstep(-2.,16.,vCp.y));
+ if(n.y>.5){vec3 r=vec3(.42,.40,.42)*(.85+.3*cN(vCp.xz*.7));return mix(r*vec3(.05,.05,.09),r*L,facDay);}
+#if STYLE==0
+ vec2 sz=vec2(1.7,3.7),wa=vec2(.045,.12),wb=vec2(.955,.985);
+#elif STYLE==1
+ vec2 sz=vec2(3.1,3.5),wa=vec2(.27,.2),wb=vec2(.73,.78);
+#elif STYLE==2
+ vec2 sz=vec2(2.9,3.6),wa=vec2(.02,.34),wb=vec2(.98,.84);
+#elif STYLE==3
+ vec2 sz=vec2(1.9,3.6),wa=vec2(.24,.09),wb=vec2(.76,.97);
+#else
+ vec2 sz=vec2(2.7,3.3),wa=vec2(.3,.18),wb=vec2(.7,.8);
+#endif
+ vec2 g=u/sz+vec2(cH(vec2(sd,1.)),0.),f=fract(g),id=floor(g),w=fwidth(g)+1e-4;float hr=cH(id+sd),hf=cH(vec2(floor(id.x/4.),id.y)+sd+3.);
+ float win=cB(f.x,wa.x,wb.x,w.x)*cB(f.y,wa.y,wb.y,w.y),near=1.-smoothstep(.12,.5,max(w.x,w.y));
+ // the glass
+ vec3 R=reflect(V,n);R.y+=(hr-.5)*.05*near;float cl=cN(R.xz/(abs(R.y)+.3)*2.2+sd)*.6+cN(R.xz/(abs(R.y)+.3)*5.)*.4;
+ vec3 sk=mix(facFog*1.05+.04,facFog*vec3(.42,.62,.95),clamp(R.y*1.5,0.,1.));sk=mix(sk,vec3(1.)*max(facFog.g,.7),smoothstep(.45,.8,cl)*.55);
+ vec2 rb=floor(vec2(atan(R.x,R.z)*9.,sd));sk=mix(facFog*vec3(.42,.46,.54),sk,smoothstep(-.02,.03,R.y-.05-.2*cH(rb)));
+ float fr=.38+.62*pow(1.-abs(dot(V,n)),2.5);vec3 room=mix(vec3(.05,.07,.10),vec3(.17,.16,.16),hr);
+ float bl=step(.62,hr)*step(1.-fract(hr*7.)*.75,(f.y-wa.y)/(wb.y-wa.y));room=mix(room,vec3(.62,.58,.52)*L,bl*near);
+ vec3 gl=mix(room,sk,fr);gl*=1.-near*.45*smoothstep(wb.y-.13,wb.y,f.y);
+#if STYLE==0
+ gl*=mix(vec3(1.),wall*1.5+.25,.55);
+#endif
+#if STYLE==4||STYLE==1
+ float bar=max(1.-cB(abs(f.x-.5),.012,1.,w.x),1.-cB(abs(f.y-.5),.012,1.,w.y));gl=mix(gl,vec3(.8,.78,.74)*L,bar*near*float(STYLE==4));
+#endif
+ // the wall: courses, joints, a little weather, a lip of shade under every sill and band
+ vec3 wc=wall*(.9+.16*cN(u*vec2(.35,.12)+sd)+.08*(cN(u*3.)-.5)*near);
+#if STYLE==4
+ vec2 bk=vec2(u.x/.24+floor(u.y/.085)*.5,u.y/.085);float bw=1.-smoothstep(.2,.7,max(fwidth(bk.x),fwidth(bk.y)));wc*=mix(1.,.82+.3*cH(floor(bk)),bw);float ln=step(.8,f.y)*step(f.y,.87)*step(.26,f.x)*step(f.x,.74)+step(.12,f.y)*step(f.y,.18)*step(.27,f.x)*step(f.x,.73);wc=mix(wc,vec3(.80,.76,.70),ln*near);
+#elif STYLE==1
+ float fm=cB(f.x,.23,.77,w.x)*cB(f.y,.15,.82,w.y);wc=mix(wc,wall*1.16+.04,fm*near);wc*=1.-near*.35*step(.96,f.y);
+#elif STYLE==2
+ wc*=1.-near*.4*(cB(f.y,.28,.34,w.y));wc=mix(wc,wall*1.1,cB(f.y,.84,.9,w.y)*near);float mu=1.-cB(abs(f.x-.5),.0,.49,w.x);gl=mix(gl,vec3(.12),mu*near*.7);
+#elif STYLE==3
+ float sh=cB(f.x,.14,.24,w.x)+cB(f.x,.76,.86,w.x);wc*=1.-near*.35*sh;
+#else
+ wc=mix(vec3(.24,.26,.30),wall,.35);
+#endif
+ vec3 day=mix(wc*L,gl,win);
+ // after dark
+ float on=step(.60,hf*.55+hr*.45);on=max(on,step(.93,hr));vec3 lamp=mix(vec3(1.,.70,.38),vec3(.74,.86,1.),step(.72,cH(id*1.7+sd)))*(.35+.75*cH(id+9.));lamp*=.75+.25*smoothstep(wa.y,wb.y,f.y);
+ vec3 nw=wall*(vec3(.030,.030,.055)+vec3(.30,.17,.10)*exp(-max(vCp.y,0.)/7.)),ng=mix(vec3(.016,.020,.040),lamp,on);
+ return mix(mix(nw,ng,win),day,smoothstep(0.,1.,facDay));}
+`+sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=cityC(vColor.rgb);').replace('#include <fog_fragment>',`
+   // the city is always outdoors: it fades into the sky's haze, even when you're looking at it from inside a room
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,facFog,facDay),smoothstep(fogNear,fogFar,vFogDepth)*mix(1.,.82,facDay));`)};m.customProgramCacheKey=()=>'city'+style}
 function getMat(mk,lmk){
  const Q=QUALITY[G.q],key=mk+'|'+(Q.std?'s':'l')+(lmk?'|'+lmk:'');if(G.mats[key])return G.mats[key];
  const T=G.T,[t,kind,prof]=mk.split('|');
  let m;
  if(WATER[t]&&Q.std){m=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,envMapIntensity:1.5});waterPatch(m,WATER[t]);return G.mats[key]=m}
- if(kind==='emit'){m=new T.MeshBasicMaterial({map:t==='white'?null:texObj(t),vertexColors:true});
-  // the city's towers: by day their windows are sky-blue glass with the odd light left on, by night the grid of lit rooms
-  if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.uniforms.facFog=G.skyU.fog;sh.fragmentShader='uniform float facDay;\nuniform vec3 facFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>',`
-   // the city is always outdoors: it fades into the sky's haze, even when you're looking at it from inside a room
-   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,facFog,facDay),smoothstep(fogNear,fogFar,vFogDepth)*mix(1.,.82,facDay));`).replace('#include <map_fragment>',`#include <map_fragment>
-   {vec2 cu=fract(vMapUv*vec2(8.,16.)),ci=floor(vMapUv*vec2(8.,16.));float h=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453);
-    float win=step(.19,cu.x)*step(cu.x,.81)*step(.19,cu.y)*step(cu.y,.75);
-    vec3 glass=mix(vec3(.30,.40,.54),vec3(.52,.62,.74),smoothstep(.75,.2,cu.y)*.7+h*.3);
-    vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
-    diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
+ if(kind==='emit'){m=new T.MeshBasicMaterial({map:t==='white'||CITY[t]!==undefined?null:texObj(t),vertexColors:true});
+  // a cut-out picture that shines: lettering in lights
+  if(CUTGLOW[t]){m.alphaTest=.5;m.side=T.DoubleSide}
+  if(CITY[t]!==undefined)cityPatch(m,CITY[t])}
  else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=Q.std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
   // a torch shone at a window goes through it: only the glint comes back
   G.glassDiff=G.glassDiff||{value:1};m.onBeforeCompile=sh=>{sh.uniforms.glassDiff=G.glassDiff;sh.fragmentShader='uniform float glassDiff;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n\treflectedLight.directDiffuse*=glassDiff;')};m.customProgramCacheKey=()=>'glass'}
@@ -450,7 +511,7 @@ function buildAtlases(){
  const list=Object.entries(G.tx).filter(([k,X])=>X.used&&!X.rep&&!X.sf&&k!=='white'&&X.w<=512&&X.h<=512).sort((a,b)=>b[1].h-a[1].h);
  for(const[k,X]of list){const w=X.w+6,h=X.h+6;if(!A)fresh();if(sx+w>W){sx=0;sy+=sh;sh=0}if(sy+h>H){fresh()}
   const px=sx+3,py=sy+3;const x=A.x;
-  for(const[ox,oy]of[[-2,0],[2,0],[0,-2],[0,2]])x.drawImage(X.c,px+ox,py+oy);x.drawImage(X.c,px,py);
+  if(!X.cut)for(const[ox,oy]of[[-2,0],[2,0],[0,-2],[0,2]])x.drawImage(X.c,px+ox,py+oy);x.drawImage(X.c,px,py);
   X.atlas=A.n;X.rect=[(px+1)/W,1-(py+X.h-1)/H,(X.w-2)/W,(X.h-2)/H];sx+=w;sh=Math.max(sh,h)}
  for(const A of G.atlas){const t=new T.CanvasTexture(A.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;A.tex=t;A.c=null;A.x=null}
 }
@@ -463,7 +524,7 @@ function packLM(Q,reg){
  const za={};for(const q of Q)za[q.z||0]=(za[q.z||0]||0)+(q.w+.25)*(q.h+.25);const cap=area/maxP*.9,zc={};let acc=0,c=0;
  for(const z of Object.keys(za).map(Number).sort((p,q)=>p-q)){if(acc>0&&acc+za[z]>cap){c++;acc=0}zc[z]=c;acc+=za[z]}const cl=Q.map(q=>zc[q.z||0]);
  for(let tries=0;tries<12;tries++){
-  for(const q of Q){q.cw=Math.max(2,Math.ceil(q.w*D));q.ch=Math.max(2,Math.ceil(q.h*D))}
+  for(const q of Q){q.cw=Math.max(q.mw||2,Math.ceil(q.w*D));q.ch=Math.max(q.mh||2,Math.ceil(q.h*D))}
   // zones are gathered into page-sized clusters (so a zone's meshes rarely straddle two pages), tallest first within each cluster
   order.sort((a,b)=>(cl[a]-cl[b])||(Q[b].ch-Q[a].ch));let pg=0,x=0,y=0,sh=0,ok=true;
   for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){pg++;x=0;y=0;sh=0;if(pg>=maxP){ok=false;break}}q.pg=pg;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}

@@ -53,6 +53,7 @@ function paintTextures(){
  tex('bloom',512,512,(c,w,h)=>{for(let i=0;i<120;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*205;leaf(c,256+Math.cos(a)*r,256+Math.sin(a)*r,36+rnd()*20,13,a+(rnd()-.5)*1.8,GR[i%5].map(v=>v*.8))}
   for(let i=0;i<46;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*200,x=256+Math.cos(a)*r,y=256+Math.sin(a)*r,q=['#f4e6ee','#f0b8cc','#ffffff','#e88aa8'][i%4];for(let k=0;k<5;k++){c.fillStyle=q;c.beginPath();c.ellipse(x+Math.cos(k*1.257)*8,y+Math.sin(k*1.257)*8,8,6,k*1.257,0,7);c.fill()}c.fillStyle='#e8b84a';c.beginPath();c.arc(x,y,4,0,7);c.fill()}});
  tex('brick',256,256,(c,w,h)=>{c.fillStyle='#4a2218';c.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){const ox=(y%2)*16,v=rnd();c.fillStyle=`rgb(${110+v*30|0},${48+v*16|0},${36+v*10|0})`;c.fillRect(x*32+ox+1.5,y*16+1.5,29,13);c.fillStyle='#ffffff10';c.fillRect(x*32+ox+1.5,y*16+1.5,29,2)}grain(c,w,h,16)});
+ for(let i=0;i<5;i++)tex('city'+i,4,4,c=>{c.fillStyle='#fff';c.fillRect(0,0,4,4)});
  tex('facade',128,256,(c,w,h)=>{c.fillStyle='#16141f';c.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=0;x<8;x++){const on=rnd();c.fillStyle=on<.3?'#ffd98a':on<.38?'#9fd4ff':on<.42?'#ff9fd0':'#24222f';c.fillRect(x*16+3,y*16+4,10,9);if(on<.38){c.fillStyle='#ffffff30';c.fillRect(x*16+3,y*16+4,10,2)}}});
  tex('sky',256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a0b24');g.addColorStop(.6,'#2b1a44');g.addColorStop(1,'#5a2a50');c.fillStyle=g;c.fillRect(0,0,w,h)});
  tex('linen',128,128,(c,w,h)=>{c.fillStyle='#eef0f5';c.fillRect(0,0,w,h);for(let i=0;i<h;i+=3){c.fillStyle='#00000008';c.fillRect(0,i,w,1)}noise(c,w,h,300,'#8a90a0',.12)});
@@ -108,7 +109,6 @@ function paintTextures(){
  tex('dark',16,16,(c,w,h)=>{c.fillStyle='#14101a';c.fillRect(0,0,w,h)});
  tex('black',16,16,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h)});
 }
-function signTex(text,fg,bg,w,h){const k='s:'+text.replace(/\|/g,'¦')+fg+bg+(w||400)+'x'+(h||76);;return tex(k,w||400,h||76,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=fg;c.lineWidth=5;c.strokeRect(6,6,W-12,H-12);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';let fs=H*.5;c.font=`${fs}px VT323, monospace`;while(c.measureText(text).width>W-40&&fs>10){fs-=2;c.font=`${fs}px VT323, monospace`}c.fillText(text,W/2,H/2+2)})}
 
 /* ============ MATERIALS ============ */
 /* t texture, c tint, s texture scale (repeats per metre), e emissive; o.r roughness, o.m metalness, o.k emissive gain, o.cut alpha cut-out */
@@ -123,7 +123,7 @@ function mats(){MT={
  metal:mt('metal',0,.5,0,{r:.35,m:.6}),concrete:mt('concrete',0,.5,0,{r:.9}),grass:mt('grass',0,.4,0,{r:1}),gravel:mt('gravel',0,.5,0,{r:1}),brick:mt('brick',0,.6,0,{r:.9}),pavers:mt('pavers',0,.4,0,{r:.7}),
  linen:mt('linen',0,.5,0,{r:.95}),fabric:c=>mt('fabric',c,.5,0,{r:.95}),plain:c=>mt('white',c),gloss:c=>mt('white',c,.5,0,{r:.3}),glow:(c,k)=>mt('white',c,.5,1,k!==undefined?{k}:{}),
  brass:mt('white','#c9a46a',.5,0,{r:.3,m:.8}),chrome:mt('white','#c8ccd6',.5,0,{r:.2,m:.9}),glass:mt('white','#bfe0f4',.5,0,{glass:1}),
- water:mt('water',0,.4,1,{k:.85}),pond:mt('pond',0,.4,1,{k:.85}),leaves:mt('leaves',0,1,0,{cut:1,r:.7}),leafB:mt('leafB',0,1,0,{cut:1,r:.45}),monst:mt('monst',0,1,0,{cut:1,r:.5}),frond:mt('frond',0,1,0,{cut:1,r:.6}),blade:mt('blade',0,1,0,{cut:1,r:.5}),bloom:mt('bloom',0,1,0,{cut:1,r:.7}),facade:mt('facade',0,.08,1,{k:.55}),sky:mt('sky',0,.02,1),
+ water:mt('water',0,.4,1,{k:.85}),pond:mt('pond',0,.4,1,{k:.85}),leaves:mt('leaves',0,1,0,{cut:1,r:.7}),leafB:mt('leafB',0,1,0,{cut:1,r:.45}),monst:mt('monst',0,1,0,{cut:1,r:.5}),frond:mt('frond',0,1,0,{cut:1,r:.6}),blade:mt('blade',0,1,0,{cut:1,r:.5}),bloom:mt('bloom',0,1,0,{cut:1,r:.7}),facade:mt('facade','#b8b4bc',.5,1,{k:1}),city:(i,c)=>mt('city'+i,c,.5,1,{k:1}),sky:mt('sky',0,.02,1),
  lava:mt('lava',0,1,1,{k:1.6}),bread:mt('bread',0,1,0,{r:.7}),bottles:mt('bottles',0,1,1,{k:.9}),pegs:mt('pegs',0,.6,0,{r:.7}),door:mt('door',0,1,0,{r:.6}),elev:mt('elev',0,1,0,{r:.25,m:.7}),rug:mt('rug',0,.4,0,{r:1}),fan:mt('fan',0,1,0,{r:.6,m:.4}),
  art0:mt('art0',0,.5,0,{k:.9}),art1:mt('art1',0,.5,0,{k:.9}),art2:mt('art2',0,.5,0,{k:.9}),art3:mt('art3',0,.5,0,{k:.9}),cityview:mt('cityview',0,1,1,{k:.95}),morning:mt('morning',0,1,1,{k:1.15}),code:mt('code',0,1,1,{k:1.3}),dash:mt('dash',0,1,1,{k:1.3}),score:mt('score',0,1,1,{k:1.3}),stream:mt('stream',0,1,1,{k:1.25}),lumen:mt('lumen',0,1,1,{k:1.2}),lumenbanner:mt('lumenbanner',0,1,1,{k:1.15}),keyscreen:mt('keyscreen',0,1,1,{k:1.3}),chalk:mt('chalk',0,1,0,{r:.9}),
  poster:i=>mt('poster'+i,0,1,0,{r:.7}),road:mt('road',0,.25,0,{r:.75}),ledwall:mt('ledwall',0,1,1,{k:1.5}),oven:mt('oven',0,1,1,{k:1.1}),scope:mt('scope',0,1,1,{k:1.3}),

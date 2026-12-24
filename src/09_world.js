@@ -45,7 +45,7 @@ function floorKind(){
   const d=Math.abs(t[4]-y);if(d<bd){bd=d;best=t}}
  const t=best||stair;if(!t)return['concrete',0];
  const k=t[5],m=t[7];
- const kind=/^carpet|^rug|^linen|^fabric/.test(k)?'carpet':/^(marble|tile|tileDark)$/.test(k)?'hard':/^wood/.test(k)?'wood':k==='grass'?'grass':k==='gravel'?'gravel':k==='water'?'water':(m>.5||k==='metal')?'metal':'concrete';
+ const kind=/^carpet|^rug|^linen|^fabric|^expoCarpet|^aisle|^trCarpet/.test(k)?'carpet':/^(marble|tile|terr|checker|limestone|stoneFloor|poolTile|mosaic|slate|polish)/.test(k)?'hard':/^(wood|oak|walnut|parquet|timber|decking)/.test(k)?'wood':k==='grass'?'grass':k==='gravel'?'gravel':k==='water'?'water':(m>.5||k==='metal')?'metal':'concrete';
  return[kind,best?0:1];
 }
 /* ---------- input ---------- */
@@ -560,4 +560,4 @@ function initWorld(cb){
 }
 function finishInit(){G.ready=true;loadUI(false);const w=G.waiters||[];G.waiters=[];for(const f of w)f()}
 function loadUI(on){const e=$('loading');if(e)e.classList.toggle('on',!!on&&!G.ready)}
-try{document.fonts&&document.fonts.load('20px VT323')}catch(e){}
+

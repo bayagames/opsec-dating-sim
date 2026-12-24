@@ -6,11 +6,11 @@
 const hsh=(a,b)=>{const v=Math.sin(a*12.9898+(b||0)*78.233)*43758.5453;return v-Math.floor(v)};
 const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},vadd=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 /* a four-cornered face with a normal (and, if wanted, a texture place) at each corner; it turns itself the right way out */
-function pq(a,b,c,d,m,ns,uv){const g=vcross(vsub(b,a),vsub(d,a)),g2=vcross(vsub(d,c),vsub(b,c)),A=[0,1,2].map(i=>ns[0][i]+ns[1][i]+ns[2][i]+ns[3][i]);
- if((g[0]+g2[0])*A[0]+(g[1]+g2[1])*A[1]+(g[2]+g2[2])*A[2]<0){[a,b,c,d]=[b,a,d,c];ns=[ns[1],ns[0],ns[3],ns[2]];if(uv)uv=[uv[1],uv[0],uv[3],uv[2]]}
- G.vn=ns;G.quv=uv||null;quad(a,b,c,d,m,1,1);G.vn=G.quv=null}
-function pt(a,b,c,m,ns,uv){const g=vcross(vsub(b,a),vsub(c,a)),A=[0,1,2].map(i=>ns[0][i]+ns[1][i]+ns[2][i]);if(g[0]*A[0]+g[1]*A[1]+g[2]*A[2]<0){[b,c]=[c,b];ns=[ns[0],ns[2],ns[1]];if(uv)uv=[uv[0],uv[2],uv[1]]}
- G.vn=ns;G.quv=uv||null;tri(a,b,c,m);G.vn=G.quv=null}
+function pq(a,b,c,d,m,ns,uv,o,lm){const g=vcross(vsub(b,a),vsub(d,a)),g2=vcross(vsub(d,c),vsub(b,c)),A=[0,1,2].map(i=>ns[0][i]+ns[1][i]+ns[2][i]+ns[3][i]);
+ if((g[0]+g2[0])*A[0]+(g[1]+g2[1])*A[1]+(g[2]+g2[2])*A[2]<0){[a,b,c,d]=[b,a,d,c];ns=[ns[1],ns[0],ns[3],ns[2]];if(uv)uv=[uv[1],uv[0],uv[3],uv[2]];if(lm)lm=[lm[1],lm[0],lm[3],lm[2]]}
+ G.vn=ns;G.quv=uv||null;G.lms=o?{o,c:lm}:null;quad(a,b,c,d,m,1,1);G.vn=G.quv=G.lms=null}
+function pt(a,b,c,m,ns,uv,o,lm){const g=vcross(vsub(b,a),vsub(c,a)),A=[0,1,2].map(i=>ns[0][i]+ns[1][i]+ns[2][i]);if(g[0]*A[0]+g[1]*A[1]+g[2]*A[2]<0){[b,c]=[c,b];ns=[ns[0],ns[2],ns[1]];if(uv)uv=[uv[0],uv[2],uv[1]];if(lm)lm=[lm[0],lm[2],lm[1]]}
+ G.vn=ns;G.quv=uv||null;G.lms=o?{o,c:lm}:null;tri(a,b,c,m);G.vn=G.quv=G.lms=null}
 // a triangle that always faces away from a point
 function kTriOut(a,b,c,ctr,m){const e1=vsub(b,a),e2=vsub(c,a),n=vcross(e1,e2);if((a[0]-ctr[0])*n[0]+(a[1]-ctr[1])*n[1]+(a[2]-ctr[2])*n[2]<0)tri(a,c,b,m);else tri(a,b,c,m)}
 /* something turned on a lathe: rings of [height, radius], n sides; lean pushes the top over. Edges sharper than about
@@ -20,14 +20,17 @@ function kLathe(x,y,z,rings,m,n,lean,turn){const rm=Math.max(...rings.map(r=>r[1
  for(let k=0;k<K;k++){const dh=rings[k+1][0]-rings[k][0],dr=rings[k+1][1]-rings[k][1],l=Math.hypot(dh,dr)||1;S.push([dh/l,-dr/l,l])}
  const nr=(k,s)=>{const a=S[s],o=s===k?S[k-1]:S[s+1],b=o||a;return a[0]*b[0]+a[1]*b[1]>.62?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a},SF=SURF[m.t],un=SF?Math.max(1,Math.round(6.283*rm*m.s)):1;
  const P=(k,i)=>{const[h,r]=rings[k],a=i/n*AS+A0,q=(h/top)**2;return[x+Math.cos(a)*r+L[0]*q,y+h,z+Math.sin(a)*r+L[1]*q]},N=(q,i)=>{const a=i/n*AS+A0;return nrm([Math.cos(a)*q[0],q[1],Math.sin(a)*q[0]])};
- let v=0;for(let k=0;k<K;k++){const n0=nr(k,k),n1=nr(k+1,k),v1=v+S[k][2]*(SF?m.s:1);for(let i=0;i<n;i++){const u0=i/n*un,u1=(i+1)/n*un,uv=SF?[[u0,v],[u1,v],[u1,v1],[u0,v1]]:null;
-   if(rings[k][1]<.002)pt(P(k,i),P(k+1,i+1),P(k+1,i),m,[N(n0,i+.5),N(n1,i+1),N(n1,i)],uv&&[uv[0],uv[2],uv[3]]);else if(rings[k+1][1]<.002)pt(P(k,i),P(k,i+1),P(k+1,i),m,[N(n0,i),N(n0,i+1),N(n1,i+.5)],uv&&[uv[0],uv[1],uv[3]]);
-   else pq(P(k,i),P(k,i+1),P(k+1,i+1),P(k+1,i),m,[N(n0,i),N(n0,i+1),N(n1,i+1),N(n1,i)],uv)}v=v1}}
+ // each run of rings that shades as one curve gets one patch of light, unrolled round it
+ const RN=[];for(let k=0;k<K;k++){const j=k&&S[k-1][0]*S[k][0]+S[k-1][1]*S[k][1]>.62;if(!j)RN.push({l:0,q:0});const r=RN[RN.length-1];r.l+=S[k][2];r.q++;S[k][3]=r;S[k][4]=r.l}for(const r of RN)r.o={w:AS*rm,h:r.l,mw:Math.min(n,6),mh:Math.min(r.q+1,4)};
+ let v=0;for(let k=0;k<K;k++){const n0=nr(k,k),n1=nr(k+1,k),v1=v+S[k][2]*(SF?m.s:1),R=S[k][3],t1=S[k][4]/R.l,t0=t1-S[k][2]/R.l;for(let i=0;i<n;i++){const u0=i/n*un,u1=(i+1)/n*un,uv=SF?[[u0,v],[u1,v],[u1,v1],[u0,v1]]:null,s0=i/n,s1=(i+1)/n,L4=[[s0,t0],[s1,t0],[s1,t1],[s0,t1]];
+   if(rings[k][1]<.002)pt(P(k,i),P(k+1,i+1),P(k+1,i),m,[N(n0,i+.5),N(n1,i+1),N(n1,i)],uv&&[uv[0],uv[2],uv[3]],R.o,[L4[0],L4[2],L4[3]]);else if(rings[k+1][1]<.002)pt(P(k,i),P(k,i+1),P(k+1,i),m,[N(n0,i),N(n0,i+1),N(n1,i+.5)],uv&&[uv[0],uv[1],uv[3]],R.o,[L4[0],L4[1],L4[3]]);
+   else pq(P(k,i),P(k,i+1),P(k+1,i+1),P(k+1,i),m,[N(n0,i),N(n0,i+1),N(n1,i+1),N(n1,i)],uv,R.o,L4)}v=v1}}
 /* a round bar bent through some points; rs is its radius (or one for each point) */
 function kTube(pts,rs,m,n){const rm=Array.isArray(rs)?Math.max(...rs):rs;n=Math.min(n||6,rm<.008?3:rm<.016?4:rm<.03?6:12);const R=i=>Array.isArray(rs)?rs[i]:rs,F=[];let up=null;
  for(let i=0;i<pts.length;i++){const t=nrm(vsub(pts[Math.min(i+1,pts.length-1)],pts[Math.max(i-1,0)]));let s=up?vsub(up,vadd([0,0,0],t,up[0]*t[0]+up[1]*t[1]+up[2]*t[2])):Math.abs(t[1])>.9?[1,0,0]:[0,1,0];s=nrm(vsub(s,vadd([0,0,0],t,s[0]*t[0]+s[1]*t[1]+s[2]*t[2])));up=s;F.push([s,vcross(t,s)])}
  const N=(i,k)=>{const a=k/n*6.28318,c=Math.cos(a),s=Math.sin(a),f=F[i];return[f[0][0]*c+f[1][0]*s,f[0][1]*c+f[1][1]*s,f[0][2]*c+f[1][2]*s]};
- let v=0;for(let i=0;i<pts.length-1;i++){const l=Math.hypot(...vsub(pts[i+1],pts[i]));for(let k=0;k<n;k++){const a=N(i,k),b=N(i,k+1),c=N(i+1,k+1),d=N(i+1,k);pq(vadd(pts[i],a,R(i)),vadd(pts[i],b,R(i)),vadd(pts[i+1],c,R(i+1)),vadd(pts[i+1],d,R(i+1)),m,[a,b,c,d],SURF[m.t]?[[k/n,v],[(k+1)/n,v],[(k+1)/n,v+l*m.s],[k/n,v+l*m.s]]:null)}v+=l*m.s}}
+ let TL=0;for(let i=0;i<pts.length-1;i++)TL+=Math.hypot(...vsub(pts[i+1],pts[i]));const LO={w:6.28318*rm,h:TL,mw:Math.min(n,4),mh:Math.min(pts.length,4)};
+ let v=0,tv=0;for(let i=0;i<pts.length-1;i++){const l=Math.hypot(...vsub(pts[i+1],pts[i])),t0=tv/TL,t1=(tv+l)/TL;tv+=l;for(let k=0;k<n;k++){const a=N(i,k),b=N(i,k+1),c=N(i+1,k+1),d=N(i+1,k);pq(vadd(pts[i],a,R(i)),vadd(pts[i],b,R(i)),vadd(pts[i+1],c,R(i+1)),vadd(pts[i+1],d,R(i+1)),m,[a,b,c,d],SURF[m.t]?[[k/n,v],[(k+1)/n,v],[(k+1)/n,v+l*m.s],[k/n,v+l*m.s]]:null,LO,[[k/n,t0],[(k+1)/n,t0],[(k+1)/n,t1],[k/n,t1]])}v+=l*m.s}}
 /* a hoop, lying flat */
 function kRing(x,y,z,r,t,m,n,s){n=n||20;const pts=[];for(let i=0;i<=n;i++){const a=i/n*6.28318;pts.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r])}kTube(pts,t,m,s||4)}
 /* a box with rounded edges: r is the radius; o.b gives it an underside as well */
@@ -74,7 +77,7 @@ function sofa(x,z,w,dir,c,y){y=y||0;const m=MT.fabric(c),dk=MT.fabric(shade(c,.8
  for(let i=0;i<n;i++){const u=a+i*cw;B(u+.006,.17,u+cw-.006,d+.02,.28,.46,m,.05,{b:1});B(u+.012,.15,u+cw-.012,.37,.44,.89,m,.075,{b:1})}
  if(w>1.5){const u=a+.05,s=['#c9a05a','#e8ddc8','#8a4a5a','#5a7a72'][Math.floor(hsh(x,z)*4)];B(u,.34,u+.4,.47,.45,.83,MT.fabric(s),.055,{b:1})}colBox(X0,Z0,X1,Z1,y,y+.88)}
 /* ---- lamps ---- */
-const kDisc=(x,y,z,r,m,n,dn)=>{const N=[0,dn?-1:1,0];n=n||12;for(let i=0;i<n;i++){const a=i/n*6.28318,b=(i+1)/n*6.28318;pt([x,y,z],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],m,[N,N,N])}};
+const kDisc=(x,y,z,r,m,n,dn)=>{const N=[0,dn?-1:1,0],o={w:r*2,h:r*2,mw:2,mh:2},Q=a=>[.5+Math.cos(a)*.5,.5+Math.sin(a)*.5];n=n||12;for(let i=0;i<n;i++){const a=i/n*6.28318,b=(i+1)/n*6.28318;pt([x,y,z],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],m,[N,N,N],null,o,[[.5,.5],Q(a),Q(b)])}};
 // a flush ceiling light: a slim metal frame standing proud, the diffuser set back inside it (a bar across every metre and a bit)
 function lightPanel(x,y,z,w,d,col,rng,int){const f=furn().st,a=w/2+.05,b=d/2+.05,o={col:false,b:1,nt:1};for(const s of[-1,1]){box(x-a,y-.09,z+s*b-(s>0?.045:0),x+a,y,z+s*b+(s<0?.045:0),f,o);box(x+s*a-(s>0?.045:0),y-.09,z-b+.045,x+s*a+(s<0?.045:0),y,z+b-.045,f,o)}
  const L=Math.max(w,d),n=Math.round(L/1.25);for(let i=1;i<n;i++){const p=-L/2+L*i/n;if(w>=d)box(x+p-.012,y-.085,z-b+.04,x+p+.012,y-.04,z+b-.04,f,o);else box(x-a+.04,y-.085,z+p-.012,x+a-.04,y-.04,z+p+.012,f,o)}
@@ -174,10 +177,10 @@ function car(x,z,ax,col,o){o=o||{};const Y=o.y||0,b=mt('white',col,.5,0,{r:.22,m
  if(o.plate)R(-2.235,-2.2,-.45,.45,.44,.62,mt(signTex(o.plate,'#1b1026','#f6eefc',256,64),0,1,0,{r:.6}))}
 /* ---- set dressing ---- */
 /* a flat shape with a thickness: pts is its outline [x,z], in order; o.sm rounds the shading round its edge */
-function kExt(pts,y0,y1,side,top,o){o=o||{};const n=pts.length,cx=pts.reduce((a,p)=>a+p[0],0)/n,cz=pts.reduce((a,p)=>a+p[1],0)/n,c=o.c||[cx,cz];let A=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const s=A>0?1:-1;
+function kExt(pts,y0,y1,side,top,o){o=o||{};const n=pts.length,cx=pts.reduce((a,p)=>a+p[0],0)/n,cz=pts.reduce((a,p)=>a+p[1],0)/n,c=o.c||[cx,cz];let A=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const s=A>0?1:-1,X0=Math.min(...pts.map(p=>p[0])),X1=Math.max(...pts.map(p=>p[0])),Z0=Math.min(...pts.map(p=>p[1])),Z1=Math.max(...pts.map(p=>p[1])),TO={w:X1-X0,h:Z1-Z0,mw:2,mh:2},BO=Object.assign({},TO),tq=(u,w)=>[(u-X0)/(X1-X0),(w-Z0)/(Z1-Z0)];let PL=0;const pl=pts.map((p,i)=>{const q=pts[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]),a=PL;PL+=l;return[a,a+l]}),SO=o.sm?{w:PL,h:y1-y0,mw:Math.min(n,8),mh:2}:null;
  const en=pts.map((p,i)=>{const q=pts[(i+1)%n];return nrm([(q[1]-p[1])*s,0,-(q[0]-p[0])*s])}),up=[0,1,0],dn=[0,-1,0];
  for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],a=en[i],b0=en[(i+n-1)%n],b1=en[(i+1)%n],d=(u,v)=>u[0]*v[0]+u[2]*v[2],n0=o.sm&&d(a,b0)>.6?nrm(vadd(a,b0,1)):a,n1=o.sm&&d(a,b1)>.6?nrm(vadd(a,b1,1)):a;
-  pq([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],side,[n0,n1,n1,n0]);pt([c[0],y1,c[1]],[p[0],y1,p[1]],[q[0],y1,q[1]],top||side,[up,up,up]);if(o.b)pt([c[0],y0,c[1]],[p[0],y0,p[1]],[q[0],y0,q[1]],side,[dn,dn,dn])}}
+  pq([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],side,[n0,n1,n1,n0],null,SO,SO&&[[pl[i][0]/PL,0],[pl[i][1]/PL,0],[pl[i][1]/PL,1],[pl[i][0]/PL,1]]);const tc=[tq(c[0],c[1]),tq(p[0],p[1]),tq(q[0],q[1])];pt([c[0],y1,c[1]],[p[0],y1,p[1]],[q[0],y1,q[1]],top||side,[up,up,up],null,TO,tc);if(o.b)pt([c[0],y0,c[1]],[p[0],y0,p[1]],[q[0],y0,q[1]],side,[dn,dn,dn],null,BO,tc)}}
 /* a round table on a pedestal; o.cloth dresses it to the floor in folds, o.base picks the metal */
 function kRound(x,z,r,h,top,y,o){y=y||0;o=o||{};h=h||.74;const f=furn(),b=o.base||f.st;
  if(o.cloth){const m=o.cloth,n=30,F=(i,t)=>{const a=i/n*6.28318,w=r+.012+t*(.05+.045*Math.sin(a*7+x*3)+.02*Math.sin(a*11+z));return[x+Math.cos(a)*w,y+h-(h-.03)*t,z+Math.sin(a)*w]},N=i=>{const a=i/n*6.28318,d=-.75*Math.cos(a*7+x*3);return nrm([Math.cos(a)-Math.sin(a)*-d*.5,.08,Math.sin(a)+Math.cos(a)*-d*.5])},R=i=>{const a=i/n*6.28318;return nrm([Math.cos(a),.5,Math.sin(a)])};
