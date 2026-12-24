@@ -10086,9 +10086,17 @@ function grp(m,cx,cz,cy,n,pts){
  let zi=G.zones[BR]&&G.zones[BR].length?zoneOf(BR,cx+n[0]*.3,cy+n[1]*.3,cz+n[2]*.3):-1;
  // a big face that runs through more than one zone (one floor under three rooms) must not vanish from any of them
  if(zi>=0&&pts)for(const p of pts){const q=[cx+(p[0]-cx)*.9+n[0]*.3,cy+(p[1]-cy)*.9+n[1]*.3,cz+(p[2]-cz)*.9+n[2]*.3];if(zoneOf(BR,q[0],q[1],q[2])!==zi){zi=-1;break}}
- const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
- const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[],b:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
+ // the skyline is thousands of small far things seen all at once: big cells, few draws
+ const cs=BR==='f13'&&zi<0?480:t[0]==='c'&&t.startsWith('city')?384:zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
+ const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,d:new Float32Array(GV*24),nv:0,fq:[],fn:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
+/* a group's corners sit in one growing block of numbers, GV to a corner: position, normal, texture place, colour,
+   lightmap place, bevel. fn says how many corners each face has (4 or 3), fq which lightmap patch it was given */
+const GV=17;
+function gput(g,x,y,z,nx,ny,nz,u,v,r,gn,b,s,t,b0,b1,b2,b3){let i=g.nv++*GV,d=g.d;if(i+GV>d.length){d=new Float32Array(d.length*2);d.set(g.d);g.d=d}
+ d[i]=x;d[i+1]=y;d[i+2]=z;d[i+3]=nx;d[i+4]=ny;d[i+5]=nz;d[i+6]=u;d[i+7]=v;d[i+8]=r;d[i+9]=gn;d[i+10]=b;d[i+11]=s;d[i+12]=t;d[i+13]=b0;d[i+14]=b1;d[i+15]=b2;d[i+16]=b3}
+const mix4=(q,s,t,i)=>(q[0][i]*(1-s)+q[1][i]*s)*(1-t)+(q[3][i]*(1-s)+q[2][i]*s)*t;
+const QS=[0,1,1,0],QT=[0,0,1,1];
 /* a patch of lightmap shared by many faces: w x h metres, at least mw x mh texels. One for each zone it turns up in */
 const lmShare=(o,z)=>{const k=BR+z;if(o.k!==k){o.k=k;const Q=G.qd[BR]||(G.qd[BR]=[]);o.i=(o.ids=o.ids||{})[k];if(o.i===undefined)o.i=o.ids[k]=Q.push({w:o.w*G.lmK,h:o.h*G.lmK,z,mw:o.mw,mh:o.mh})-1}return o.i};
 function quad(a,b,c,d,m,uw,vh){
@@ -10113,17 +10121,17 @@ function quad(a,b,c,d,m,uw,vh){
  // a fourth corner off the parallelogram bends the face to meet it; G.vn / G.quv (set by pq) give the corners their own
  // normals, so curved things shade round, and their own place in the picture
  const vn=G.vn,qv=G.quv,ex=[c[0]-a[0]-e1[0]-e2[0],c[1]-a[1]-e1[1]-e2[1],c[2]-a[2]-e1[2]-e2[2]],bend=Math.abs(ex[0])+Math.abs(ex[1])+Math.abs(ex[2])>1e-3;
- const P=(s,t)=>{const k=bend?s*t:0;return[a[0]+e1[0]*s+e2[0]*t+ex[0]*k,a[1]+e1[1]*s+e2[1]*t+ex[1]*k,a[2]+e1[2]*s+e2[2]*t+ex[2]*k]};
- const mix4=(q,s,t,i)=>(q[0][i]*(1-s)+q[1][i]*s)*(1-t)+(q[3][i]*(1-s)+q[2][i]*s)*t;
- const ao=y=>vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
  // every lit quad gets its own patch in the region's lightmap (packed later); (s,t) place each vertex inside it
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0],d[0]),Math.min(a[1],b[1],c[1],d[1]),Math.min(a[2],b[2],c[2],d[2]),Math.max(a[0],b[0],c[0],d[0]),Math.max(a[1],b[1],c[1],d[1]),Math.max(a[2],b[2],c[2],d[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+(m.cut?'c':'')+(m.c?m.c.join(','):'')]);
  // (the faces of something round share one patch, unrolled: G.lms says whose, and where in it each corner is)
  const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
  const nk=m.cut?2:1,bw=Math.hypot(e1[0],e1[1],e1[2])*1000,bh=Math.hypot(e2[0],e2[1],e2[2])*1000,be=G.be&&!vn&&!m.e&&!m.cut&&!m.glass&&bw<32000&&bh<32000&&bw>8&&bh>8;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);if(vn){const x=mix4(vn,s,t,0),y=mix4(vn,s,t,1),z=mix4(vn,s,t,2),l=Math.hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}else g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(mix4(qv,s,t,0),mix4(qv,s,t,1));else g.u.push(u0+uw*s,v0+vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);if(ls)g.l.push(mix4(ls.c,s,t,0),mix4(ls.c,s,t,1));else g.l.push(s,t);g.q.push(lmq);g.b.push(be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)};
- for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
+ const rm=g.rm,lcs=ls&&ls.c;
+ for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){g.fq.push(lmq);g.fn.push(4);
+  for(let w=0;w<4;w++){const s=ss[i+QS[w]],t=ts[j+QT[w]],k=bend?s*t:0,y=a[1]+e1[1]*s+e2[1]*t+ex[1]*k,ao=vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
+   let X=nx*nk,Y=ny*nk,Z=nz*nk;if(vn){X=mix4(vn,s,t,0);Y=mix4(vn,s,t,1);Z=mix4(vn,s,t,2);const l=Math.hypot(X,Y,Z)||1;X/=l;Y/=l;Z/=l}
+   gput(g,a[0]+e1[0]*s+e2[0]*t+ex[0]*k,y,a[2]+e1[2]*s+e2[2]*t+ex[2]*k,X,Y,Z,rm?rm[0]:qv?mix4(qv,s,t,0):u0+uw*s,rm?rm[1]:qv?mix4(qv,s,t,1):v0+vh*t,lc[0]*ao,lc[1]*ao,lc[2]*ao,lcs?mix4(lcs,s,t,0):s,lcs?mix4(lcs,s,t,1):t,be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)}}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
 function tri(a,b,c,m,uw,vh){
@@ -10135,9 +10143,9 @@ function tri(a,b,c,m,uw,vh){
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
  const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
- const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;let vi=0;
- for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);if(vn){const v=vn[vi];g.n.push(v[0],v[1],v[2])}else g.n.push(nx*nk,ny*nk,nz*nk);
-  if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(qv[vi][0],qv[vi][1]);else if(SF)g.u.push((ax===0?p[2]:p[0])*m.s,(ax===1?p[2]:p[1])*m.s);else g.u.push(uw*s,vh*t);if(ls)g.l.push(ls.c[vi][0],ls.c[vi][1]);else g.l.push(s,t);vi++;g.c.push(lc[0],lc[1],lc[2]);g.q.push(lmq);g.b.push(0,0,0,0)}
+ const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;
+ g.fq.push(lmq);g.fn.push(3);for(let vi=0;vi<3;vi++){const p=vi===0?a:vi===1?b:c,s=vi===1?1:0,t=vi===2?1:0,v=vn&&vn[vi],rm=g.rm;
+  gput(g,p[0],p[1],p[2],v?v[0]:nx*nk,v?v[1]:ny*nk,v?v[2]:nz*nk,rm?rm[0]:qv?qv[vi][0]:SF?(ax===0?p[2]:p[0])*m.s:uw*s,rm?rm[1]:qv?qv[vi][1]:SF?(ax===1?p[2]:p[1])*m.s:vh*t,lc[0],lc[1],lc[2],ls?ls.c[vi][0]:s,ls?ls.c[vi][1]:t,0,0,0,0)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
 /* a box in a floorboard material is joinery, not flooring: it gets solid timber (mt's fx), with the grain along the
@@ -10568,32 +10576,29 @@ function packLM(Q,reg){
 function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
 // make a geometry stand for one slice of its (shared) buffers, with bounds of its own
-function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3(),ix=g.index.array;for(let i=start;i<start+count;i++){v.fromArray(a,ix[i]*3);B.expandByPoint(v)}
- g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
+function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+ const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
  const T=G.T;buildAtlases();
  for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
   // merge groups that now share an atlas texture
   const merged={},LM=R.lm=packLM(G.qd[k]||[],k),QD=G.qd[k]||[];
   for(const gk in R.groups){const g=R.groups[gk],X=G.tx[g.t];let tk=g.t;
-   if(X&&X.atlas!==undefined){const r=X.rect;for(let i=0;i<g.u.length;i+=2){const u=Math.min(1,Math.max(0,g.u[i])),v=Math.min(1,Math.max(0,g.u[i+1]));g.u[i]=r[0]+u*r[2];g.u[i+1]=r[1]+v*r[3]}tk='@atlas'+X.atlas}
+   if(X&&X.atlas!==undefined){const r=X.rect,d=g.d;for(let i=6;i<g.nv*GV;i+=GV){d[i]=r[0]+Math.min(1,Math.max(0,d[i]))*r[2];d[i+1]=r[1]+Math.min(1,Math.max(0,d[i+1]))*r[3]}tk='@atlas'+X.atlas}
    const mk=tk+'|'+g.kind+'|'+g.prof;
    // a merged mesh may only use one lightmap page, so split by page as well as chunk and material
-   for(let v=0;v<g.q.length;v+=3){const q=g.q[v]>=0?QD[g.q[v]]:null,pg=q?q.pg:-1,ck=gk.split('|')[0]+'|'+mk+'|'+pg;
-    const M=merged[ck]||(merged[ck]={mk,pg,p:[],n:[],u:[],c:[],l:[],b:[]});
-    for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);M.b.push(g.b[w*4],g.b[w*4+1],g.b[w*4+2],g.b[w*4+3]);
-     if(q)M.l.push((q.x+g.l[w*2]*q.cw)/LM.S,(q.y+g.l[w*2+1]*q.ch)/LM.S);else M.l.push(0,0)}}}
+   const c0=gk.split('|')[0]+'|'+mk+'|';let M=null,lp=-2;
+   for(let f=0,v=0;f<g.fq.length;f++){const q=g.fq[f]>=0?QD[g.fq[f]]:null,pg=q?q.pg:-1,n=g.fn[f];if(pg!==lp){lp=pg;const ck=c0+pg;M=merged[ck]||(merged[ck]={mk,pg,g:[],s:[],n:[],q:[],nv:0,ni:0})}
+    M.g.push(g);M.s.push(v);M.n.push(n);M.q.push(q);M.nv+=n;M.ni+=n===4?6:3;v+=n}}
   G.qd[k]=null;
   // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
   // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
-  const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
-  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0,iN=0;for(const M of L){
-    // the two triangles of a face share its corners: keep four of the six, and an index
-    const N=M.p.length/3,ix=[],keep=[],P=M.p,Q=M.l,same=(a,b)=>P[a*3]===P[b*3]&&P[a*3+1]===P[b*3+1]&&P[a*3+2]===P[b*3+2]&&Q[a*2]===Q[b*2]&&Q[a*2+1]===Q[b*2+1]&&M.n[a*3]===M.n[b*3]&&M.n[a*3+1]===M.n[b*3+1]&&M.u[a*2]===M.u[b*2]&&M.u[a*2+1]===M.u[b*2+1];
-    for(let v=0;v<N;v+=3){const k=keep.length;keep.push(v,v+1,v+2);ix.push(k,k+1,k+2);if(v+5<N&&same(v,v+3)&&same(v+2,v+4)){keep.push(v+5);ix.push(k,k+2,k+3);v+=3}}
-    M.keep=keep;M.ix=ix;M.v0=n;M.start=iN;M.count=ix.length;n+=keep.length;iN+=ix.length;if(M.solid)ns+=ix.length}
-   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Uint16Array(n*2),'l',2],bev:[new Int16Array(n*4),'b',4]},ga={};
-   for(const k2 in at){const[arr,f,sz]=at[k2],k=k2==='lmuv'?65535:1;for(const M of L){const A=M[f],K=M.keep;let w=M.v0*sz;for(let i=0;i<K.length;i++)for(let j=0;j<sz;j++)arr[w++]=k===1?A[K[i]*sz+j]:Math.round(A[K[i]*sz+j]*k);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz,k2==='lmuv')}ga.uv1=ga.lmuv;const ia=n>65535?new Uint32Array(iN):new Uint16Array(iN);for(const M of L){for(let i=0;i<M.count;i++)ia[M.start+i]=M.ix[i]+M.v0;M.ix=M.keep=null}ga.index=new T.BufferAttribute(ia,1);for(const M of L)M.ga=ga;
+  const cells={};for(const ck in merged){const M=merged[ck];if(!M.nv)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
+  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0,iN=0;for(const M of L){M.v0=n;M.start=iN;M.count=M.ni;n+=M.nv;iN+=M.ni;if(M.solid)ns+=M.ni}
+   const po=new Float32Array(n*3),no=new Float32Array(n*3),uv=new Float32Array(n*2),co=new Float32Array(n*3),lu=new Uint16Array(n*2),bv=new Int16Array(n*4),ia=n>65535?new Uint32Array(iN):new Uint16Array(iN),lk=65535/LM.S;
+   for(const M of L){let w=M.v0,o=M.start;for(let f=0;f<M.s.length;f++){const d=M.g[f].d,q=M.q[f],e=M.n[f];let i=M.s[f]*GV;ia[o++]=w;ia[o++]=w+1;ia[o++]=w+2;if(e===4){ia[o++]=w;ia[o++]=w+2;ia[o++]=w+3}
+     for(let c=0;c<e;c++,w++,i+=GV){const a=w*3,b=w*2,h=w*4;po[a]=d[i];po[a+1]=d[i+1];po[a+2]=d[i+2];no[a]=d[i+3];no[a+1]=d[i+4];no[a+2]=d[i+5];uv[b]=d[i+6];uv[b+1]=d[i+7];co[a]=d[i+8];co[a+1]=d[i+9];co[a+2]=d[i+10];if(q){lu[b]=Math.round((q.x+d[i+11]*q.cw)*lk);lu[b+1]=Math.round((q.y+d[i+12]*q.ch)*lk)}bv[h]=d[i+13];bv[h+1]=d[i+14];bv[h+2]=d[i+15];bv[h+3]=d[i+16]}}M.g=M.s=M.n=M.q=null}
+   const A=(a,z,u)=>new T.BufferAttribute(a,z,u),ga={position:A(po,3),normal:A(no,3),uv:A(uv,2),color:A(co,3),lmuv:A(lu,2,true),bev:A(bv,4),index:A(ia,1)};ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
    if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);g.setIndex(ga.index);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
   for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
@@ -13568,7 +13573,7 @@ function buildHotel(){
   for(let z=-60;z<-23;z+=4){box(-46.32,0,z-.04,-46.2,3.6,z+.04,MT.woodDark,{col:false});kLiving('v',-46.32,-1,z+.1,z+3.9,.25,3.5)}box(-46.32,3.6,-61,-46.2,3.7,-23,MT.woodDark,{col:false});
   // tables under festoon lights strung between the two buildings, patio heaters, a lounge corner with a fire table
   for(const[x,z]of[[-60,-55],[-54,-55],[-60,-47],[-54,-47],[-60,-39],[-54,-31]]){table(x,z,1.1,1.1,MT.plain('#2a2026'),.74,.05);chair(x-.8,z,'w',MT.plain('#c9a46a'),.05);chair(x+.8,z,'e',MT.plain('#c9a46a'),.05)}
-  for(const z of[-51,-35])kHeater(-50.35,z,.05);
+  for(const z of[-51,-35])kHeater(-50.35,z,.05);for(const[a,b]of[[-60.4,-53.6],[-51.4,-44.6],[-32.6,-26.4]]){kPlanter(-63.7,a,-63.05,b,.6,.05,LIM);for(let i=0;i<9;i++)kFoliage(-63.38,a+(b-a)*(i+.5)/9,.6,.55+.3*hsh(i,a),[2,0,3][i%3],i+Math.round(-a))}for(const[x,z]of[[-47.6,-58.6],[-47.6,-22.9],[-62.6,-34.2],[-57,-23]])kPotTree(x,z,.05,.44,.6,2.4,.85);
   {const cx=-50,cz=-27;kRug(cx-3.2,cz-3.2,cx+3.2,cz+3.6,.05,MT.rugH,'#3a2a24',2,2);sofa(cx,cz+2.4,3,'s','#3a3a44',.05);sofa(cx-2.4,cz,2.6,'w','#3a3a44',.05);
    kFireTable(cx,cz,2,1.2,.05,LIM);addLight(cx,.9,cz,[1,.6,.3],6,.8)}
   for(let k=0;k<5;k++){const z=-58+k*8.4;kFestoon([x0,4.4,z],[x1,4.4,z],16,.7)}
@@ -14140,18 +14145,23 @@ function buildHalls(){
   box(92,.74,-124.6,102,.8,-123.4,K.oak,{b:1});for(const x of[92.2,97,101.8])box(x-.04,0,-124.5,x+.04,.74,-123.5,K.k,{col:false});colBox(92,-124.6,102,-123.4,0,.8);kSoft(93,.8,-124.5,95,.92,-123.7,.02,K.k);for(let i=0;i<14;i++){box(93.12+i*.13,.922,-124.3,93.135+i*.13,.926,-123.85,K.st,{col:false});box(93.1+i*.13,.925,-124.2+.28*hsh(i,2),93.155+i*.13,.95,-124.14+.28*hsh(i,2),MT.gloss(i%5?'#f4f4f0':CORAL),{col:false})}kMonitor(96.4,.8,-124.3,'s',MT.scope,.5);kMonitor(97.1,.8,-124.3,'s',MT.dash,.5);kChair(94.4,-122.8,'n',0,'#3f66b0');kChair(97.2,-122.8,'n',0,'#3f66b0');for(let i=0;i<9;i++)kTube([[98.6+i*.32,.89,-124.0],[98.68+i*.32,.89,-124.0]],.09,MT.gloss([CORAL,BUTTER,MINT,SKY,LILAC,'#1d1b24','#f4f4f0','#ff8a3a','#5a86d0'][i]),14);
   for(const[x0,x1,z]of[[64,74,-147.6],[94,108,-137]])kRaft(x0,z-2,x1,z+2,4.05,'#c9d9f4');mr(62,-150,110,-111,0,'Hall B backstage','#3a3a44')}
  // Level 2 above Hall B: Con Ops, the press room, the speaker lounge
- {const y=L2,ch=y+3.6;sFloor(62,-111,110,-64,y,MT.carpetGrey);kDress('v',62,1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:BUTTER});kDress('v',80,-1,-110.6,-64.4,y,{m:MT.fabric('#e0a85a'),y1:2.7,d:.06});kDress('v',110,-1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:'#ffd9a8'});kDress('v',92,1,-110.6,-64.4,y,{m:MT.fabric('#a8566a'),y1:2.7,d:.06});kDress('v',80,1,-110.6,-64.4,y,{m:K.slat,y1:2.7});kDress('v',92,-1,-110.6,-64.4,y,{m:MT.fabric('#8a86a8'),y1:2.7,d:.06});for(const[x0,x1,m]of[[62,80,MT.carpetGrey],[80,92,MT.carpetGrey],[92,110,MT.carpetHotel]])ceilQ(x0,-111,x1,-64,ch,MT.ceil);
+ {const y=L2,ch=y+3.6;sFloor(62,-111,80,-64,y,mt('carpetWool','#c4b496',.5,0,{r:.96}));sFloor(80,-111,92,-64,y,mt('carpetWool','#a49cc0',.5,0,{r:.96}));sFloor(92,-111,110,-64,y,mt('parquet','#d8bca4',.5,0,{r:.34}));kDress('v',62,1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:BUTTER});kDress('v',80,-1,-110.6,-64.4,y,{m:MT.fabric('#e0a85a'),y1:2.7,d:.06});kDress('v',110,-1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:'#ffd9a8'});kDress('v',92,1,-110.6,-64.4,y,{m:MT.fabric('#a8566a'),y1:2.7,d:.06});kDress('v',80,1,-110.6,-64.4,y,{m:K.slat,y1:2.7});kDress('v',92,-1,-110.6,-64.4,y,{m:MT.fabric('#8a86a8'),y1:2.7,d:.06});for(const[x0,x1,m]of[[62,80,MT.carpetGrey],[80,92,MT.carpetGrey],[92,110,MT.carpetHotel]])ceilQ(x0,-111,x1,-64,ch,MT.ceil);
   W('h',-111,62,110,y,ch-y,MT.wallPale,1);W('v',62,-111,-64,y,ch-y,MT.wallPale,1);W('v',110,-111,-64,y,ch-y,MT.wallPale,-1);W('v',80,-111,-64,y,ch-y,MT.wallPale,-1);W('v',92,-111,-64,y,ch-y,MT.wallPale,-1);
   // con ops: whiteboards, radios, a big desk, badge boxes
   kOnWall('h',-110.8,1,71,10,y+.9,2,mt(signTex('KEYNOTE 4PM · AV · BADGES · RADIOS · DO NOT PANIC','#1b1026','#f6eefc',512,128),0,1,1,{k:1}));
   table(71,-90,6,2,K.oak,.76,y);kSuper('v',79.8,-1,-80,9,y+2.75,.6,'NOBODY PANIC',PAL.plum);kWhiteboard('v',62.26,1,-78,4,y+.9,1.7,1);kWhiteboard('v',62.26,1,-72.6,4,y+.9,1.7,0);kLockers('v',79.74,-1,-74,-68,y);for(let i=0;i<6;i++)box(68.6+i*.9,y+.76,-90.6,69.2+i*.9,y+1.05,-90,MT.plain('#2a2a30'),{col:false});for(let i=0;i<4;i++)box(63,y,-104+i*3,65,y+.6,-102.2+i*3,MT.plain('#c9a46a'));
-  for(const z of[-100,-84,-72])kLine(68,z,74,z,y+3,ch,'#fff8ee',14,1);mr(62,-111,80,-64,y,'Con Ops','#5a4a1a');
+  for(const z of[-104,-94,-84,-72])kLine(66.5,z,75.5,z,y+3,ch,'#fff8ee',11,.85,2);for(let i=0;i<4;i++)for(const x of[66.4,75.6])kRaft(x-2.2,-108+i*11,x+2.2,-101+i*11,ch-.3,['#f0c878','#fbf0dc'][(i+(x>70))%2]);addLight(71,y+1.8,-78,[1,.95,.88],11,.6);
+  // the map of the day: a round table with a lit ring over it, stools, the whole con in five colours of string
+  {const x=71,z=-99.6;kPad(x,z,3.4,3.2,y+.012,'#8a5a1c','#ffd98a');kRound(x,z,1.3,.92,K.oak,y,{});kLathe(x,y,z,[[0,.5],[.04,.52],[.1,.3],[.8,.26],[.9,.6]],K.slat,24);for(let i=0;i<7;i++){const a=i*.9,r=.3+.75*hsh(i,4);box(x+Math.cos(a)*r-.1,y+.92,z+Math.sin(a)*r-.08,x+Math.cos(a)*r+.1,y+.98+.14*hsh(i,6),z+Math.sin(a)*r+.08,MT.gloss([CORAL,SKY,BUTTER,MINT,LILAC][i%5]),{col:false})}for(let i=0;i<5;i++){const a=i*1.257+.3;kStool(x+Math.cos(a)*1.95,z+Math.sin(a)*1.95,.66,MT.fabric([CORAL,SKY,BUTTER,MINT,LILAC][i]),y)}kHalo(x,y+2.65,z,1.5,{w:.09,h:.18,col:'#fff0d4',m:MT.gloss('#ffc23a'),top:ch,in:1});addLight(x,y+2.3,z,[1,.94,.84],9,.9)}
+  kPotTree(65.4,-82.2,y,.46,.62,2.3,.85);kPotTree(75.6,-65.8,y,.46,.62,2.3,.85);mr(62,-111,80,-64,y,'Con Ops','#5a4a1a');
   // press room: a step-and-repeat wall, rows of chairs, a lectern
   kOnWall('h',-110.8,1,86,10,y,3.4,MT.pressWall,1,1);kLectern(86,-103.5,y,'s',CORAL);for(let r=0;r<5;r++)for(let i=0;i<4;i++)kStool(82.2+i*2,-98+r*2.2,.46,MT.fabric(['#8a86a8',CORAL,'#5b3a8c'][(r+i)%3]),y);
-  for(const z of[-104,-93,-82,-70])kLine(83.4,z,88.6,z,y+3,ch,'#fbf6ff',13,1);mr(80,-111,92,-64,y,'Press','#4a4a5a');
+  for(const z of[-104,-96,-87,-78,-69])kLine(83.4,z,88.6,z,y+3,ch,'#fffaf4',11,.9,2);for(let i=0;i<5;i++)kRaft(84,-100.6+i*8.6,88,-97.4+i*8.6,ch-.3,['#8a86c8','#d8d2f0'][i%2]);kPad(86,-94,5,6,y+.012,'#4a3f7a','#9a8ed8');kPotTree(90.6,-68.2,y,.42,.62,2.2,.75);kPotTree(81.4,-68.2,y,.42,.62,2.2,.75);addLight(86,y+1.8,-74,[1,.96,.92],10,.5);mr(80,-111,92,-64,y,'Press','#4a4a5a');
   // speaker lounge: sofas, a snack table, biscuits
   sofa(101,-96,3,'s','#a8566a',y);sofa(101,-90,3,'n','#d9a05a',y);table(101,-93,1.6,1,MT.woodDark,.45,y);table(101,-104,4,1,K.oak,.76,y);kPlant(94,-109.6,1.6,y,'#efeaf4');kPlant(108.6,-86,1.6,y,'#efeaf4');kLamp(97.4,-97,y,1.55);box(99.5,y+.76,-104.3,102.5,y+.9,-103.7,MT.bread,{col:false});
-  kPad(101,-93,5.4,6.4,y+.012,'#2f8f8a','#8adcd0');kPad(101,-76,5.2,5.2,y+.012,'#a8456a','#ffb0c8');for(const z of[-102,-88,-72])kLine(98,z,104,z,y+3,ch,'#fff4e6',13,1);mr(92,-111,110,-64,y,'Speakers','#5a3a2a')}
+  kPad(101,-93,5.4,6.4,y+.012,'#2f8f8a','#8adcd0');kPad(101,-76,5.2,5.2,y+.012,'#a8456a','#ffb0c8');for(const[z,r]of[[-93,1.9],[-76,1.7]]){kHalo(101,y+2.72,z,r,{w:.1,h:.2,col:'#ffe8cc',m:MT.brass||K.k,top:ch,in:1});addLight(101,y+2.3,z,[1,.92,.8],11,1)}for(const z of[-104,-84.6,-67.4])kLine(98,z,104,z,y+3,ch,'#fff4e6',9,.7,2);for(let i=0;i<5;i++)box(92.3,ch-.3,-108+i*10.2,109.7,ch-.12,-107.7+i*10.2,K.oak,{col:false,b:1});
+  // a hedge between the two circles, a wall of thank-yous
+  box(96.4,y,-85.1,99.8,y+.6,-84.1,{side:K.slat,top:MT.plain('#2e2018')});box(102.4,y,-85.1,105.8,y+.6,-84.1,{side:K.slat,top:MT.plain('#2e2018')});for(let i=0;i<12;i++)kFoliage((i<6?96.7:102.7)+(i%6)*.56,-84.6,y+.56,.7+.4*hsh(i,5),[2,3,0][i%3],i*5);kPotTree(94.6,-70,y,.46,.62,2.3,.85,{m:MT.gloss('#24443e')});kPotTree(107.4,-68.4,y,.46,.62,2.3,.85,{m:MT.gloss('#24443e')});mr(92,-111,110,-64,y,'Speakers','#5a3a2a')}
  /* ---- the con kitchen, the staff break room ---- */
  {sFloor(110,-111,134,-64,0,MT.tile);ceilQ(110,-111,134,-64,4.4,MT.ceil);W('v',110,-111,-64,0,4.4,MT.tile,1);W('v',134,-111,-64,0,4.4,MT.tile,-1);W('h',-111,110,134,0,4.4,MT.tile,1);
   // three islands under hoods: ranges, pans, pass-through shelves with the heat lamps on; cold rooms along the far wall
@@ -14161,7 +14171,7 @@ function buildHalls(){
    box(114,2.2,z-.9,121.6,2.7,z+.9,SS,{col:false,b:1});box(114.8,2.7,z-.5,120.8,4.4,z+.5,SS,{col:false});box(114.2,2.18,z-.7,121.4,2.2,z+.7,MT.glow('#fff4e4',1.2),{col:false,b:1});for(let i=0;i<4;i++){kTube([[123.4+i*1.8,3,z],[123.4+i*1.8,1.95,z]],.008,K.k,3);kLathe(123.4+i*1.8,1.8,z,[[0,.12],[.1,.08],[.16,.02]],MT.gloss('#d8455c'),12);kDisc(123.4+i*1.8,1.802,z,.11,MT.glow('#ffb070',2),12,1)}}
   box(110.2,.1,-110,111.1,.88,-66,SS);box(110.2,.88,-110,111.15,.93,-66,MT.chrome,{col:false,b:1});for(let i=0;i<10;i++){const z=-108+i*4.4;box(110.2,1.5,z-1.9,110.6,1.53,z+1.9,SS,{col:false,b:1});for(let k=0;k<6;k++){const h=hsh(i,k);if(h<.8)kLathe(110.42,1.53,z-1.5+k*.6,[[0,.1],[.2+.16*h,.1],[.2+.16*h,.085]],h<.4?MT.chrome:MT.gloss(['#fbf7ff','#d8455c','#3f8f78'][k%3]),10)}}
   for(let i=0;i<4;i++){const z=-106+i*2.7;kWall('v',133.8,-1,z-1.25,z+1.25,0,2.5,0,.12,SS,1);kWall('v',133.8,-1,z-1.12,z+1.12,.1,2.4,.12,.15,MT.chrome);kWall('v',133.8,-1,z+.85,z+.92,.9,1.6,.15,.22,K.k)}kSuper('v',133.8,-1,-101,9,2.75,.8,'COLD. SHUT THE DOOR.',PAL.plum);
-  for(const x of[114,120,126])kLine(x,-104,x,-70,3.7,4.4,'#fbf8ff',13,.85,1);mr(110,-111,134,-64,0,'Con kitchen','#3a3a44');
+  for(const x of[114,120,126,131])kLine(x,-106,x,-68,3.7,4.4,'#fffaf2',12,.8,3);for(const z of[-105,-95,-85,-72])addLight(118,1.9,z,[1,.97,.92],10,.55);mr(110,-111,134,-64,0,'Con kitchen','#3a3a44');
   sFloor(110,-150,134,-111,0,mt('vinyl',0,.5,0,{r:.5}));ceilQ(110,-150,134,-111,4,MT.ceil);W('v',110,-150,-111,0,4,MT.wallPale,1);W('v',134,-150,-111,0,4,MT.wallPale,-1);W('h',-111,110,134,0,4,MT.wallPale,-1);
   for(const[x,z,c]of[[116,-140,CORAL],[124,-140,BUTTER],[116,-128,MINT],[124,-128,LILAC]]){kPad(x,z,2.1,2.1,.012,shade(c,.62),shade(c,.95));kRound(x,z,.8,.74,K.oak,0);for(const[dx,dz,f]of[[0,-1.05,'s'],[0,1.05,'n'],[-1.05,0,'e'],[1.05,0,'w']])chair(x+dx,z+dz,f,MT.plain(shade(c,.9)));kMug(x+.2,.74,z-.1,c);if(hsh(x,z)<.6)kPaper(x-.25,.74,z+.15,3);kLathe(x,2.35,z,[[0,.34],[.05,.32],[.16,.2],[.22,.06],[.24,0]],MT.gloss(c),20);kDisc(x,2.37,z,.31,MT.glow('#fff0d8',1.4),18,1);kTube([[x,2.58,z],[x,4,z]],.008,K.k,3);addLight(x,2.2,z,[1,.92,.8],6,.6)}
   // a long table for the whole crew in the middle, a lounge by the door, felt on the walls, soft baffles over the tables
@@ -14800,6 +14810,8 @@ function buildUnder(){
   // big planters along the walk with grasses and small trees, benches facing the city, stepping stones to the bees
   for(const[a,b,w,d,s]of[[118.4,-48,3.6,1.3,1],[118.4,-43,3.6,1.3,2],[118.4,-38,3.6,1.3,3],[127.6,-5.6,1.3,3.6,4],[112,2.6,5,1.3,5]]){box(a,y,b,a+w,y+.62,b+d,{side:mt('slats','#c89a72',.5,0,{r:.7}),top:MT.plain('#2e2018')});box(a-.04,y+.62,b-.04,a+w+.04,y+.68,b,K.oak,{col:false});box(a-.04,y+.62,b+d,a+w+.04,y+.68,b+d+.04,K.oak,{col:false});box(a-.04,y+.62,b,a,y+.68,b+d,K.oak,{col:false});box(a+w,y+.62,b,a+w+.04,y+.68,b+d,K.oak,{col:false});const L=Math.max(w,d),n=Math.round(L*1.8);for(let i=0;i<n;i++){const t=(i+.5)/n,x=w>d?a+t*w:a+w/2+.2*(hsh(i,s)-.5),z=w>d?b+d/2+.3*(hsh(i,s)-.5):b+t*d;kFoliage(x,z,y+.58,.7+.35*hsh(i,s+9),[2,3,2,0][i%4],i+s*7)}kTree(a+w*(w>d?.24:.5),b+d*(w>d?.5:.24),y+.6,2.3,.85,{nc:1})}
   for(const z of[-33,-22,-13])kSeatBench(122.9,z,2.2,'z',y);for(let i=0;i<9;i++)kDisc(100.6-i*1.2,y+.07,4+i*1.25,.34+.06*hsh(i,2),CO,14);
+  // low lamps along the boards, so nobody walks off them at night
+  for(const[bx,bz]of[[123.2,-44.6],[126.3,-40.6],[123.2,-36],[123.2,-24.6],[126.3,-20],[123.2,-16.4],[126.3,-6.4],[96,-30],[84,-26.4],[72,-30],[104,1.3],[117,1.3]]){kLathe(bx,y,bz,[[0,.09],[.02,.1],[.5,.075],[.52,.075]],K.k,12);kLathe(bx,y+.52,bz,[[0,.07],[.1,.07]],MT.glow('#ffdca0',2.2),12);kLathe(bx,y+.62,bz,[[0,.09],[.03,.09],[.05,0]],K.k,12);addLight(bx,y+.9,bz,[1,.84,.58],6,.5)}
   // a green roof, because someone on the committee had read an article
   for(const[a,b,c,d]of[[60,-39,92,-31],[99,-34,121,-29.6],[84,2,110,-2.6+8.4],[126.4,-40,132.6,-8],[60,-26,110,-22.6]]){floorQ(a,b,c,d,y+.06,mt('grass','#d2dc9a',.5,0,{r:1}));for(const[p,q,r,t]of[[a-.1,b-.1,c+.1,b],[a-.1,d,c+.1,d+.1],[a-.1,b,a,d],[c,b,c+.1,d]])box(p,y+.02,q,r,y+.12,t,SIL,{col:false});const n=Math.round((c-a)*(d-b)/9);for(let i=0;i<n;i++){const x=a+.5+(c-a-1)*hsh(i,a),z=b+.4+(d-b-.8)*hsh(i,b+7),u=hsh(i,c);if(u<.4)kFoliage(x,z,y+.05,.35+.3*u,2,i);else for(let k=0;k<3;k++){const w=.24+.12*hsh(i,k),px=x+.5*(hsh(i,k+20)-.5),pz=z+.5*(hsh(i,k+30)-.5),m=mt('bloom',['#ff9ac0','#ffe08a','#e8a0ff','#fff2e0'][Math.floor(hsh(i,k+40)*4)],1,0,{cut:1,r:.7}),an=hsh(i,k+50)*3.1;for(const t of[0,1.57]){const dx=Math.cos(an+t)*w,dz=Math.sin(an+t)*w;quad([px-dx,y+.04,pz-dz],[px+dx,y+.04,pz+dz],[px+dx,y+.04+w*1.5,pz+dz],[px-dx,y+.04+w*1.5,pz-dz],m,1,1)}}}}
   // skylights over the show floor: at night they glow with it

@@ -120,7 +120,7 @@ function buildHotel(){
   for(let z=-60;z<-23;z+=4){box(-46.32,0,z-.04,-46.2,3.6,z+.04,MT.woodDark,{col:false});kLiving('v',-46.32,-1,z+.1,z+3.9,.25,3.5)}box(-46.32,3.6,-61,-46.2,3.7,-23,MT.woodDark,{col:false});
   // tables under festoon lights strung between the two buildings, patio heaters, a lounge corner with a fire table
   for(const[x,z]of[[-60,-55],[-54,-55],[-60,-47],[-54,-47],[-60,-39],[-54,-31]]){table(x,z,1.1,1.1,MT.plain('#2a2026'),.74,.05);chair(x-.8,z,'w',MT.plain('#c9a46a'),.05);chair(x+.8,z,'e',MT.plain('#c9a46a'),.05)}
-  for(const z of[-51,-35])kHeater(-50.35,z,.05);
+  for(const z of[-51,-35])kHeater(-50.35,z,.05);for(const[a,b]of[[-60.4,-53.6],[-51.4,-44.6],[-32.6,-26.4]]){kPlanter(-63.7,a,-63.05,b,.6,.05,LIM);for(let i=0;i<9;i++)kFoliage(-63.38,a+(b-a)*(i+.5)/9,.6,.55+.3*hsh(i,a),[2,0,3][i%3],i+Math.round(-a))}for(const[x,z]of[[-47.6,-58.6],[-47.6,-22.9],[-62.6,-34.2],[-57,-23]])kPotTree(x,z,.05,.44,.6,2.4,.85);
   {const cx=-50,cz=-27;kRug(cx-3.2,cz-3.2,cx+3.2,cz+3.6,.05,MT.rugH,'#3a2a24',2,2);sofa(cx,cz+2.4,3,'s','#3a3a44',.05);sofa(cx-2.4,cz,2.6,'w','#3a3a44',.05);
    kFireTable(cx,cz,2,1.2,.05,LIM);addLight(cx,.9,cz,[1,.6,.3],6,.8)}
   for(let k=0;k<5;k++){const z=-58+k*8.4;kFestoon([x0,4.4,z],[x1,4.4,z],16,.7)}

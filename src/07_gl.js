@@ -55,9 +55,17 @@ function grp(m,cx,cz,cy,n,pts){
  let zi=G.zones[BR]&&G.zones[BR].length?zoneOf(BR,cx+n[0]*.3,cy+n[1]*.3,cz+n[2]*.3):-1;
  // a big face that runs through more than one zone (one floor under three rooms) must not vanish from any of them
  if(zi>=0&&pts)for(const p of pts){const q=[cx+(p[0]-cx)*.9+n[0]*.3,cy+(p[1]-cy)*.9+n[1]*.3,cz+(p[2]-cz)*.9+n[2]*.3];if(zoneOf(BR,q[0],q[1],q[2])!==zi){zi=-1;break}}
- const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
- const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[],b:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
+ // the skyline is thousands of small far things seen all at once: big cells, few draws
+ const cs=BR==='f13'&&zi<0?480:t[0]==='c'&&t.startsWith('city')?384:zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
+ const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,d:new Float32Array(GV*24),nv:0,fq:[],fn:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
+/* a group's corners sit in one growing block of numbers, GV to a corner: position, normal, texture place, colour,
+   lightmap place, bevel. fn says how many corners each face has (4 or 3), fq which lightmap patch it was given */
+const GV=17;
+function gput(g,x,y,z,nx,ny,nz,u,v,r,gn,b,s,t,b0,b1,b2,b3){let i=g.nv++*GV,d=g.d;if(i+GV>d.length){d=new Float32Array(d.length*2);d.set(g.d);g.d=d}
+ d[i]=x;d[i+1]=y;d[i+2]=z;d[i+3]=nx;d[i+4]=ny;d[i+5]=nz;d[i+6]=u;d[i+7]=v;d[i+8]=r;d[i+9]=gn;d[i+10]=b;d[i+11]=s;d[i+12]=t;d[i+13]=b0;d[i+14]=b1;d[i+15]=b2;d[i+16]=b3}
+const mix4=(q,s,t,i)=>(q[0][i]*(1-s)+q[1][i]*s)*(1-t)+(q[3][i]*(1-s)+q[2][i]*s)*t;
+const QS=[0,1,1,0],QT=[0,0,1,1];
 /* a patch of lightmap shared by many faces: w x h metres, at least mw x mh texels. One for each zone it turns up in */
 const lmShare=(o,z)=>{const k=BR+z;if(o.k!==k){o.k=k;const Q=G.qd[BR]||(G.qd[BR]=[]);o.i=(o.ids=o.ids||{})[k];if(o.i===undefined)o.i=o.ids[k]=Q.push({w:o.w*G.lmK,h:o.h*G.lmK,z,mw:o.mw,mh:o.mh})-1}return o.i};
 function quad(a,b,c,d,m,uw,vh){
@@ -82,17 +90,17 @@ function quad(a,b,c,d,m,uw,vh){
  // a fourth corner off the parallelogram bends the face to meet it; G.vn / G.quv (set by pq) give the corners their own
  // normals, so curved things shade round, and their own place in the picture
  const vn=G.vn,qv=G.quv,ex=[c[0]-a[0]-e1[0]-e2[0],c[1]-a[1]-e1[1]-e2[1],c[2]-a[2]-e1[2]-e2[2]],bend=Math.abs(ex[0])+Math.abs(ex[1])+Math.abs(ex[2])>1e-3;
- const P=(s,t)=>{const k=bend?s*t:0;return[a[0]+e1[0]*s+e2[0]*t+ex[0]*k,a[1]+e1[1]*s+e2[1]*t+ex[1]*k,a[2]+e1[2]*s+e2[2]*t+ex[2]*k]};
- const mix4=(q,s,t,i)=>(q[0][i]*(1-s)+q[1][i]*s)*(1-t)+(q[3][i]*(1-s)+q[2][i]*s)*t;
- const ao=y=>vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
  // every lit quad gets its own patch in the region's lightmap (packed later); (s,t) place each vertex inside it
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0],d[0]),Math.min(a[1],b[1],c[1],d[1]),Math.min(a[2],b[2],c[2],d[2]),Math.max(a[0],b[0],c[0],d[0]),Math.max(a[1],b[1],c[1],d[1]),Math.max(a[2],b[2],c[2],d[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+(m.cut?'c':'')+(m.c?m.c.join(','):'')]);
  // (the faces of something round share one patch, unrolled: G.lms says whose, and where in it each corner is)
  const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
  const nk=m.cut?2:1,bw=Math.hypot(e1[0],e1[1],e1[2])*1000,bh=Math.hypot(e2[0],e2[1],e2[2])*1000,be=G.be&&!vn&&!m.e&&!m.cut&&!m.glass&&bw<32000&&bh<32000&&bw>8&&bh>8;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);if(vn){const x=mix4(vn,s,t,0),y=mix4(vn,s,t,1),z=mix4(vn,s,t,2),l=Math.hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}else g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(mix4(qv,s,t,0),mix4(qv,s,t,1));else g.u.push(u0+uw*s,v0+vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);if(ls)g.l.push(mix4(ls.c,s,t,0),mix4(ls.c,s,t,1));else g.l.push(s,t);g.q.push(lmq);g.b.push(be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)};
- for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
+ const rm=g.rm,lcs=ls&&ls.c;
+ for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){g.fq.push(lmq);g.fn.push(4);
+  for(let w=0;w<4;w++){const s=ss[i+QS[w]],t=ts[j+QT[w]],k=bend?s*t:0,y=a[1]+e1[1]*s+e2[1]*t+ex[1]*k,ao=vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
+   let X=nx*nk,Y=ny*nk,Z=nz*nk;if(vn){X=mix4(vn,s,t,0);Y=mix4(vn,s,t,1);Z=mix4(vn,s,t,2);const l=Math.hypot(X,Y,Z)||1;X/=l;Y/=l;Z/=l}
+   gput(g,a[0]+e1[0]*s+e2[0]*t+ex[0]*k,y,a[2]+e1[2]*s+e2[2]*t+ex[2]*k,X,Y,Z,rm?rm[0]:qv?mix4(qv,s,t,0):u0+uw*s,rm?rm[1]:qv?mix4(qv,s,t,1):v0+vh*t,lc[0]*ao,lc[1]*ao,lc[2]*ao,lcs?mix4(lcs,s,t,0):s,lcs?mix4(lcs,s,t,1):t,be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)}}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
 function tri(a,b,c,m,uw,vh){
@@ -104,9 +112,9 @@ function tri(a,b,c,m,uw,vh){
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
  const lit=!m.e&&!m.glass,ls=lit?G.lms:null,lmq=ls?lmShare(ls.o,g.zi):lit?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
- const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;let vi=0;
- for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);if(vn){const v=vn[vi];g.n.push(v[0],v[1],v[2])}else g.n.push(nx*nk,ny*nk,nz*nk);
-  if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(qv[vi][0],qv[vi][1]);else if(SF)g.u.push((ax===0?p[2]:p[0])*m.s,(ax===1?p[2]:p[1])*m.s);else g.u.push(uw*s,vh*t);if(ls)g.l.push(ls.c[vi][0],ls.c[vi][1]);else g.l.push(s,t);vi++;g.c.push(lc[0],lc[1],lc[2]);g.q.push(lmq);g.b.push(0,0,0,0)}
+ const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;
+ g.fq.push(lmq);g.fn.push(3);for(let vi=0;vi<3;vi++){const p=vi===0?a:vi===1?b:c,s=vi===1?1:0,t=vi===2?1:0,v=vn&&vn[vi],rm=g.rm;
+  gput(g,p[0],p[1],p[2],v?v[0]:nx*nk,v?v[1]:ny*nk,v?v[2]:nz*nk,rm?rm[0]:qv?qv[vi][0]:SF?(ax===0?p[2]:p[0])*m.s:uw*s,rm?rm[1]:qv?qv[vi][1]:SF?(ax===1?p[2]:p[1])*m.s:vh*t,lc[0],lc[1],lc[2],ls?ls.c[vi][0]:s,ls?ls.c[vi][1]:t,0,0,0,0)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
 /* a box in a floorboard material is joinery, not flooring: it gets solid timber (mt's fx), with the grain along the
@@ -537,32 +545,29 @@ function packLM(Q,reg){
 function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
 // make a geometry stand for one slice of its (shared) buffers, with bounds of its own
-function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3(),ix=g.index.array;for(let i=start;i<start+count;i++){v.fromArray(a,ix[i]*3);B.expandByPoint(v)}
- g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
+function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+ const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
  const T=G.T;buildAtlases();
  for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
   // merge groups that now share an atlas texture
   const merged={},LM=R.lm=packLM(G.qd[k]||[],k),QD=G.qd[k]||[];
   for(const gk in R.groups){const g=R.groups[gk],X=G.tx[g.t];let tk=g.t;
-   if(X&&X.atlas!==undefined){const r=X.rect;for(let i=0;i<g.u.length;i+=2){const u=Math.min(1,Math.max(0,g.u[i])),v=Math.min(1,Math.max(0,g.u[i+1]));g.u[i]=r[0]+u*r[2];g.u[i+1]=r[1]+v*r[3]}tk='@atlas'+X.atlas}
+   if(X&&X.atlas!==undefined){const r=X.rect,d=g.d;for(let i=6;i<g.nv*GV;i+=GV){d[i]=r[0]+Math.min(1,Math.max(0,d[i]))*r[2];d[i+1]=r[1]+Math.min(1,Math.max(0,d[i+1]))*r[3]}tk='@atlas'+X.atlas}
    const mk=tk+'|'+g.kind+'|'+g.prof;
    // a merged mesh may only use one lightmap page, so split by page as well as chunk and material
-   for(let v=0;v<g.q.length;v+=3){const q=g.q[v]>=0?QD[g.q[v]]:null,pg=q?q.pg:-1,ck=gk.split('|')[0]+'|'+mk+'|'+pg;
-    const M=merged[ck]||(merged[ck]={mk,pg,p:[],n:[],u:[],c:[],l:[],b:[]});
-    for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);M.b.push(g.b[w*4],g.b[w*4+1],g.b[w*4+2],g.b[w*4+3]);
-     if(q)M.l.push((q.x+g.l[w*2]*q.cw)/LM.S,(q.y+g.l[w*2+1]*q.ch)/LM.S);else M.l.push(0,0)}}}
+   const c0=gk.split('|')[0]+'|'+mk+'|';let M=null,lp=-2;
+   for(let f=0,v=0;f<g.fq.length;f++){const q=g.fq[f]>=0?QD[g.fq[f]]:null,pg=q?q.pg:-1,n=g.fn[f];if(pg!==lp){lp=pg;const ck=c0+pg;M=merged[ck]||(merged[ck]={mk,pg,g:[],s:[],n:[],q:[],nv:0,ni:0})}
+    M.g.push(g);M.s.push(v);M.n.push(n);M.q.push(q);M.nv+=n;M.ni+=n===4?6:3;v+=n}}
   G.qd[k]=null;
   // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
   // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
-  const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
-  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0,iN=0;for(const M of L){
-    // the two triangles of a face share its corners: keep four of the six, and an index
-    const N=M.p.length/3,ix=[],keep=[],P=M.p,Q=M.l,same=(a,b)=>P[a*3]===P[b*3]&&P[a*3+1]===P[b*3+1]&&P[a*3+2]===P[b*3+2]&&Q[a*2]===Q[b*2]&&Q[a*2+1]===Q[b*2+1]&&M.n[a*3]===M.n[b*3]&&M.n[a*3+1]===M.n[b*3+1]&&M.u[a*2]===M.u[b*2]&&M.u[a*2+1]===M.u[b*2+1];
-    for(let v=0;v<N;v+=3){const k=keep.length;keep.push(v,v+1,v+2);ix.push(k,k+1,k+2);if(v+5<N&&same(v,v+3)&&same(v+2,v+4)){keep.push(v+5);ix.push(k,k+2,k+3);v+=3}}
-    M.keep=keep;M.ix=ix;M.v0=n;M.start=iN;M.count=ix.length;n+=keep.length;iN+=ix.length;if(M.solid)ns+=ix.length}
-   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Uint16Array(n*2),'l',2],bev:[new Int16Array(n*4),'b',4]},ga={};
-   for(const k2 in at){const[arr,f,sz]=at[k2],k=k2==='lmuv'?65535:1;for(const M of L){const A=M[f],K=M.keep;let w=M.v0*sz;for(let i=0;i<K.length;i++)for(let j=0;j<sz;j++)arr[w++]=k===1?A[K[i]*sz+j]:Math.round(A[K[i]*sz+j]*k);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz,k2==='lmuv')}ga.uv1=ga.lmuv;const ia=n>65535?new Uint32Array(iN):new Uint16Array(iN);for(const M of L){for(let i=0;i<M.count;i++)ia[M.start+i]=M.ix[i]+M.v0;M.ix=M.keep=null}ga.index=new T.BufferAttribute(ia,1);for(const M of L)M.ga=ga;
+  const cells={};for(const ck in merged){const M=merged[ck];if(!M.nv)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
+  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0,iN=0;for(const M of L){M.v0=n;M.start=iN;M.count=M.ni;n+=M.nv;iN+=M.ni;if(M.solid)ns+=M.ni}
+   const po=new Float32Array(n*3),no=new Float32Array(n*3),uv=new Float32Array(n*2),co=new Float32Array(n*3),lu=new Uint16Array(n*2),bv=new Int16Array(n*4),ia=n>65535?new Uint32Array(iN):new Uint16Array(iN),lk=65535/LM.S;
+   for(const M of L){let w=M.v0,o=M.start;for(let f=0;f<M.s.length;f++){const d=M.g[f].d,q=M.q[f],e=M.n[f];let i=M.s[f]*GV;ia[o++]=w;ia[o++]=w+1;ia[o++]=w+2;if(e===4){ia[o++]=w;ia[o++]=w+2;ia[o++]=w+3}
+     for(let c=0;c<e;c++,w++,i+=GV){const a=w*3,b=w*2,h=w*4;po[a]=d[i];po[a+1]=d[i+1];po[a+2]=d[i+2];no[a]=d[i+3];no[a+1]=d[i+4];no[a+2]=d[i+5];uv[b]=d[i+6];uv[b+1]=d[i+7];co[a]=d[i+8];co[a+1]=d[i+9];co[a+2]=d[i+10];if(q){lu[b]=Math.round((q.x+d[i+11]*q.cw)*lk);lu[b+1]=Math.round((q.y+d[i+12]*q.ch)*lk)}bv[h]=d[i+13];bv[h+1]=d[i+14];bv[h+2]=d[i+15];bv[h+3]=d[i+16]}}M.g=M.s=M.n=M.q=null}
+   const A=(a,z,u)=>new T.BufferAttribute(a,z,u),ga={position:A(po,3),normal:A(no,3),uv:A(uv,2),color:A(co,3),lmuv:A(lu,2,true),bev:A(bv,4),index:A(ia,1)};ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
    if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);g.setIndex(ga.index);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
   for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
