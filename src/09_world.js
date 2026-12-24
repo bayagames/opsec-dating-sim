@@ -345,6 +345,14 @@ function hudMark(id,o,col,h){let el=$(id);if(!el){el=document.createElement('div
  el.style.transform=`translate(${x|0}px,${y|0}px)`;
  el.querySelector('span').textContent=(Math.abs(dy)>2.6?(dy>0?'▲ ':'▼ '):'')+Math.round(Math.hypot(d,dy))+' m';
 }
+/* people who have a back to see (just Ellie so far). They get on with things: most of the time facing whoever's across the
+   counter, some of the time turned to the shelves. Come right up to them and they turn round to you */
+const BACKS={ellie:1};
+function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.fw=0;let best=9;
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;for(let r=.45;r<Math.min(best,2);r+=.2)if(blockedAt(c.reg,c.x+Math.sin(a)*r,c.z+Math.cos(a)*r,c.y||0,.12)){best=r;c.fw=a;break}}return c.fw}
+function seenFromBehind(c,tt){if(!BACKS[c.id]||TT.on||WD.cut||c.sit)return false;
+ const dx=WD.x-c.x,dz=WD.z-c.z,d=Math.hypot(dx,dz)||.01;if(d<1.7){c.met=tt;return false}if(tt-(c.met||-9)<4)return false;
+ const a=faceDir(c)+(tt%19<11?0:Math.PI),dot=(dx*Math.sin(a)+dz*Math.cos(a))/d;return dot<(c.bk?.15:-.15)}
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
@@ -354,13 +362,17 @@ function updSprites(dt){
   const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
-  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',key=artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex));
+  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',bk=seenFromBehind(c,tt);
+  if(bk!==!!c.bk&&tt-(c.tw||-9)>.5){c.bk=bk;c.tw=tt}
+  // a turn: the cut-out narrows to nothing, and opens again as the other side
+  const tp=Math.min(1,(tt-(c.tw||-9))/.3),bs=!artOf(sk)&&(tp<.5?!c.bk:c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
+  if(BACKS[c.id]&&!artOf(sk))spriteTex('c:'+sk+':back',()=>fullSVG(sk,'n',0,1));
   // (a new face waits until it's drawn, so nobody blinks out for a frame)
   if(t&&(t.rdy||!c.objKey||c.objKey.split(':')[0]!==sk)){c.objKey=key;const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
   if(TT.on){const m=TT.cast[c.id];c.obj.position.set(m[0],m[2]||0,m[1]);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,m[0],(m[2]||0)+1.2,m[1],tt,CHAR_MIN);continue}
   // sitting down (a seat on the train): the same figure, lowered so the floor hides the legs
   const sy=(c.y||0)-(c.sit&&!WD.cut?.44:0);c.obj.position.set(c.x,sy,c.z);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,c.x,(c.y||0)+1.2,c.z,tt,CHAR_MIN);
-  const body=c.obj.userData.body;body.scale.y=1+Math.sin(tt*1.7+c.x)*.007;body.scale.x=1-Math.sin(tt*1.7+c.x)*.004;
+  const body=c.obj.userData.body;body.scale.y=1+Math.sin(tt*1.7+c.x)*.007;body.scale.x=(1-Math.sin(tt*1.7+c.x)*.004)*Math.max(.05,Math.abs(Math.cos(Math.PI*tp)));
   if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+1.65*hScale(sk)+.42+Math.sin(tt*3)*.06,c.z)}
  }
  for(const n of WD.npcs){

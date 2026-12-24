@@ -65,7 +65,7 @@ function drawFace(Z,q){const{P,L,S,O,lin,rad,clip,blur}=Z,{id,c,K,CY,SK,acc,FX,x
   +both(s=>S(ovalP(100+s*(w-13.500),142,12.500,7.500),SK.pk,5,(male?.05:.2)+.42*Math.min(1.300,bl)))+(bl>.95?S(ovalP(100,137,9,4),SK.pk,4,.3*bl):'');
  if(FX.ln)base+=both(s=>L([-6,-1,4].map(d=>`M${100+s*(w-13)+d} 145.500l2.800 -5.500`).join(''),SK.pk,1.200,.7));
  if(FX.ex.includes('puff'))base+=both(s=>S(ovalP(100+s*(jw-5),CY-19,9,8),SK.h,3.500,.6)+L(`M${100+s*(jw-15)} ${CY-13}C${100+s*(jw-9)} ${CY-9} ${100+s*(jw-2)} ${CY-13} ${100+s*(jw+1)} ${CY-20}`,SK.d,1.400,.6));
- if(ag>=1){base+=both(s=>L(`M${100+s*(15.500)} ${CY-33}C${100+s*20} ${CY-29} ${100+s*21} ${CY-24} ${100+s*20} ${CY-20}`,SK.d,1.400,Math.min(.5,.2*ag)));if(ag>1.800)base+=L('M88 84C95 82 105 82 112 84M90 90C97 88.500 103 88.500 110 90',SK.d,1.100,.2*ag)}
+ if(ag>=1){base+=both(s=>L(`M${100+s*(15.500)} ${CY-33}C${100+s*20} ${CY-29} ${100+s*21} ${CY-24} ${100+s*20} ${CY-20}`,SK.d,1.400,Math.min(.5,.2*ag)));if(male&&ag>1.800)base+=L('M88 84C95 82 105 82 112 84M90 90C97 88.500 103 88.500 110 90',SK.d,1.100,.2*ag)}
  if(acc.includes('stubble'))base+=S(`M${100-w} 124C${100-w+4} ${CY-24} ${100-14} ${CY-31} 100 ${CY-30}C${100+14} ${CY-31} ${100+w-4} ${CY-24} ${100+w} 124V${CY+6}H${100-w}Z`,mixC(hrc,'#3a3440',.5),3,.24);
  if(acc.includes('freckles')){const r2=seedR(id+'f');let g='';for(let i=0;i<24;i++){const s=r2()<.5?-1:1,a=r2();g+=O(100+s*(5+a*24),133+r2()*10-a*2,.6+r2()*.55,mixC(mulC(sk,'#c07048'),'#8a4a28',.3))}base+=`<g opacity=".62">${g}</g>`}
  base+='</g>';
@@ -85,7 +85,7 @@ function drawFace(Z,q){const{P,L,S,O,lin,rad,clip,blur}=Z,{id,c,K,CY,SK,acc,FX,x
   let g=P(rib([[...Q(-EW,y[0]),.35],[...Q(-EW*.55,y[1]),1.150],[...Q(0,y[2]),1.450],[...Q(EW*.6,y[3]+yy*.5),1.750],[...Q(EW+1,y[4]+yy),.3]]),lash);
   const sp=(a,b,dx,dy,t)=>P(rib([[...Q(a,b),t||1.100],[...Q(a+dx*.6,b+dy*.4),.8],[...Q(a+dx,b+dy),.08]]),lash);
   if(!male)g+=kind==='s'?sp(EW*.55,y[3]-.2,4.500,-3)+sp(EW*.86,(y[3]+y[4])*.5+yy,4.600,-1.400):sp(EW*.35,6,2.600,3.600)+sp(EW*.66,4,3.600,2.800)+sp(EW*.92,1,4,1.400);
-  return g+L(kind==='s'?`M${Q(-EW*.6,8).map(n1).join(' ')}Q${Q(0,10).map(n1).join(' ')} ${Q(EW*.6,7.400).map(n1).join(' ')}`:`M${Q(-EW*.7,-4).map(n1).join(' ')}Q${Q(0,-7).map(n1).join(' ')} ${Q(EW*.9,-4.600).map(n1).join(' ')}`,SK.d,1.200,.55)};
+  return g+(kind==='s'&&!male?'':L(kind==='s'?`M${Q(-EW*.6,8).map(n1).join(' ')}Q${Q(0,10).map(n1).join(' ')} ${Q(EW*.6,7.400).map(n1).join(' ')}`:`M${Q(-EW*.7,-4).map(n1).join(' ')}Q${Q(0,-7).map(n1).join(' ')} ${Q(EW*.9,-4.600).map(n1).join(' ')}`,SK.d,1.200,.55))};
  for(const s of[-1,1]){const sd=s<0?'L':'R',shK=FX['c'+sd]||FX.c;
   const by=EYY-EH-9.500-(FX['b'+sd]||FX.b)[0]*1.050+(K.b.y||0),sl=((FX['b'+sd]||FX.b)[1]+(K.b.r||0)),bt=K.b.t,ba=K.b.a,bx=v=>100+s*(ED+v),bc=K.b.c||c.brow||(hslC(hrc)[1]>.4&&lumC(hrc)>.45?mixC(mulC(hrc,'#b0587a'),'#5a2040',.25):mixC(mulC(hrc,'#8a6a70'),'#1a1014',lumC(hrc)>.5?.25:.1));
   brow+=P(rib([[bx(-EW*.84),by+.5-ba*.12+sl,bt*.3],[bx(-EW*.44),by-.3-ba*.4+sl*.62,bt*.5],[bx(EW*.2),by-.3-ba*.72+sl*.05,bt*.48],[bx(EW*.74),by+.2-ba*.56-sl*.42,bt*.33],[bx(EW*1.240),by+3-ba*.05-sl*.9,.1]]),bc,0,0,' opacity=".95"');
@@ -114,8 +114,8 @@ function drawFace(Z,q){const{P,L,S,O,lin,rad,clip,blur}=Z,{id,c,K,CY,SK,acc,FX,x
    if(ls>1.500)for(const[t,l2]of[[.94,2.600],[.76,2.200],[.58,1.700]].slice(0,ls>2.500?3:2)){const X=-EW+2*EW*t,Y=el*(1-Math.pow((t-.46)*1.900,2))*.98+yo*Math.max(0,t-.5);e+=P(rib([[cx+s*X,EYY+Y,.55],[cx+s*(X+l2*.35),EYY+Y+l2*.7,.4],[cx+s*(X+l2*.8),EYY+Y+l2,.06]]),lash)}}
   e+=P(rib([[cx+s*(EW-.2),EYY+yo+.8,.3],[cx+s*EW*.66,EYY+el*.83+yo*.2,male?.45:.75+ln*.25],[cx+s*EW*.1,EYY+el*1.010,.45],[cx-s*EW*.5,EYY+el*.88,.08]]),male?SK.l:lash,0,0,` opacity="${male?.6:.8}"`);
   e+=L(`M${Q(-EW*.74,f.yi-4.600)}C${Q(-EW*.4,f.y1-3.600)} ${Q(EW*.44,f.y2-3.800)} ${Q(EW*1.020,f.yo-4.600)}`,SK.d,1.200,.7);
-  if(lo>.35)e+=L(`M${Q(-EW*.5,el+3.200)}Q${Q(EW*.1,el+4.800)} ${Q(EW*.7,el+2.600)}`,SK.d,1.200,.5);
-  if(ag>.9)e+=L(`M${Q(-EW*.6,el+4)}Q${Q(0,el+6.400)} ${Q(EW*.6,el+3.600)}`,SK.d,1.300,.3)+L(`M${Q(EW+4,yo+2)}l${s*3.600} -1.600M${Q(EW+4,yo+4.600)}l${s*3.600} 1`,SK.d,1,.4);
+  if(lo>.35&&male)e+=L(`M${Q(-EW*.5,el+3.200)}Q${Q(EW*.1,el+4.800)} ${Q(EW*.7,el+2.600)}`,SK.d,1.200,.5);
+  if(ag>.9&&male)e+=L(`M${Q(-EW*.6,el+4)}Q${Q(0,el+6.400)} ${Q(EW*.6,el+3.600)}`,SK.d,1.300,.3)+L(`M${Q(EW+4,yo+2)}l${s*3.600} -1.600M${Q(EW+4,yo+4.600)}l${s*3.600} 1`,SK.d,1,.4);
   eO+=e}
 
  /* ---- mouth: soft lips, one clean band of teeth when they show ---- */
@@ -126,10 +126,10 @@ function drawFace(Z,q){const{P,L,S,O,lin,rad,clip,blur}=Z,{id,c,K,CY,SK,acc,FX,x
    +(z.noLow?'':P(`M${X(-W*.82)} ${Yy(l*.72+m*.3)}C${X(-W*.5)} ${Yy(m*1.100+.4)} ${X(W*.5)} ${Yy(m*1.100+.4)} ${X(W*.82)} ${Yy(r*.72+m*.3)}C${X(W*.56)} ${Yy(m+lwr*.95)} ${X(W*.26)} ${Yy(m+lwr*1.180)} 100 ${Yy(m+lwr*1.180)}C${X(-W*.26)} ${Yy(m+lwr*1.180)} ${X(-W*.56)} ${Yy(m+lwr*.95)} ${X(-W*.82)} ${Yy(l*.72+m*.3)}Z`,lin(my+m,my+m+lwr*1.200,[[0,lc],[1,lcL]]),0,0,` opacity="${male?.45:.9}"`)
     +(male?'':O(100-W*.12,my+m+lwr*.62,[W*.22,.55+.32*fl],'#fff',0,0,Mo.g?.75:.4))+S(ovalP(100,my+m+lwr*1.180+2.400,W*.36,1.300),SK.d,1.200,.6))
    +P(rib([[100-W,my+l,.25],[100-W*.5,my+m*.8+(l*.12),.55],[100,my+m+.25,.6],[100+W*.5,my+m*.8+(r*.12),.55],[100+W,my+r,.25]]),lcD)
-   +(cv>2.600||as>1.500||as<-1.500?both(s=>(cv>2.600||as*s>1.500)?L(`M${X(s*(W+1.200))} ${Yy((s<0?l:r)-1.200)}q${s*1.200} 1 ${s*.9} 2.400`,SK.d,1.200,.42):''):'')};
+   +(male&&(cv>2.600||as>1.500||as<-1.500)?both(s=>(cv>2.600||as*s>1.500)?L(`M${X(s*(W+1.200))} ${Yy((s<0?l:r)-1.200)}q${s*1.200} 1 ${s*.9} 2.400`,SK.d,1.200,.42):''):'')};
  /* an open mouth: top edge, bottom edge; teeth follow the top edge from corner to corner */
  const open=(W,h,cv,as,te,z)=>{const l=-cv+(as<0?as:0),r=-cv-(as>0?as:0),t=cv*.7,ax=as?W*.18*Math.sign(as):0,top=`M${X(-W)} ${Yy(l)}C${X(-W*.5)} ${Yy(t+.4)} ${X(W*.5)} ${Yy(t+.4)} ${X(W)} ${Yy(r)}`,bk=(k,j)=>`C${X(W*(j||.9))} ${Yy(r*.2+t+h*.78*k)} ${X(W*.46+ax)} ${Yy(t+h*1.080*k)} ${X(ax)} ${Yy(t+h*1.080*k)}C${X(-W*.46+ax)} ${Yy(t+h*1.080*k)} ${X(-W*(j||.9))} ${Yy(l*.2+t+h*.78*k)} ${X(-W)} ${Yy(l)}Z`,d=top+bk(1);
-  return P(d,lcD,lc,male?1.600:2.200+fl*.9)+P(d,'#5a1524')+`<g ${clip(d)}>`+P(ovalP(100+ax*.6,my+t+h*1.140,W*.62,h*.46),'#e8747c')+S(ovalP(100+ax*.6-2,my+t+h*.86,W*.3,h*.12),'#ffb0b0',1,.7)+(te?P(top+bk(te,.8),'#fffaf6')+S(`M${X(-W)} ${Yy(-cv-4)}H${X(W)}V${Yy(-cv+2)}Q100 ${Yy(t+1.800)} ${X(-W)} ${Yy(-cv+2)}Z`,'#8a5a6a',.9,.35):'')+'</g>'+L(d,lcD,1.100,.75)+(z&&z.low===0?'':S(ovalP(100+ax,my+t+h*1.080+4,W*.4,1.400),SK.d,1.200,.55))+both(s=>L(`M${X(s*(W+1.600))} ${Yy((s<0?l:r)-1.600)}q${s*1.600} 1.400 ${s*1.200} 3.400`,SK.d,1.300,cv>0?.65:.2))};
+  return P(d,lcD,lc,male?1.600:2.200+fl*.9)+P(d,'#5a1524')+`<g ${clip(d)}>`+P(ovalP(100+ax*.6,my+t+h*1.140,W*.62,h*.46),'#e8747c')+S(ovalP(100+ax*.6-2,my+t+h*.86,W*.3,h*.12),'#ffb0b0',1,.7)+(te?P(top+bk(te,.8),'#fffaf6')+S(`M${X(-W)} ${Yy(-cv-4)}H${X(W)}V${Yy(-cv+2)}Q100 ${Yy(t+1.800)} ${X(-W)} ${Yy(-cv+2)}Z`,'#8a5a6a',.9,.35):'')+'</g>'+L(d,lcD,1.100,.75)+(z&&z.low===0?'':S(ovalP(100+ax,my+t+h*1.080+4,W*.4,1.400),SK.d,1.200,.55))+(male?both(s=>L(`M${X(s*(W+1.600))} ${Yy((s<0?l:r)-1.600)}q${s*1.600} 1.400 ${s*1.200} 3.400`,SK.d,1.300,cv>0?.65:.2)):cv>0?both(s=>S(ovalP(100+s*(W+3),my+(s<0?l:r)+.6,1.500,2.200),SK.d,1.100,.45)):'')};
  const oval=(rx,ry)=>P(ovalP(100,my+1,rx,ry),'#5a1524',lc,male?1.600:2.200+fl*.7)+`<g ${clip(ovalP(100,my+1,rx,ry))}>`+P(ovalP(100,my+1+ry*.95,rx*.9,ry*.6),'#e8747c')+'</g>'+L(ovalP(100,my+1,rx,ry),lcD,1,.6);
  const mk=m=>{const[t,a,b,d]=m,W=W0*(a||1);
   if(t==='l')return lips(a,b||0,d||0);
@@ -139,11 +139,11 @@ function drawFace(Z,q){const{P,L,S,O,lin,rad,clip,blur}=Z,{id,c,K,CY,SK,acc,FX,x
   if(t==='f')return open(W*.8,b,-2.200,0,.34);
   if(t==='a')return open(W*1.050,b,.4,0,b>4.500?.3:0);
   if(t==='o')return oval(a,b);
-  if(t==='p')return lips(a*.72,-1.300,0)+both(s=>L(`M${X(s*(W*.72+2.500))} ${Yy(1.600)}q${s*1.200} -1.600 ${s*.4} -3.400`,SK.d,1.200,.5));
+  if(t==='p')return lips(a*.72,-1.300,0)+both(s=>L(`M${X(s*(W*.72+2.500))} ${Yy(1.600)}q${s*1.200} -1.600 ${s*.4} -3.400`,SK.d,1.200,male?.5:.25));
   if(t==='c')return P(rib([[100-W*.86,my-2.200,.3],[100-W*.62,my+1.600,.8],[100-W*.28,my+1.800,.85],[100,my-.8,.7],[100+W*.28,my+1.800,.85],[100+W*.62,my+1.600,.8],[100+W*.86,my-2.200,.3]]),lcD)+P(`M${X(-W*.3)} ${Yy(2.400)}Q100 ${Yy(.4)} ${X(W*.3)} ${Yy(2.400)}Q100 ${Yy(4.200+fl*1.600)} ${X(-W*.3)} ${Yy(2.400)}Z`,lcL,0,0,' opacity=".9"');
   if(t==='w')return P(rib([[100-W*.8,my+.6,.3],[100-W*.46,my-.9,.75],[100-W*.1,my+1.500,.85],[100+W*.3,my-.8,.8],[100+W*.8,my+1.200,.3]]),lcD)+S(ovalP(100,my+4.600,W*.34,1.300+fl*.5),lc,.8,.85);
   if(t==='t'){const g=lips(a,2,1.400,{noLow:1});return g+P(`M${X(-1.500)} ${Yy(1.500)}C${X(-2)} ${Yy(6.500)} ${X(1)} ${Yy(9)} ${X(4)} ${Yy(8)}C${X(7)} ${Yy(7)} ${X(7.400)} ${Yy(4)} ${X(6.500)} ${Yy(.8)}Q${X(2.500)} ${Yy(2.600)} ${X(-1.500)} ${Yy(1.500)}Z`,'#f07f88',lcD,1.200)+L(`M${X(2.500)} ${Yy(2.600)}L${X(3)} ${Yy(5.600)}`,'#b84858',1,.7)}
-  if(t==='b')return P(rib([[100-W*.86,my-(b?0:.6),.25],[100-W*.4,my+1.300,.85],[100+W*.1,my+1.500,.9],[100+W*.5,my+.8-(b||0)*.4,.75],[100+W*.88,my-.6-(b||0)*1.200,.25]]),lcD)+P(`M${X(-W*.5)} ${Yy(.6)}Q${X(-W*.2)} ${Yy(-2*fl)} 100 ${Yy(-1*fl)}Q${X(W*.2)} ${Yy(-2*fl)} ${X(W*.5)} ${Yy(.4)}Q100 ${Yy(2.200)} ${X(-W*.5)} ${Yy(.6)}Z`,lc,0,0,' opacity=".8"')+both(s=>L(`M${X(s*(W*.88+1.400))} ${Yy(-2.600)}q${s*1.500} 1.800 ${s*.6} 4`,SK.d,1.300,.6))+S(ovalP(100,my+5.600,W*.3,1.400),SK.d,1,.7);
+  if(t==='b')return P(rib([[100-W*.86,my-(b?0:.6),.25],[100-W*.4,my+1.300,.85],[100+W*.1,my+1.500,.9],[100+W*.5,my+.8-(b||0)*.4,.75],[100+W*.88,my-.6-(b||0)*1.200,.25]]),lcD)+P(`M${X(-W*.5)} ${Yy(.6)}Q${X(-W*.2)} ${Yy(-2*fl)} 100 ${Yy(-1*fl)}Q${X(W*.2)} ${Yy(-2*fl)} ${X(W*.5)} ${Yy(.4)}Q100 ${Yy(2.200)} ${X(-W*.5)} ${Yy(.6)}Z`,lc,0,0,' opacity=".8"')+both(s=>L(`M${X(s*(W*.88+1.400))} ${Yy(-2.600)}q${s*1.500} 1.800 ${s*.6} 4`,SK.d,1.300,male?.6:.22))+S(ovalP(100,my+5.600,W*.3,1.400),SK.d,1,.7);
   if(t==='q')return P(rib([[100-W*.76,my+2.600,.25],[100-W*.46,my+.2,.8],[100-W*.16,my+1,.8],[100+W*.14,my-.2,.8],[100+W*.46,my+.6,.8],[100+W*.76,my+2.600,.25]]),lcD)+P(`M${X(-W*.42)} ${Yy(1.600)}Q100 ${Yy(.2)} ${X(W*.42)} ${Yy(1.600)}Q100 ${Yy(2.200+fl*3)} ${X(-W*.42)} ${Yy(1.600)}Z`,lc,0,0,' opacity=".9"')+S(ovalP(100,my+6.800,W*.36,1.300),SK.d,1,.8);
   return lips(1,1,0)};
  let mouth=mk(FX.m);

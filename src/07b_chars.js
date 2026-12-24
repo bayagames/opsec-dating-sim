@@ -7,8 +7,8 @@ const LOWER={ellie:{t:'pants',c:'#3d5a8a',s:'#f4f4f4'},nyx:{t:'skirt',c:'#1a1520
  linda:{t:'skirt',pencil:1,c:'#2b2d3c',l:'#4a4252',s:'#17141c',shoe:'heel',y1:596},vesper:{t:'long',c:'#141018',s:'#7a1024',shoe:'heel'}};
 const SPM=2.2,SPW=.78,SPU=1066.7,SPUW=378.2,SPF=1060;
 const spG=(hs,inner)=>`<g transform="translate(${(SPUW/2-100*hs).toFixed(2)} ${(SPF-848*hs).toFixed(2)}) scale(${hs.toFixed(4)})">${inner}</g>`;
-function fullSVG(id,x,live){
- return uniq(`<svg viewBox="0 0 ${SPUW} ${SPU}" width="${SPUW}" height="${SPU}" xmlns="http://www.w3.org/2000/svg">${spG(hScale(id),figure(id,x||'n',{full:1,still:!live}))}</svg>`)}
+function fullSVG(id,x,live,back){
+ return uniq(`<svg viewBox="0 0 ${SPUW} ${SPU}" width="${SPUW}" height="${SPU}" xmlns="http://www.w3.org/2000/svg">${spG(hScale(id),figure(id,x||'n',{full:1,still:!live,back}))}</svg>`)}
 /* the crowd: people made of the same parts, in quieter colours than the cast. Each number is always the same person */
 const CROWDN=36,CRW={};
 function crowdLook(v){if(CRW[v])return CRW[v];const r=seedR('crowd'+v*7919),pk=a=>a[Math.floor(r()*a.length)];r();

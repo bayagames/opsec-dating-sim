@@ -6,9 +6,10 @@ A first-person 3D visual novel about love, lies and leaving your Bluetooth on.
 Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music, ambience and sound are synthesised at runtime with Web Audio; there are no audio files apart from footsteps.
 
 ## Character art
-Characters without their own art are drawn in code (`por()` in `01_engine.js`, `fullSVG()` in `07b_chars.js`). To give
-one drawn art, export the same pose from the character creator once per expression (same canvas, 2560x5120, feet on
-the same line), then either:
+Everyone is drawn in code (`por()` in `01a_figure.js`, `fullSVG()` in `07b_chars.js`), Ellie included: `DRAWN` in
+`01_engine.js` lists the looks that ignore their art file (hers is still in `art/chars/`; take her out of the list and
+run `python3 build.py` to bring it back). To give somebody drawn art, export the same pose from the character
+creator once per expression (same canvas, 2560x5120, feet on the same line), then either:
 
 - open `tools/import.html` in a browser, drop the SVGs in (it recognises the creator's file names and, if the
   character is named after its look id, the character too), check the preview, download `<look>.js`, and upload it
@@ -47,7 +48,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
 - `01a_cast.js`    everyone's build and features (LOOKX: height, shoulders, bust, waist, hips, face, eyes, mouth, pose), colours and drawing helpers
 - `01a_faces.js`   the faces, and each character's own seven expressions (FACES)
-- `01a_figure.js`  bodies, arms, hands, clothes, shoes, poses and accessories: one connected figure used by the portraits, the phone, the title and the 3D world
+- `01a_figure.js`  bodies, arms, hands, clothes, shoes, poses and accessories: one connected figure used by the portraits, the phone, the title and the 3D world. `o.back` draws them from behind (pockets, seams, heels, apron strings); `BACKS` in `09_world.js` says who turns round in the 3D world (Ellie, so far)
 - `01a_hair.js`    hair and hats, front and back
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
 - `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use

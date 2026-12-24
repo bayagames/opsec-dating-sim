@@ -45,7 +45,9 @@ const PC={};
    A look without its own art borrows its base character's until it gets some (Ellie's cardigan, Kit's armour).
    Expressions that haven't been made yet fall back: angry → neutral, teary → worried. */
 const ARTBASE={ellie2:'ellie',kitc:'kit',davex:'dave'},ARTEX={a:'n',d:'b'};
-function artOf(id){const A=window.ART||{};return A[id]||A[ARTBASE[id]]||null}
+/* looks the game draws itself (01a_*.js) even though there's an art file for them; build.py leaves their files out of the page */
+const DRAWN=['ellie','ellie2'];
+function artOf(id){if(DRAWN.includes(id))return null;const A=window.ART||{};return A[id]||A[ARTBASE[id]]||null}
 /* ============ STATE ============ */
 let S;
 /* device-wide settings (volume, graphics, look speed), separate from save files */
