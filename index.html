@@ -11096,7 +11096,7 @@ checker:{M:2.4,a:1.2,hi:1,g:`vec2 id,f;cel(u,vec2(8.),0.,id,f);float t=h1(id),m=
 metro:{M:1.2,a:4,hi:1,g:`vec2 id,f;cel(u,vec2(8.,16.),.5,id,f);float t=h1(id),m=fb(u,vec2(12.),3);c=mix(#f3eee3,#e2dac9,t*.7+m*.3);vec2 e=min(f,1.-f)*vec2(.15,.075);float d=min(e.x,e.y),j=smoothstep(.0014,.0024,d);h=j*(.35+.65*smoothstep(.0014,.011,d));c=mix(#8f877b,c,j);r=.12+.08*m+.6*(1.-j);`},
 poolTile:{M:2,a:1.4,g:`vec2 id,f;cel(u,vec2(8.),0.,id,f);float t=h1(id),m=fb(u,vec2(6.),4);c=mix(#cfdfe0,#b4cace,t*.6+m*.4);float j=edg(f,vec2(.25),.0022,.004);h=j*.9+j*.1*fb(u,vec2(90.),2);c=mix(#7e979c,c,j);r=.2+.14*m+.5*(1.-j);`},
 mosaic:{M:1,a:1.5,hi:1,g:`vec2 id,f;cel(u,vec2(32.),0.,id,f);float t=h1(id),b=fb(u,vec2(3.,2.),3);c=t<.4?#2f8fb0:t<.7?#46aac6:t<.88?#1f6f94:t<.97?#8fd6e2:#f2fbfc;c*=.84+.3*h1(id+7.);c=mix(c,#1a5f86,(b-.4)*.5);float j=edg(f,vec2(.031),.0014,.0018);vec2 tl=(h2(id+3.)-.5)*(f-.5);h=j*(.8+tl.x*.9+tl.y*.9);c=mix(#c9dde0,c,j);r=.1+.5*(1.-j)+.1*t;`},
-pavers:{M:2.4,a:7,hi:1,g:`vec2 id,f;cel(u,vec2(6.,12.),.5,id,f);float t=h1(id),n=fb(u,vec2(80.),4),m=fb(u,vec2(3.),4);c=mix(#8b8590,#aba4a8,t);c=mix(c,t>.82?#a88f80:c,.6);c*=.86+.28*n;c=mix(c,#6f6a72,(1.-m)*.35);float e=(n-.5)*.006,j=edg(f,vec2(.4,.2),.004+e*.5,.010);h=j*(.86+.14*n);c=mix(mix(#4a4648,#55603f,smoothstep(.45,.7,m)),c,smoothstep(0.,.6,j));r=.72+.12*n-.1*m;`},
+pavers:{M:2.4,a:7,hi:1,g:`vec2 id,f;cel(u,vec2(6.,12.),.5,id,f);float t=h1(id),n=fb(u,vec2(80.),4),m=fb(u,vec2(3.),4);c=mix(#968c80,#b9ae9f,t);c=mix(c,t>.82?#b4937c:c,.6);c*=.86+.28*n;c=mix(c,#7a7168,(1.-m)*.35);float e=(n-.5)*.006,j=edg(f,vec2(.4,.2),.004+e*.5,.010);h=j*(.86+.14*n);c=mix(mix(#4a4648,#55603f,smoothstep(.45,.7,m)),c,smoothstep(0.,.6,j));r=.72+.12*n-.1*m;`},
 slate:{M:2,a:5,hi:1,g:`vec2 id,f;cel(u,vec2(6.,8.),.5,id,f);float t=h1(id);sd+=floor(t*30.);float n=fb(u,vec2(8.,30.),5);sd-=floor(t*30.);c=mix(#4a5160,#6a7080,n*.6+t*.4);c=mix(c,#6a5a5c,step(.86,t)*.5);float j=edg(f,vec2(.33,.25),.002,.004);h=j*(.55+.3*(1.-f.y)+.15*n);c*=.4+.6*j;r=.6+.2*n;`},
 gravel:{M:2,a:14,hi:1,g:`vec4 a=vo(u,vec2(46.),1.);sd+=9.;vec4 b=vo(u,vec2(90.),1.);sd-=9.;float ha=1.-a.x*1.25,hb=(1.-b.x*1.2)*.55;bool o=ha>hb&&a.z>.35;float t=o?a.w:b.w;h=clamp(o?ha:hb,0.,1.);c=t<.4?#8e8780:t<.7?#a89e92:t<.88?#6e6a70:#c4bbad;c*=.45+.75*h;c*=.86+.24*fb(u,vec2(4.),3);r=.9;`},
 /* ---- concrete, brick, plaster, road ---- */
@@ -12418,7 +12418,7 @@ function shopfront(o,face,s,c,w,i,Y){Y=Y||0;const[n,col]=STREETSHOPS[((i%16)+16)
  const dw=1.3,dl=i%2?a0+.5:a1-.5-dw,g0=i%2?dl+dw+.2:a0+.45,g1=i%2?a1-.45:dl-.2;kOnWall(o,face+s*.105,s,(g0+g1)/2,g1-g0,Y+.55,2.6,mt('shop'+(((i%4)+4)%4),0,1,1,{k:.85}));for(let q=g0;q<=g1+.01;q+=(g1-g0)/3)B(q-.04,q+.04,.5,3.2,.1,.17,K.k);B(g0,g1,2.52,2.58,.1,.17,K.k);kOnWall(o,face+s*.105,s,dl+dw/2,dw,Y+.1,2.95,mt('shop'+(((i%4)+4)%4),'#8a94a4',.5,1,{k:.7}));B(dl,dl+.09,.1,3.1,.1,.18,K.k);B(dl+dw-.09,dl+dw,.1,3.1,.1,.18,K.k);B(dl,dl+dw,2.2,2.28,.1,.18,K.k);
  B(a0,a1,3.3,3.36,.1,.3,m);kSuper(o,face+s*.1,s,c,w*.8,Y+3.42,.56,n,PAL.paper);B(a0-.05,a1+.05,4.05,4.16,0,.34,m);if(i%3!==1)kAwning(o,face+s*.1,s,(g0+g1)/2,g1-g0+.3,Y+3.34,1.35,.5,col,'#fbf3ea')}
 /* an air-conditioning unit on a roof: louvred sides, a fan (or two, or three) going round on top */
-function kAirUnit(x,z,w,d,y){const K=dr(),PV=mt('white','#cfd2d8',.5,0,{r:.45}),SIL=mt('white','#a9adb6',.5,0,{r:.3,m:.8});box(x,y+.18,z,x+w,y+1.6,z+d,PV);for(const a of[.2,w-.5])box(x+a,y,z+.1,x+a+.3,y+.18,z+d-.1,K.k,{col:false});for(let k=0;k<5;k++)box(x+.15,y+.42+k*.2,z+d,x+w-.15,y+.46+k*.2,z+d+.02,K.st,{col:false,sharp:1});const n=Math.max(1,Math.round(w/1.7));for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n,cz=z+d/2,r=Math.min(w/n,d)*.42;kLathe(cx,y+1.6,cz,[[0,r+.06],[.16,r+.04],[.16,r-.02],[.02,r-.05]],K.st,22);kDisc(cx,y+1.62,cz,r-.04,K.k,20);for(let k=0;k<5;k++){const a=k*1.257+x,q=.4;pq([cx,y+1.68,cz],[cx+Math.cos(a)*r*.9,y+1.66,cz+Math.sin(a)*r*.9],[cx+Math.cos(a+q)*r*.9,y+1.73,cz+Math.sin(a+q)*r*.9],[cx,y+1.7,cz],PV,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]])}for(let k=0;k<3;k++)kRing(cx,y+1.77,cz,r*(.3+k*.3),.012,SIL,16,3)}}
+function kAirUnit(x,z,w,d,y){const K=dr(),PV=mt('white','#cfd2d8',.5,0,{r:.45}),SIL=mt('white','#a9adb6',.5,0,{r:.3,m:.8});box(x,y+.18,z,x+w,y+1.6,z+d,PV);for(const a of[.2,w-.5])box(x+a,y,z+.1,x+a+.3,y+.18,z+d-.1,K.k,{col:false});for(let k=0;k<5;k++)box(x+.15,y+.42+k*.2,z+d,x+w-.15,y+.46+k*.2,z+d+.02,K.st,{col:false,sharp:1});for(let k=0;k<7;k++){const h=y+.34+k*.16;box(x+.15,h,z-.02,x+w-.15,h+.045,z,K.st,{col:false,sharp:1});for(const q of[x-.02,x+w])box(q,h,z+.15,q+.02,h+.045,z+d-.15,K.st,{col:false,sharp:1})}for(const q of[.33,.67]){box(x+w*q-.02,y+.2,z-.028,x+w*q+.02,y+1.58,z,K.k,{col:false,sharp:1});for(const e of[x-.028,x+w])box(e,y+.2,z+d*q-.02,e+.028,y+1.58,z+d*q+.02,K.k,{col:false,sharp:1})}const n=Math.max(1,Math.round(w/1.7));for(let i=0;i<n;i++){const cx=x+w*(i+.5)/n,cz=z+d/2,r=Math.min(w/n,d)*.42;kLathe(cx,y+1.6,cz,[[0,r+.06],[.16,r+.04],[.16,r-.02],[.02,r-.05]],K.st,22);kDisc(cx,y+1.62,cz,r-.04,K.k,20);for(let k=0;k<5;k++){const a=k*1.257+x,q=.4;pq([cx,y+1.68,cz],[cx+Math.cos(a)*r*.9,y+1.66,cz+Math.sin(a)*r*.9],[cx+Math.cos(a+q)*r*.9,y+1.73,cz+Math.sin(a+q)*r*.9],[cx,y+1.7,cz],PV,[[0,1,0],[0,1,0],[0,1,0],[0,1,0]])}for(let k=0;k<3;k++)kRing(cx,y+1.77,cz,r*(.3+k*.3),.012,SIL,16,3)}}
 
 /* ============ HOME: "PROOF", a corner building on Linden Street ============ */
 /* A five-level Victorian corner building (x -310..-290, z -12..12), front onto Linden Street (south, +z),
@@ -13552,35 +13552,14 @@ function buildHotel(){
  for(let x=-196;x<=-68;x+=8){if(x>-161&&x<-109||Math.abs(x+87)<4)continue;kWall('h',-24,1,x-.32,x+.32,0,.24,.1,.5,MD);kWall('h',-24,1,x-.26,x+.26,.24,L1-.8,.1,.44,LIM);kWall('h',-24,1,x-.3,x+.3,L1-.8,L1-.74,.1,.48,BR_);kWall('h',-24,1,x-.34,x+.34,L1-.74,L1-.45,.1,.54,LIM);kSconce('h',-23.56,1,x,2.5,null,5,.3)}
  for(const x of[-192,-176,-168,-104,-96,-78,-70])kPicture('h',-23.86,1,x,2.2,1.5,1.5,MT['art'+(Math.round(Math.abs(x))%4)]);
  for(let x=-194;x<=-66;x+=8)downl(x,L1-.45,-14,'#ffe2b0',7,.55);
- for(const[x,z]of[[-198,-22],[-66,-22],[-108,-6],[-66,-6]])kPlant(x,z,1.4,0,'#2a2026');
- for(const x of[-180,-100,-76])kBench(x,-22.6,2.4,0,'#6a3a4a');
+ hotelGallery(0,L1-.45);for(const x of[-180,-76])kBench(x,-22.6,2.4,0,'#6a3a4a');
  // the lift lobby: three lifts each side, a call panel, the floor indicator
  sFloor(-160,-36,-136,-24,0,MAR);sCeil(-160,-36,-136,-24,L1-.45,COF);W('v',-160,-36,-24,0,L1,LIM,1);W('v',-136,-36,-24,0,L1,LIM,-1);W('h',-36,-160,-136,0,L1,LIM,1);
  for(let i=0;i<3;i++){const z=-33.5+i*3.6;for(const[x,f,s]of[[-159.8,'e',1],[-136.2,'w',-1]]){kOnWall('v',x,s,z,1.6,0,2.5,mt('lift',0,1,0,{r:.25,m:.7}));kWall('v',x,s,z-.95,z+.95,2.5,2.62,0,.05,BR_);
    box(x+s*.02-.01,2.7,z-.25,x+s*.02+.01,2.9,z+.25,MT.glow('#ffd166',1.6),{col:false})}}
  kSign(-148,3.6,-35.78,6,.6,'s','LIFTS · ROOMS 1–14 · ROOF TERRACE','#ffe0a0','#2a1a12');box(-148.4,1.1,-35.8,-147.6,1.5,-35.7,BR_,{col:false});
  addLight(-148,4,-30,[1,.85,.62],9,.8);mr({x0:-160,z0:-36,x1:-136,z1:-24,n:'Lifts',c:'#4a3a2a'});mr({x0:-200,z0:-24,x1:-64,z1:-4,n:'Promenade',c:'#5a4a3a'});
- // ---- the bar: dark marble and wood, a long counter, a mirrored back bar, booths, a terrace door ----
- sFloor(-110,-64,-64,-24,0,MT.woodDark);sCeil(-110,-64,-64,-24,L1-.45,MT.ceilDark);
- W('v',-110,-64,-24,0,L1,WP,1);W('v',-64,-64,-24,0,L1,WP,-1);W('h',-64,-110,-64,0,L1,WP,1);
- {const bz=-60;box(-102,0,bz,-74,1.04,bz+.94,WP);for(let i=0;i<=14;i++){const x=-102+i*2;box(x-.07,.12,bz+.94,x+.07,1.0,bz+1,furn().w,{col:false});if(i<14){box(x+.07,.16,bz+.94,x+1.93,.96,bz+.96,MT.fabric('#4a1822'),{col:false});for(let a=0;a<6;a++)for(let b=0;b<3;b++)kDiscZ(x+.27+a*.29+(b%2)*.14,.3+b*.26,bz+.962,.014,.01,BR_,6)}}
-  box(-102,0,bz+.94,-74,.12,bz+1.02,MD,{col:false});kSoft(-102.15,1.04,bz-.1,-73.85,1.12,bz+1.2,.03,MD,{b:1});kTube([[-101.8,.2,bz+1.22],[-74.2,.2,bz+1.22]],.028,BR_,8);for(let i=0;i<=9;i++)kTube([[-101.8+i*3.066,.2,bz+1.22],[-101.8+i*3.066,.12,bz+1.0]],.014,BR_,5);box(-102,.98,bz+1.02,-74,1.0,bz+1.05,MT.glow('#ffb066',1.5),{col:false});colBox(-102.1,bz,-73.9,bz+1.15,0,1.14);
-  // the back bar: walnut bays with arches of mirror, lit shelves of real bottles
-  box(-102,0,-63.8,-74,1.0,-62.9,WP);kSoft(-102.1,1.0,-63.8,-73.9,1.06,-62.82,.015,MD,{b:1});const mir=mt('white','#8a8478',.5,0,{r:.05,m:.95});kWall('h',-63.9,1,-102,-74,1.06,3.3,0,.06,mir);
-  for(let i=0;i<=7;i++){const x=-102+i*4;kWall('h',-63.9,1,x-.11,x+.11,1.06,3.3,0,.5,furn().w);kWall('h',-63.9,1,x-.07,x+.07,1.12,3.24,.5,.53,BR_)}kWall('h',-63.9,1,-102.2,-73.8,3.3,3.5,0,.62,furn().w);kWall('h',-63.9,1,-102.25,-73.75,3.5,3.56,0,.68,BR_);
-  for(let i=0;i<7;i++){const a=-102+i*4+.13,b=a+3.74;for(const y of[1.55,2.05,2.55]){kWall('h',-63.9,1,a,b,y,y+.025,.06,.42,MT.glass);kWall('h',-63.9,1,a,b,y-.02,y,.06,.085,MT.glow('#ffc27a',1.7));if(i!==3||y>2.5)kBottles('h',-63.9,1,a+.05,b-.05,y+.026,.2,i+y)}kBottles('h',-63.9,1,a+.05,b-.05,1.062,.24,i);addLight((a+b)/2,2.2,-63.0,[1,.85,.68],3.6,.5)}
-  kSign(-88,2.02,-63.7,3.2,.62,'s','THE HALCYON','#ffb27a','#241510');for(let i=0;i<12;i++)kBarStool(-100.5+i*2.3,bz+1.85,.76,MT.fabric('#7a2430'),0);
-  for(let i=0;i<6;i++)kPendant(-99+i*4.6,L1-.45,bz+.5,2.2,.2,'#ffdcb4',6,.7,'brass');for(const x of[-100,-88.4])kTaps(x,1.12,bz+.5);for(let i=0;i<9;i++)kGlass(-98+i*2.6+hsh(i,1)*.5,1.12,bz+.75,i%3);for(const x of[-94,-80])kLamp(x,bz+.35,1.12,.46,'#ffdcb4',null)}
- // booths along the west wall: two high-backed benches facing across a table
- for(let i=0;i<5;i++){const z=-50+i*4.2,fb=MT.fabric('#5a1e2c');for(const s of[-1,1]){const z0=z+s*.7,z1=z+s*1.24,a=Math.min(z0,z1),b=Math.max(z0,z1);box(-109.8,0,a+.05,-105.5,.24,b-.05,furn().w,{col:false});kSoft(-109.8,.24,a,-105.4,.46,b,.06,fb);for(let k=0;k<9;k++){const x=-109.78+k*.484;kSoft(x,.42,Math.min(z+s*1.06,z+s*1.26),x+.48,1.28,Math.max(z+s*1.06,z+s*1.26),.09,fb)}
-   kWall('h',z+s*1.26,s,-109.8,-105.3,0,1.34,0,.05,furn().w);box(-109.8,1.34,Math.min(z+s*1.18,z+s*1.34),-105.3,1.38,Math.max(z+s*1.18,z+s*1.34),BR_,{col:false});colBox(-109.8,Math.min(z0,z+s*1.32),-105.3,Math.max(z0,z+s*1.32),0,1.38)}
-  table(-107.4,z,2.6,.9,MD,.74);kLamp(-109.2,z,.74,.44,'#ffdcb4',null,4,.35);kGlass(-107.2,.74,z+.15,1);kGlass(-106.6,.74,z-.2,0);kPendant(-107.2,L1-.45,z,2.5,.18,'#ffdcb4',5,.6,'brass')}
- for(const[x,z]of[[-94,-44],[-84,-44],[-74,-44],[-94,-34],[-84,-34],[-74,-34]]){kRug(x-1.7,z-1.3,x+1.7,z+1.3,0,MT.rugH,'#2a1a12',1,1);kRound(x,z,.5,.6,MD,0,{base:BR_});kLamp(x,z,.6,.38,'#ffdcb4',null);kGlass(x+.25,.6,z+.18,2);
-  for(const[dx,f]of[[-1,'e'],[1,'w']]){sofa(x+dx*1.08,z,.84,dx<0?'w':'e','#8a4a30')}}
- kOnWall('v',-109.8,1,-30,3.6,1.8,2,MT.keyscreen);kOnWall('v',-64.2,-1,-30,2.4,2,1.3,mt(signTex('HAPPY HOUR 5-7','#ff9a5c','#241510',256,128),0,1,1,{k:1.2}));
- kSign(-64.22,3.12,-37,3.6,.45,'w','TERRACE →','#ff9a5c','#241510');
- addLight(-88,3.4,-44,[1,.86,.7],18,.75);addLight(-88,3.4,-30,[1,.86,.7],14,.65);addLight(-107,3,-40,[1,.84,.66],10,.5);addLight(-74,3.4,-40,[1,.86,.7],10,.55);
- mr({x0:-110,z0:-64,x1:-64,z1:-24,n:'Hotel Bar',c:'#5a3a2a'});
+ hotelBar();
  // ---- the bar terrace: a timber deck in the lane between the hotel and the con, walled at the far end, open to the sky ----
  {const x0=-64,x1=-46,z0=-64,z1=-22;floorQ(x0,z0+.2,x1,z1,.05,MT.timber);surf(x0,z0+.2,x1,z1,.05);box(x0,0,z1-.02,x1,.05,z1,MT.timber,{col:false,nt:1});
   W('h',-64,-64,-46,0,3.2,LIM,1);box(-64,3.2,-64,-46,3.45,-63.6,LIM,{col:false});
@@ -13595,46 +13574,7 @@ function buildHotel(){
   for(let k=0;k<5;k++){const z=-58+k*8.4;kFestoon([x0,4.4,z],[x1,4.4,z],16,.7)}
   for(const z of[-56,-42,-28])addLight(-55,3.4,z,[1,.76,.48],11,.7);
   mr({x0,z0,x1,z1,n:'Bar terrace',c:'#4a3a2a'})}
- // ---- the Grill + private dining ----
- sFloor(-136,-64,-110,-24,0,MT.wood);sCeil(-136,-64,-110,-24,L1-.45,COF);W('v',-136,-64,-36,0,L1,WP,1);W('h',-64,-136,-110,0,L1,WP,1);
- {box(-134,0,-63,-112,1.06,-62.4,{side:MT.brickT||MT.brick,top:MT.marble});kSoft(-134.1,1.06,-63.05,-111.9,1.13,-62.3,.02,MT.marble,{b:1});box(-134,0,-63.85,-112,1.0,-63.3,MT.metal);
-  for(let i=0;i<4;i++){const a=-133+i*5.4;kWall('h',-63.9,1,a,a+4,1.2,2.5,0,.04,MT.plain('#14100e'));box(a+.1,1.0,-63.8,a+3.9,1.12,-63.35,MT.plain('#1a1614'),{col:false});for(let k=0;k<18;k++)kLathe(a+.3+k*.2,1.1,-63.6+hsh(k,i)*.16,[[0,.05],[.04,.045],[.06,0]],hsh(i,k)>.45?MT.glow('#ff6a2a',1.5):MT.plain('#2a2020'),6);for(let k=0;k<20;k++)box(a+.2+k*.19,1.24,-63.8,a+.212+k*.19,1.252,-63.36,MT.metal,{col:false});box(a+1.9,1.0,-63.9,a+4.9<-112?a+4.9:-112,1.0,-63.9,MT.metal,{col:false});addLight(a+2,1.6,-63.2,[1,.5,.22],4,.7)}
-  for(let i=0;i<5;i++){const x=-133.4+i*5.4;if(x<-111.8)kWall('h',-63.9,1,x-.2,x+.3,1.0,2.6,0,.5,MT.brick)}kWall('h',-63.9,1,-134,-112,2.6,3.3,0,.75,mt('white','#a86a3a',.5,0,{r:.3,m:.85}));kWall('h',-63.9,1,-134.05,-111.95,2.56,2.62,0,.79,BR_);for(let i=0;i<12;i++){const x=-133+i*1.85;kLathe(x,2.2,-62.95,[[0,.0],[.005,.12],[.05,.14],[.06,.13]],mt('white','#b8743a',.5,0,{r:.25,m:.9}),12);kTube([[x,2.55,-62.95],[x,2.25,-62.95]],.006,furn().k,4)}for(let i=0;i<8;i++)kCloche(-132.6+i*2.7,1.13,-62.68);
-  kSign(-123,3.6,-63.78,8,.7,'s','THE HALCYON GRILL','#ffe0a0','#2a1a12');kOnWall('v',-109.8,-1,-40,2.6,1.4,1.8,MT.menuBoard);
-  for(const x of[-131,-125,-119,-114])for(const z of[-56,-48,-40,-32]){kRound(x,z,.68,.76,null,0,{cloth:MT.linen});kSetting(x,z,.68,.762,2);
-   for(const[dx,dz,f]of[[0,-1.02,'n'],[0,1.02,'s']])chair(x+dx,z+dz,f,MT.fabric('#5a1e2c'));kCandle(x,.762,z,1)}
-  for(let i=0;i<4;i++)kPendant(-128+i*5.2,L1-.45,-44,1.6,.26,'#ffd9a8',7,.7,'brass');addLight(-123,3.6,-56,[1,.82,.58],11,.6)}
- sFloor(-160,-64,-136,-36,0,MT.wood);sCeil(-160,-64,-136,-36,L1-.45,COF);W('v',-160,-64,-36,0,L1,MT.wpaper,1);W('h',-64,-160,-136,0,L1,MT.wpaper,1);W('h',-36,-160,-136,0,L1,LIM,-1);
- table(-148,-50,10,1.8,MT.woodDark,.76);for(let i=0;i<7;i++){chair(-152.5+i*1.5,-51.3,'n',MT.fabric('#2f5a56'));chair(-152.5+i*1.5,-48.7,'s',MT.fabric('#2f5a56'));for(const s of[-1,1])kPlace(-152.5+i*1.5,.762,-50+s*.6,s>0?0:3.14159)}for(const x of[-151,-145])kVase(x,.76,-50,1,MT.gloss('#24443e'));for(let i=0;i<5;i++)kCandle(-152+i*2,.76,-50,2);kRug(-154.4,-52.6,-141.6,-47.4,0,MT.rugH,'#22343a',3,1);chandelier(-148,L1-.45,-50,.8,null,.3);
- kPicture('v',-159.86,1,-50,3.2,1.5,2.0,MT.art2);for(const z of[-60,-54.5,-45.5,-40])kSconce('v',-159.86,1,z,2.1,null,5,.35);for(const x of[-156,-140])kSconce('h',-63.86,1,x,2.1,null,5,.35);kPicture('h',-63.86,1,-148,2.4,1.5,1.6,MT.art0);mr({x0:-136,z0:-64,x1:-110,z1:-24,n:'The Grill',c:'#5a3a2a'});mr({x0:-160,z0:-64,x1:-136,z1:-36,n:'Private dining',c:'#4a3a2a'});
- // ---- the hotel kitchen ----
- sFloor(-200,-64,-160,-24,0,MT.tile);sCeil(-200,-64,-160,-24,L1-.45,MT.ceil);W('v',-200,-64,-24,0,L1,MT.tile,1);W('h',-64,-200,-160,0,L1,MT.tile,1);W('v',-160,-64,-36,0,L1,MT.tile,-1);
- for(const z of[-56,-46,-36]){box(-194,0,z-.6,-170,.92,z+.6,MT.chrome);box(-194,.92,z-.6,-170,.96,z+.6,MT.metal,{col:false});for(let i=0;i<4;i++)box(-192+i*6,.96,z-.3,-190.6+i*6,1.12,z+.3,MT.plain('#d8dce4'),{col:false})}
- box(-199.8,0,-63,-198.6,.9,-25,MT.chrome);box(-199.8,1.6,-63,-198.8,2.8,-25,MT.metal,{col:false});box(-198,2.8,-63.8,-168,3.4,-61.8,MT.metal,{col:false,b:1});
- kOnWall('h',-63.8,1,-184,24,0,2.2,MT.oven,3,2.2);for(const x of[-168,-164])kOnWall('h',-63.8,1,x,2.2,0,2.4,MT.locker2,2.2,2.4);
- for(const x of[-196,-188,-180,-172,-164])lightPanel(x,L1-.45,-44,1.6,.6,'#f4f8ff',9,.6);mr({x0:-200,z0:-64,x1:-160,z1:-24,n:'Hotel kitchen',c:'#3a3a44'});
- // ---- behind reception: back office, luggage room, back stairs, the boutique ----
- for(const[x0,z0,x1,z1,fl,wa,n]of[[-200,-4,-180,20,MT.carpetGrey,MT.wallPale,'Back office'],[-180,-4,-160,20,MT.concrete,MT.wallPale,'Luggage room'],[-200,40,-160,60,MT.wood,LIM,'Halcyon Boutique']]){
-  sFloor(x0,z0,x1,z1,0,fl);sCeil(x0,z0,x1,z1,4,MT.ceil);mr({x0,z0,x1,z1,n,c:'#4a4a5a'})}
- W('v',-200,-4,60,0,L1,LIM,1);W('h',20,-200,-160,0,L1,MT.wallPale,-1);W('v',-180,-4,20,0,4,MT.wallPale,1);W('h',40,-200,-160,0,L1,LIM,1);W('h',60,-200,-160,0,L1,LIM,-1);
- W('v',-160,-4,20,0,L1,MT.wallPale,-1);W('v',-160,20,40,0,L1,MT.concrete,-1);W('v',-160,40,60,0,L1,LIM,-1);
- // back office: desks, the safe, a CCTV monitor
- for(const z of[2,8,14]){kDesk(-194,z,1.6,.8,'w',MT.plain('#e9e3da'));kMonitor(-194.3,.74,z,'e',MT.dash,.5);kChair(-192.8,z,'w',0,'#3a3a4a')}
- box(-199.6,0,16,-198.4,1.2,18.4,MT.plain('#3a3a44'));box(-198.39,.5,16.8,-198.37,.7,17.6,MT.chrome,{col:false});kOnWall('h',-4,1,-190,2,1.6,1.2,MT.dash);lightPanel(-190,4,8,1.2,.6,'#f4f8ff',8,.6);
- // luggage room
- for(let r=0;r<2;r++){const z=r?10.4:-2.6;box(-179.6,0,z,-171,2.4,z+.7,MT.metal);for(let k=0;k<6;k++)for(let l=0;l<2;l++)box(-179.4+k*1.4,.1+l*1.2,z,-178.4+k*1.4,.8+l*1.2+((k*7+l*3+r)%4)*.07,z+.7,MT.plain(['#3a5a8a','#8a3a3a','#2a2a30','#c9a46a','#0d1830'][(k+l+r)%5]),{col:false})}
- box(-170,0,14,-166,1.1,16.4,MT.plain('#0d1830'));kSign(-168,.3,16.41,3,.6,'s','LUMEN · FRAGILE','#5ab4ff','#0d1830');lightPanel(-170,4,6,1.6,.6,'#f4f4ff',8,.7);
- for(let i=0;i<3;i++){box(-164+i*1.4,0,17,-163+i*1.4,.06,18.6,MT.brass,{col:false});box(-164+i*1.4,0,17,-163.94+i*1.4,1.8,17.06,MT.brass,{col:false})}
- // boutique: shelves, a counter, two mannequins, a glass front onto the lobby
- for(const z of[42,48,54])box(-199.6,0,z,-198.6,2.4,z+4,{side:MT.woodDark,top:MT.woodDark});for(const z of[42.5,48.5,54.5])for(let k=0;k<3;k++)box(-198.58,.5+k*.7,z,-198.5,.9+k*.7,z+3,MT.plain(['#c9a46a','#3a4a5a','#f4efe6'][k]),{col:false});
- box(-176,0,52,-170,1,53,{side:WP,top:MD});for(const[x,z]of[[-186,48],[-182,55]])kMannequin(x,z,0,x<-184?'#2f5a56':'#b8864a');
- kSign(-159.78,3.4,50,4,.6,'e','HALCYON BOUTIQUE','#ffe0a0','#2a1a12');kSign(-160.22,3.4,50,4,.6,'w','HALCYON BOUTIQUE','#ffe0a0','#2a1a12');
- addLight(-180,3.4,46,[1,.85,.65],10,.8);addLight(-180,3.4,55,[1,.85,.65],8,.6);
- // the back stairs: fire stairs to the basement, the service lift, both on a concrete landing
- sFloor(-200,20,-160,40,0,MT.concrete,[[-196,24,-190,38]],.4,MT.concrete);ceilQ(-200,20,-160,40,L1-.45,MT.concrete);
- stairs(-196,24,-190,38,BY,0,'z-',MT.concrete,{nose:MT.plain('#ffd166'),solid:false});railing(-190,24,-190,38,0,{y2:BY,m:MT.plain('#ffd166'),under:5.2});railing(-190,24,-190,38,0,{m:MT.plain('#ffd166')});railing(-196,38,-190,38,0,{m:MT.plain('#ffd166')});railing(-196,24,-196,38,0,{m:MT.plain('#ffd166')});
- kOnWall('h',40,-1,-166,1.8,0,2.5,MT.elev);kSign(-166,2.7,39.98,2.4,.4,'n','SERVICE LIFT','#ffd166','#2a2a30');kSign(-193,2.6,20.02,3.2,.45,'s','FIRE STAIRS · B','#ff5d73','#2a2a30');
- addLight(-180,3.6,30,[1,.95,.85],10,.9);mr({x0:-200,z0:20,x1:-160,z1:40,n:'Back stairs',c:'#4a4a5a'});
+ hotelGrill();hotelKitchen();hotelBack();
  buildHotelUp();buildHotelOut();
 }
 /* ---------------- hotel levels 1 and 2 ---------------- */
@@ -13646,17 +13586,16 @@ function buildHotelUp(){
   kSign(-148,y+3.4,-35.78,4.4,.5,'s',y<L2?'LEVEL 1 · BALLROOM · MEETING ROOMS':'LEVEL 2 · POOL · SPA · GYM','#ffe0a0','#2a1a12');addLight(-148,y+3.6,-30,[1,.85,.62],8,.7)};
  for(const y of[L1,L2]){
   // the mezzanine corridors: carpet runner, pilasters, a glazed south wall onto the con Foyer, sconces
-  if(y===L1)sFloor(-199.8,-24,-64,-4,y,CPT);else{sFloor(-199.8,-24,-64,-4,y,CPT,[[-199.8,-22,-193.8,-8]],.45,COF);sCeil(-199.8,-24,-64,-4,16.1,COF)}
+  const PQ=mt('parquet','#d2b49c',.5,0,{r:.32});if(y===L1)sFloor(-199.8,-24,-64,-4,y,PQ);else{sFloor(-199.8,-24,-64,-4,y,PQ,[[-199.8,-22,-193.8,-8]],.45,COF);sCeil(-199.8,-24,-64,-4,16.1,COF)}
   const h=y===L1?L2-y:16.5-y;
   W('h',-24,-200,-160,y,h,WP,1);W('h',-24,-136,-64,y,h,WP,1);W('v',-200,-24,-4,y,h,WP,1);W('h',-4,-200,-160,y,h,LIM,-1);
   W('h',-4,-110,-64,y,1,LIM,-1);W('h',-4,-110,-64,y+1,h-1,GL,-1);W('v',-64,-24,-4,y,h,WP,-1);
   if(y===L1)kSign(-64.22,y+3.3,-17,4.4,.45,'w','SKYBRIDGE · CON LEVEL 1 →','#ffe0a0','#2a1a12');
   for(const x of[-196,-188,-180,-172,-164,-104,-96,-80,-68]){if(Math.abs(x+87)<3||Math.abs(x+95)<3||Math.abs(x+72)<2||Math.abs(x+185)<2.4)continue;kWall('h',-24,1,x-.32,x+.32,y,y+.24,.1,.5,MD);kWall('h',-24,1,x-.26,x+.26,y+.24,y+h-.5,.1,.44,LIM);kWall('h',-24,1,x-.34,x+.34,y+h-.5,y+h-.1,.1,.52,LIM);kSconce('h',-23.56,1,x,y+2.3,null,5,.3)}
   for(let x=-194;x<=-66;x+=8)downl(x,y+(y===L1?h-.45:h-.4),-14,'#ffe2b0',7,.5);
-  quad([-190,y+.012,-11],[-66,y+.012,-11],[-66,y+.012,-17],[-190,y+.012,-17],MT.rugH,62,3);
-  for(let i=0;i<3;i++){const x=-180+i*8;kBench(x+1.2,-5.1,2.4,y,'#6a3a4a');kPicture('h',-4.14,-1,x+1.2,1.8,y+1.4,1.2,MT['art'+(Math.round(Math.abs(x))%4)])}
+  quad([-190,y+.012,-11],[-66,y+.012,-11],[-66,y+.012,-17],[-190,y+.012,-17],MT.rugH,62,3);for(const z of[-17.06,-11])floorQ(-190,z,-66,z+.06,y+.013,BR_);hotelGallery(y,y+h-(y===L1?.45:.4));
+  for(let i=0;i<3;i++){const x=-180+i*8;kPicture('h',-4.14,-1,x+1.2,1.8,y+1.4,1.2,MT['art'+(Math.round(Math.abs(x))%4)])}
   for(const x of[-190,-175])kSign(x,y+2.5,-4.22,1.6,.3,'n','STAFF ONLY','#ffe0a0','#2a1a12');for(const x of[-190,-175])kOnWall('h',-4.2,-1,x,1,y,2.2,MT.door);
-  kPlant(-108,-6,1.3,y,'#2a2026');kPlant(-66,-22.4,1.3,y,'#2a2026');kPlant(-66,-5.6,1.3,y,'#2a2026');
   lifts(y);
   // the atrium galleries at this level: armchairs by the balustrade, plants, doors to staff rooms on the west wall
   for(const z of[16,30,44]){for(const[x,f]of[[-157.5,'e']]){sofa(x,z,.96,'w','#2f5a56',y);kRound(x+.1,z+.95,.26,.54,MD,y,{base:BR_});kLamp(x+.1,z+.95,y+.54,.5,'#ffe2b0',null,4.5,.35)}
@@ -13678,39 +13617,7 @@ function buildHotelUp(){
   for(const[x,z]of[[-105,-52],[-85,-52],[-105,-42],[-85,-42],[-105,-32],[-85,-32],[-95,-29]]){kRound(x,z,.86,.76,null,y,{cloth:MT.linen});kSetting(x,z,.88,y+.762,6);for(let i=0;i<6;i++){const a=i/6*6.28318+.5236;kGilt(x+Math.cos(a)*1.32,z+Math.sin(a)*1.32,a,MT.fabric('#1e3a4e'),y)}
    kVase(x,y+.76,z,1.1,BR_);for(let i=0;i<3;i++){const a=i*2.09+.4;kCandle(x+Math.cos(a)*.27,y+.76,z+Math.sin(a)*.27,1)}}
   for(const z of[-54,-42,-30])chandelier(-95,ch,z,1.1,null,.3);mr(-110,-64,-80,-24,y,'Grand Ballroom','#5a2a3a')}
- /* ---- Level 1: the Lumen Lounge ---- */
- {const y=L1,ch=y+3.6;sFloor(-80,-64,-64,-24,y,MT.carpetGallery);ceilQ(-80,-64,-64,-24,ch,MT.ceilDark);
-  W('v',-64,-64,-24,y,L2-y,MT.panel,-1);W('h',-64,-80,-64,y,L2-y,MT.panel,1);
-  kSoft(-78,y+.08,-62,-70,y+1.0,-60.9,.12,MT.gloss('#0d1830'),{col:1});kSoft(-78.1,y+1.0,-62.1,-69.9,y+1.06,-60.75,.02,MT.marble,{b:1});box(-77.9,y,-61.95,-70.1,y+.08,-60.95,MT.glow('#5ab4ff',1.6),{col:false});kEspresso(-72.4,-61.5,y+1.06,'s');for(let i=0;i<8;i++)kGlass(-75.5+i*.22,y+1.06,-61.6+(i%2)*.16,2);box(-77.8,y+1.05,-61.8,-76.2,y+1.1,-61,MT.plain('#f6eefc'),{col:false});
-  kOnWall('h',-63.8,1,-72,8,y+1.4,1.8,MT.lumen);for(const z of[-50,-38]){sofa(-72,z-1.6,3,'n','#0d1830',y);sofa(-72,z+1.6,3,'s','#0d1830',y);kRug(-74.4,z-2.4,-69.6,z+2.4,y,MT.carpetGallery,'#0d1830',2,2);kRound(-72,z,.55,.4,MT.marble,y,{base:MT.chrome});kVase(-72,y+.4,z,.8,MT.gloss('#dfe8f2'));kPaper(-71.7,y+.4,z+.22,2)}
-  for(const z of[-56,-44,-32])box(-64.25,y+.4,z-1.6,-64.2,y+.46,z+1.6,MT.glow('#5ab4ff',2),{col:false});for(const z of[-58,-44,-30])lightPanel(-72,ch,z,2,1,'#9ac8ff',9,.8);
-  kSign(-72,y+2.75,-23.78,3.6,.45,'s','LUMEN LOUNGE · INVITE ONLY','#5ab4ff','#0d1830');mr(-80,-64,-64,-24,y,'Lumen Lounge','#0d1830')}
- /* ---- Level 1: meeting rooms + the library ---- */
- {const y=L1,ch=y+3.4;sFloor(-136,-64,-110,-24,y,MT.carpetGrey);ceilQ(-136,-64,-110,-24,ch,MT.ceil);W('v',-136,-64,-36,y,L2-y,MT.wallPale,1);W('h',-64,-136,-110,y,L2-y,MT.wallPale,1);W('v',-110,-64,-24,y,L2-y,MT.wallPale,-1);
-  table(-123,-46,14,3,MT.woodDark,.76,y);for(let i=0;i<8;i++){kChair(-129.5+i*1.85,-48.2,'s',y,'#3a3a4a');kChair(-129.5+i*1.85,-43.8,'n',y,'#3a3a4a')}
-  for(let i=0;i<8;i++){kPaper(-129.5+i*1.85,y+.76,-47,2);kPaper(-129.5+i*1.85,y+.76,-45,1);kMug(-129+i*1.85,y+.76,-46.2,'#f4f4f0')}
-  kOnWall('h',-63.8,1,-123,8,y+.9,2.6,MT.slides);// a coffee table along the wall, a flip chart nobody's cleaned, plants, coats on hooks
-  box(-135.6,y,-58,-134.9,y+.85,-52,{side:WP,top:MT.wood});for(let i=0;i<4;i++)kLathe(-135.25,y+.85,-57.3+i*.45,[[0,.11],[.28,.12],[.34,.07],[.38,.05],[.39,0]],MT.chrome,10);for(let i=0;i<10;i++)kMug(-135.3+(i%2)*.16,y+.85,-55.2+i*.13,'#f4f4f0');box(-135.4,y+.85,-53.4,-135.05,y+.93,-52.5,MT.bread,{col:false});
-  for(const[x,z]of[[-134.8,-62.6],[-111.4,-62.6],[-111.4,-27]])kPlant(x,z,1.4,y,'#e9e3da');
-  {const fx=-114,fz=-60;for(const s of[-1,1])kBeam([fx+s*.5,y,fz+.3],[fx+s*.32,y+1.95,fz],.05,.05,MT.metal,[0,0,1]);kBeam([fx,y,fz-.5],[fx,y+1.9,fz],.05,.05,MT.metal,[0,0,1]);kSign(fx,y+1.3,fz+.12,1,1.2,'s','WHO TOLD THE PRESS?','#c43a3a','#f6f2ea',false)}
-  for(let i=0;i<6;i++){box(-135.75,y+1.6,-40+i*.6,-135.6,y+1.66,-39.94+i*.6,MT.chrome,{col:false});if(i%2)box(-135.7,y+.75,-40.15+i*.6,-135.5,y+1.6,-39.8+i*.6,MT.fabric(['','#3a4a6a','','#6a3a3a','','#4a5a3a'][i]),{col:false})}
-  sofa(-117,-33,2.4,'s','#4a5f74',y);sofa(-129,-33,2.4,'s','#4a5f74',y);
-  kSign(-123,y+2.75,-23.78,3,.4,'s','MEETING ROOM 1','#ffe0a0','#2a1a12');for(const z of[-56,-46,-34])lightPanel(-123,ch,z,4,1,'#f4f8ff',9,.75);
-  sFloor(-160,-64,-136,-36,y,MT.carpetGrey);ceilQ(-160,-64,-136,-36,ch,MT.ceil);W('v',-160,-64,-36,y,L2-y,MT.wallPale,1);W('h',-64,-160,-136,y,L2-y,MT.wallPale,1);W('h',-36,-160,-136,y,L2-y,MT.wallPale,-1);
-  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=-155+c*4.6,z=-58+r*4.6;kDesk(x,z,1.6,.7,'n',MT.plain('#e9e3da'),y);kChair(x,z+.7,'n',y,'#4a5a7a')}kOnWall('h',-63.8,1,-148,8,y+1,2.4,MT.slides);
-  for(const z of[-58,-46])lightPanel(-148,ch,z,4,1,'#f4f8ff',9,.75);mr(-160,-64,-110,-24,y,'Meeting rooms','#4a4a5a');
-  // the library: shelves floor to ceiling, leather armchairs, a fireplace, reading lamps, a globe
-  sFloor(-200,-64,-160,-24,y,MT.woodDark);ceilQ(-200,-64,-160,-24,L2-.45,COF);W('v',-200,-64,-24,y,L2-.45-y,WP,1);W('h',-64,-200,-160,y,L2-.45-y,WP,1);W('v',-160,-64,-24,y,L2-.45-y,WP,-1);
-  for(const x of[-196,-188,-180,-172,-165]){const hw=x>-170?2.4:3;kBookWall('h',-63.9,1,x-hw,x+hw,y,L2-.62)}
-  for(const z of[-58,-50,-42,-34,-28])kBookWall('v',-199.9,1,z-(z>-30?2.6:3),z+(z>-30?3:3),y,L2-.62);
-  kLadder('v',-199.2,1,-46,y,3.9);kLadder('h',-63.2,1,-184,y,3.9);
-  kHearth(-179,-24,y,-1,LIM);kPicture('h',-24.14,-1,-179,2.2,y+2.2,1.5,MT.art3);for(const x of[-181.4,-176.6])kSconce('h',-24.14,-1,x,y+2.6,null,4,.3);addLight(-179,y+.8,-26,[1,.55,.25],8,1);
-  kRug(-188,-44,-170,-30,y,MT.rugH,'#3a1e18',4,3);
-  for(const[x,z,f]of[[-184,-34,'e'],[-174,-34,'w'],[-184,-40,'e'],[-174,-40,'w']])sofa(x,z,1.02,f==='e'?'w':'e','#74382a',y)
-  kRound(-179,-37,.75,.46,mt('walnut',0,.6,0,{r:.35}),y,{base:BR_});for(let k=0;k<4;k++)box(-179.3+k*.012,y+.46+k*.03,-37.3,-179.04-k*.01,y+.488+k*.03,-36.96,MT.plain(['#7a2430','#24563c','#2c4a78','#cdbb92'][k]),{col:false});kMug(-178.7,y+.46,-36.7,'#f4efe6');
-  for(const[x,z]of[[-186,-37],[-172,-37]])kLamp(x,z,y,1.75,'#ffd9a0',null,6,.7);for(const z of[-56,-50])for(const x of[-178,-172]){table(x,z,2.2,1.1,MT.woodDark,.76,y);chair(x,z-.85,'n',MT.fabric('#74382a'),y);chair(x,z+.85,'s',MT.fabric('#74382a'),y);kBanker(x,y+.76,z);kPaper(x+.5,y+.76,z+.2,2)}
-  kGlobeStand(-165.6,-55.6,y);
-  for(const z of[-56,-46,-36])downl(-180,L2-.45,z,'#ffd98a',8,.6);mr(-200,-64,-160,-24,y,'Library','#4a3020')}
+ hotelLumen();hotelMeeting();hotelLibrary();
  /* ---- Level 2: the pool hall ---- */
  {const y=L2,px0=-104,pz0=-58,px1=-74,pz1=-34,pd=1.2;
   sFloor(-110,-64,-64,-24,y,MT.pooltile,[[px0,pz0,px1,pz1]]);W('v',-110,-64,-24,y,5.5,GL,1);W('v',-64,-64,-24,y,5.5,MT.mosaic,-1);W('h',-64,-110,-64,y,5.5,MT.mosaic,1);for(const z of[-57,-49,-33])kLiving('v',-64.12,-1,z-1.6,z+1.6,y+.4,y+3.6);
@@ -13733,32 +13640,7 @@ function buildHotelUp(){
    for(let i=0;i<10;i++){const a=i/10*6.283,b=(i+1)/10*6.283;kBeam([-64.32,y+2.2+Math.sin(a)*.34,-44+Math.cos(a)*.34],[-64.32,y+2.2+Math.sin(b)*.34,-44+Math.cos(b)*.34],.1,.12,i%5<2?r:w,[1,0,0])}}
   ceilQ(-110,-64,-64,-24,16.5,GL);for(let x=-108;x<=-66;x+=6)box(x-.08,16.1,-64,x+.08,16.5,-24,MT.plain('#2a2a30'),{col:false,b:1});
   for(const z of[-60,-44,-28])for(const x of[-100,-80])addLight(x,15,z,[.85,.92,1],12,.55);kSign(-87,y+3.2,-23.78,4,.5,'s','POOL · ADULTS ONLY AFTER 9PM','#7cd4ff','#0d2030');mr(-110,-64,-64,-24,y,'Pool','#1a4a5a')}
- /* ---- Level 2: the gym (glass onto the pool) ---- */
- {const y=L2;sFloor(-136,-64,-110,-24,y,MT.rubber);ceilQ(-136,-64,-110,-24,16.1,MT.ceil);W('v',-136,-64,-36,y,5.1,MT.wallPale,1);W('h',-64,-136,-110,y,5.1,MT.wallPale,1);
-  kOnWall('v',-135.8,1,-50,26,y+.3,2.4,mt('white','#c8d4e0',.5,0,{r:.05,m:.9}));
-  for(let i=0;i<7;i++)kTreadmill(-113.2,-61.5+i*2.3,y);for(let i=0;i<5;i++)kBike(-113.4,-40+i*2.4,y);
-  // mats and balls by the mirror, a water cooler, the clock everybody watches
-  for(let i=0;i<5;i++){const z=-58+i*4.2;box(-134.4,y,z,-132.6,y+.025,z+.65,MT.fabric(['#5a7ac4','#c45a7a','#5ac4a0','#8a6ac4','#c4a05a'][i]),{col:false});if(i%2)kLathe(-134.6,y,z+1.9,[[0,.1],[.09,.24],[.3,.32],[.51,.24],[.6,.1],[.61,0]],MT.gloss(['#7cc4ff','#ff8fc8'][i>>1]),10)}
-  box(-111,y,-37.2,-110.5,y+1,-36.7,MT.plain('#e9eef5'));kLathe(-110.75,y+1,-36.95,[[0,.12],[.08,.17],[.4,.17],[.46,.1],[.47,0]],MT.gloss('#9ad4f4'),8);kOnWall('h',-63.8,1,-117,5,y+2.2,.8,signM('PLEASE STOP RACING THE HOTEL GUESTS','#1a2a3a','#cfe0ee',5,.8,false));
-  kDumbbells(-131,-61.6,5.6,y);
-  for(const[x,z]of[[-126,-44],[-126,-36],[-120,-44]])kBenchPress(x,z,y);kBenchPress(-122,-54,y);kBenchPress(-126,-54,y);
-  for(const z of[-58,-44,-30])lightPanel(-123,16.1,z,5,1,'#f4f8ff',10,.75);kSign(-123,y+2.8,-23.78,2.4,.45,'s','GYM','#7cc4ff','#1a2a3a');mr(-136,-64,-110,-24,y,'Gym','#2a4a4a')}
- /* ---- Level 2: the spa ---- */
- {const y=L2;sFloor(-200,-64,-160,-24,y,MT.timber);sFloor(-160,-64,-136,-36,y,MT.timber);ceilQ(-200,-64,-160,-24,16.1,MT.wpan);ceilQ(-160,-64,-136,-36,16.1,MT.wpan);
-  W('v',-200,-64,-24,y,5.1,LIM,1);W('h',-64,-200,-136,y,5.1,LIM,1);W('v',-136,-64,-36,y,5.1,LIM,-1);W('h',-36,-160,-136,y,5.1,LIM,-1);
-  box(-190,y,-28,-182,y+1.02,-26.9,mt('slats',0,.5,0,{r:.5}));kSoft(-190.1,y+1.02,-28.1,-181.9,y+1.1,-26.8,.02,LIM,{b:1});kVase(-189.4,y+1.1,-27.4,1.2,MT.gloss('#cfc4ae'));for(let i=0;i<9;i++)kBottle(-184.6+i*.2,y+1.1,-27.2+(i%2)*.1,['#c9a46a','#8a9a7a','#e9dcc4'][i%3],.2);kSign(-185,y+2.8,-23.78,3,.5,'s','THE SPA','#e9dcc4','#2a2420');
-  for(let i=0;i<4;i++){const x0=-199.8+i*6,x1=x0+5.6;box(x0,y,-64+.2,x0+.12,y+3,-56,LIM);box(x0+.12,y,-56.1,x1,y+3,-56,MT.fabric('#e9dcc4'),{col:false});kMassage(x0+2.7,-61.2,y);kLamp(x0+5,-63.2,y,1.5,'#ffd9a0',MT.woodDark,5,.5);kPlant(x0+.6,-63.2,.8,y,'#8a7a64');if(i===3)box(x1-.12,y,-63.8,x1,y+3,-56,LIM)}
-  {const sx0=-172,sx1=-162,sz0=-62,sz1=-54;box(sx0,y,sz0,sx1,y+2.8,sz0+.15,WP);box(sx0,y,sz1-.15,sx1,y+2.8,sz1,WP);box(sx0,y,sz0,sx0+.15,y+2.8,sz1,WP);box(sx1-.15,y,sz0,sx1,y+2.8,sz1-3,WP);box(sx0,y+2.8,sz0,sx1,y+2.95,sz1,WP);
-   for(const z of[sz0+.5,sz0+2])box(sx0+.15,y+.45+(z>sz0+1?.45:0),z,sx1-.15,y+.55+(z>sz0+1?.45:0),z+1.2,MT.wood);addLight(-167,y+2.2,-58,[1,.6,.3],5,.9);kSign(-163,y+2.4,sz1+.01,2,.35,'s','SAUNA','#e9dcc4','#2a2420')}
-  for(let i=0;i<7;i++)kLounger(-157+i*3,-61.6,y,MT.linen,0,i%2?'#c9b6a0':0);for(let i=0;i<3;i++)kPlant(-155.5+i*6,-63,1.1,y,'#8a7a64');
-  // stepping stones to a tray of candles, slatted screens, paper lanterns over the way through
-  box(-181,y,-44,-175,y+.18,-40,WP);for(let i=0;i<14;i++){const a=i*2.4,r=.3+(i%5)*.42;kPillar(-178+Math.cos(a)*r*1.1,y+.18,-42+Math.sin(a)*r*.7,.045,.1+(i%3)*.07)}addLight(-178,y+.9,-42,[1,.7,.4],7,.9);
-  for(const x of[-184,-172])for(let k=0;k<14;k++)box(x-.03,y,-45+k*.44,x+.03,y+2.4,-44.88+k*.44,MT.wood,{col:false});colBox(-184.05,-45,-183.95,-38.9,y,y+2.4);colBox(-172.05,-45,-171.95,-38.9,y,y+2.4);
-  for(let i=0;i<5;i++)kPendant(-195+i*7.5,16.1,-32,2.1,.24,'#ffd9a0',7,.6,'#e9dcc4');
-  sofa(-193,-33,2.4,'w','#b8a88c',y);sofa(-165,-30,2.4,'e','#b8a88c',y);
-  {const cx=-148,cz=-46;box(cx-3,y,cz-2,cx+3,y+.5,cz+2,{side:mt('slats',0,.5,0,{r:.5}),top:LIM});for(const[a,b,c,d]of[[-3.05,-2.05,3.05,-1.7],[-3.05,1.7,3.05,2.05],[-3.05,-1.7,-2.7,1.7],[2.7,-1.7,3.05,1.7]])kSoft(cx+a,y+.5,cz+b,cx+c,y+.6,cz+d,.02,LIM,{b:1});floorQ(cx-2.7,cz-1.7,cx+2.7,cz+1.7,y+.53,MT.water);for(let i=0;i<5;i++)kPillar(cx-2.8+i*.16,y+.6,cz+1.87,.04,.08+.05*(i%3));addLight(cx,y+.8,cz,[.5,.85,1],6,.8)}
-  for(const x of[-196,-186,-176,-166])for(const z of[-50,-36])downl(x,16.1,z,'#ffd9b0',7,.55);for(const z of[-58,-44])downl(-148,16.1,z,'#ffd9b0',7,.5);
-  for(const[x,z]of[[-198,-26],[-162,-26],[-138,-38]])kPlant(x,z,1.3,y,'#e9e3da');mr(-200,-64,-136,-24,y,'Spa','#3a3a30')}
+ hotelGym();hotelSpa();
 }
 /* ---------------- the outside of the hotel: stone skins, the tower, the porte-cochère, the roof ---------------- */
 /* a facade skin just outside a wall line, with rectangular holes (doors, glazing) left open */
@@ -13775,7 +13657,8 @@ function buildHotelOut(){
  face('v',-200.02,-64,60,-1,[],[-64,5.6,60,16.2]);
  face('h',-64.02,-200,-64,-1,[],[-200,5.6,-64,16.2]);
  // east, onto the lane: the bar's terrace door, the Link built against the promenade's end, windows over the terrace
- face('v',-63.98,-64,-4,1,[[-39,0,-35,3],[-22,0,-12,L2+.1]],[-62,6,-26,10.6]);
+ face('v',-63.98,-64,-4,1,[[-39,0,-35,3],[-22,0,-12,L2+.1],[-60.5,.85,-53.5,3.6],[-51.5,.85,-44.5,3.6],[-32.7,.85,-26.3,3.6],[-59.5,L1+.6,-50.5,L1+3.1],[-48.5,L1+.6,-39.5,L1+3.1],[-37.5,L1+.6,-28.5,L1+3.1]]);
+ for(const[a,b,y]of[[-60.5,-53.5,.85],[-51.5,-44.5,.85],[-32.7,-26.3,.85],[-59.5,-50.5,L1+.6],[-48.5,-39.5,L1+.6],[-37.5,-28.5,L1+.6]]){const h=y<1?2.75:2.5;box(-64,y-.12,a-.14,-63.8,y,b+.14,LIM,{col:false,b:1});box(-64,y+h,a-.14,-63.86,y+h+.22,b+.14,LIM,{col:false,b:1})}
  for(const y of[5.5,11,16.5]){box(-200.4,y-.25,-64.4,-199.98,y,60.4,LIM,{col:false});box(-200.4,y-.25,60.02,-160,y,60.4,LIM,{col:false});box(-200.4,y-.25,-64.4,-64,y,-64.02,LIM,{col:false});
   for(const[z0,z1]of y<L2+1?[[-64.4,-22.1],[-11.9,-3.6]]:[[-64.4,-3.6]])box(-63.98,y-.25,z0,-63.6,y,z1,LIM,{col:false});box(-110,y-.25,-3.98,-63.98,y,-3.6,LIM,{col:false})}
  // the podium roof: gravel, a stone parapet, plant on top, the atrium skylight and the pool glass left open
@@ -14179,7 +14062,7 @@ function buildHalls(){
   kDuct([-63.45,3.45,-149.6],[-63.45,3.45,-64.4],.16);kDuct([-63.62,3.02,-149.6],[-63.62,3.02,-64.4],.05,MT.gloss('#d8455c'));kDuct([-63.62,2.86,-149.6],[-63.62,2.86,-64.4],.04,MT.gloss('#3a7ad0'));kTray('v',-149.6,-64.4,-60.55,3.3);bohWall('v',-64,1,-149.8,-64.2,0,LILAC);bohWall('v',-60,-1,-149.8,-64.2,0,LILAC);kRoute([[-62.9,-149.6],[-62.9,-64.4]],.06,.006,LILAC);kRoute([[-61.1,-149.6],[-61.1,-64.4]],.06,.006,LILAC);for(const z of[-132,-108,-94])kFlight(-60.75,z,.8,1.4,.8,0);
  W('v',-60,-150,-64,0,4,GR,-1);kSuper('h',-64.2,-1,-62,2.2,2.6,.4,'BACK TO THE CON',PAL.plum);mr(-64,-150,-60,-64,0,'','#3a3a44');
   // security: the CCTV wall, a desk, lockers, a radio charging rack, the coffee
-  sFloor(-110,-100,-64,-64,0,MT.carpetGrey);ceilQ(-110,-100,-64,-64,4,MT.ceil);W('v',-110,-100,-64,0,4,GD,1);W('h',-100,-110,-64,0,4,GD,1);W('h',-64,-110,-64,0,4,GD,-1);W('v',-64,-100,-64,0,4,GD,-1);
+  sFloor(-110,-100,-64,-64,0,mt('carpetWool','#8e90b4',.5,0,{r:.97}));ceilQ(-110,-100,-64,-64,4,MT.ceil);W('v',-110,-100,-64,0,4,GD,1);W('h',-100,-110,-64,0,4,GD,1);W('h',-64,-110,-64,0,4,GD,-1);W('v',-64,-100,-64,0,4,GD,-1);
   // the camera wall: eighteen screens in one dark frame, a curved desk in front of it, somebody's cold tea
   kWall('h',-99.8,1,-101.4,-85.9,.8,3.6,0,.1,K.k);for(let r=0;r<3;r++)for(let c=0;c<6;c++)kOnWall('h',-99.7,1,-100+c*2.52,2.44,.9+r*.89,.84,[MT.dash,MT.scope,MT.code,mt('cctv'+((r*6+c)%4),0,1,1,{k:1.1})][(r+c)%2?3:(r*c)%3]);
   box(-104,.74,-95.6,-84,.8,-94.4,K.oak,{b:1});for(const x of[-103.8,-97,-91,-84.2])box(x-.04,0,-95.5,x+.04,.74,-94.5,K.k,{col:false});box(-103.8,.2,-95.5,-84.2,.74,-95.44,K.slat,{col:false});for(let i=0;i<4;i++){kChair(-101+i*4.5,-93.6,'n',0,['#3a3a4a','#5b3a8c'][i%2]);kKeyboard(-101+i*4.5,.8,-94.8,'x');for(const q of[-.6,.6])kMonitor(-101+i*4.5+q,.8,-95.2,'s',[MT.dash,MT.scope,MT.code][(i+(q>0?1:0))%3],.5)}kMug(-98.7,.8,-94.7,'#ffd166');kMug(-90.2,.8,-94.8,'#ff5d73');
@@ -14193,6 +14076,8 @@ function buildHalls(){
   // the calm room: glass, a lamp, a beanbag; nobody has ever needed handcuffs, plenty have needed a sit-down
   {const x0=-109.8,x1=-101.4,z0=-73.4,z1=-64.2,gl=MT.glass;kPad(-105.6,-68.8,3.6,3.8,.012,'#3f8f78','#a8e8c8');for(const q of[z0]){box(x0,.1,q-.02,x1,2.9,q+.02,gl,{col:false});box(x0,0,q-.05,x1,.1,q+.05,K.k,{col:false});box(x0,2.9,q-.05,x1,3,q+.05,K.k,{col:false});for(let x=x0;x<=x1;x+=2.1)box(x-.025,.1,q-.03,x+.025,2.9,q+.03,K.k,{col:false});colBox(x0,q-.05,x1,q+.05,0,3)}for(const[a,b]of[[z0,-70.4],[-68.6,z1]]){box(x1-.02,.1,a,x1+.02,2.9,b,gl,{col:false});box(x1-.05,0,a,x1+.05,.1,b,K.k,{col:false});colBox(x1-.05,a,x1+.05,b,0,3);for(const z of[a,b])box(x1-.03,.1,z-.025,x1+.03,2.9,z+.025,K.k,{col:false})}box(x1-.05,2.9,z0,x1+.05,3,z1,K.k,{col:false});kBean(-107,-70.6,'#ffd166',0,1.1,1);kBean(-104,-66.8,'#ff8fc8',0,1.05,2);kRound(-106,-67.6,.45,.38,K.oak,0);kMug(-106,.38,-67.5,SKY);kPlant(-109,-65,1.7,0,'#efeaf4');kLamp(-108.8,-72.6,0,1.6);kSuper('h',-64.2,-1,-105.6,6.4,2.95,.55,'HAVE A SIT DOWN',PAL.plum)}
   kSuper('h',-99.8,1,-94,15,3.62,.34,'WE CAN SEE YOU. YOU LOOK GREAT.',PAL.plum);kDress('h',-64,-1,-100,-76,0,{m:MT.fabric('#5a6ac8'),y1:2.6,led:SKY,min:2});kDress('v',-64,-1,-99,-65,0,{m:MT.fabric('#5a6ac8'),y1:2.6,led:SKY,min:2});for(let r=0;r<3;r++)for(let i=0;i<5;i++)kChair(-74.6+i*1.3,-74.6+r*1.6,'s',0,['#5a6ac8','#e8784a','#3f8f78'][r]);kWhiteboard('h',-64.26,-1,-71.8,4.4,.9,1.8,2);
+  // two more desks for the people who write it all down, a tree so somebody here sees something green
+  for(const[x,z,f,c]of[[-75.4,-90.6,'n',0],[-75.4,-88.7,'s',1],[-98.6,-82.4,'n',2],[-98.6,-80.5,'s',3]])kStation(x,z,f,0,[MT.dash,MT.code,MT.scope,MT.slides][c],{m:K.oak,chair:['#5a6ac8','#e8784a','#3f8f78','#5a6ac8'][c],mug:[BUTTER,SKY,CORAL,MINT][c],w:2.2});kPad(-75.4,-89.6,2.6,2.7,.012,'#3f4a86','#7c9ae0');kPad(-98.6,-81.5,2.6,2.7,.012,'#3f4a86','#7c9ae0');kPotTree(-86,-74.4,0,.8,.62,2.8,1.2,{seat:1});kPotTree(-94.4,-88,0,.5,.62,2.4,.9);kPotTree(-70,-94,0,.5,.62,2.4,.9);kRoute([[-64.4,-82],[-79,-82]],.12,.006,SKY);
   kTeaPoint(-79.5,-65,'h',0);kMug(-80,.88,-65,'#ff5d73');kWhiteboard('h',-64.26,-1,-86,4,.9,1.7,1);sofa(-92,-65.4,3,'n','#5b4a8c');table(-92,-67.2,1.4,.7,K.oak,.42);kPlant(-95,-65.2,1.4,0,'#efeaf4');kPlant(-65.2,-98.6,1.4,0,'#efeaf4');kPad(-92,-67.4,3,1.6,.012,'#3f3a6a','#8a80c4');kFins(-109.6,-99.6,-64.4,-64.4,4,{gap:2.4,h:.24,m:mt('white','#cfc9de',.5,0,{r:.7})});
   for(const z of[-93,-81,-69.5])for(const x of[-101,-86,-71])kLine(x-2,z,x+2,z,3.45,4,'#f6f4ff',15,.95);addLight(-92,2.4,-96,[.66,.82,1],9,.8);kSuper('v',-63.8,1,-82,2.6,2.52,.5,'SECURITY',PAL.plum);mr(-110,-100,-64,-64,0,'Security','#2a2a3a');
   sFloor(-110,-150,-64,-100,0,K.pol);ceilQ(-110,-150,-64,-100,4,MT.ceil);W('v',-110,-150,-100,0,4,GR,1);W('v',-64,-150,-100,0,4,GR,-1);
@@ -14244,7 +14129,16 @@ function buildHalls(){
   bohWall('v',62,1,-149.8,-111.2,0,SKY);bohWall('v',110,-1,-149.8,-111.2,0,SKY);bohWall('h',-111,-1,62.2,109.8,0,SKY);for(let i=0;i<8;i++)kFlight(65+i*2.4,-149.1,1.7,.85,.65+.3*(i%3),0,i%4===3?'#24345e':0);for(let i=0;i<3;i++)kFlight(66+i*3.1,-149.1,1.3,.8,.5,.95);
   kPad(100,-137,4.6,4,.012,'#24345e','#8fb0e6');sofa(100,-140,3,'s','#5a86d0');sofa(100,-134,3,'n',CORAL);table(100,-137,1.6,.8,K.oak,.45);kPaper(99.7,.45,-137,5);kMug(100.4,.45,-136.9,'#ffd166');kPlant(104.4,-140.4,1.5,0,'#efeaf4');kPlant(95.6,-133.6,1.4,0,'#efeaf4');kWhiteboard('v',109.8,-1,-126,3.4,.9,1.7,2);kLockers('v',62.2,1,-138,-130,0);kTray('h',62.3,109.7,-124.4,3.6);kDuct([62.3,3.9,-118],[109.7,3.9,-118],.26);
   for(let i=0;i<3;i++){const x=78+i*2.2;kTube([[x,.05,-113.2],[x,2.4,-113.2]],.03,K.st,6);kTruss([x-1,2.5,-113.2],[x+1,2.5,-113.2],.24)}
-  for(let i=0;i<4;i++)rack(70+i*1.4,-124,'s');for(const x of[72,98])kLine(x-2.4,-130,x+2.4,-130,3.7,4.4,'#fbf6ff',18,1.1);mr(62,-150,110,-111,0,'Hall B backstage','#3a3a44')}
+  for(let i=0;i<4;i++)rack(70+i*1.4,-124,'s');for(const z of[-143,-131,-118])for(const x of[68,80,92,104])kLine(x-2.2,z,x+2.2,z,3.7,4.4,'#fff6ec',9,.62,1);for(const[a,b]of[[70,-137],[102,-120]])addLight(a,2.2,b,[1,.95,.9],10,.4);
+  // the rehearsal square: the stage outside, taped out on the floor at full size, with a mirror to be nervous in
+  floorQ(77.4,-141.4,90.6,-128.6,.008,mt('vinyl','#f0e0c8',.5,0,{r:.4}));kRoute([[78,-141],[90,-141],[90,-129],[78,-129],[78,-141]],.07,.012,CORAL);for(const[x,z,c]of[[84,-135,BUTTER],[80.4,-138,SKY],[87.6,-138,MINT]]){kStop(x,z,.013,.24,c)}kLectern(84,-139.6,0,'n',SKY);for(const f of[0,1,2,3]){const x=78.4+f*3.1;kKit(x,-127.8)}
+  // stacking chairs on dollies, staging decks on edge, rolled carpet, a rail of show blacks and one gold jacket
+  for(let k=0;k<4;k++){const x=66.6+k*1.3;for(let i=0;i<9;i++)kGilt(x,-133.4,1.5708,MT.fabric(['#3f66b0','#4a74c2'][k%2]),.1+i*.085,K.k);box(x-.3,.02,-133.75,x+.3,.1,-133.0,K.k,{col:false});colBox(x-.35,-133.9,x+.35,-132.9,0,1.6)}
+  for(let i=0;i<7;i++)kBeam([65.2+i*.16,.05,-141.6],[65.42+i*.16,2.3,-141.6],2.2,.09,i%2?K.oak:K.k,[0,0,1]);colBox(65,-142.8,66.8,-140.4,0,2.3);for(let i=0;i<5;i++)kTube([[68.2,.24+(i>2?.42:0),-143.2+(i%3)*.5+(i>2?.25:0)],[73.4,.24+(i>2?.42:0),-143.2+(i%3)*.5+(i>2?.25:0)]],.23,MT.fabric(['#24345e','#8c2740','#5a86d0','#d9a05a','#24345e'][i]),16);colBox(68.2,-143.5,73.4,-141.9,0,1);
+  kRail(96.4,-146.6,3.4,'h',0,['#1d1b24','#25232d','#1d1b24','#d9b04a'],5);kRail(100.4,-146.6,3.4,'h',0,['#1d1b24','#33333c','#5a86d0','#1d1b24'],9);{const x=106,z=-146.8;box(x-1.2,.02,z-.4,x+1.2,.78,z+.4,K.oak);kWall('h',z-.4,1,x-1,x+1,.95,2.1,0,.04,mt('white','#c4c0b8',.5,0,{r:.04,m:.96}));for(let i=0;i<7;i++)for(const e of[-1.08,1.08])kLathe(x+e,1.0+i*.17,z-.36,[[0,0],[.02,.04],[.05,.045],[.08,.03],[.09,0]],MT.glow('#fff0d8',1.5),8);for(let i=0;i<5;i++)kVase(x-.8+i*.4,.78,z-.1,.34,MT.gloss([CORAL,SKY,BUTTER,MINT,LILAC][i]));kStool(x,z+.9,.48,MT.fabric(CORAL));addLight(x,1.7,z+.5,[1,.94,.86],4,.6)}
+  // the tech bench: a desk of faders, a spare projector in bits, tape in every colour
+  box(92,.74,-124.6,102,.8,-123.4,K.oak,{b:1});for(const x of[92.2,97,101.8])box(x-.04,0,-124.5,x+.04,.74,-123.5,K.k,{col:false});colBox(92,-124.6,102,-123.4,0,.8);kSoft(93,.8,-124.5,95,.92,-123.7,.02,K.k);for(let i=0;i<14;i++){box(93.12+i*.13,.922,-124.3,93.135+i*.13,.926,-123.85,K.st,{col:false});box(93.1+i*.13,.925,-124.2+.28*hsh(i,2),93.155+i*.13,.95,-124.14+.28*hsh(i,2),MT.gloss(i%5?'#f4f4f0':CORAL),{col:false})}kMonitor(96.4,.8,-124.3,'s',MT.scope,.5);kMonitor(97.1,.8,-124.3,'s',MT.dash,.5);kChair(94.4,-122.8,'n',0,'#3f66b0');kChair(97.2,-122.8,'n',0,'#3f66b0');for(let i=0;i<9;i++)kTube([[98.6+i*.32,.89,-124.0],[98.68+i*.32,.89,-124.0]],.09,MT.gloss([CORAL,BUTTER,MINT,SKY,LILAC,'#1d1b24','#f4f4f0','#ff8a3a','#5a86d0'][i]),14);
+  for(const[x0,x1,z]of[[64,74,-147.6],[94,108,-137]])kRaft(x0,z-2,x1,z+2,4.05,'#c9d9f4');mr(62,-150,110,-111,0,'Hall B backstage','#3a3a44')}
  // Level 2 above Hall B: Con Ops, the press room, the speaker lounge
  {const y=L2,ch=y+3.6;sFloor(62,-111,110,-64,y,MT.carpetGrey);kDress('v',62,1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:BUTTER});kDress('v',80,-1,-110.6,-64.4,y,{m:MT.fabric('#e0a85a'),y1:2.7,d:.06});kDress('v',110,-1,-110.6,-64.4,y,{m:K.oak,y1:2.7,led:'#ffd9a8'});kDress('v',92,1,-110.6,-64.4,y,{m:MT.fabric('#a8566a'),y1:2.7,d:.06});kDress('v',80,1,-110.6,-64.4,y,{m:K.slat,y1:2.7});kDress('v',92,-1,-110.6,-64.4,y,{m:MT.fabric('#8a86a8'),y1:2.7,d:.06});for(const[x0,x1,m]of[[62,80,MT.carpetGrey],[80,92,MT.carpetGrey],[92,110,MT.carpetHotel]])ceilQ(x0,-111,x1,-64,ch,MT.ceil);
   W('h',-111,62,110,y,ch-y,MT.wallPale,1);W('v',62,-111,-64,y,ch-y,MT.wallPale,1);W('v',110,-111,-64,y,ch-y,MT.wallPale,-1);W('v',80,-111,-64,y,ch-y,MT.wallPale,-1);W('v',92,-111,-64,y,ch-y,MT.wallPale,-1);
@@ -14270,6 +14164,10 @@ function buildHalls(){
   for(const x of[114,120,126])kLine(x,-104,x,-70,3.7,4.4,'#fbf8ff',13,.85,1);mr(110,-111,134,-64,0,'Con kitchen','#3a3a44');
   sFloor(110,-150,134,-111,0,mt('vinyl',0,.5,0,{r:.5}));ceilQ(110,-150,134,-111,4,MT.ceil);W('v',110,-150,-111,0,4,MT.wallPale,1);W('v',134,-150,-111,0,4,MT.wallPale,-1);W('h',-111,110,134,0,4,MT.wallPale,-1);
   for(const[x,z,c]of[[116,-140,CORAL],[124,-140,BUTTER],[116,-128,MINT],[124,-128,LILAC]]){kPad(x,z,2.1,2.1,.012,shade(c,.62),shade(c,.95));kRound(x,z,.8,.74,K.oak,0);for(const[dx,dz,f]of[[0,-1.05,'s'],[0,1.05,'n'],[-1.05,0,'e'],[1.05,0,'w']])chair(x+dx,z+dz,f,MT.plain(shade(c,.9)));kMug(x+.2,.74,z-.1,c);if(hsh(x,z)<.6)kPaper(x-.25,.74,z+.15,3);kLathe(x,2.35,z,[[0,.34],[.05,.32],[.16,.2],[.22,.06],[.24,0]],MT.gloss(c),20);kDisc(x,2.37,z,.31,MT.glow('#fff0d8',1.4),18,1);kTube([[x,2.58,z],[x,4,z]],.008,K.k,3);addLight(x,2.2,z,[1,.92,.8],6,.6)}
+  // a long table for the whole crew in the middle, a lounge by the door, felt on the walls, soft baffles over the tables
+  {const x=120,z=-119.4;kPad(x-6.2,z,3,2.7,.012,'#8a4a2c','#f0b87a');sofa(x-6.2,z-1.9,2.7,'n','#d9a05a');sofa(x-8.2,z+.1,1.0,'w','#3f8f78');sofa(x-4.2,z+.1,1.0,'e','#3f8f78');kRound(x-6.2,z,.6,.4,K.oak,0);kMug(x-6,.4,z,SKY);kPaper(x-6.5,.4,z+.1,2);kPotTree(x-9.2,z-2.6,0,.42,.6,2.3,.8);kPotTree(x+9.4,z+4,0,.42,.6,2.3,.8);
+   box(x+4.4,.7,z-2.6,x+5.7,.76,z+3,K.oak,{b:1});for(const q of[z-2.3,z+2.7])box(x+4.6,0,q-.05,x+5.5,.7,q+.05,K.k,{col:false});for(let i=0;i<4;i++){kChair(x+3.9,z-1.9+i*1.4,'e',0,[CORAL,SKY,MINT,BUTTER][i]);kChair(x+6.2,z-1.9+i*1.4,'w',0,[BUTTER,LILAC,CORAL,SKY][i])}kVase(x+5.05,.76,z+.2,.8,MT.gloss('#efeaf4'));for(let i=0;i<4;i++)kMug(x+4.8+.4*hsh(i,2),.76,z-2+i*1.35,[SKY,CORAL,'#fbf7ff',MINT][i]);for(const q of[z-1.4,z+1.8])kPendant(x+5.05,3.95,q,1.8,.24,'#ffe2b8',6,.6,CORAL)}
+  kFelt('v',110.2,1,-148.6,-137.4,1.3,3.1,['#e0a04a','#f0d8a8','#c9784a','#3f8f78'],1.4);kFelt('v',110.2,1,-130.6,-112.4,1.3,3.1,['#e0a04a','#f0d8a8','#c9784a','#3f8f78'],1.4);for(const x of[113,117,127,131])kRaft(x-1.6,-146.8,x+1.6,-136,3.5,['#f0d8a8','#e8b27a','#f0d8a8','#e8b27a'][(x-113)/4%4|0]);
   bohWall('v',110,1,-149.8,-111.2,0,BUTTER);bohWall('h',-111,-1,110.2,133.8,0,BUTTER);kTeaPoint(132.6,-147,'v',0);kLockers('v',133.8,-1,-139,-133,0);kVend('v',133.8,-1,-141.4,0,2);kWhiteboard('v',110.2,1,-134,4,.9,1.7,1);sofa(114,-113,3,'n','#d9a05a');sofa(119,-113,3,'n','#5b4a8c');kPlant(122,-112.4,1.6,0,'#efeaf4');kArcade(128.6,-112.4,'n',MT.arcade2);kSuper('h',-149.8,1,122,9,2,1,'YOU ARE DOING GREAT',PAL.plum);kSuper('h',-149.8,1,122,6,1.45,.42,'(washing up is not optional)',PAL.plum);
   for(const z of[-142,-124])addLight(122,3.4,z,[1,.96,.9],9,.7);for(const z of[-134,-118])kLine(118,z,126,z,3.4,4,'#fff6ea',7,.35);mr(110,-150,134,-111,0,'Break room','#3a3a4a')}
  /* ---- the loading dock (with the stair down to the service tunnel and the fire stairs to the roof) ---- */
@@ -14792,7 +14690,7 @@ function buildUnder(){
  placed(HX,()=>{const mr=(x0,z0,x1,z1,n,c)=>(MAPR.con=MAPR.con||[]).push({x0,z0,x1,z1,y:BY,n,c:c||'#3a3a3a'});
  D('v',-160,-20,3,2.6,BY);D('v',-160,40,3,2.6,BY);D('h',20,-180,2,2.4,BY);
  /* ---------- plant room + laundry, and the hotel basement ---------- */
- {const X0=-200,X1=-160,PW=PT('#dfe3dc',.75),BR=PT('#8fa8a0',.32);sFloor(X0,-54,X1,20,BY,BR);ceilQ(X0,-54,X1,20,CE,CO);W('v',X0,-54,54,BY,H,PW,1);W('h',-54,X0,X1,BY,H,PW,1);W('v',X1,-54,54,BY,H,PW,-1);W('h',20,X0,X1,BY,H,PW,-1);
+ {const X0=-200,X1=-160,PW=PT('#dfe3dc',.75),BR=mt('concrete','#b7b4a8',.4,0,{r:.42});sFloor(X0,-54,X1,20,BY,BR);ceilQ(X0,-54,X1,20,CE,CO);W('v',X0,-54,54,BY,H,PW,1);W('h',-54,X0,X1,BY,H,PW,1);W('v',X1,-54,54,BY,H,PW,-1);W('h',20,X0,X1,BY,H,PW,-1);
   for(const[o,at,s,p,q,c]of[['h',-54,1,X0+.2,X1-.2,BUTTER],['v',X0,1,-53.8,19.8,BUTTER],['v',X1,-1,-53.8,-28,BUTTER],['v',X1,-1,-28,19.8,SKY],['h',20,-1,X0+.2,X1-.2,SKY]])bohWall(o,at,s,p,q,Y,c);
   // five boilers in a row, each with a burner door, a gauge, a control box, and pipes going where pipes go
   for(let i=0;i<5;i++){const z=-48+i*6,c=['#e8604a','#e8604a','#3f8fb8','#e8604a','#3f8fb8'][i],m=mt('white',c,.5,0,{r:.35,m:.15});colBox(-198,z-2,-193,z+2,BY,BY+2.9);box(-197.8,Y,z-1.5,-193.4,Y+.16,z+1.5,CO,{col:false});kVessel(-197.7,-193.3,Y+1.62,z,1.2,m,SIL);
@@ -14825,6 +14723,11 @@ function buildUnder(){
   // the sign that came off the roof in 1998 and still half works
   kOnWall('h',20.2,1,-169.6,11,Y+.9,1.9,Object.assign(mt(superM('HALCYON','#ff8fc8',11,1.9).t,0,1,1,{k:1.3,cut:1})));kWall('h',20.2,1,-175.2,-164,Y+.8,Y+.88,0,.3,K.k);addLight(-169.6,Y+1.8,21.8,[1,.6,.8],8,.8);
   kRacking('v',-161.1,30,10.6,Y,2,41);kLockers('v',X0+.2,1,40,46,Y);kPallet(-176,28,Y,1,5);kPallet(-173.6,28.6,Y,.6,9);for(let i=0;i<4;i++){const x=-187.4+i*.72;for(const y2 of[.48,.9])kSoft(x-.3,Y+y2-.06,24.4,x+.3,Y+y2+.02,25,.03,MT.fabric('#a8324a'),{});box(x-.28,Y,24.5,x-.24,Y+1.4,24.54,MT.gold||K.k,{col:false});box(x+.24,Y,24.5,x+.28,Y+1.4,24.54,MT.gold||K.k,{col:false})}
+  // the things the hotel keeps: Christmas, spare chandeliers under cloth, banquet chairs in towers, a rail of old uniforms
+  for(let k=0;k<4;k++){const x=-166.2+k*1.1;for(let i=0;i<10;i++)kGilt(x,45.4,3.1416,MT.fabric(['#8a3a52','#1e3a4e'][k%2]),Y+.02+i*.085);colBox(x-.35,44.9,x+.35,46,Y,Y+1.7)}
+  kRail(-199.0,31,4.4,'v',Y,['#5a2432','#24443e','#5a2432','#22343a'],3);kRail(-199.0,26.4,3.6,'v',Y,['#f4efe6','#1d1b24'],8);for(const[x,z,s]of[[-171,37.6,1],[-168.6,38.6,.8]]){kLathe(x,Y,z,[[0,.62*s],[.5,.6*s],[1.0,.42*s],[1.3*s,.2*s],[1.42*s,.05],[1.44*s,0]],mt('fabric','#efe9dc',.5,0,{r:.95}),26);colBox(x-.5*s,z-.5*s,x+.5*s,z+.5*s,Y,Y+1.2)}
+  kTree(-164.4,22.6,Y,3.1,1.1,{});for(let i=0;i<26;i++){const a=i*2.4,h=1.2+1.7*hsh(i,3),r=.95*(1-Math.abs(h-1.9)/1.9);kLathe(-164.4+Math.cos(a)*r,Y+h,22.6+Math.sin(a)*r,[[0,0],[.02,.05],[.06,.06],[.1,.04],[.12,0]],i%3?MT.gloss([CORAL,'#ffd166'][i%2]):MT.glow('#ffd98a',1.8),8)}for(let i=0;i<5;i++)kCarton(-166.9-.72*(i%3),Y+(i>2?.5:0),22.2+.1*i,.62,.48,.5,i);kSuper('v',X1-.2,-1,22.6,3.6,Y+3.3,.42,'NOT UNTIL DECEMBER',PAL.plum);
+  for(const[x,z]of[[-198.4,22.4],[-161.6,51.4]]){kLathe(x,Y,z,[[0,.42],[.05,.45],[1.9,.45],[1.98,.38],[2.02,0]],MT.gloss('#d8d2c6'),20);colBox(x-.4,z-.4,x+.4,z+.4,Y,Y+2)}kDuct([X0+.4,CE-.45,42],[X1-.4,CE-.45,42],.3);kDuct([X0+.4,CE-.3,40.9],[X1-.4,CE-.3,40.9],.07,MT.gloss('#d8455c'));kDuct([X0+.4,CE-.3,40.6],[X1-.4,CE-.3,40.6],.07,MT.gloss('#3a7ad0'));kRoute([[-193,53],[-193,41],[-170,41],[-170,53]],.1,Y+.006,CORAL);
   kPad(-179,37,4,2.4,Y+.012,'#8a3a52','#e8a0b0');table(-179,37,1.8,.9,K.oak,.74,Y);for(const[x,z,f,c]of[[-180.2,37,'e',CORAL],[-177.8,37,'w',MINT],[-179,36.2,'s',BUTTER]])kChair(x,z,f,Y,c);kMug(-179.3,Y+.74,37,SKY);kPaper(-178.7,Y+.74,37.1,3);kSuper('v',X0+.2,1,49.8,6,Y+2.6,.7,'SMILE ON LANDING',PAL.plum);
   for(const[x,z]of[[-182,30],[-168,30],[-182,43],[-168,43],[-194,46]])kLine(x-1.6,z,x+1.6,z,CE-.6,CE,'#fff2e0',13,.8,1);mr(X0,20,X1,54,'Hotel basement')}
  });
@@ -14890,10 +14793,13 @@ function buildUnder(){
   {const x=8,z=-58.9;box(x-1.3,Y+.25,z-.55,x+1.3,Y+.62,z+.55,YEL,{col:false,b:1});box(x-1.3,Y+.62,z-.5,x-.3,Y+.95,z+.5,K.k,{col:false});kSoft(x-.2,Y+.62,z-.45,x+.4,Y+.8,z+.45,.08,MT.fabric('#1d1b24'),{});kSoft(x-.3,Y+.75,z-.45,x-.14,Y+1.2,z+.45,.07,MT.fabric('#1d1b24'),{});box(x+.7,Y+.62,z-.5,x+1.3,Y+1,z+.5,YEL,{col:false,b:1});kTube([[x+.72,Y+1,z],[x+.5,Y+1.2,z]],.02,K.k,6);for(const a of[-.9,.9])for(const b of[-.5,.5])kTubeZ(x+a,Y+.25,z+b-.08,z+b+.08,.25,K.k);colBox(x-1.35,z-.6,x+1.35,z+.6,Y,Y+1.1)}
   (MAPR.con=MAPR.con||[]).push({x0:-100,z0:-60,x1:140,z1:-54,y:BY,n:'Service tunnel',c:'#3a3a3a'},{x0:134,z0:-110,x1:140,z1:-60,y:BY,n:'',c:'#3a3a3a'})}
  /* ---------- the con roof over the Expo Hall ---------- */
- {const y=RFY,X0=56,X1=134,Z0=-54,Z1=20,DK=mt('decking','#d8b48a',.5,0,{r:.75}),PV=PT('#cfd2d8',.45);floorQ(X0,Z0,X1,Z1,y+.02,mt('gravel','#dfe4f2',.5,0,{r:1}));surf(X0,Z0,X1,Z1,y+.02);
+ {const y=RFY,X0=56,X1=134,Z0=-54,Z1=20,DK=mt('decking','#d8b48a',.5,0,{r:.75}),PV=PT('#cfd2d8',.45);floorQ(X0,Z0,X1,Z1,y+.02,mt('gravel','#f0dfc4',.4,0,{r:1}));surf(X0,Z0,X1,Z1,y+.02);
   for(const[a,b,c,d]of[[X0-.4,Z0-.4,X1+.4,Z0],[X0-.4,Z1,X1+.4,Z1+.4],[X0-.4,Z0,X0,Z1],[X1,Z0,X1+.4,Z1]]){box(a,y,b,c,y+1.05,d,CO);box(a-.04,y+1.05,b-.04,c+.04,y+1.12,d+.04,SIL,{col:false})}
   // duckboards from the stairs to everywhere anyone has a reason to go
   const DP=(a,b,c,d)=>{floorQ(a,b,c,d,y+.05,DK);for(const[p,q,r,s]of[[a,b,c,b+.04],[a,d-.04,c,d],[a,b,a+.04,d],[c-.04,b,c,d]])box(p,y+.02,q,r,y+.052,s,K.k,{col:false})};DP(123.6,-50.2,125.9,.6);DP(100.4,-1.4,132.9,.8);DP(60,-29.2,123.6,-27);DP(112,-10.6,123.6,-1.4);
+  // big planters along the walk with grasses and small trees, benches facing the city, stepping stones to the bees
+  for(const[a,b,w,d,s]of[[118.4,-48,3.6,1.3,1],[118.4,-43,3.6,1.3,2],[118.4,-38,3.6,1.3,3],[127.6,-5.6,1.3,3.6,4],[112,2.6,5,1.3,5]]){box(a,y,b,a+w,y+.62,b+d,{side:mt('slats','#c89a72',.5,0,{r:.7}),top:MT.plain('#2e2018')});box(a-.04,y+.62,b-.04,a+w+.04,y+.68,b,K.oak,{col:false});box(a-.04,y+.62,b+d,a+w+.04,y+.68,b+d+.04,K.oak,{col:false});box(a-.04,y+.62,b,a,y+.68,b+d,K.oak,{col:false});box(a+w,y+.62,b,a+w+.04,y+.68,b+d,K.oak,{col:false});const L=Math.max(w,d),n=Math.round(L*1.8);for(let i=0;i<n;i++){const t=(i+.5)/n,x=w>d?a+t*w:a+w/2+.2*(hsh(i,s)-.5),z=w>d?b+d/2+.3*(hsh(i,s)-.5):b+t*d;kFoliage(x,z,y+.58,.7+.35*hsh(i,s+9),[2,3,2,0][i%4],i+s*7)}kTree(a+w*(w>d?.24:.5),b+d*(w>d?.5:.24),y+.6,2.3,.85,{nc:1})}
+  for(const z of[-33,-22,-13])kSeatBench(122.9,z,2.2,'z',y);for(let i=0;i<9;i++)kDisc(100.6-i*1.2,y+.07,4+i*1.25,.34+.06*hsh(i,2),CO,14);
   // a green roof, because someone on the committee had read an article
   for(const[a,b,c,d]of[[60,-39,92,-31],[99,-34,121,-29.6],[84,2,110,-2.6+8.4],[126.4,-40,132.6,-8],[60,-26,110,-22.6]]){floorQ(a,b,c,d,y+.06,mt('grass','#d2dc9a',.5,0,{r:1}));for(const[p,q,r,t]of[[a-.1,b-.1,c+.1,b],[a-.1,d,c+.1,d+.1],[a-.1,b,a,d],[c,b,c+.1,d]])box(p,y+.02,q,r,y+.12,t,SIL,{col:false});const n=Math.round((c-a)*(d-b)/9);for(let i=0;i<n;i++){const x=a+.5+(c-a-1)*hsh(i,a),z=b+.4+(d-b-.8)*hsh(i,b+7),u=hsh(i,c);if(u<.4)kFoliage(x,z,y+.05,.35+.3*u,2,i);else for(let k=0;k<3;k++){const w=.24+.12*hsh(i,k),px=x+.5*(hsh(i,k+20)-.5),pz=z+.5*(hsh(i,k+30)-.5),m=mt('bloom',['#ff9ac0','#ffe08a','#e8a0ff','#fff2e0'][Math.floor(hsh(i,k+40)*4)],1,0,{cut:1,r:.7}),an=hsh(i,k+50)*3.1;for(const t of[0,1.57]){const dx=Math.cos(an+t)*w,dz=Math.sin(an+t)*w;quad([px-dx,y+.04,pz-dz],[px+dx,y+.04,pz+dz],[px+dx,y+.04+w*1.5,pz+dz],[px-dx,y+.04+w*1.5,pz-dz],m,1,1)}}}}
   // skylights over the show floor: at night they glow with it
@@ -15168,14 +15074,14 @@ function boothBody(){
  // fluted pilasters, brass shoes and an arch cut out of the front board
  for(const x of[x0+.06,x1-.06]){box(x-.13,0,z0-.08,x+.13,h,z0+.06,W,{col:false});for(let i=0;i<4;i++)kTube([[x-.08+i*.053,.24,z0-.085],[x-.08+i*.053,h-.12,z0-.085]],.016,W,6);kSoft(x-.15,0,z0-.12,x+.15,.18,z0+.06,.015,BR_,{});kSoft(x-.15,h-.1,z0-.12,x+.15,h,z0+.06,.015,BR_,{b:1})}
  {const a=x0+.19,b=x1-.19,n=14,r=(b-a)/2,m=(a+b)/2,Y=t=>h-.42+.34*Math.sin(t);for(let i=0;i<n;i++){const t=Math.PI*i/n,u=Math.PI*(i+1)/n,p=[m+Math.cos(t)*r,Y(t)],q=[m+Math.cos(u)*r,Y(u)],F=[0,0,-1];pq([p[0],p[1],z0-.04],[q[0],q[1],z0-.04],[q[0],h,z0-.04],[p[0],h,z0-.04],W,[F,F,F,F],[[p[0],p[1]],[q[0],q[1]],[q[0],h],[p[0],h]]);const n1=[-Math.cos(t),-1,0],n2=[-Math.cos(u),-1,0];pq([p[0],p[1],z0-.04],[q[0],q[1],z0-.04],[q[0],q[1],z0+.06],[p[0],p[1],z0+.06],BR_,[nrm(n1),nrm(n2),nrm(n2),nrm(n1)])}}
- panel(cx,0,z1-.02,x1-x0-.24,h,'n',P);panel(x0+.13,0,(z0+z1)/2,z1-z0-.1,h,'e',P);panel(x1-.13,0,(z0+z1)/2,z1-z0-.1,h,'w',P);ceilQ(x0+.12,z0,x1-.12,z1,h-.01,W);floorQ(x0+.12,z0,x1-.12,z1,.008,mt('carpetWool','#7a2a3a',.8,0,{r:1}));
- kWall('h',z1-.02,-1,x0+.12,x1-.12,0,.92,0,.04,W);for(const[f,s]of[[x0+.12,1],[x1-.12,-1]])kWall('v',f,s,z0+.1,z1-.06,0,.92,0,.03,W);kWall('h',z1-.02,-1,x0+.12,x1-.12,.92,.95,0,.06,BR_);
+ panel(cx,0,z1-.14,x1-x0-.24,h,'n',P);panel(x0+.13,0,(z0+z1)/2,z1-z0-.1,h,'e',P);panel(x1-.13,0,(z0+z1)/2,z1-z0-.1,h,'w',P);ceilQ(x0+.12,z0,x1-.12,z1,h-.01,W);floorQ(x0+.12,z0,x1-.12,z1,.008,mt('carpetWool','#7a2a3a',.8,0,{r:1}));
+ kWall('h',z1-.14,-1,x0+.12,x1-.12,0,.92,0,.04,W);for(const[f,s]of[[x0+.12,1],[x1-.12,-1]])kWall('v',f,s,z0+.1,z1-.06,0,.92,0,.03,W);kWall('h',z1-.14,-1,x0+.12,x1-.12,.92,.95,0,.06,BR_);
  // the curtain, half drawn and tied back, on a brass rail
  kDrape('h',z0+.12,x0+.16,x0+.98,.03,h-.2,V,.055);kDrape('h',z0+.12,x1-.36,x1-.16,.03,h-.2,V,.05);kTube([[x0+.12,h-.2,z0+.12],[x1-.12,h-.2,z0+.12]],.018,BR_,8);kTube([[x0+.14,1.05,z0+.03],[x0+.55,.98,z0+.02],[x0+.98,1.05,z0+.05]],.018,BR_,6);
  // a stool, a shelf, a cream telephone from about 1975, a box of tissues
  kLathe(19.3,0,32.75,[[0,.17],[.03,.17],[.05,.03],[.44,.03]],BR_,14);kLathe(19.3,.44,32.75,[[0,.19],[.02,.21],[.07,.21],[.1,.17],[.11,0]],V,18);
- kSoft(18.3,.99,33.2,20.3,1.04,33.74,.015,W,{b:1});kTelephone(19.3,1.04,33.46,'#efe2c4');box(19.9,1.04,33.34,20.12,1.13,33.6,MT.plain('#7fb0a8'),{col:false});box(19.98,1.13,33.42,20.04,1.2,33.5,MT.plain('#fbf7ee'),{col:false});kVase(18.62,1.04,33.48,.24,mt('white','#2a1a2a',.5,0,{r:.2}),1);
- kBanker(18.95,1.04,33.5);kOnWall('h',z1-.022,-1,cx,.46,1.62,.6,MT.art2);
+ kSoft(18.3,.99,33.2,20.3,1.04,33.66,.015,W,{b:1});kTelephone(19.3,1.04,33.46,'#efe2c4');box(19.9,1.04,33.34,20.12,1.13,33.6,MT.plain('#7fb0a8'),{col:false});box(19.98,1.13,33.42,20.04,1.2,33.5,MT.plain('#fbf7ee'),{col:false});kVase(18.62,1.04,33.48,.24,mt('white','#2a1a2a',.5,0,{r:.2}),1);
+ kBanker(18.95,1.04,33.5);kPicture('h',z1-.14,-1,cx,.4,1.5,.5,MT.art2,BR_,0);
  kOnWall('h',z0-.062,-1,cx,2.1,h+.16,.42,mt(superM('Tell the Moth','#ffd9a0',2.1,.42).t,0,1,1,{k:1.5,cut:1}));for(let i=0;i<=16;i++)kLathe(x0+.02+i*(x1-x0-.04)/16,h+.02,z0-.17,[[0,.0],[.02,.028],[.05,.022],[.06,0]],MT.glow('#ffe2b0',2),7);
  kSoft(x1,1.2,z0+.2,x1+.03,1.62,z0+.8,.01,BR_,{});kSuper('v',x1+.03,1,z0+.5,.5,1.26,.3,'Nobody|listens','#2a1a1e');
  addLight(19.3,2.0,32.8,[1,.8,.52],3.4,.7);addLight(19.3,2.6,30.9,[1,.84,.58],3.6,.5);
@@ -15183,7 +15089,7 @@ function boothBody(){
 /* the Undercroft: its own place */
 function buildUndercroft(){
  region('under',{fog:[.05,.035,.03],fr:[8,52]});G.regions.under.amb=[.26,.22,.2];
- const X0=1000,X1=1028,Z0=-12,Z1=12,H=4.6,K=dr(),PT=(c,r)=>mt('white',c,.5,0,{r:r||.45}),B=mt('brick','#e8b8a0',.6,0,{r:.9}),BV=mt('brick','#c89a86',.6,0,{r:.95}),F=mt('walnut','#e8d0c0',.6,0,{r:.4}),BR_=MT.brass,ST=mt('limestone','#e0cfb8',.5,0,{r:.8}),
+ const X0=1000,X1=1028,Z0=-12,Z1=12,H=4.6,K=dr(),PT=(c,r)=>mt('white',c,.5,0,{r:r||.45}),B=mt('brick','#d8b4a8',.6,0,{r:.9}),BV=mt('plasterF','#e6d2b4',.35,0,{r:.95}),F=mt('walnut','#e8d0c0',.6,0,{r:.4}),BR_=MT.brass,ST=mt('limestone','#e0cfb8',.5,0,{r:.8}),
   WD=mt('wood','#8a6048',.5,0,{r:.55}),VL=mt('velvet','#a02a40',.6,0,{r:.95}),DUST=mt('white','#d9d0be',.5,0,{r:.98}),GN=mt('wainscot','#4a8a78',.5,0,{r:.5}),K_=PT('#16151a',.5);
  door('h',Z1,1001.6,2.2,2.6);
  room({x0:X0,z0:Z0,x1:X1,z1:Z1,h:H,fl:WD,wa:B,ce:BV,n:'The Undercroft',mc:'#3a2a24'});
@@ -15381,6 +15287,421 @@ function furnishBack(){
   kBox(-169,y+.82,1.2,.4,.05,1.5,MT.fabric('#9fd8ec'),{col:false});for(const s of[-1,1])kBeam([-169,y,1.2+s*.55],[-169,y+.82,1.2-s*.35],.04,.04,steel,[1,0,0]);kShelves(-161,-24,3,'v',y,LN);kShelves(-161,-27.4,3,'v',y,['#f4f4f0','#ff8fc8','#e9e3da','#ffd166']);
   for(const[x,z]of[[-188.5,-6],[-171,-12]]){kBeam([x-.16,y,z],[x,y+.62,z],.3,.02,MT.gloss('#ffd166'),[0,0,1]);kBeam([x+.16,y,z],[x,y+.62,z],.3,.02,MT.gloss('#ffd166'),[0,0,1])}
   addLight(-175,y+2.8,-50.6,[.8,1,.92],8,.6)})}
+
+/* ============ THE HOTEL'S ROOMS ============ */
+/* The Halcyon's big rooms, one function each, called from buildHotel and buildHotelUp (08j), which own the doors. Plan
+   coordinates, like the rest of the hotel. Each room is laid out the way a real one is: a thing to walk towards, places
+   to sit that make sense round it, light where people are, and a ceiling that isn't a lid. */
+
+/* a window in a wall: call it before the wallLine that holds it. out: which side the sill sits on as well */
+function win(o,at,c,w,y,h,s){door(o,at,c,w,h,y,1);const t0=at-.03,t1=at+.03,a=c-w/2,b=c+w/2,m=MT.brass,k=furn().k;const B=(p,q,y0,y1,d0,d1,mm)=>o==='h'?box(p,y0,at+d0,q,y1,at+d1,mm,{col:false,b:1}):box(at+d0,y0,p,at+d1,y1,q,mm,{col:false,b:1});
+ if(o==='h')box(a,y,t0,b,y+h,t1,MT.glass,{col:false});else box(t0,y,a,t1,y+h,b,MT.glass,{col:false});const n=Math.max(1,Math.round(w/1.15));for(let i=0;i<=n;i++){const p=a+w*i/n;B(Math.max(a,p-.025),Math.min(b,p+.025),y,y+h,-.05,.05,k)}for(const yy of[y,y+h*.72,y+h-.05])B(a,b,yy,yy+.05,-.05,.05,k);
+ // the lining, and a stone sill inside
+ const lo=s>0?0:-.24,hi=s>0?.24:0;B(a-.1,b+.1,y-.05,y,s>0?-.06:-.34,s>0?.34:.06,MT.lime);B(a-.1,a,y,y+h+.1,lo-.0,hi,k);B(b,b+.1,y,y+h+.1,lo,hi,k);B(a-.1,b+.1,y+h,y+h+.1,lo,hi,k);colBox(o==='h'?a:at-.2,o==='h'?at-.2:a,o==='h'?b:at+.2,o==='h'?at+.2:b,y-.1,y+h)}
+/* somewhere to sit: a rug, seats round a low table, a lamp. Q turns it by quarter turns; c is [seats, chairs, rug edge] */
+function kSuite(x,z,y,q,o){o=o||{};const c=o.c||['#2f5a56','#b8864a','#22343a'],D=['n','e','s','w'],R=(a,b)=>q===0?[x+a,z+b]:q===1?[x-b,z+a]:q===2?[x-a,z-b]:[x+b,z-a],d=k=>D[(k+q)%4],w=o.w||2.7,W=o.rw||w/2+1.5,H=o.rh||1.95;
+ {const p=R(-W,-H),r=R(W,H);kRug(Math.min(p[0],r[0]),Math.min(p[1],r[1]),Math.max(p[0],r[0]),Math.max(p[1],r[1]),y,o.rug||MT.rugH,c[2],q%2?1:2,q%2?2:1)}
+ {const p=R(0,-1.3);sofa(p[0],p[1],w,d(0),c[0],y)}if(o.two){const p=R(0,1.3);sofa(p[0],p[1],w,d(2),c[0],y)}else for(const s of[-1,1]){const p=R(s*.72,1.32);sofa(p[0],p[1],.92,d(2),c[1],y)}
+ if(o.end){for(const s of[-1,1]){const p=R(s*(w/2+.55),.05);sofa(p[0],p[1],.9,d(s>0?1:3),c[1],y)}}
+ const t=o.top||MT.mdark;if(o.round){const p=R(0,0);kRound(p[0],p[1],.52,.4,t,y,{base:o.leg||MT.brass});kVase(p[0],y+.4,p[1],.75,MT.gloss(o.vase||'#b88a4a'));const g=R(.3,.2);if(o.glass!==undefined)kGlass(g[0],y+.4,g[1],o.glass);else kMug(g[0],y+.4,g[1],'#f4efe6')}
+ else{const p=R(-.68,-.36),r=R(.68,.36);const a=[Math.min(p[0],r[0]),Math.min(p[1],r[1]),Math.max(p[0],r[0]),Math.max(p[1],r[1])];kSoft(a[0],y+.34,a[1],a[2],y+.4,a[3],.018,t,{b:1});for(const i of[0,1])for(const j of[0,1])kLeg([a[i*2]+(i?-.09:.09),y+.34,a[1+j*2]+(j?-.08:.08)],[a[i*2]+(i?-.05:.05),y,a[1+j*2]+(j?-.04:.04)],.02,.015,o.leg||MT.brass);colBox(a[0],a[1],a[2],a[3],y,y+.4);
+  const v=R(-.25,0);kVase(v[0],y+.4,v[1],.75,MT.gloss(o.vase||'#b88a4a'));const g=R(.3,.14),h=R(.42,-.12);if(o.glass!==undefined){kGlass(g[0],y+.4,g[1],o.glass);kGlass(h[0],y+.4,h[1],(o.glass+1)%3)}else{kMug(g[0],y+.4,g[1],'#f4efe6');for(let k=0;k<3;k++)box(h[0]-.13+k*.012,y+.4+k*.02,h[1]-.1,h[0]+.13-k*.01,y+.418+k*.02,h[1]+.1,MT.plain(['#8a3a3a','#2c4a78','#e0d6c0'][k]),{col:false})}}
+ if(o.lamp!==0){const p=R(w/2+.5,-1.35);if(o.end){kLamp(p[0],p[1],y,1.6,'#ffe2b0',null,6,.6)}else{kRound(p[0],p[1],.25,.52,t,y,{base:o.leg||MT.brass});kLamp(p[0],p[1],y+.52,.55,'#ffe2b0',MT.gloss(o.vase||'#24443e'),5.5,.5)}}}
+/* a round banquette: a ring of buttoned seat with its back to a planter with a tree in it */
+function kBanquette(x,z,y,R,col,H,T){const m=MT.fabric(col),d=MT.fabric(shade(col,.78)),r=R-.95;kLathe(x,y,z,[[0,R-.14],[.09,R-.14],[.1,R-.06],[.3,R-.03]],furn().w,40);kLathe(x,y+.3,z,[[0,R-.04],[.02,R+.02],[.11,R+.05],[.165,R],[.18,R-.08],[.175,r+.36]],m,40);
+ kLathe(x,y+.44,z,[[0,r+.4],[.12,r+.37],[.5,r+.2],[.58,r+.15],[.6,r+.06],[.57,r]],d,40);for(let i=0;i<Math.round(R*9);i++){const a=i/Math.round(R*9)*6.28318,c=Math.cos(a),s=Math.sin(a);kTube([[x+c*(r+.405),y+.5,z+s*(r+.405)],[x+c*(r+.24),y+.98,z+s*(r+.24)]],.007,d,3)}
+ kLathe(x,y+1.0,z,[[0,r+.13],[.03,r+.14],[.06,r+.12],[.06,r-.08],[-.1,r-.1]],MT.brass,40);kDisc(x,y+.94,z,r-.06,MT.plain('#2e2018'),24);if(H)kTree(x,z,y+.92,H,T||1.4,{nc:1});const n=Math.round(r*8);for(let i=0;i<n;i++){const a=i/n*6.283,q=r*.62;kClump(x+Math.cos(a)*q,y+1.12,z+Math.sin(a)*q,.32,.24,6,i%4===1?MT.bloom:MT.leaves,.44,i)}
+ for(const[a,b]of[[.98,.4],[.4,.98],[.74,.74]])colBox(x-R*a,z-R*b,x+R*a,z+R*b,y,y+1)}
+/* a run of wall banquette with buttoned backs, and tables pulled up to it with a chair across each. s: into the room */
+function kWallSeat(o,face,s,a0,a1,y,col,o2){o2=o2||{};const m=MT.fabric(col),d=MT.fabric(shade(col,.8)),B=(a,b,y0,y1,d0,d1,r,mm)=>{const p=face+s*d0,q=face+s*d1;if(o==='h')kSoft(a,y+y0,Math.min(p,q),b,y+y1,Math.max(p,q),r,mm);else kSoft(Math.min(p,q),y+y0,a,Math.max(p,q),y+y1,b,r,mm)};kWall(o,face,s,a0,a1,y,y+.26,0,.52,furn().w);B(a0,a1,.26,.47,0,.6,.055,m);const n=Math.round((a1-a0)/.5);for(let i=0;i<n;i++)B(a0+(a1-a0)*i/n,a0+(a1-a0)*(i+1)/n,.43,1.18,0,.17,.075,d);kWall(o,face,s,a0,a1,y+1.18,y+1.22,0,.2,MT.brass);
+ if(o==='h')colBox(a0,Math.min(face,face+s*.6),a1,Math.max(face,face+s*.6),y,y+1.2);else colBox(Math.min(face,face+s*.6),a0,Math.max(face,face+s*.6),a1,y,y+1.2);
+ const t=o2.tables||0;for(let i=0;i<t;i++){const a=a0+(a1-a0)*(i+.5)/t,p=o==='h'?[a,face+s*1.05]:[face+s*1.05,a],c=o==='h'?[a,face+s*1.78]:[face+s*1.78,a];if(o2.skip&&o2.skip(p[0],p[1]))continue;kRound(p[0],p[1],.4,.74,o2.top||MT.marble,y,{base:MT.brass});chair(c[0],c[1],o==='h'?(s>0?'s':'n'):(s>0?'e':'w'),MT.fabric(o2.chair||'#b8864a'),y);kCandle(p[0],y+.74,p[1],1);kGlass(p[0]+.18,y+.74,p[1]+.12,i%3)}}
+/* bottles of wine lying in a lit case, label side in: a wall of round ends */
+function kWineWall(o,face,s,a0,a1,y0,y1){const w=furn().w,k=furn().k;kWall(o,face,s,a0,a1,y0,y1,0,.04,k,1);const n=Math.max(1,Math.round((a1-a0)/1.3)),W=(a1-a0)/n;for(let i=0;i<=n;i++)kWall(o,face,s,a0+i*W-.03,a0+i*W+.03,y0,y1,0,.44,w);kWall(o,face,s,a0-.06,a1+.06,y1,y1+.09,0,.5,w);kWall(o,face,s,a0-.06,a1+.06,y0-.1,y0,0,.5,w);
+ const C=['#1d3a26','#2a1a1e','#24402a','#4a1420','#15241a'],F=['#7a1e2c','#c9a46a','#1c1a20','#d8d0c0','#7a1e2c'],r=.046;for(let i=0;i<n;i++)for(let y=y0+.03,j=0;y<y1-.3;y+=.31,j++){kWall(o,face,s,a0+i*W+.03,a0+(i+1)*W-.03,y-.018,y,.04,.42,w);kWall(o,face,s,a0+i*W+.05,a0+(i+1)*W-.05,y+.268,y+.28,.05,.075,MT.glow('#ffd9a0',1.3));
+  const N=Math.floor((W-.12)/.112);for(let q=0;q<N;q++){const h=hsh(i*31+q,j*7+face);if(h<.16)continue;const a=a0+i*W+.1+q*.112,g=o==='h'?[a,y+r,0]:[0,y+r,a],P=d=>o==='h'?[a,y+r,face+s*d]:[face+s*d,y+r,a];kTube([P(.1),P(.3),P(.34),P(.41)],[r,r,.018,.016],mt('white',C[Math.floor(h*50)%5],.5,0,{r:.15}),6);const e=P(.413);if(o==='h')kDiscZ(e[0],e[1],e[2],.02,.004,MT.gloss(F[Math.floor(h*90)%5]),6);else kDiscX(e[0],e[1],e[2],.02,MT.gloss(F[Math.floor(h*90)%5]),s,6)}}
+ if(o==='h')colBox(a0,Math.min(face,face+s*.46),a1,Math.max(face,face+s*.46),y0-.1,y1);else colBox(Math.min(face,face+s*.46),a0,Math.max(face,face+s*.46),a1,y0-.1,y1)}
+/* paper (or paint, or panels) over the back of a wall that belongs to the room next door, round its doors, with a dado */
+function kOver(o,face,s,a0,a1,Y,H,m,dd,dh){for(const[p,q]of kRuns(o,face,a0,a1,Y,H,.02))kWall(o,face,s,p,q,Y,Y+H,0,.02,m);for(const d of(DOORS[BR]||[]))if(d.o===o&&Math.abs(d.at-face)<.6&&d.c>a0&&d.c<a1&&d.y<Y+H-.1&&d.y+d.h>Y+.1){kWall(o,face,s,d.c-d.w/2-.02,d.c+d.w/2+.02,d.y+d.h,Y+H,0,.02,m);for(const e of[-1,1])kWall(o,face,s,d.c+e*(d.w/2+.06)-.06,d.c+e*(d.w/2+.06)+.06,d.y,d.y+d.h+.12,0,.055,furn().w);kWall(o,face,s,d.c-d.w/2-.12,d.c+d.w/2+.12,d.y+d.h,d.y+d.h+.12,0,.06,furn().w)}
+ if(dd)kDress(o,face-s*.2,s,a0+.02,a1-.02,Y,{m:dd,y0:.12,y1:dh||1.05,d:.05,tm:furn().w})}
+/* walnut beams under a ceiling with a line of light along each side; r is a list of [x0,z0,x1,z1] */
+function kBeams(r,y0,y1,m,led){for(const[a,b,c,d]of r){box(a,y0,b,c,y1,d,m||furn().w,{col:false,b:1,nt:1});if(led){const g=MT.glow(led,1.5);if(c-a>d-b){floorDn(a+.05,b+.03,c-.05,b+.06,y0-.003,g);floorDn(a+.05,d-.06,c-.05,d-.03,y0-.003,g)}else{floorDn(a+.03,b+.05,a+.06,d-.05,y0-.003,g);floorDn(c-.06,b+.05,c-.03,d-.05,y0-.003,g)}}}}
+/* a tall table and its stools */
+function kPoseur(x,z,y,n,col,top){kRound(x,z,.36,1.06,top||MT.mdark,y,{base:MT.brass});for(let i=0;i<n;i++){const a=i/n*6.283+hsh(x,z)*3;kBarStool(x+Math.cos(a)*.72,z+Math.sin(a)*.72,.74,MT.fabric(col),y,a)}kCandle(x,y+1.06,z,1);kGlass(x+.16,y+1.06,z+.1,1)}
+
+/* ---------------- the bar (plan x -110..-64, z -64..-24) ---------------- */
+function hotelBar(){
+ const W=wallLine,MD=MT.mdark,BR_=MT.brass,F=furn(),WPR=MT.wpaper,H=L1-.45,K=dr(),mr=o=>(MAPR.con=MAPR.con||[]).push(o);
+ // windows onto the terrace: the lane's daylight by day, the bar's glow from out there at night
+ for(const[c,w]of[[-57,7],[-48,7],[-29.5,6.4]])win('v',-64.1,c,w,.85,2.75,-1);
+ sFloor(-110,-64,-64,-24,0,mt('parquet','#c8a894',.5,0,{r:.3}));sCeil(-110,-64,-64,-24,H,MT.coffer);
+ // a runner of dark marble from the door, round the middle, up to the counter
+ floorQ(-90.2,-34.4,-83.8,-24,.006,MD);kDisc(-87,.008,-40.5,6.2,MD,56);floorQ(-102,-58.4,-74,-46.4,.005,MD);for(const x of[-90.2,-83.86])floorQ(x,-34.8,x+.06,-24,.0075,BR_);kDisc(-87,.0095,-40.5,5.9,BR_,56);kDisc(-87,.011,-40.5,5.84,mt('marble','#d8cfc0',.25,0,{r:.16}),56);floorQ(-102,-46.46,-92,-46.4,.0065,BR_);floorQ(-82,-46.46,-74,-46.4,.0065,BR_);
+ W('v',-110,-64,-24,0,L1,WPR,1);W('v',-64,-64,-24,0,L1,WPR,-1);W('h',-64,-110,-64,0,L1,MT.wpan,1);kOver('h',-24,-1,-109.8,-64.2,0,H,WPR,MT.dado);
+ // four columns and the beams they carry make a room inside the room
+ const cx=-87,cz=-40.5;for(const x of[-95,-79])for(const z of[-47.6,-33.4])column(x,z,0,H,.62,MT.lime,BR_);
+ kBeams([[-95.4,-48,-78.6,-47.2],[-95.4,-33.8,-78.6,-33],[-95.4,-47.2,-94.6,-33.8],[-79.4,-47.2,-78.6,-33.8]],H-.42,H,F.w,'#ffd9a0');
+ kBanquette(cx,cz,0,2.35,'#1f5a50',2.9,1.35);kHalo(cx,3.55,cz,3.1,{w:.12,h:.26,col:'#ffe2b0',m:BR_,top:H,in:1});kHalo(cx,4.05,cz,2.2,{w:.08,h:.18,col:'#ffe2b0',m:BR_,top:H,in:1});
+ for(const[a,b]of[[-90.8,-44.2],[-83.2,-44.2],[-90.8,-36.8],[-83.2,-36.8]]){kRound(a,b,.36,.5,MT.marble,0,{base:BR_});kCandle(a,.5,b,1);kGlass(a+.14,.5,b+.1,2)}
+ {const bz=-60;box(-102,0,bz,-74,1.04,bz+.94,MT.wpan);for(let i=0;i<=14;i++){const x=-102+i*2;box(x-.07,.12,bz+.94,x+.07,1.0,bz+1,F.w,{col:false});if(i<14){box(x+.07,.16,bz+.94,x+1.93,.96,bz+.96,MT.fabric('#1f5a50'),{col:false});for(let a=0;a<6;a++)for(let b=0;b<3;b++)kDiscZ(x+.27+a*.29+(b%2)*.14,.3+b*.26,bz+.962,.014,.01,BR_,6)}}
+  box(-102,0,bz+.94,-74,.12,bz+1.02,MD,{col:false});kSoft(-102.15,1.04,bz-.1,-73.85,1.12,bz+1.2,.03,MT.marble,{b:1});kTube([[-101.8,.2,bz+1.22],[-74.2,.2,bz+1.22]],.028,BR_,8);for(let i=0;i<=9;i++)kTube([[-101.8+i*3.066,.2,bz+1.22],[-101.8+i*3.066,.12,bz+1.0]],.014,BR_,5);box(-102,.98,bz+1.02,-74,1.0,bz+1.05,MT.glow('#ffcf96',1.5),{col:false});colBox(-102.1,bz,-73.9,bz+1.15,0,1.14);
+  // the back bar: walnut bays with arches of mirror, lit shelves of real bottles
+  box(-102,0,-63.8,-74,1.0,-62.9,MT.wpan);kSoft(-102.1,1.0,-63.8,-73.9,1.06,-62.82,.015,MT.marble,{b:1});const mir=mt('white','#8a8478',.5,0,{r:.05,m:.95});kWall('h',-63.9,1,-102,-74,1.06,3.3,0,.06,mir);
+  for(let i=0;i<=7;i++){const x=-102+i*4;kWall('h',-63.9,1,x-.11,x+.11,1.06,3.3,0,.5,F.w);kWall('h',-63.9,1,x-.07,x+.07,1.12,3.24,.5,.53,BR_)}kWall('h',-63.9,1,-102.2,-73.8,3.3,3.5,0,.62,F.w);kWall('h',-63.9,1,-102.25,-73.75,3.5,3.56,0,.68,BR_);
+  for(let i=0;i<7;i++){const a=-102+i*4+.13,b=a+3.74;for(const y of[1.55,2.05,2.55]){kWall('h',-63.9,1,a,b,y,y+.025,.06,.42,MT.glass);kWall('h',-63.9,1,a,b,y-.02,y,.06,.085,MT.glow('#ffd09a',1.7));if(i!==3||y>2.5)kBottles('h',-63.9,1,a+.05,b-.05,y+.026,.2,i+y)}kBottles('h',-63.9,1,a+.05,b-.05,1.062,.24,i);addLight((a+b)/2,2.2,-62.7,[1,.88,.72],4.2,.6)}
+  kSign(-88,2.02,-63.7,3.2,.62,'s','THE HALCYON','#ffb27a','#241510');for(let i=0;i<12;i++)kBarStool(-100.5+i*2.3,bz+1.85,.76,MT.fabric('#b8864a'),0);
+  // the canopy over the counter: slatted walnut in a brass edge, glasses hung under it, the lamps on short stems
+  {const y=3.72;box(-103,y,-62.6,-73,y+.3,-58.2,{side:F.w,top:F.w},{col:false,nt:1});floorDn(-102.9,-62.5,-73.1,-58.3,y-.004,MT.wpan);box(-103.04,y-.03,-58.2,-72.96,y+.33,-58.14,BR_,{col:false});floorDn(-102.8,-58.5,-73.2,-58.44,y-.008,MT.glow('#ffd9a0',1.6));
+   for(const x of[-102,-95,-88,-81,-74])box(x-.03,y+.3,-60.4,x+.03,H,-60.34,BR_,{col:false});for(let r=0;r<3;r++)kTube([[-101,y-.12,-60.9+r*.16],[-76,y-.12,-60.9+r*.16]],.006,BR_,4);for(let i=0;i<46;i++)if(hsh(i,4)>.25){const x=-100.8+i*.54,z=-60.9+(i%3)*.16;kLathe(x,y-.33,z,[[0,.03],[.07,.04],[.1,.03],[.13,.005],[.2,.005],[.21,.032]],MT.glass,7)}
+   for(let i=0;i<9;i++)kPendant(-100+i*3,y,bz+.5,.75,.16,'#ffe2b8',5,.7,'brass')}
+  for(const x of[-100,-88.4])kTaps(x,1.12,bz+.5);for(let i=0;i<9;i++)kGlass(-98+i*2.6+hsh(i,1)*.5,1.12,bz+.75,i%3);for(const x of[-94,-80])kLamp(x,bz+.35,1.12,.46,'#ffe2b8',null);for(let i=0;i<5;i++){const x=-97+i*4.6;kLathe(x,1.12,bz+.3,[[0,.07],[.05,.12],[.08,.13],[.081,.11]],MT.gloss('#e9e3da'),12);for(let k=0;k<5;k++)kLathe(x+Math.cos(k*1.26)*.06,1.18,bz+.3+Math.sin(k*1.26)*.06,[[0,.02],[.035,.036],[.07,.02],[.075,0]],MT.gloss(i%2?'#f0c040':'#7ab83a'),7)}}
+ // the corners either side of the counter: a wall of wine, a palm
+ kWineWall('h',-63.8,1,-109,-103.6,.3,3.3);kWineWall('h',-63.8,1,-72.6,-65,.3,3.3);for(const x of[-108.6,-65.6])kPlant(x,-61.4,1.6,0,'#24443e');addLight(-106.3,2.4,-61.6,[1,.86,.68],5,.6);addLight(-68.8,2.4,-61.6,[1,.86,.68],5,.6);
+ // booths along the west wall: two high-backed benches facing across a table, a picture and its lamp over each
+ for(let i=0;i<5;i++){const z=-55+i*4.6,fb=MT.fabric('#7a2434');for(const s of[-1,1]){const z0=z+s*.7,z1=z+s*1.24,a=Math.min(z0,z1),b=Math.max(z0,z1);box(-109.8,0,a+.05,-105.5,.24,b-.05,F.w,{col:false});kSoft(-109.8,.24,a,-105.4,.46,b,.06,fb);for(let k=0;k<9;k++){const x=-109.78+k*.484;kSoft(x,.42,Math.min(z+s*1.06,z+s*1.26),x+.48,1.28,Math.max(z+s*1.06,z+s*1.26),.09,fb)}
+   kWall('h',z+s*1.26,s,-109.8,-105.3,0,1.34,0,.05,F.w);box(-109.8,1.34,Math.min(z+s*1.18,z+s*1.34),-105.3,1.38,Math.max(z+s*1.18,z+s*1.34),BR_,{col:false});colBox(-109.8,Math.min(z0,z+s*1.32),-105.3,Math.max(z0,z+s*1.32),0,1.38)}
+  table(-107.4,z,2.6,.9,MD,.74);kGlass(-107.2,.74,z+.15,1);kGlass(-106.6,.74,z-.2,0);kCandle(-108,.74,z,1);kPicture('v',-109.8,1,z,1.5,1.72,1.05,MT['art'+i%4]);kPendant(-107.2,H,z,2.35,.22,'#ffe2b8',5.5,.8,'#1f5a50')}
+ // the fireplace end, by the door from the promenade, and places to sit
+ kHearth(-100,-24,0,-1,MT.lime);kPicture('h',-24.03,-1,-100,2,2.25,1.3,MT.art2);for(const x of[-102.6,-97.4])kSconce('h',-24.03,-1,x,2.2,null,5,.5);addLight(-100,.9,-26,[1,.6,.3],6,.8);
+ kSuite(-100,-29,0,1,{two:1,w:2.4,c:['#8a4a30','#b8864a','#2a1a12'],glass:0,lamp:0});for(const z of[-27,-31.2])kLamp(-103.2,z-.2,0,1.6,'#ffe2b0',null,6,.7);
+ kBookWall('h',-24,-1,-80.4,-66.4,0,3.5);kSuite(-74,-28.4,0,0,{c:['#1f5a50','#b8864a','#22343a'],glass:2,w:2.6});
+ kSuite(-70.2,-43.6,0,3,{c:['#b8864a','#1f5a50','#2a1a12'],glass:1});kSuite(-70.2,-52,0,3,{c:['#8a4a30','#b8864a','#22343a'],glass:0});
+ for(const[x,z]of[[-99.6,-51.4],[-93,-52.6],[-81.4,-52.6],[-75.6,-54.4]])kPoseur(x,z,0,3,'#1f5a50');
+ kSuite(-100.6,-40.2,0,1,{c:['#1f5a50','#8a4a30','#22343a'],glass:2,w:2.4});
+ for(const[x,z]of[[-65,-39.6],[-65,-34.3],[-109,-25],[-91.6,-25.2],[-82.2,-25.2],[-109,-33.4]])kPlant(x,z,1.55,0,'#24443e');
+ kOnWall('v',-109.8,1,-30,3.6,1.8,2,MT.keyscreen);kWall('v',-109.8,1,-31.9,-28.1,1.72,1.8,0,.05,BR_);kWall('v',-109.8,1,-31.9,-28.1,3.8,3.88,0,.05,BR_);
+ kSign(-64.22,3.12,-37,3.6,.45,'w','TERRACE →','#ffce9a','#241510');for(const z of[-62.6,-52.5,-43.4,-33.6,-25.4])kSconce('v',-64.2,-1,z,2.3,null,5,.5);
+ // light that reaches the ceiling as well as the floor
+ for(const[x,z]of[[-103,-54],[-103,-42],[-103,-30],[-87,-52],[-71,-52],[-71,-42],[-71,-30],[-87,-29]])addLight(x,2.5,z,[1,.9,.78],11,.62);addLight(cx,2.9,cz,[1,.9,.78],13,.9);
+ mr({x0:-110,z0:-64,x1:-64,z1:-24,y:0,n:'Hotel Bar',c:'#5a3a2a'});
+}
+
+/* ---------------- the Grill and its private room (x -160..-110, z -64..-24) ---------------- */
+function hotelGrill(){
+ const W=wallLine,MD=MT.mdark,BR_=MT.brass,F=furn(),H=L1-.45,mr=o=>(MAPR.con=MAPR.con||[]).push(o),GR='#24503c',cop=mt('white','#b8743a',.5,0,{r:.25,m:.9}),gt=mt('metro','#6fae92',.6,0,{r:.18});
+ sFloor(-136,-64,-110,-24,0,mt('parquet','#d8bca4',.5,0,{r:.3}));sCeil(-136,-64,-110,-24,H,MT.coffer);W('v',-136,-64,-36,0,L1,MT.wallHotel,1);W('h',-64,-136,-110,0,L1,MT.wallHotel,1);
+ // the bar side of this wall is papered; ours is panelled green to shoulder height, mirrors above
+ const gp=mt('wainscot','#5f9a7c',1,0,{r:.4});const wh=mt('wallHotel','#fff4e4',.5,0,{r:.8});kWall('v',-136,1,-36,-24,0,H,0,.2,wh);kDress('v',-136,1,-61.6,-24,0,{m:gp,y0:.14,y1:1.35,d:.05,tm:BR_});kOver('v',-110,-1,-63.8,-24,0,H,wh);kDress('v',-109.82,-1,-61.6,-24,0,{m:gp,y0:.14,y1:1.35,d:.05,tm:BR_});kOver('h',-24,-1,-136,-110,0,H,wh);kDress('h',-23.82,-1,-135.8,-110.1,0,{m:gp,y0:.14,y1:1.35,d:.05,tm:BR_});
+ floorQ(-136,-62.4,-110,-58.2,.004,mt('checker',0,.5,0,{r:.25}));floorQ(-136,-58.2,-110,-58.14,.006,BR_);
+ // the grill: brick and marble in front, four beds of coals behind, a copper hood over all of it
+ {box(-134,0,-63,-112,1.06,-62.4,{side:gt,top:MT.marble});kSoft(-134.1,1.06,-63.05,-111.9,1.13,-62.3,.02,MT.marble,{b:1});box(-134.05,0,-62.4,-111.95,.12,-62.34,MD,{col:false});box(-134,0,-63.85,-112,1.0,-63.3,MT.metal);kWall('h',-63.8,1,-136,-110,1.0,3.3,0,.03,gt);
+  for(let i=0;i<4;i++){const a=-133+i*5.4;kWall('h',-63.8,1,a,a+4,1.2,2.3,.03,.05,MT.plain('#14100e'));box(a+.1,1.0,-63.8,a+3.9,1.12,-63.35,MT.plain('#1a1614'),{col:false});for(let k=0;k<18;k++)kLathe(a+.3+k*.2,1.1,-63.6+hsh(k,i)*.16,[[0,.05],[.04,.045],[.06,0]],hsh(i,k)>.45?MT.glow('#ff6a2a',1.5):MT.plain('#2a2020'),6);for(let k=0;k<20;k++)box(a+.2+k*.19,1.24,-63.8,a+.212+k*.19,1.252,-63.36,MT.metal,{col:false});addLight(a+2,1.6,-63.2,[1,.55,.28],4,.7)}
+  for(let i=0;i<5;i++){const x=-133.4+i*5.4;if(x<-111.8)kWall('h',-63.8,1,x-.2,x+.3,1.0,2.6,0,.5,MT.brick)}kWall('h',-63.8,1,-134,-112,2.6,3.3,0,.95,mt('white','#a86a3a',.5,0,{r:.3,m:.85}));kWall('h',-63.8,1,-134.05,-111.95,2.56,2.62,0,1.0,BR_);kWall('h',-63.8,1,-134.05,-111.95,3.3,3.36,0,1.0,BR_);for(let i=0;i<9;i++)kWall('h',-63.8,1,-133.6+i*2.67,-133.56+i*2.67,2.62,3.3,.95,.96,BR_);
+  for(let i=0;i<12;i++){const x=-133+i*1.85;kLathe(x,2.2,-62.72,[[0,.0],[.005,.12],[.05,.14],[.06,.13]],cop,12);kTube([[x,2.56,-62.72],[x,2.25,-62.72]],.006,F.k,4)}for(let i=0;i<8;i++)kCloche(-132.6+i*2.7,1.13,-62.68);for(let i=0;i<6;i++){const x=-131+i*3.4;kPendant(x,H,-61.9,2.75,.17,'#ffd9a8',4,.5,'brass')}
+  kSign(-123,3.62,-62.78,8,.7,'s','THE HALCYON GRILL','#ffe0a0','#2a1a12');for(const x of[-135.2,-110.9])kPlant(x,-61.9,1.5,0,'#24443e')}
+ // a wine wall you walk past, the menu on brass, the maître d's stand
+ kWineWall('v',-135.8,1,-61,-54.4,.3,3.4);kOnWall('v',-110,-1,-59.4,2,1.55,1.5,MT.menuBoard);kWall('v',-110,-1,-60.46,-58.34,1.49,1.55,0,.05,BR_);
+ {const x=-127,z=-27.4;box(x-.4,0,z-.28,x+.4,1.02,z+.28,mt('walnut',0,.6,0,{r:.35}));for(const e of[-1,1])box(x+e*.4-.02,.05,z-.3,x+e*.4+.02,1.0,z+.3,BR_,{col:false});kSoft(x-.46,1.02,z-.34,x+.46,1.08,z+.34,.015,MD,{b:1});kLamp(x-.26,z,1.08,.42,'#ffe2b0',null,3.5,.4);box(x-.02,1.08,z-.16,x+.3,1.1,z+.12,MT.fabric('#24503c'),{col:false});kBell(x-1.4,z+.6,0)}kRope([[-126,-30.2],[-126,-32.4],[-126,-34.6]],0,'#24503c');
+ // banquettes down both long walls with a row of tables each
+ kWallSeat('v',-135.8,1,-47,-25.2,0,'#24503c',{tables:8,chair:'#a8683a',skip:(x,z)=>false});kWallSeat('v',-110,-1,-57,-25.2,0,'#24503c',{tables:12,chair:'#a8683a',skip:(x,z)=>z>-32.4&&z<-29.6});
+ for(const z of[-45,-39.6,-34.2,-28.8])kPicture('v',-135.8,1,z,1.7,1.8,1.25,MT['art'+(Math.round(-z)%4)]);for(const z of[-54,-46,-38,-30]){kWall('v',-110,-1,z-1.35,z+1.35,1.7,3.2,.0,.03,mt('white','#b8b4ac',.5,0,{r:.04,m:.95}));for(const[a,b,c,d]of[[-1.41,-1.35,1.64,3.26],[1.35,1.41,1.64,3.26],[-1.41,1.41,1.64,1.7],[-1.41,1.41,3.2,3.26]])kWall('v',-110,-1,z+a,z+b,c,d,0,.05,BR_)}
+ for(const z of[-50,-42,-34,-26.4])kSconce('v',-110,-1,z,2.35,null,5.5,.55);for(const z of[-47.9,-42.3,-36.9,-31.5,-26.1])kSconce('v',-135.8,1,z,2.35,null,5.5,.5);
+ // the middle: laid tables under hoops of light, a planted spine that keeps the kitchen's noise at that end
+ for(const[x,z]of[[-130.6,-55],[-130.6,-38.6],[-130.6,-32.6],[-116.9,-51],[-116.9,-44.6],[-116.9,-38.2]]){kRound(x,z,.8,.76,null,0,{cloth:MT.linen});kSetting(x,z,.82,.762,4);for(let i=0;i<4;i++){const a=i/4*6.28318+.7854;kGilt(x+Math.cos(a)*1.26,z+Math.sin(a)*1.26,a,MT.fabric('#24503c'),0)}kVase(x,.76,z,.8,BR_);for(let i=0;i<2;i++)kCandle(x+(i?.24:-.24),.762,z+.1,1)}
+ for(const[x,z0,z1]of[[-126.4,-53,-47.6],[-126.4,-41.4,-36.6],[-126.4,-35.4,-31.4],[-120.4,-53,-47.6],[-120.4,-46,-40],[-120.4,-38.4,-31.6]]){kPlanter(x-.3,z0,x+.3,z1,.8,0,F.w);for(let z=z0+.35;z<z1;z+=.62)kFoliage(x,z,.72,.72,Math.floor(hsh(z,2)*4),z);box(x-.32,.8,z0-.02,x+.32,.84,z1+.02,BR_,{col:false})}
+ for(const z of[-53,-43.6,-34.2]){kHalo(-123.4,3.7,z,2.1,{w:.1,h:.22,col:'#ffe2b0',m:BR_,top:H,in:1});addLight(-123.4,3.2,z,[1,.9,.76],11,.85)}
+ for(const x of[-131,-116])for(const z of[-52,-42,-31])addLight(x,2.4,z,[1,.9,.78],9,.5);kBeams([[-136,-58.5,-110,-58.1],[-136,-48.6,-110,-48.2],[-136,-39,-110,-38.6],[-136,-29.4,-110,-29]],H-.26,H,F.w);
+ mr({x0:-136,z0:-64,x1:-110,z1:-24,y:0,n:'The Grill',c:'#5a3a2a'});
+ /* ---- private dining ---- */
+ sFloor(-160,-64,-136,-36,0,mt('parquet','#b8988a',.5,0,{r:.3}));sCeil(-160,-64,-136,-36,H,MT.coffer);W('v',-160,-64,-36,0,L1,MT.wpaper,1);W('h',-64,-160,-136,0,L1,MT.wpaper,1);W('h',-36,-160,-136,0,L1,MT.wpaper,-1);
+ kOver('v',-136,-1,-63.8,-36.2,0,H,MT.wpaper,MT.dado);
+ kRug(-155,-53.6,-141,-46.4,0,MT.rugH,'#22343a',4,2);table(-148,-50,10,1.8,mt('walnut',0,.6,0,{r:.3}),.76);
+ for(let i=0;i<7;i++){for(const s of[-1,1]){kGilt(-152.5+i*1.5,-50+s*1.3,s*1.5708,MT.fabric('#1f5a50'),0);kPlace(-152.5+i*1.5,.762,-50+s*.6,s>0?0:3.14159)}}for(const s of[-1,1])kGilt(-148+s*5.5,-50,s>0?0:3.14159,MT.fabric('#1f5a50'),0);
+ kSoft(-152.6,.762,-50.17,-143.4,.768,-49.83,.002,MT.fabric('#c9a46a'));for(const x of[-151,-148,-145])kVase(x,.77,-50,x===-148?1.3:1,MT.gloss('#24443e'));for(let i=0;i<4;i++)kCandle(-152+i*2.66,.77,-50,2);
+ for(const x of[-151.6,-144.4])chandelier(x,H,-50,.85,null,.25);
+ // a sideboard under a picture, the cheese trolley, curtains, a fire, somewhere to go when the speeches start
+ kPicture('v',-159.8,1,-51,3.6,1.5,2.1,MT.art2);{const F2=F.w;box(-159.78,.12,-54,-159.1,.9,-48,F2);box(-159.8,.9,-54.06,-159.06,.95,-47.94,MT.marble,{col:false});for(let i=0;i<4;i++){box(-159.1,.2,-53.9+i*1.5,-159.08,.84,-52.52+i*1.5,mt('walnut','#fff0e0',.6,0,{r:.35}),{col:false});kLathe(-159.06,.5,-52.62+i*1.5,[[0,.012],[.02,.014],[.024,0]],BR_,6)}for(let i=0;i<3;i++)kCloche(-159.45,.95,-53.2+i*1.1);kLamp(-159.45,-49.7,.95,.5,'#ffe2b0',null,4,.4);kVase(-159.45,.95,-48.7,1,MT.gloss('#b88a4a'))}
+ kHearth(-148,-63.8,0,1,MT.lime);kPicture('h',-63.8,1,-148,2.4,2.2,1.5,MT.art0);for(const x of[-151,-145])kSconce('h',-63.8,1,x,2.3,null,5,.45);kSuite(-148,-58.6,0,3,{two:1,w:2.2,c:['#7a2434','#b8864a','#2a1a12'],glass:0,lamp:0});
+ for(const x of[-155.4,-140.6])kCurtain('h',-63.8,1,x,4.6,.02,H-.5,'#7a2434',.5);for(const x of[-155.4,-140.6]){kWall('h',-63.8,1,x-1.6,x+1.6,.5,3.4,0,.05,mt('cityview',0,1,1,{k:.75}));addLight(x,2,-62.6,[.9,.92,1],4,.4)}
+ for(const z of[-61,-56.4,-45.4,-40])kSconce('v',-159.8,1,z,2.2,null,5,.45);for(const z of[-60,-54,-45.4,-39.6])kSconce('v',-136,-1,z,2.2,null,5,.45);kWineWall('h',-36.2,-1,-156,-142,.3,3.2);for(const[x,z]of[[-159,-37.2],[-137,-37.2],[-159,-62.8],[-137,-62.8]])kPlant(x,z,1.5,0,'#24443e');
+ for(const x of[-155,-141])for(const z of[-59,-41])addLight(x,2.6,z,[1,.9,.76],9,.6);mr({x0:-160,z0:-64,x1:-136,z1:-36,y:0,n:'Private dining',c:'#4a3a2a'});
+}
+
+/* ---------------- the hotel kitchen (x -200..-160, z -64..-24) ---------------- */
+/* a stainless worktop on legs with a shelf under it full of pans */
+function kSteel(x0,z0,x1,z1,y,k){const s=mt('metal','#dfe4ea',.5,0,{r:.3,m:.7}),c=MT.chrome;kSoft(x0,y+.86,z0,x1,y+.92,z1,.012,s,{b:1});for(const x of[x0+.08,x1-.08])for(const z of[z0+.08,z1-.08])box(x-.025,y,z-.025,x+.025,y+.86,z+.025,c,{col:false});box(x0+.05,y+.24,z0+.05,x1-.05,y+.27,z1-.05,s,{col:false,b:1});colBox(x0,z0,x1,z1,y,y+.92);
+ const hz=x1-x0>z1-z0,L=hz?x1-x0:z1-z0,n=Math.floor(L/.62);for(let i=0;i<n;i++){const h=hsh(i*3+x0,z0+(k||0));if(h<.2)continue;const x=hz?x0+.36+i*.62:(x0+x1)/2,z=hz?(z0+z1)/2:z0+.36+i*.62;if(h<.62)kStockpot(x,y+.27,z,.15+.07*h,.2+.2*h);else if(h<.8)for(let j=0;j<4;j++)kLathe(x,y+.27+j*.05,z,[[0,.1],[.04,.2],[.05,.21],[.051,.19]],c,12);else box(x-.2,y+.27,z-.22,x+.2,y+.46,z+.22,MT.plain(h<.9?'#e8e4da':'#5a86a8'),{col:false})}}
+function kStockpot(x,y,z,r,h){const c=MT.chrome;kLathe(x,y,z,[[0,r],[h,r],[h+.01,r+.012],[h+.02,r+.01],[h+.05,r*.5],[h+.06,.02],[h+.09,.025],[h+.1,0]],c,16);for(const s of[-1,1])kTube([[x+s*r,y+h*.78,z-.04],[x+s*(r+.04),y+h*.8,z],[x+s*r,y+h*.78,z+.04]],.008,c,4)}
+/* a range: six burners, an oven under each pair, a lip at the back, and what's on it. f is the cook's side */
+function kRange(x,z,w,y,f){const s=f==='s'?1:-1,k=furn().k,m=mt('metal','#cfd4da',.5,0,{r:.3,m:.75}),d=.42;box(x-w/2,y+.1,z-d,x+w/2,y+.9,z+d,m);box(x-w/2+.05,y,z-d+.06,x+w/2-.05,y+.1,z+d-.06,k,{col:false});box(x-w/2,y+.9,z-d,x+w/2,y+.93,z+d,k,{col:false});const n=Math.round(w/.8);
+ for(let i=0;i<n;i++){const a=x-w/2+(i+.5)*w/n,zf=z+s*(d+.002);box(a-w/n/2+.05,y+.2,Math.min(zf,zf+s*.02),a+w/n/2-.05,y+.68,Math.max(zf,zf+s*.02),k,{col:false});box(a-w/n/2+.14,y+.3,Math.min(zf,zf+s*.024),a+w/n/2-.14,y+.58,Math.max(zf,zf+s*.024),MT.glow('#ff9a4a',i%3===1?1.2:.25),{col:false});kTube([[a-w/n/2+.08,y+.73,zf+s*.05],[a+w/n/2-.08,y+.73,zf+s*.05]],.012,MT.chrome,6);for(const q of[-.15,0,.15])kDiscZ(a+q,y+.82,zf+s*.02,.024,.02,k,8);
+  for(const q of[-.2,.2]){kRing(a,y+.95,z+q,.13,.01,k,14,4);kRing(a,y+.942,z+q,.055,.012,MT.glow('#5a9aff',1.6),10,4);const h=hsh(a*7,q+z);if(h>.62)kStockpot(a,y+.96,z+q,.13,.18+.1*h);else if(h>.3){kLathe(a,y+.96,z+q,[[0,.11],[.045,.15],[.05,.155],[.046,.14],[.012,.1]],k,14);kTube([[a,y+1.0,z+q+s*.15],[a+.03,y+1.04,z+q+s*.38]],[.012,.014],k,5)}}}}
+/* a shelf of plates, bowls, tubs and jars over a counter */
+function kPass(x0,x1,z,y,lit){const c=MT.chrome,s=mt('metal','#dfe4ea',.5,0,{r:.3,m:.7});for(const x of[x0+.05,(x0+x1)/2,x1-.05])box(x-.02,y,z-.02,x+.02,y+1.0,z+.02,c,{col:false});for(const h of[.42,.98])box(x0,y+h,z-.2,x1,y+h+.03,z+.2,s,{col:false,b:1});if(lit){floorDn(x0+.1,z-.03,x1-.1,z+.03,y+.416,MT.glow('#ffb070',1.9));const n=Math.max(1,Math.round((x1-x0)/3));for(let i=0;i<n;i++)addLight(x0+(x1-x0)*(i+.5)/n,y+.3,z,[1,.8,.55],3.4,.6)}
+ for(let i=0,x=x0+.2;x<x1-.15;x+=.34,i++)for(const h of[.45,1.01]){const q=hsh(i,h+z);if(q<.2)continue;if(q<.55)for(let j=0;j<5+Math.floor(q*8);j++)kLathe(x,y+h+j*.018,z,[[0,.07],[.014,.13],[.018,.13]],MT.gloss('#f6f3ec'),10);else if(q<.75)kLathe(x,y+h,z,[[0,.06],[.14,.07],[.15,.06],[.19,.062]],MT.gloss(['#c84a2a','#e0a838','#5a8a3a'][i%3]),10);else box(x-.13,y+h,z-.13,x+.13,y+h+.16,z+.13,MT.plain(q<.88?'#e8e4da':'#7aa8c8'),{col:false})}
+ for(let i=0;i<Math.floor((x1-x0)/.5);i++)if(hsh(i,z)>.35)panel(x0+.3+i*.5,y+.8,z+.205,.12,.17,'s',MT.plain('#fdfbf4'))}
+function kTrolley(x,z,y,sd){const c=MT.chrome;for(const a of[-.28,.28])for(const b of[-.34,.34]){box(x+a-.015,y+.08,z+b-.015,x+a+.015,y+1.7,z+b+.015,c,{col:false});kLathe(x+a,y,z+b,[[0,.03],[.04,.05],[.08,.02]],furn().k,7)}for(let i=0;i<11;i++){const h=y+.22+i*.13;box(x-.27,h,z-.33,x+.27,h+.012,z+.33,c,{col:false,b:1});const q=hsh(i,sd);if(q>.35)for(let a=0;a<3;a++)for(let b=0;b<4;b++)kLathe(x-.17+a*.17,h+.012,z-.24+b*.16,[[0,.04],[.03,.06],[.055,.04],[.065,0]],MT.plain(q>.7?'#c98236':q>.5?'#e0b070':'#8a4a2a'),6)}colBox(x-.3,z-.36,x+.3,z+.36,y,y+1.7)}
+function hotelKitchen(){
+ const W=wallLine,H=3.9,K=dr(),mr=o=>(MAPR.con=MAPR.con||[]).push(o),st=mt('metal','#dfe4ea',.5,0,{r:.3,m:.7}),MW=mt('metro','#fbf6ea',.7,0,{r:.18}),k=furn().k;
+ sFloor(-200,-64,-160,-24,0,mt('tile','#c9beb2',.7,0,{r:.45}));sCeil(-200,-64,-160,-24,H,MT.ceil);W('v',-200,-64,-24,0,H,MW,1);W('h',-64,-200,-160,0,H,MW,1);W('v',-160,-64,-36,0,H,MW,-1);kOver('h',-24,-1,-199.8,-160,0,H,MW);kWall('v',-160,-1,-36,-24,0,H,0,.2,MW);
+ // a band of green tile at eye height, all the way round
+ for(const[o,f,s,a,b]of[['v',-199.8,1,-63.8,-24],['h',-63.8,1,-199.8,-160.2],['v',-160.2,-1,-63.8,-45],['v',-160.2,-1,-43,-24]])kWall(o,f,s,a,b,1.52,1.62,0,.008,mt('metro','#4f9478',.7,0,{r:.18}));
+ // the hot line along the north wall: ranges, ovens, a hood the whole length of it
+ for(const x of[-194.4,-189.4,-184.4,-179.4])kRange(x,-63.3,4.7,0,'s');box(-197.4,2.15,-63.8,-176.4,3.0,-62.1,st,{col:false,b:1});kSoft(-197.5,2.08,-63.8,-176.3,2.18,-62,.02,MT.chrome,{b:1});for(let i=0;i<14;i++)floorDn(-197+i*1.47,-63.4,-195.75+i*1.47,-62.4,2.075,mt('fan',0,1,0,{r:.5,m:.5}));for(const x of[-195,-190,-184,-179]){floorDn(x-.5,-62.35,x+.5,-62.2,2.07,MT.glow('#fff0d8',1.8));addLight(x,1.8,-62.2,[1,.93,.82],5,.7)}for(const x of[-192,-182])box(x-.4,3.0,-63.6,x+.4,H,-62.9,st,{col:false});
+ for(let i=0;i<17;i++){const x=-196.6+i*1.2,r=.1+.06*hsh(i,3);kTube([[x,2.1,-61.95],[x,1.92,-61.9]],.006,k,4);kLathe(x,1.62,-61.88,[[0,r*.8],[.02,r],[.09,r*1.05],[.1,r]],i%3?mt('white','#b8743a',.5,0,{r:.25,m:.9}):k,12);kTube([[x,1.7,-61.88],[x,1.94,-61.9]],.012,k,4)}
+ // bread ovens, the walk-in, dry stores
+ for(let i=0;i<2;i++){const x=-173.6+i*2.3;box(x-1.05,0,-63.8,x+1.05,2.1,-62.6,st);for(let j=0;j<3;j++){const y=.4+j*.56;box(x-.9,y,-62.6,x+.9,y+.44,-62.57,k,{col:false});box(x-.76,y+.1,-62.57,x+.76,y+.34,-62.56,MT.glow('#ffa050',.9),{col:false});kTube([[x-.8,y+.4,-62.5],[x+.8,y+.4,-62.5]],.014,MT.chrome,6);for(let q=0;q<5;q++)kLathe(x-.6+q*.3,y+.12,-62.53,[[0,.04],[.04,.07],[.08,0]],MT.plain('#c98236'),6)}addLight(x,1.2,-61.6,[1,.72,.42],3.2,.4)}
+ box(-168.6,0,-63.8,-160.2,3,-61.2,st);for(const x of[-166.6,-162.6]){box(x-.75,.1,-61.2,x+.75,2.4,-61.14,mt('metal','#eef2f6',.5,0,{r:.25,m:.7}),{col:false});kTube([[x+.55,1.0,-61.05],[x+.55,1.5,-61.05]],.022,MT.chrome,7);kDiscZ(x-.45,2.15,-61.13,.09,.02,MT.gloss('#f4f4f0'),14)}kSuper('h',-61.2,1,-164.6,3.2,2.52,.3,'COLD  ·  COLDER','#24503c');
+ // two islands, each a run of steel with the pass above it, an aisle between them
+ for(const[z,lit]of[[-54,1],[-45,0]])for(const[a,b]of[[-195,-183.6],[-180.4,-169]]){kSteel(a,z-.55,b,z+.55,0,z);if(lit)kPass(a+.3,b-.3,z,.92,1);else kPass(a+.3,b-.3,z-.32,.92,0)}
+ for(const[x,z]of[[-193.6,-44.7],[-190.4,-44.7],[-187,-44.7],[-178.6,-44.7],[-175.2,-44.7],[-172,-44.7]]){const h=hsh(x,1);kSoft(x-.3,.92,z-.05,x+.3,.95,z+.32,.01,MT.plain('#d8b078'));if(h<.4)for(let i=0;i<5;i++)kLathe(x-.2+i*.1,.95,z+.1+(i%2)*.09,[[0,.02],[.03,.045],[.07,.03],[.08,0]],MT.gloss('#d8402a'),7);else if(h<.75)for(let i=0;i<6;i++)kTube([[x-.22+i*.07,.97,z+.04],[x-.2+i*.07,.97,z+.24]],[.022,.006],MT.plain('#e8843a'),6);else for(let i=0;i<4;i++)kClump(x-.2+i*.13,1.0,z+.15,.09,.06,5,MT.leaves,.16,i);box(x+.18,.95,z+.02,x+.2,.957,z+.3,MT.chrome,{col:false})}
+ // plating up: tonight's starters in rows under the lamps
+ for(const x of[-192,-190.8,-189.6,-188.4,-187.2,-177.6,-176.4,-175.2,-174]){kLathe(x,.92,-53.65,[[0,.09],[.014,.16],[.012,.12]],MT.gloss('#f8f5ee'),14);kLathe(x,.935,-53.65,[[0,.05],[.03,.045],[.045,.02],[.05,0]],MT.plain('#c86a3a'),8);kClump(x+.02,.99,-53.63,.04,.02,3,MT.leaves,.07,1)}
+ // west wall: the pot wash. South: trolleys of rolls, racks of dry goods, the rota
+ kSteel(-199.7,-59,-198.8,-47,0,1);for(const z of[-57,-54.6,-49]){box(-199.55,.9,z-.42,-198.95,.935,z+.42,k,{col:false});kTube([[-199.6,.92,z],[-199.6,1.34,z],[-199.4,1.44,z],[-199.2,1.34,z]],.018,MT.chrome,7)}for(let i=0;i<9;i++)kStockpot(-199.3,1.92,-58.4+i*1.3,.14+.05*hsh(i,2),.2+.12*hsh(i,5));kWall('v',-199.8,1,-59,-47,1.86,1.9,0,.5,st);
+ kRacking('v',-199.2,-37,14,0,3,5);kRacking('v',-160.9,-54,14,0,3,9);for(const[x,z]of[[-196.6,-26.4],[-195.4,-26.4],[-194.2,-26.4],[-176,-26],[-174.8,-26]])kTrolley(x,z,0,x);kWhiteboard('h',-24,-1,-190.4,2.6,1.2,1.3,1);kOnWall('h',-24.02,-1,-179,3.4,1.5,1,signM('IF YOU CAN LEAN, YOU CAN CLEAN','#24503c','#fbf6ea',3.4,1,false));
+ kSteel(-196,-37.6,-187.6,-36.6,0,3);kSteel(-181.4,-37.6,-170,-36.6,0,4);for(const x of[-194.6,-191.4,-179.6,-176,-172.4]){kLathe(x,.92,-37.1,[[0,.1],[.05,.17],[.13,.2],[.14,.19],[.06,.12]],MT.chrome,16)}for(let i=0;i<5;i++)kCarton(-189+i*.34,.92,-37.1,.28,.22,.36,i);{const x=-174.2,z=-37.1;kSoft(x-.2,.92,z-.2,x+.2,1.02,z+.2,.02,MT.gloss('#c43a4a'));kSoft(x-.08,1.0,z-.1,x+.08,1.34,z+.02,.04,MT.gloss('#c43a4a'));kSoft(x-.1,1.3,z-.14,x+.1,1.46,z+.24,.05,MT.gloss('#c43a4a'))}
+ for(const z of[-58.6,-49.4,-41,-31])for(const[a,b]of[[-197,-184],[-180,-163]])kLine(a,z,b,z,H-.35,H,'#fff6ea',9,.62,2);for(const x of[-190,-172])for(const z of[-50,-34])addLight(x,1.9,z,[1,.96,.9],10,.42);
+ mr({x0:-200,z0:-64,x1:-160,z1:-24,y:0,n:'Hotel kitchen',c:'#3a3a44'});
+}
+
+/* ---------------- behind reception: the back office, the luggage room, the boutique, the back stairs ---------------- */
+/* a rail of clothes on hangers */
+function kRail(x,z,l,o,y,cols,sd){const hz=o==='h',b=MT.brass,P=(u,h,v)=>hz?[x+u,y+h,z+(v||0)]:[x+(v||0),y+h,z+u];for(const s of[-1,1]){kTube([P(s*l/2,0,-.22),P(s*l/2,.03,-.1),P(s*l/2,.03,.1),P(s*l/2,0,.22)],.014,b,6);kTube([P(s*l/2,.03),P(s*l/2,1.5)],.016,b,7)}kTube([P(-l/2,1.5),P(l/2,1.5)],.016,b,7);
+ const n=Math.floor((l-.2)/.115);for(let i=0;i<n;i++){const u=-l/2+.16+i*.115,h=hsh(i,sd||x),c=cols[Math.floor(hsh(i>>1,sd||z)*cols.length)],L=.66+.42*Math.floor(h*3)/2,m=MT.fabric(c),e=.035,W=.21;if(h>.93)continue;kTube([P(u,1.5),P(u,1.44)],.004,b,3);
+  const Q=(a,hh,v)=>P(u+a,hh,v),nn=hz?[1,0,0]:[0,0,1];for(const s of[-1,1]){const nx=nn.map(q=>q*s);const V=[Q(s*e,1.42,-.05),Q(s*e,1.42,.05),Q(s*e*1.1,1.36,W),Q(s*e*1.2,1.42-L,W*.95),Q(s*e*1.2,1.42-L,-W*.95),Q(s*e*1.1,1.36,-W)];for(let j=1;j<5;j++)pt(V[0],V[j],V[j+1],m,[nx,nx,nx])}for(const v of[-1,1])pq(Q(-e*1.2,1.42-L,v*W*.95),Q(e*1.2,1.42-L,v*W*.95),Q(e*1.1,1.36,v*W),Q(-e*1.1,1.36,v*W),m,Array(4).fill(hz?[0,0,v]:[v,0,0]))}
+ if(hz)colBox(x-l/2,z-.25,x+l/2,z+.25,y,y+1.5);else colBox(x-.25,z-l/2,x+.25,z+l/2,y,y+1.5)}
+/* piles of folded knitwear */
+function kFolded(x,y,z,n,cols,sd){for(let i=0;i<n;i++)kSoft(x-.15,y+i*.05,z-.12,x+.15,y+.048+i*.05,z+.12,.018,MT.fabric(cols[Math.floor(hsh(i,sd)*cols.length)]))}
+function hotelBack(){
+ const W=wallLine,LIM=MT.lime,MD=MT.mdark,BR_=MT.brass,F=furn(),mr=o=>(MAPR.con=MAPR.con||[]).push(o),PL=mt('plasterF','#f6f2ea',.35,0,{r:.9});
+ for(const[x0,z0,x1,z1,fl,n]of[[-200,-4,-180,20,mt('carpetWool','#a8b4ae',.5,0,{r:.95}),'Back office'],[-180,-4,-160,20,mt('vinyl','#e8dccc',.5,0,{r:.4}),'Luggage room'],[-200,40,-160,60,mt('parquet','#e4d0bc',.5,0,{r:.3}),'Halcyon Boutique']]){sFloor(x0,z0,x1,z1,0,fl);sCeil(x0,z0,x1,z1,4,z0<0?MT.ceil:MT.coffer);mr({x0,z0,x1,z1,y:0,n,c:'#4a4a5a'})}
+ W('v',-200,-4,60,0,L1,PL,1);W('h',20,-200,-160,0,L1,PL,-1);W('v',-180,-4,20,0,4,PL,1);W('h',40,-200,-160,0,L1,PL,1);W('h',60,-200,-160,0,L1,PL,-1);W('v',-160,-4,20,0,L1,PL,-1);W('v',-160,20,60,0,L1,PL,-1);kOver('h',-4,1,-199.8,-160.2,0,4,PL);kOver('v',-180,-1,-4,19.8,0,4,PL);
+ /* the back office: three desks, a wall of pigeonholes, the safe, the cameras nobody's watching */
+ for(const z of[2,7.4,12.8])kStation(-195.6,z,'w',0,[MT.dash,MT.scope,MT.code][Math.round((z-2)/5.4)],{m:mt('oak','#ece2d6',.6,0,{r:.45}),chair:'#2f5a56',mug:['#ff8fc8','#ffd166','#7cc4ff'][Math.round((z-2)/5.4)],w:2.1});
+ for(const z of[2,7.4,12.8])kLamp(-195.5,z-.8,.74,.42,'#fff0d8',null,3,.3);kDress('v',-200,1,-3.8,19.8,0,{m:dr().slat,y1:1.3});kOnWall('v',-199.8,1,7.4,6,1.75,1.5,MT.dash);kWall('v',-199.8,1,4.3,10.5,1.68,1.75,0,.05,dr().k);
+ {const a0=-194,a1=-182.6;kWall('h',-3.98,1,a0,a1,.75,2.5,0,.02,F.w);for(let i=0;i<=16;i++)kWall('h',-3.98,1,a0+i*(a1-a0)/16-.012,a0+i*(a1-a0)/16+.012,.75,2.5,.02,.34,F.w);for(let j=0;j<=6;j++)kWall('h',-3.98,1,a0,a1,.74+j*.292,.76+j*.292,.02,.34,F.w);for(let i=0;i<16;i++)for(let j=0;j<6;j++){const h=hsh(i,j);if(h<.35)continue;const a=a0+(i+.5)*(a1-a0)/16;for(let k=0;k<1+h*4;k++)kWall('h',-3.98,1,a-.24,a+.22,.765+j*.292+k*.022,.78+j*.292+k*.022,.05,.3-.03*(k%3),MT.plain(['#f8f4ea','#f2e2b8','#dfe8f0','#f4d0c8'][k%4]))}kWall('h',-3.98,1,a0,a1,0,.7,0,.5,mt('walnut',0,.6,0,{r:.4}),1);kSuper('h',-3.98,1,-188.3,3,2.62,.34,'ROOM KEYS & REGRETS','#24443e')}
+ box(-181.4,0,15.6,-180.2,1.5,17.4,MT.gloss('#24303a'));kDiscX(-181.42,.95,16.5,.17,MT.chrome,-1,18);for(let i=0;i<3;i++){const a=i*2.094;kTube([[-181.46,.95,16.5],[-181.46,.95+Math.sin(a)*.24,16.5+Math.cos(a)*.24]],.014,BR_,5)}
+ for(let i=0;i<4;i++){box(-181,0,6.4+i*1.02,-180.2,1.32,7.36+i*1.02,mt('white','#7a8a92',.5,0,{r:.4,m:.4}));for(let j=0;j<4;j++){box(-181.02,.05+j*.32,6.44+i*1.02,-181,.33+j*.32,7.32+i*1.02,mt('white','#8c9ca4',.5,0,{r:.4,m:.4}),{col:false});box(-181.04,.22+j*.32,6.76+i*1.02,-181.02,.25+j*.32,7+i*1.02,MT.chrome,{col:false})}}for(let i=0;i<5;i++)kCarton(-180.6,1.32,6.8+i*.8,.36,.26,.42,i);
+ kTeaPoint(-186,19.4,'h',0);sofa(-190.8,19,2.4,'s','#2f5a56');kPlant(-193,19,1.4,0,'#e9e3da');kPlant(-199,-3,1.5,0,'#e9e3da');kPlant(-183,19,1.2,0,'#e9e3da');kWhiteboard('h',19.8,-1,-196.6,3,1.1,1.4,0);kRug(-192.6,15.2,-188.8,18.4,0,MT.fabric('#b8864a'),'#8a5a2a');kRound(-190.7,17,.45,.4,MT.marble,0,{base:BR_});kMug(-190.6,.4,17.1,'#f4efe6');table(-187.4,8,3.4,1.3,mt('oak','#ece2d6',.6,0,{r:.45}),.75);for(const[x,f]of[[-188.4,'n'],[-186.6,'n']])kChair(x,7,'s',0,'#b8864a');for(const x of[-188.4,-186.6])kChair(x,9,'n',0,'#b8864a');kPaper(-187.2,.75,8,3);kPaper(-188.2,.75,7.7,2);
+ kPicture('v',-180.04,-1,-.6,2.2,1.4,1.5,MT.art1);kFelt('v',-180.04,-1,11.4,15,.9,2.6,['#5a8a80','#c9a46a','#e8e2d4','#c9784a'],.9);kPlant(-180.8,2.2,1.4,0,'#24443e');kSuper('v',-180.04,-1,18,2.6,2.0,.5,'BE KIND.|LOCK UP.','#24443e');
+ for(const x of[-195.4,-187])kLine(x,-1.5,x,17.5,3.2,4,'#fff4ea',8,.62,3);for(const z of[2,13])addLight(-187,2.4,z,[1,.96,.9],11,.6);
+ /* the luggage room: shelves of cases with tags on, bell carts waiting, the crates marked fragile */
+ {const cols=['#3a5a8a','#a8443a','#2a2a34','#c9a46a','#24443e','#d8c8b0','#6a3a5a','#e0803a'];const rack=(o,x,z,l,sd)=>{const hz=o==='h';for(const h of[.12,1.08,2.04])box(hz?x-l/2:x-.36,h,hz?z-.36:z-l/2,hz?x+l/2:x+.36,h+.04,hz?z+.36:z+l/2,dr().oak,{col:false,b:1});const n=Math.round(l/2.2);for(let i=0;i<=n;i++){const u=-l/2+i*l/n;for(const v of[-.34,.34])box((hz?x+u:x+v)-.02,0,(hz?z+v:z+u)-.02,(hz?x+u:x+v)+.02,2.5,(hz?z+v:z+u)+.02,BR_,{col:false})}
+   for(const[j,h]of[.16,1.12,2.08].entries()){let u=-l/2+.25,i=0;while(u<l/2-.2){const q=hsh(i*3+sd,j+sd),w=.3+.16*q,H2=.42+.32*hsh(i,j*5+sd);if(q>.13){if(q>.86){kSoft(hz?x+u-.26:x-.18,h,hz?z-.18:z+u-.26,hz?x+u+.26:x+.18,h+.3,hz?z+.18:z+u+.26,.1,MT.fabric(cols[(i*3+j)%8]));u+=.24}else if(!hz)placedSuitcase(x,h,z+u,cols[Math.floor(q*60)%8],H2,w,1);else placedSuitcase(x+u,h,z,cols[Math.floor(q*60)%8],H2,w,0)}u+=.34;i++}}
+   if(hz)colBox(x-l/2,z-.36,x+l/2,z+.36,0,2.5);else colBox(x-.36,z-l/2,x+.36,z+l/2,0,2.5)};
+  rack('h',-172.4,-3.4,13.2,1);rack('v',-179.4,.4,5,2);rack('v',-179.4,8.2,5.6,5);rack('v',-179.4,15.2,7.4,3);rack('h',-172.4,6.6,6.6,4);
+  for(const[x,z]of[[-170.6,1.6],[-168,1.6],[-174.6,16.8]])kBell(x,z,0);
+  // the crates: two of Lumen's, ratchet-strapped, stencilled
+  const cr=mt('oak','#d8c8b4',.6,0,{r:.6});for(const[x0,z0,x1,z1,h]of[[-170,14,-166,16.4,1.1],[-169.4,14.2,-167.2,16.2,1.9]]){const y=h>1.5?1.1:0;box(x0,y,z0,x1,h,z1,cr);for(const x of[x0,x1-.1])for(const yy of[y,h-.1])box(x-(x===x0?.02:0),yy,z0-.02,x+.1+(x===x0?0:.02),yy+.1,z1+.02,cr,{col:false});box(x0-.02,h-.1,z0-.02,x1+.02,h,z1+.02,cr,{col:false});box((x0+x1)/2-.04,y,z0-.025,(x0+x1)/2+.04,h+.006,z1+.025,MT.fabric('#e08a2a'),{col:false})}
+  kSuper('h',16.42,1,-168.9,1.7,.34,.44,'LUMEN','#2a5a9a');kSuper('h',16.42,1,-167,1.5,.34,.3,'FRAGILE','#c43a3a');
+  box(-164.4,0,-3.8,-161,1.05,-3.1,mt('walnut',0,.6,0,{r:.4}));kSoft(-164.5,1.05,-3.85,-160.9,1.1,-3.02,.015,MT.marble,{b:1});kPaper(-163.4,1.1,-3.4,3);kLamp(-161.6,-3.4,1.1,.42,'#ffe2b0',null,4,.4);kSuper('h',-3.98,1,-162.7,2.6,2.2,.5,'LEFT, NOT|LOST','#24443e');kOnWall('v',-160.2,-1,14.6,3.2,1.4,1.2,signM('WE HAVE YOUR BAG. WE HAVE NOT LOOKED IN YOUR BAG.','#24443e','#f4ecd8',3.2,1.2,false));
+  // the east wall: umbrellas nobody came back for, a bench to wait on, the hotel as it was drawn
+  kWall('v',-160.2,-1,-2.6,2.6,1.55,1.66,0,.05,furn().w);for(let i=0;i<9;i++){const z=-2.3+i*.56,c=MT.fabric(cols[(i*3)%8]);kTube([[-160.32,1.6,z],[-160.36,1.62,z]],.014,BR_,5);kTube([[-160.36,1.6,z-.03],[-160.38,1.66,z],[-160.36,1.6,z+.03],[-160.36,1.5,z+.02]],.009,furn().w,5);kLathe(-160.36,.72,z,[[0,.004],[.1,.012],[.6,.045],[.74,.03],[.78,.012]],c,8)}kBench(-161,4.6,2.4,0,'#24443e','z');kPicture('v',-160.2,-1,4.6,2.4,1.5,1.4,MT.art2);kPlant(-161,10.4,1.4,0,'#24443e');kSuper('v',-160.2,-1,0,4.6,2.1,.5,'UMBRELLA AMNESTY','#24443e');
+  for(const z of[0,8,15])kLine(-178,z,-162.4,z,3.2,4,'#fff4ea',8,.6,2);addLight(-170,2,8,[1,.95,.86],10,.4)}
+ /* the boutique: a shopfront onto the lobby, rails and tables, a mirror wall, two fitting rooms, a sofa for whoever's paying */
+ {const cols=['#24443e','#b8864a','#f0e6d4','#7a2434','#2c3a5a','#d8c4a4'],H=4,ok=mt('oak','#ece2d6',.6,0,{r:.45}),ar=(a,sd)=>{const z=a;kWall('v',-199.8,1,z-1.5,z+1.5,.0,3.0,0,.06,ok);kWall('v',-199.8,1,z-1.56,z+1.56,3.0,3.1,0,.5,F.w);for(const e of[-1.53,1.47])kWall('v',-199.8,1,z+e,z+e+.06,0,3,0,.46,F.w);for(let j=0;j<5;j++){const y=.28+j*.54;kWall('v',-199.8,1,z-1.47,z+1.47,y,y+.03,.06,.44,ok);kWall('v',-199.8,1,z-1.45,z+1.45,y+.5,y+.512,.07,.1,MT.glow('#ffe6c0',1.3));if(j<1){for(let i=0;i<4;i++)box(-199.6,y+.03,z-1.3+i*.7,-199.2,y+.3,z-.8+i*.7,MT.plain(cols[(i+sd)%6]),{col:false})}else for(let i=0;i<7;i++){const h=hsh(i+sd*7,j);const zz=z-1.22+i*.41;if(h<.55)kFolded(-199.5,y+.03,zz,3+Math.floor(h*8),cols,i+j+sd);else if(h<.75)kVase(-199.5,y+.03,zz,.5,MT.gloss(cols[(i+j)%6]));else if(h<.9)kSoft(-199.62,y+.03,zz-.13,-199.36,y+.26,zz+.13,.05,MT.gloss(cols[(i+j+2)%6]))}}addLight(-198.6,2,z,[1,.9,.74],4.5,.5)};
+  ar(43.4,1);ar(47.2,2);ar(51,3);ar(54.8,4);kSuper('v',-199.79,1,49.1,6,3.2,.5,'HALCYON','#7a2434');
+  for(const[x,z,l,o]of[[-190,42,4.6,'h'],[-183.6,42,4.6,'h'],[-177.2,42,4.6,'h'],[-192.6,57.4,4.4,'h'],[-186.6,57.4,4.4,'h']])kRail(x,z,l,o,0,cols,x);
+  for(const[x,z]of[[-191,48.6],[-184.6,52.4]]){table(x,z,2.6,1.3,ok,.78);for(let i=0;i<5;i++)for(const s of[-1,1])if(hsh(i,x+s)>.2)kFolded(x-1+i*.5,.78,z+s*.3,2+Math.floor(hsh(i,s+z)*4),cols,i+s+x);kVase(x+1.05,.78,z,.8,MT.gloss('#24443e'))}
+  // the counter by the way out, wrapping paper, a till
+  box(-177,0,52,-171,1,53,{side:dr().slat,top:MD});kSoft(-177.1,1,51.9,-170.9,1.06,53.1,.02,MT.marble,{b:1});kSoft(-176.4,1.06,52.3,-175.9,1.16,52.7,.02,F.k);kMonitor(-176.1,1.16,52.5,'s',MT.dash,.32);kVase(-171.6,1.06,52.5,1.1,MT.gloss('#b88a4a'));for(let i=0;i<4;i++)box(-174.6+i*.42,1.06,52.3,-174.3+i*.42,1.06+.26+.06*(i%2),52.46,MT.plain(cols[i]),{col:false});box(-177,.02,53,-171,.08,53.04,BR_,{col:false});
+  for(let i=0;i<3;i++)kPendant(-176+i*2,H,52.5,1.5,.18,'#ffe2b8',4.5,.6,'brass');
+  // mirrors in brass and two curtained rooms on the south wall
+  for(const x of[-180,-177.6,-175.2]){kWall('h',59.8,-1,x-.9,x+.9,.2,2.7,0,.03,mt('white','#c4c0b8',.5,0,{r:.04,m:.96}));for(const e of[-.96,.9])kWall('h',59.8,-1,x+e,x+e+.06,.14,2.76,0,.05,BR_);kWall('h',59.8,-1,x-.96,x+.96,2.7,2.76,0,.05,BR_);kWall('h',59.8,-1,x-.96,x+.96,.14,.2,0,.05,BR_)}
+  for(const x of[-170.4,-166.8]){for(const e of[-1.7,1.7])box(x+e-.06,0,57.6,x+e+.06,2.6,59.8,MT.plain('#f4ecde'));box(x-1.76,2.6,57.56,x+1.76,2.72,59.8,F.w,{col:false});kDrape('h',57.7,x-1.6,x-.5,.05,2.58,MT.fabric('#7a2434'),.08);kStool(x+.9,59.2,.45,MT.fabric('#b8864a'),0);addLight(x,2.2,58.8,[1,.9,.76],3.4,.4)}
+  for(const[x,z,c]of[[-186,46.2,'#2f5a56'],[-187.4,45.8,'#7a2434'],[-179.4,47,'#b8864a'],[-164.2,43.4,'#2c3a5a'],[-164.2,57,'#24443e'],[-196,46.2,'#f0e6d4']])kMannequin(x,z,0,c);
+  kSuite(-181.2,56,0,2,{c:['#7a2434','#b8864a','#24443e'],w:2,round:1,lamp:0});kRug(-173,43.6,-165.6,48,0,MT.rugH,'#22343a',2,1);kVitrine(-170.6,45.8,1.3,.7);kVitrine(-167.6,45.8,1.3,.7);kPlant(-161.4,41.2,1.5,0,'#24443e');kPlant(-161.4,58.8,1.5,0,'#24443e');kPlant(-198.8,58.8,1.5,0,'#24443e');
+  for(const[x,z]of[[-190,48.6],[-169,46]]){kHalo(x,2.9,z,1.5,{w:.09,h:.2,col:'#ffe2b0',m:BR_,top:H,in:1});addLight(x,2.6,z,[1,.92,.8],9,.8)}for(const[x,z]of[[-196,55],[-182,44],[-182,55],[-165,53],[-175,57]]){downl(x,H,z,'#ffe9cc',7,.55)}addLight(-179,2,50,[1,.92,.8],10,.5);
+  for(const s of[1,-1])kSign(s>0?-159.78:-160.22,3.4,50,4,.6,s>0?'e':'w','HALCYON BOUTIQUE','#ffe0a0','#2a1a12')}
+ /* the back stairs: down to the basement, the service lift, a landing with the hotel's other life leaning against it */
+ sFloor(-200,20,-160,40,0,MT.concrete,[[-196,24,-190,38]],.4,MT.concrete);ceilQ(-200,20,-160,40,L1-.45,MT.concrete);kOver('h',20,1,-199.8,-160.2,0,L1-.45,PL);kOver('h',40,-1,-199.8,-160.2,0,L1-.45,PL);
+ for(const[o,f,s,a,b]of[['h',20,1,-199.8,-160.2],['h',40,-1,-199.8,-168],['v',-199.8,1,20,40],['v',-160.2,-1,20,28.6],['v',-160.2,-1,31.4,40]]){kWall(o,f,s,a,b,0,1.3,.02,.03,mt('white','#3f7f74',.5,0,{r:.45}));kWall(o,f,s,a,b,1.3,1.36,.02,.032,MT.gloss('#ffd166'))}
+ stairs(-196,24,-190,38,BY,0,'z-',MT.concrete,{nose:MT.plain('#ffd166'),solid:false});railing(-190,24,-190,38,0,{y2:BY,m:MT.plain('#ffd166'),under:5.2});railing(-190,24,-190,38,0,{m:MT.plain('#ffd166')});railing(-196,38,-190,38,0,{m:MT.plain('#ffd166')});railing(-196,24,-196,38,0,{m:MT.plain('#ffd166')});
+ kOnWall('h',39.96,-1,-166,1.8,0,2.5,MT.elev);kWall('h',40,-1,-167.1,-164.9,2.5,2.62,0,.07,dr().st);for(const x of[-167.1,-165.02])kWall('h',40,-1,x,x+.12,0,2.5,0,.07,dr().st);kSign(-166,2.7,39.95,2.4,.4,'n','SERVICE LIFT','#ffd166','#2a2a30');kSign(-193,2.6,20.04,3.2,.45,'s','FIRE STAIRS · B','#ff5d73','#2a2a30');
+ for(let i=0;i<4;i++){const x=-186.6+i*1.5,z=21.3;for(const a of[-.4,.4])for(const b of[-.5,.5])kLathe(x+a,0,z+b,[[0,.03],[.05,.06],[.1,.02]],F.k,6);box(x-.5,.1,z-.6,x+.5,.16,z+.6,MT.chrome,{col:false});for(const b of[-.6,.6])kTube([[x-.48,.16,z+b],[x-.48,1.5,z+b],[x+.48,1.5,z+b],[x+.48,.16,z+b]],.018,MT.chrome,6);kSoft(x-.46,.18,z-.56,x+.46,.9+.3*hsh(i,2),z+.56,.16,MT.linen);colBox(x-.5,z-.6,x+.5,z+.6,0,1.4)}
+ kRacking('h',-176.6,21,7,0,3,4);kLockers('h',39.9,-1,-187.6,-178.4,0);kSeatBench(-183,37.4,5,'x',0);kTeaPoint(-175.6,39.4,'h',0);for(let i=0;i<5;i++)kTube([[-170.2+i*.16,.02,39.5],[-170.1+i*.16,1.5,39.86]],.014,F.o,5);kBins('v',-160.2,-1,35.4,0);
+ for(let i=0;i<8;i++){const x=-172.6+(i>>2)*.75,z=24.4;kGilt(x,z,1.57,MT.fabric('#7a2434'),(i%4)*.09)}kRoute([[-162,30],[-188,30]],.1,.012,'#ffd166');
+ for(const z of[24,30,36])for(const[a,b]of[[-187,-176],[-174,-163]])kLine(a,z,b,z,4.2,L1-.45,'#fff4ea',8,.6,1);addLight(-193,3.4,31,[1,.95,.88],10,.8);addLight(-193,-2.4,31,[1,.95,.88],8,.7);kDuct([-198,4.6,28],[-162,4.6,28],.28);mr({x0:-200,z0:20,x1:-160,z1:40,y:0,n:'Back stairs',c:'#4a4a5a'});
+}
+/* a suitcase that can stand either way round */
+function placedSuitcase(x,y,z,col,h,w,turn){if(turn){const m=MT.plain(col);kSoft(x-w/2,y,z-.11,x+w/2,y+h,z+.11,.03,m,{b:1});for(const s of[-1,1])box(x+s*w*.28-.012,y+.02,z-.113,x+s*w*.28+.012,y+h+.004,z+.113,furn().k,{col:false});kTube([[x-.07,y+h,z],[x-.05,y+h+.035,z],[x+.05,y+h+.035,z],[x+.07,y+h,z]],.009,furn().k,5)}else kSuitcase(x,y,z,col,h,w);if(hsh(x*7,z+y)>.5){const e=turn?[x+w/2+.012,z]:[x,z+w/2+.012];box(e[0]-(turn?.004:.05),y+h*.5,e[1]-(turn?.05:.004),e[0]+(turn?.004:.05),y+h*.5+.12,e[1]+(turn?.05:.004),MT.plain('#f4ecd8'),{col:false})}}
+/* a glass case on a brass frame with a few small expensive things in it */
+function kVitrine(x,z,w,d){const b=MT.brass,g=MT.glass;for(const a of[-1,1])for(const c of[-1,1])box(x+a*(w/2-.02)-.02,0,z+c*(d/2-.02)-.02,x+a*(w/2-.02)+.02,1.3,z+c*(d/2-.02)+.02,b,{col:false});box(x-w/2,.82,z-d/2,x+w/2,.88,z+d/2,furn().w,{col:false,b:1});box(x-w/2+.03,.88,z-d/2+.03,x+w/2-.03,.9,z+d/2-.03,MT.fabric('#24443e'),{col:false});box(x-w/2,.88,z-d/2,x+w/2,1.3,z+d/2,g,{col:false});for(const c of[-1,1])box(x-w/2,1.28,z+c*(d/2-.02)-.02,x+w/2,1.32,z+c*(d/2-.02)+.02,b,{col:false});for(let i=0;i<5;i++){const u=x-w/2+.2+i*(w-.4)/4;if(i%2)kRing(u,.93,z,.05,.008,b,14,5);else kLathe(u,.9,z,[[0,.035],[.05,.035],[.055,.02],[.09,.02],[.1,0]],MT.gloss(['#7a2434','#c9a46a','#2c3a5a'][i>>1]),10)}addLight(x,1.24,z,[1,.94,.84],2.4,.4);colBox(x-w/2,z-d/2,x+w/2,z+d/2,0,1.3)}
+
+/* ---------------- level 1: the meeting rooms (x -160..-110, z -64..-24) ---------------- */
+/* a glass partition in a black frame with a frosted band, from floor to y1, solid; o as for walls */
+function kPartition(o,at,a0,a1,y0,y1,fr){const k=dr().k,g=MT.glass,B=(p,q,h0,h1,t,m)=>o==='h'?box(p,h0,at-t,q,h1,at+t,m,{col:false,b:1}):box(at-t,h0,p,at+t,h1,q,m,{col:false,b:1});B(a0,a1,y0,y1,.012,g);const n=Math.max(1,Math.round((a1-a0)/1.3));for(let i=0;i<=n;i++){const p=a0+(a1-a0)*i/n;B(Math.max(a0,p-.025),Math.min(a1,p+.025),y0,y1,.035,k)}B(a0,a1,y0,y0+.08,.035,k);B(a0,a1,y1-.06,y1,.035,k);B(a0,a1,y0+2.1,y0+2.14,.03,k);if(fr)for(let i=0;i<7;i++)B(a0+.03,a1-.03,y0+.95+i*.11,y0+1.02+i*.11,.016,mt('white',fr,.5,0,{r:.5}));if(o==='h')colBox(a0,at-.06,a1,at+.06,y0,y1);else colBox(at-.06,a0,at+.06,a1,y0,y1)}
+function hotelMeeting(){
+ const W=wallLine,BR_=MT.brass,D=dr(),F=furn(),y=L1,ch=y+3.4,PL=mt('plasterF','#f4f2ee',.35,0,{r:.9}),ok=mt('oak','#ece2d6',.6,0,{r:.45}),ct=mt('carpetWool','#a8b4ae',.5,0,{r:.95}),mr=(x0,z0,x1,z1,n)=>(MAPR.con=MAPR.con||[]).push({x0,z0,x1,z1,y,n,c:'#4a4a5a'});
+ sFloor(-136,-64,-110,-24,y,ct);ceilQ(-136,-64,-110,-24,ch,MT.ceil);W('v',-136,-64,-36,y,L2-y,PL,1);W('h',-64,-136,-110,y,L2-y,PL,1);W('v',-110,-64,-24,y,L2-y,PL,-1);kWall('v',-136,1,-36,-24,y,ch,0,.2,PL);kOver('h',-24,-1,-135.8,-110.2,y,ch-y,PL);
+ /* the boardroom: the far two thirds, behind glass */
+ kPartition('h',-37.6,-135.8,-125.2,y,ch,'#dfe8e6');kPartition('h',-37.6,-120.8,-110.2,y,ch,'#dfe8e6');box(-125.2,y+2.6,-37.64,-120.8,ch,-37.56,D.k,{col:false,b:1});kSuper('h',-37.55,1,-123,3.4,y+2.7,.4,'BOARDROOM ONE','#f4ecd8');
+ kRug(-132.6,-51.4,-113.4,-40.8,y,mt('carpetWool','#5a8a80',.5,0,{r:.97}),'#24443e',4,2);
+ {// the table: a long walnut boat on two plinths, a brass inlay, power down the middle
+  const cx=-123,cz=-46,N=24,P=[];for(let i=0;i<=N;i++){const t=i/N;P.push([cx-7.2+t*14.4,cz-1.05-.5*Math.sin(t*Math.PI)])}for(let i=N;i>=0;i--){const t=i/N;P.push([cx-7.2+t*14.4,cz+1.05+.5*Math.sin(t*Math.PI)])}const w=mt('walnut','#fff2e6',.6,0,{r:.28});kExt(P,y+.7,y+.76,F.w,w,{b:1,c:[cx,cz]});for(const s of[-1,1]){box(cx+s*4-.9,y+.02,cz-.3,cx+s*4+.9,y+.7,cz+.3,F.w,{col:false});box(cx+s*4-1,y,cz-.4,cx+s*4+1,y+.03,cz+.4,BR_,{col:false})}box(cx-5.4,y+.76,cz-.08,cx+5.4,y+.764,cz+.08,BR_,{col:false});for(const x of[-3.6,0,3.6])box(cx+x-.3,y+.764,cz-.06,cx+x+.3,y+.775,cz+.06,D.k,{col:false});colBox(cx-7.2,cz-1.4,cx+7.2,cz+1.4,y,y+.76);
+  for(let i=0;i<8;i++){const x=cx-5.95+i*1.7,o=1.05+.5*Math.sin((x-cx+7.2)/14.4*Math.PI);if(Math.abs(x+127.6)>.6)kChair(x,cz-o-.42,'s',y,'#24443e');kChair(x,cz+o+.42,'n',y,'#24443e');if(hsh(i,1)>.3)kPaper(x,y+.76,cz-o+.42,1+i%3);if(hsh(i,2)>.3)kPaper(x,y+.76,cz+o-.42,1+(i+1)%3);kGlass(x+.42,y+.76,cz-o+.4,0);if(i%2)kMug(x+.4,y+.76,cz+o-.36,['#f4f4f0','#ffd166','#7cc4ff','#f4f4f0'][i>>1])}
+  for(const s of[-1,1])kChair(cx+s*7.75,cz,s>0?'w':'e',y,'#24443e');for(const x of[-126,-120])kVase(x,y+.76,cz,.8,MT.gloss('#e9e3da'));kLathe(cx,y+.76,cz,[[0,.1],[.03,.12],[.06,.09],[.07,0]],D.k,16);
+  kHalo(cx-3.4,y+2.72,cz,1.5,{w:.08,h:.14,col:'#fff2e0',top:ch});kHalo(cx+3.4,y+2.72,cz,1.5,{w:.08,h:.14,col:'#fff2e0',top:ch});kHalo(cx,y+2.95,cz,1.05,{w:.07,h:.12,col:'#fff2e0',top:ch});for(const s of[-1,1])addLight(cx+s*3.4,y+2.3,cz,[1,.96,.9],10,.9)}
+ // the screen on a wall of slats, a credenza under it, the coffee
+ kDress('h',-64,1,-135.6,-110.4,y,{m:D.slat,y0:.1,y1:3.3,cap:0});kWall('h',-63.75,1,-127.2,-118.8,y+.92,y+3.0,0,.06,D.k);kOnWall('h',-63.69,1,-123,8.2,y+.98,1.96,MT.slides);box(-128,y+.1,-63.74,-118,y+.62,-63.2,mt('walnut',0,.6,0,{r:.4}));for(let i=0;i<=5;i++)box(-128+i*2-.01,y+.12,-63.2,-128+i*2+.01,y+.6,-63.19,D.k,{col:false});
+ kLine(-134.6,-62.9,-111.4,-62.9,y+3.1,ch,'#fff0dc',6,.55,3);
+ box(-135.78,y,-59,-135.1,y+.85,-52.6,{side:mt('walnut',0,.6,0,{r:.4}),top:MT.marble});for(let i=0;i<4;i++)kLathe(-135.45,y+.85,-58.3+i*.45,[[0,.11],[.28,.12],[.34,.07],[.38,.05],[.39,0]],MT.chrome,12);for(let i=0;i<10;i++)kMug(-135.5+(i%2)*.16,y+.85,-56.2+i*.13,'#f4f4f0');for(let i=0;i<2;i++){box(-135.7,y+.85,-54.5+i*.8,-135.2,y+.87,-53.85+i*.8,MT.chrome,{col:false});for(let k=0;k<8;k++)kPastry(-135.55+(k%2)*.2,y+.87,-54.42+i*.8+(k>>1)*.15,(k+i)%5,k)}for(const z of[-58,-53.4])kPendant(-135.2,ch,z,1.3,.17,'#ffe2b8',4,.5,'brass');kSuper('v',-135.79,1,-55.8,4.6,y+1.7,.6,'DECAF IS A CHOICE','#24443e');
+ for(const[x,z]of[[-134.9,-62.6],[-111.1,-62.6],[-134.9,-38.6],[-111.1,-38.6]])kPlant(x,z,1.5,y,'#e9e3da');
+ {const fx=-114,fz=-60;for(const s of[-1,1])kBeam([fx+s*.5,y,fz+.3],[fx+s*.32,y+1.95,fz],.05,.05,MT.metal,[0,0,1]);kBeam([fx,y,fz-.5],[fx,y+1.9,fz],.05,.05,MT.metal,[0,0,1]);kSign(fx,y+1.3,fz+.12,1,1.2,'s','WHO TOLD THE PRESS?','#c43a3a','#f6f2ea',false)}
+ // the long east wall: felt, whiteboards somebody has used, coats
+ kFelt('v',-110.2,-1,-61.4,-55,y+.3,y+2.9,['#5a8a80','#8ab0a4','#e8e2d4','#c9a46a'],1.05);kWhiteboard('v',-110.2,-1,-49.6,4,y+.95,1.4,2);kWhiteboard('v',-110.2,-1,-43.6,4,y+.95,1.4,0);kFelt('v',-135.8,1,-48.4,-39.6,y+.3,y+2.9,['#5a8a80','#8ab0a4','#e8e2d4','#c9a46a'],1.05);
+ for(const[x0,x1]of[[-133,-127.6],[-118.4,-113]])kRaft(x0,-60.6,x1,-54.4,ch-.4,'#cfdcd6','#fff2e0');
+ /* the waiting end: two suites, a tall table, a place to take the call you should have taken outside */
+ kSuite(-130.4,-30.6,y,1,{c:['#c9784a','#24443e','#2a3a38'],w:2.4,rug:mt('carpetWool','#d8a878',.5,0,{r:.97})});kSuite(-115.6,-30.6,y,3,{c:['#24443e','#c9784a','#2a3a38'],w:2.4,rug:mt('carpetWool','#9ab8ae',.5,0,{r:.97})});
+ for(const[x,z]of[[-134.9,-25.2],[-111.1,-25.2],[-134.9,-36.5],[-111.1,-36.5],[-126.4,-24.9],[-119.6,-24.9]])kPlant(x,z,1.35,y,'#24443e');
+ kPicture('v',-135.8,1,-30.6,2.6,y+1.2,1.6,MT.art3);kPicture('v',-110.2,-1,-30.6,2.6,y+1.2,1.6,MT.art1);kHalo(-123,y+2.7,-30.8,1.9,{w:.09,h:.16,col:'#fff0dc',top:ch});addLight(-123,y+2.2,-30.6,[1,.95,.88],12,.9);for(const x of[-131.6,-114.4])kLine(x,-35.6,x,-26,y+3.0,ch,'#fff4ea',7,.55,2);
+ kSign(-123,y+2.75,-24.03,3,.4,'n','MEETING ROOM 1','#ffe0a0','#24443e');kSign(-123,y+2.75,-23.78,3,.4,'s','MEETING ROOM 1','#ffe0a0','#2a1a12');
+ for(const x of[-131,-115])for(const z of[-57,-43])addLight(x,y+1.9,z,[1,.96,.9],9,.5);
+ /* ---- room two: sixteen desks, a screen, a clock that's right twice a day ---- */
+ sFloor(-160,-64,-136,-36,y,ct);ceilQ(-160,-64,-136,-36,ch,MT.ceil);W('v',-160,-64,-36,y,L2-y,PL,1);W('h',-64,-160,-136,y,L2-y,PL,1);W('h',-36,-160,-136,y,L2-y,PL,-1);kOver('v',-136,-1,-63.8,-36.2,y,ch-y,PL);
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=-155+c*4.6,z=-58+r*4.6;kDesk(x,z,1.9,.75,'n',ok,y);kChair(x-.45,z+.72,'n',y,'#c9784a');kChair(x+.45,z+.72,'n',y,'#24443e');if(hsh(r,c)>.35){box(x-.62,y+.745,z-.12,x-.28,y+.757,z+.12,MT.gloss('#c8ccd4'),{col:false});box(x-.62,y+.757,z-.135,x-.28,y+.98,z-.12,MT.gloss('#c8ccd4'),{col:false});panel(x-.45,y+.77,z-.118,.31,.19,'s',[MT.code,MT.slides,MT.scope][(r+c)%3])}if(hsh(c,r+4)>.4)kPaper(x+.4,y+.745,z,1+c%3);if(hsh(c+3,r)>.6)kMug(x+.75,y+.745,z-.1,['#ffd166','#7cc4ff','#ff8fc8'][c%3])}
+ kDress('h',-64,1,-159.6,-136.4,y,{m:D.slat,y1:3.3,cap:0});kWall('h',-63.75,1,-152.1,-143.9,y+.92,y+3.0,0,.06,D.k);kOnWall('h',-63.69,1,-148,8,y+.98,1.96,MT.slides);kLectern(-154.6,-61.6,y,'s','#24443e');kWhiteboard('v',-159.8,1,-57,4.4,y+.95,1.4,1);kWhiteboard('v',-159.8,1,-51.4,4.4,y+.95,1.4,2);kFelt('v',-159.8,1,-48,-37,y+.3,y+2.9,['#c9784a','#e8c8a0','#e8e2d4','#5a8a80'],1.1);kFelt('v',-136,-1,-63,-53,y+.3,y+2.9,['#5a8a80','#8ab0a4','#e8e2d4','#c9784a'],1.1);
+ kShelves(-150,-36.55,3.4,'h',y,['#5a8a80','#c9784a','#e8e2d4','#2c3a5a']);kShelves(-146.2,-36.55,3.4,'h',y,['#5a8a80','#c9784a','#e8e2d4','#2c3a5a']);kTeaPoint(-141,-36.55,'h',y);for(const[x,z]of[[-159,-62.8],[-137,-62.8],[-159,-37],[-137,-37.2]])kPlant(x,z,1.4,y,'#e9e3da');
+ for(let i=0;i<4;i++)kLine(-157.4+i*0,-59+i*6.4,-138.6,-59+i*6.4,y+3.0,ch,'#fff4ea',8,.62,3);for(const[x0,x1]of[[-157,-151],[-145,-139]])for(const z of[-56,-43])kRaft(x0,z-1.6,x1,z+1.6,ch-.35,'#e4dccb');addLight(-148,y+1.9,-50,[1,.96,.9],12,.5);
+ mr(-160,-64,-110,-24,'Meeting rooms');
+}
+
+/* ---------------- level 1: the library (x -200..-160, z -64..-24) ---------------- */
+/* a bookcase you can walk round: books on both sides */
+function kStack(x0,x1,z,y,h){const w=furn().w;box(x0,y,z-.02,x1,y+h,z+.02,w,{col:false});for(const s of[-1,1])kBookWall('h',z+s*.02,s,x0,x1,y,y+h);for(const x of[x0,x1])box(x-.05,y,z-.68,x+.05,y+h+.04,z+.68,w,{col:false});for(const x of[x0-.06,x1+.05])box(x,y+1.5,z-.24,x+.01,y+1.72,z+.24,MT.brass,{col:false})}
+/* a spiral stair round a pole, from y0 to y1: something to look at */
+function kSpiral(x,z,y0,y1,r,a0,turn){const n=Math.round((y1-y0)/.19),w=furn().w,b=MT.brass,k=furn().k,U=[0,1,0],Dn=[0,-1,0];kTube([[x,y0,z],[x,y1+1.05,z]],.05,k,10);const R=[];for(let i=0;i<n;i++){const y=y0+(i+1)*(y1-y0)/n,a=a0+turn*i/n,c=a0+turn*(i+1.15)/n,P=(q,t,h)=>[x+Math.cos(q)*t,h,z+Math.sin(q)*t];pq(P(a,.05,y),P(a,r,y),P(c,r,y),P(c,.05,y),w,[U,U,U,U]);pq(P(a,.05,y-.05),P(a,r,y-.05),P(c,r,y-.05),P(c,.05,y-.05),w,[Dn,Dn,Dn,Dn]);const o=(a+c)/2,N=[Math.cos(o),0,Math.sin(o)],e=turn>0?[Math.sin(a),0,-Math.cos(a)]:[-Math.sin(a),0,Math.cos(a)];pq(P(a,r,y-.05),P(c,r,y-.05),P(c,r,y),P(a,r,y),w,[N,N,N,N]);pq(P(a,.05,y-.05),P(a,r,y-.05),P(a,r,y),P(a,.05,y),b,[e,e,e,e]);const p=P(o,r-.04,y);kTube([p,[p[0],y+.95,p[2]]],.011,b,5);R.push([p[0],y+.95,p[2]])}kTube(R,.024,b,7);colBox(x-r*.8,z-r*.8,x+r*.8,z+r*.8,y0,y1)}
+function hotelLibrary(){
+ const W=wallLine,LIM=MT.lime,WP=MT.wpan,COF=MT.coffer,BR_=MT.brass,F=furn(),y=L1,top=L2-.45,gy=y+2.62,mr=o=>(MAPR.con=MAPR.con||[]).push(o),w=F.w,GRN='#24503c';
+ sFloor(-200,-64,-160,-24,y,mt('parquet','#d0b09c',.5,0,{r:.3}));ceilQ(-200,-64,-160,-24,top,COF);W('v',-200,-64,-24,y,top-y,WP,1);W('h',-64,-200,-160,y,top-y,WP,1);W('v',-160,-64,-24,y,top-y,WP,-1);
+ // two storeys of books on the north and west walls, with a gallery between them on brass brackets
+ kBookWall('h',-63.8,1,-199,-161.4,y,gy-.1);kBookWall('v',-199.8,1,-62.4,-26,y,gy-.1);for(let i=0;i<20;i++)kBooks('h',-63.8,1,-199+i*1.88,-199+(i+1)*1.88,gy+.05,top-.2,.34,4,w);for(let i=0;i<19;i++)kBooks('v',-199.8,1,-62.4+i*1.916,-62.4+(i+1)*1.916,gy+.05,top-.2,.34,4,w);
+ kWall('h',-63.8,1,-199.8,-160.2,top-.2,top,0,.5,w);kWall('v',-199.8,1,-63.8,-24.2,top-.2,top,0,.5,w);
+ box(-199.8,gy-.12,-63.8,-160.2,gy,-62.3,w,{col:false,b:1});box(-199.8,gy-.12,-62.3,-198.3,gy,-25,w,{col:false,b:1});box(-198.3,gy-.16,-62.32,-160.2,gy+.03,-62.26,BR_,{col:false,b:1});box(-198.34,gy-.16,-62.3,-198.28,gy+.03,-25,BR_,{col:false,b:1});
+ railing(-198.3,-62.3,-160.2,-62.3,gy,{m:BR_});railing(-198.3,-25,-198.3,-62.3,gy,{m:BR_});floorDn(-198,-62.6,-160.4,-62.55,gy-.123,MT.glow('#ffe2b0',1.5));floorDn(-198.6,-62,-198.55,-25.4,gy-.123,MT.glow('#ffe2b0',1.5));
+ for(let x=-196;x<-161;x+=5)kTube([[x,gy-.12,-62.4],[x,gy-.3,-62.75],[x,gy-.62,-63.1]],.022,BR_,6);for(let z=-59;z<-26;z+=5)kTube([[-198.4,gy-.12,z],[-198.75,gy-.3,z],[-199.1,gy-.62,z]],.022,BR_,6);
+ kSpiral(-163.4,-59.6,y,gy,1.15,2.4,5.4);kLadder('v',-199.16,1,-46,y,2.4);kLadder('h',-63.16,1,-182,y,2.4);
+ // stacks along the east side with an aisle between each, a lamp over every aisle
+ for(const z of[-53.6,-49,-44.4,-39.8])kStack(-168.6,-161.4,z,y,2.5);for(const z of[-51.3,-46.7,-42.1]){kPendant(-165,top,z,1.9,.24,'#ffe2b0',6,.75,GRN)}kDress('v',-160,-1,-37.6,-24.2,y,{m:MT.dado,y1:1.05,d:.05,tm:w});kPicture('v',-160.2,-1,-31,2.6,y+1.5,1.8,MT.art1);for(const z of[-33.4,-28.6])kSconce('v',-160.2,-1,z,y+2.2,null,5,.45);
+ // the reading tables: long, leather-topped, a green lamp to every pair of chairs
+ kRug(-193.6,-57.8,-172.4,-46.2,y,MT.rugH,'#24302a',6,3);for(const z of[-55,-49]){const x0=-192,x1=-174;kSoft(x0,y+.71,z-.7,x1,y+.77,z+.7,.02,mt('walnut','#fff0e2',.6,0,{r:.32}),{b:1});floorQ(x0+.14,z-.56,x1-.14,z+.56,y+.773,MT.fabric('#2a5a46'));box(x0+.3,y+.6,z-.5,x1-.3,y+.71,z+.5,w,{col:false});for(let i=0;i<4;i++)for(const s of[-1,1])kLathe(x0+.5+i*(x1-x0-1)/3,y,z+s*.44,[[0,.03],[.05,.045],[.12,.03],[.4,.05],[.56,.034],[.62,.05]],w,9);colBox(x0,z-.7,x1,z+.7,y,y+.77);
+  for(let i=0;i<6;i++){const x=x0+1.5+i*3;kBanker(x,y+.77,z);for(const s of[-1,1]){const q=x+(s>0?.5:-.5);if(Math.abs(q+176)<1.2&&s>0&&z>-50)continue;chair(q,z+s*1.0,s>0?'s':'n',MT.fabric('#7a3a2c'),y);const h=hsh(i,z+s);if(h>.3)kPaper(q,y+.775,z+s*.38,1+i%3);if(h>.55)for(let k=0;k<3;k++)box(q+.3+k*.01,y+.775+k*.035,z+s*.38-.12,q+.52-k*.01,y+.808+k*.035,z+s*.38+.14,MT.plain(['#7a2430','#24563c','#2c4a78','#cdbb92'][(i+k)%4]),{col:false})}}}
+ for(const x of[-189,-177])chandelier(x,top,-52,1.25,'#ffe6bc',.15);
+ // the fire, and the chairs everybody wants
+ kOver('h',-24,-1,-199.8,-160.2,y,top-y,WP);kHearth(-179,-24,y,-1,LIM);kPicture('h',-24.03,-1,-179,2.2,y+2.2,1.5,MT.art3);for(const x of[-181.4,-176.6])kSconce('h',-24.03,-1,x,y+2.6,null,5,.45);addLight(-179,y+.8,-26,[1,.62,.32],7,.9);
+ kRug(-187,-39.6,-171,-28,y,MT.rugH,'#3a1e18',4,3);for(const[x,z,f]of[[-183.6,-32.2,'e'],[-174.4,-32.2,'w'],[-183.6,-36,'e'],[-174.4,-36,'w']]){sofa(x,z,1.04,f==='e'?'w':'e','#8a4a34',y);kRound(x,z+1.0,.25,.54,MT.mdark,y,{base:BR_});kMug(x+.08,y+.54,z+1.0,'#f4efe6')}sofa(-179,-38.2,2.6,'n',GRN,y);
+ kRound(-179,-34.2,.85,.44,mt('walnut',0,.6,0,{r:.3}),y,{base:BR_});for(let k=0;k<4;k++)box(-179.4+k*.012,y+.44+k*.03,-34.5,-179.14-k*.01,y+.468+k*.03,-34.16,MT.plain(['#7a2430','#24563c','#2c4a78','#cdbb92'][k]),{col:false});kVase(-178.7,y+.44,-34,.8,MT.gloss('#b88a4a'));for(const[x,z]of[[-185.4,-33.4],[-172.6,-33.4]])kLamp(x,z,y,1.7,'#ffe2b0',null,7,.8);
+ for(const[a,b]of[[-198.2,-187.4],[-182.4,-181.2]])if(b-a>3)kBookWall('h',-24,-1,a,-187,y,y+2.5);kBookWall('h',-24,-1,-174.6,-164.4,y,y+2.5);
+ // the globe, a case of something old, a card catalogue, a window seat with nobody's coat on it
+ kGlobeStand(-190.6,-33,y);{const x=-193.6,z=-39.4;box(x-1.5,y,z-.4,x+1.5,y+1.15,z+.4,mt('oak','#d8c0a4',.6,0,{r:.45}));for(let i=0;i<10;i++)for(let j=0;j<5;j++)for(const s of[-1,1]){const a=x-1.42+i*.286,h=y+.12+j*.2,zf=z+s*.4;box(a,h,Math.min(zf,zf+s*.012),a+.262,h+.176,Math.max(zf,zf+s*.012),w,{col:false});box(a+.09,h+.07,Math.min(zf+s*.012,zf+s*.02),a+.17,h+.11,Math.max(zf+s*.012,zf+s*.02),BR_,{col:false})}kLamp(x-1.1,z,y+1.15,.5,'#ffe2b0',null,4,.4);kVase(x+1.1,y+1.15,z,.9,MT.gloss(GRN))}
+ for(const[x,z]of[[-170.4,-62],[-161.2,-37.4],[-161.2,-25],[-197.4,-25.4],[-187.8,-42.6],[-170.4,-37.8]])kPlant(x,z,1.5,y,'#24443e');sofa(-161.9,-31,2.4,'e','#8a4a34',y);kSoft(-192.3,y+.42,-31,-191.4,y+.5,-30,.03,MT.fabric(GRN));
+ for(const z of[-58,-46,-34])for(const x of[-195,-184])addLight(x,y+2.3,z,[1,.9,.74],10,.5);addLight(-170.6,y+2.6,-45,[1,.9,.74],9,.5);addLight(-179,y+2.6,-33,[1,.9,.74],12,.8);chandelier(-179,top,-33.4,.95,'#ffe6bc',.15);
+ mr({x0:-200,z0:-64,x1:-160,z1:-24,y,n:'Library',c:'#4a3020'});
+}
+
+/* ---------------- level 1: the Lumen Lounge (x -80..-64, z -64..-24) ---------------- */
+function hotelLumen(){
+ const W=wallLine,y=L1,ch=y+3.6,D=dr(),B='#5ab4ff',NV='#16305a',WHT=mt('white','#f2f5fa',.5,0,{r:.35}),mr=o=>(MAPR.con=MAPR.con||[]).push(o),g=MT.glow('#8accff',1.8);
+ for(const[c,w]of[[-55,9],[-44,9],[-33,9]])win('v',-64.1,c,w,y+.6,2.5,-1);
+ sFloor(-80,-64,-64,-24,y,mt('terrazzo','#e8eef6',.33,0,{r:.2}));ceilQ(-80,-64,-64,-24,ch,mt('plasterF','#eef2f8',.35,0,{r:.9}));W('v',-64,-64,-24,y,L2-y,mt('plasterF','#eef2f8',.35,0,{r:.9}),-1);W('h',-64,-80,-64,y,L2-y,WHT,1);kOver('v',-80,1,-63.8,-24,y,ch-y,WHT);kOver('h',-24,-1,-79.8,-64.2,y,ch-y,WHT);
+ // the long wall: tall white fins with light behind them, opening for a picture of a moth they'd rather you didn't mention
+ for(let i=0;i<33;i++){const z=-62.8+i*1.17;if(z>-47.4&&z<-40.6)continue;kWall('v',-79.98,1,z,z+.09,y+.08,ch-.05,0,.24,WHT);kWall('v',-79.98,1,z+.2,z+.23,y+.1,ch-.1,0,.02,g)}
+ kWall('v',-79.98,1,-47.2,-40.8,y+.5,y+3.1,0,.14,D.k);kOnWall('v',-79.83,1,-44,6.2,y+.58,2.44,MT.lumen);kWall('v',-79.98,1,-47.2,-40.8,y+.44,y+.5,0,.3,g);
+ // the bar: a curved white counter glowing from underneath, a screen behind it, glasses nobody has paid for
+ {const cx=-72,cz=-66.6,R0=5.0,R1=5.75,n=20,U=[0,1,0];for(let i=0;i<n;i++){const a=.62+i/n*1.9,b=.62+(i+1)/n*1.9,P=(t,r,h)=>[cx+Math.cos(t)*r,y+h,cz+Math.sin(t)*r],N=(t,s)=>[Math.cos(t)*s,0,Math.sin(t)*s];pq(P(a,R1,.1),P(b,R1,.1),P(b,R1,1.02),P(a,R1,1.02),i%2?WHT:mt('white','#dfe8f4',.5,0,{r:.35}),[N(a,1),N(b,1),N(b,1),N(a,1)]);pq(P(a,R1-.06,.02),P(b,R1-.06,.02),P(b,R1-.06,.1),P(a,R1-.06,.1),g,[N(a,1),N(b,1),N(b,1),N(a,1)]);pq(P(a,R1+.08,1.02),P(b,R1+.08,1.02),P(b,R1+.08,1.08),P(a,R1+.08,1.08),MT.marble,[N(a,1),N(b,1),N(b,1),N(a,1)]);pq(P(a,R0,1.08),P(b,R0,1.08),P(b,R1+.08,1.08),P(a,R1+.08,1.08),MT.marble,[U,U,U,U]);pq(P(a,R0,0),P(b,R0,0),P(b,R0,1.02),P(a,R0,1.02),D.k,[N(a,-1),N(b,-1),N(b,-1),N(a,-1)])}
+  for(let i=0;i<8;i++){const a=.7+i/8*1.75,b=a+.22;colBox(cx+Math.min(Math.cos(a),Math.cos(b))*5.4-.4,cz+Math.min(Math.sin(a),Math.sin(b))*5.4-.35,cx+Math.max(Math.cos(a),Math.cos(b))*5.4+.4,cz+Math.max(Math.sin(a),Math.sin(b))*5.4+.35,y,y+1.08)}
+  for(let i=0;i<7;i++){const a=.86+i*.238;kBarStool(cx+Math.cos(a)*6.5,cz+Math.sin(a)*6.5,.74,MT.fabric(NV),y,a)}for(let i=0;i<12;i++){const a=.8+i*.13;kGlass(cx+Math.cos(a)*5.5,y+1.08,cz+Math.sin(a)*5.5,2)}kEspresso(-75.6,-62.9,y+1.0,'s');
+  box(-78.4,y,-63.75,-65.6,y+1.0,-62.7,{side:WHT,top:MT.marble});for(const h of[1.5,2.0,2.5]){kWall('h',-63.8,1,-74.4,-66,y+h,y+h+.03,0,.34,MT.glass);kWall('h',-63.8,1,-74.4,-66,y+h-.02,y+h,0,.03,g);kBottles('h',-63.8,1,-74.2,-66.2,y+h+.03,.18,h)}kSuper('h',-63.79,1,-76.8,2.8,y+2.0,.9,'LUMEN|LOUNGE','#1c4a8a');addLight(-72,y+2.2,-61.8,[.88,.95,1],7,.8);kHalo(-72,y+2.75,-61.6,1.7,{w:.1,h:.18,col:'#eef6ff',top:ch,in:1})}
+ // white sofas on round blue rugs, low tables, a plinth with the product nobody's allowed to touch
+ for(const z of[-52.4,-35.2]){kDisc(-71.6,y+.008,z,3.3,mt('carpetWool','#3a6ab0',.5,0,{r:.97}),44);kDisc(-71.6,y+.011,z,3.1,mt('carpetWool','#5a8ad0',.5,0,{r:.97}),44);sofa(-71.6,z-1.75,3,'n','#eef1f6',y);sofa(-71.6,z+1.75,3,'s','#eef1f6',y);sofa(-74.6,z,.96,'w',NV,y);sofa(-68.6,z,.96,'e',NV,y);kRound(-71.9,z-.1,.62,.36,MT.marble,y,{base:MT.chrome});kRound(-71,z+.35,.36,.46,MT.gloss(NV),y,{base:MT.chrome});kVase(-71.9,y+.36,z-.1,.9,MT.gloss('#dfe8f2'));kPaper(-71.6,y+.36,z+.2,2);kGlass(-70.95,y+.46,z+.35,1);kHalo(-71.6,y+2.8,z,1.9,{w:.1,h:.18,col:'#f2f8ff',top:ch,in:1});addLight(-71.6,y+2.3,z,[.94,.97,1],11,.95)}
+ {const z=-44;kLathe(-71.6,y,z,[[0,.62],[.08,.62],[.09,.55],[.98,.5],[1.02,.54],[1.06,.54],[1.06,0]],WHT,32);kLathe(-71.6,y+.02,z,[[0,.64],[.03,.64]],g,32);kLathe(-71.6,y+1.06,z,[[0,.42],[.75,.42]],MT.glass,28);kDisc(-71.6,y+1.81,z,.42,MT.glass,28);kSoft(-71.75,y+1.2,z-.02,-71.45,y+1.6,z+.02,.02,D.k);panel(-71.6,y+1.24,z+.022,.24,.3,'s',MT.lumen);panel(-71.6,y+1.24,z-.022,.24,.3,'n',MT.lumen);kRing(-71.6,y+1.4,z,.32,.008,g,30,5);colBox(-72.1,z-.5,-71.1,z+.5,y,y+1.8);addLight(-71.6,y+2.1,z,[.8,.92,1],6,.7)}
+ for(const[x,z]of[[-78.8,-48.6],[-78.8,-39.4],[-65.2,-49.5],[-65.2,-38.5],[-65.2,-27.4],[-78.8,-25.2]])kPotTree(x,z,y,.42,.7,2.1,.75,{m:WHT});for(const z of[-57,-30])kPoseur(-76.6,z,y,3,NV,MT.marble);kTotem(-68,-26.6,'n',y,MT.lumen,B);
+ for(const z of[-59,-47.6,-40.4,-28])floorDn(-79.6,z-.04,-64.4,z+.04,ch-.004,MT.glow('#e4f0ff',1.4));for(const z of[-58,-44,-28])addLight(-72,y+1.9,z,[.95,.97,1],9,.5);
+ kSuper('v',-64.21,-1,-27,1.9,y+1.7,.4,'BE SEEN.','#1c4a8a');kSign(-72,y+2.75,-23.78,3.6,.45,'s','LUMEN LOUNGE · INVITE ONLY',B,'#0d1830');mr({x0:-80,z0:-64,x1:-64,z1:-24,y,n:'Lumen Lounge',c:'#0d1830'});
+}
+
+/* ---------------- level 2: the gym (x -136..-110, z -64..-24) ---------------- */
+/* a squat rack with a loaded bar in it */
+function kSquat(x,z,y,c){const k=MT.gloss('#1b1b22'),p=MT.gloss(c);for(const a of[-.62,.62])for(const b of[-.6,.6])box(x+a-.035,y,z+b-.035,x+a+.035,y+2.35,z+b+.035,p,{col:false});for(const b of[-.6,.6])box(x-.62,y+2.28,z+b-.035,x+.62,y+2.35,z+b+.035,p,{col:false,b:1});for(const a of[-.62,.62])for(const h of[.02,2.28])box(x+a-.035,y+h,z-.6,x+a+.035,y+h+.07,z+.6,p,{col:false,b:1});kTube([[x-.62,y+2.3,z],[x+.62,y+2.3,z]],.018,MT.chrome,7);kTube([[x-1.1,y+1.42,z+.68],[x+1.1,y+1.42,z+.68]],.014,MT.chrome,7);for(const s of[-1,1]){[[.76,.225,'#c43a4a'],[.83,.225,'#2f6fc8'],[.89,.17,'#e0a838']].forEach(q=>kTube([[x+s*q[0],y+1.42,z+.68],[x+s*(q[0]+.05),y+1.42,z+.68]],q[1],MT.gloss(q[2]),18));for(const h of[.5,.85])kTube([[x+s*.62,y+h,z+.6],[x+s*.86,y+h,z+.6]],.02,MT.chrome,6);kDiscX(x+s*.72,y+.5,z+.6,.2,k,s,16);kDiscX(x+s*.72,y+.95,z+.6,.15,k,s,16)}box(x-1.2,y,z-1.1,x+1.2,y+.03,z+1.3,dr().oak,{col:false});for(const s of[-1,1])box(x+s*.9-.3,y+.03,z-1.1,x+s*.9+.3,y+.034,z+1.3,MT.rubber,{col:false});colBox(x-1.1,z-.65,x+1.1,z+.75,y,y+2.3)}
+/* a heavy bag on a chain */
+function kBag(x,z,y,top,c){for(let i=0;i<4;i++){const a=i*1.571+.4;kTube([[x+Math.cos(a)*.15,y+1.75,z+Math.sin(a)*.15],[x,y+2.1,z]],.007,MT.chrome,4)}kTube([[x,y+2.1,z],[x,top,z]],.012,MT.chrome,5);kLathe(x,y+.55,z,[[0,0],[.01,.12],[.04,.17],[1.16,.17],[1.2,.13],[1.2,0]],MT.gloss(c),18);kLathe(x,y+1.05,z,[[0,.174],[.2,.174]],MT.gloss('#f4f4f0'),18);colBox(x-.18,z-.18,x+.18,z+.18,y,y+1.8)}
+function kKettle(x,y,z,s,c){kLathe(x,y,z,[[0,s*.6],[s*.4,s],[s*1.1,s*1.02],[s*1.8,s*.6],[s*1.95,s*.2]],MT.gloss('#1e1e24'),12);kLathe(x,y+s*.75,z,[[0,s*1.03],[s*.4,s*1.04]],MT.gloss(c),12);kTube([[x-s*.55,y+s*1.6,z],[x-s*.6,y+s*2.3,z],[x,y+s*2.65,z],[x+s*.6,y+s*2.3,z],[x+s*.55,y+s*1.6,z]],s*.17,MT.gloss('#1e1e24'),6)}
+function hotelGym(){
+ const W=wallLine,y=L2,ch=16.1,D=dr(),LM='#d8f04a',CB='#1f2a38',mr=o=>(MAPR.con=MAPR.con||[]).push(o),PL=mt('plasterF','#eef0ee',.35,0,{r:.9}),mir=mt('white','#c8d0d6',.5,0,{r:.04,m:.96});
+ sFloor(-136,-64,-110,-24,y,MT.rubber);ceilQ(-136,-64,-110,-24,ch,mt('plasterF','#4a5260',.35,0,{r:.9}));W('v',-136,-64,-36,y,5.1,PL,1);W('h',-64,-136,-110,y,5.1,PL,1);kWall('v',-136,1,-36,-24,y,ch,0,.2,PL);kOver('h',-24,-1,-135.8,-110.2,y,5.1,PL);
+ // mirrors down the west wall, a colour block above them, one word you can read from the pool
+ kWall('v',-135.8,1,-62.6,-37.4,y+.32,y+2.75,0,.03,mir);for(let i=0;i<=9;i++)kWall('v',-135.8,1,-62.6+i*2.8-.02,-62.6+i*2.8+.02,y+.32,y+2.75,.03,.04,D.k);kWall('v',-135.8,1,-62.7,-37.3,y+2.75,y+2.83,0,.08,D.k);kWall('v',-135.8,1,-62.7,-37.3,y+2.83,y+2.86,.02,.06,MT.glow(LM,1.5));kWall('v',-135.8,1,-62.7,-37.3,y+.24,y+.32,0,.06,D.k);
+ kWall('v',-135.8,1,-63.8,-24.2,y+2.95,ch,0,.01,mt('white',CB,.5,0,{r:.7}));kSuper('v',-135.78,1,-50,15,y+3.2,1.5,'ONE MORE REP',LM);kWall('h',-63.8,1,-135.8,-110,y,ch,0,.01,mt('white',CB,.5,0,{r:.7}));kSuper('h',-63.78,1,-118.6,14,y+3.0,1.15,'STRONG PASSWORDS',LM);kSuper('h',-63.78,1,-118.6,8,y+2.45,.42,'STRONGER HAMSTRINGS','#f4f6f2');
+ kWall('v',-135.8,1,-35.8,-24.2,y,y+2.9,0,.03,mt('white',LM,.5,0,{r:.6}));kSuper('v',-135.76,1,-30,9,y+.7,1.6,'STRETCH|FIRST',CB);
+ // a strip of turf down the middle with yardage on it, a sled at one end, and a wooden floor for the mats
+ {const tf=mt('fabric','#5aa04a',1,0,{r:.95});floorQ(-124.6,-58.8,-121,-30,y+.012,tf);for(let i=0;i<=9;i++)floorQ(-124.6,-58.6+i*3.15,-121,-58.52+i*3.15,y+.014,MT.plain('#f4f6f2'));for(const x of[-124.66,-121])floorQ(x,-58.8,x+.06,-30,y+.014,MT.plain('#f4f6f2'));for(let i=1;i<9;i++)quad([-123.3,y+.016,-57.9+i*3.15],[-122.3,y+.016,-57.9+i*3.15],[-122.3,y+.016,-58.5+i*3.15],[-123.3,y+.016,-58.5+i*3.15],superM(String(i*5),'#f4f6f2',1,.6),1,1);
+  const s=[-122.8,-59.9],k=MT.gloss('#1b1b22');for(const a of[-.4,.4]){box(s[0]+a-.05,y,s[1]-.7,s[0]+a+.05,y+.08,s[1]+.7,k,{col:false});kTube([[s[0]+a,y+.08,s[1]+.55],[s[0]+a,y+1.0,s[1]+.55]],.026,MT.gloss(LM),7)}box(s[0]-.4,y+.08,s[1]-.3,s[0]+.4,y+.14,s[1]+.3,k,{col:false});kTube([[s[0],y+.14,s[1]],[s[0],y+.7,s[1]]],.024,MT.chrome,7);for(let i=0;i<4;i++)kLathe(s[0],y+.14+i*.06,s[1],[[0,.22],[.05,.225],[.055,0]],MT.gloss(['#c43a4a','#2f6fc8','#e0a838','#1b1b22'][i]),20);colBox(s[0]-.45,s[1]-.7,s[0]+.45,s[1]+.7,y,y+1)}
+ floorQ(-135.7,-36.6,-126.6,-24.3,y+.01,mt('vinyl','#f0dcc0',.5,0,{r:.35}));
+ // cardio along the glass: seven treadmills and a row of bikes looking at the pool
+ for(let i=0;i<7;i++)kTreadmill(-113.2,-61.5+i*2.3,y);for(let i=0;i<5;i++)kBike(-113.4,-41+i*2.4,y);floorQ(-116.2,-63,-110.3,-46.4,y+.008,mt('rubber','#b8c4d0',1,0,{r:.8}));
+ // the weights: three racks on their own platforms, benches, a wall of dumb-bells, kettlebells in order of regret
+ for(const z of[-59,-53.4,-47.8])kSquat(-128.4,z,y,LM==='#d8f04a'?'#e8503a':LM);for(const[x,z]of[[-118.4,-41.6],[-118.4,-36.4],[-132.6,-43]])kBenchPress(x,z,y);kDumbbells(-131.4,-63.3,7.4,y);kDumbbells(-121.6,-63.3,6.4,y);
+ box(-135.6,y+.02,-62,-135.0,y+.06,-55.4,D.k,{col:false});for(let i=0;i<13;i++)kKettle(-135.25,y+.06,-61.7+i*.5,.075+i*.006,['#5a8ad0','#e0a838','#c43a4a','#5aa04a'][i%4]);for(let i=0;i<4;i++)kLathe(-135.1,y,-53.8+i*.75,[[0,.1],[.08,.2],[.17,.23],[.26,.2],[.34,.1],[.345,0]],MT.gloss(['#e8503a','#d8f04a','#5a8ad0','#f4f4f0'][i]),16);
+ for(let i=0;i<3;i++){const s=.75-i*.14;box(-133.6-s/2,y+i*0,-40.4+i*1.25-s/2,-133.6+s/2,y+.7-i*.18,-40.4+i*1.25+s/2,dr().oak);}
+ // mats, balls, bags, and a shelf of rolled towels by the door
+ for(let i=0;i<4;i++){const z=-35.2+i*2.5;box(-134.6,y+.012,z,-132.8,y+.035,z+.68,MT.fabric(['#5a7ac4','#c45a7a','#5ac4a0','#c4a05a'][i]),{col:false});if(i<3)kLathe(-135,y,z+1.6,[[0,.1],[.09,.24],[.3,.32],[.51,.24],[.6,.1],[.61,0]],MT.gloss(['#7cc4ff','#ff8fc8','#d8f04a'][i]),14)}
+ for(const[x,z,c]of[[-129.4,-34.6,'#c43a4a'],[-127.9,-32,'#1b1b22'],[-129.4,-29.4,'#c43a4a']])kBag(x,z,y,ch,c);kTowels('h',-24.02,-1,-119.6,-115.2,y);kLockers('h',-24.02,-1,-135,-127.6,y);kSeatBench(-131.2,-25.6,4,'x',y);
+ {const x=-110.75,z=-27.2;box(x-.25,y,z-.25,x+.25,y+1,z+.25,MT.plain('#e9eef5'));kLathe(x,y+1,z,[[0,.12],[.08,.17],[.4,.17],[.46,.1],[.47,0]],MT.gloss('#9ad4f4'),12)}kOnWall('h',-24.03,-1,-114,3.4,y+2.1,.8,signM('PLEASE STOP RACING THE HOTEL GUESTS',CB,'#f4f6f2',3.4,.8,false));for(const[x,z]of[[-134.9,-24.9],[-111,-46.1],[-116.6,-25]])kPlant(x,z,1.5,y,'#e9e3da');
+ // light: bright lines in chevrons under a dark ceiling, a duct, a clock
+ for(let i=0;i<6;i++){const z=-61+i*6.6;for(const s of[-1,1]){const N=6;for(let j=0;j<N;j++){const x0=-122.8+s*j*1.9,zz=z+j*.42;kLine(s>0?x0:x0-1.8,zz,s>0?x0+1.8:x0,zz,y+3.9,ch,'#f4f8ff',8,.95,j%3===1?1:-1)}}}
+ kDuct([-133.8,ch-.45,-63.6],[-133.8,ch-.45,-24.4],.3);kDuct([-112.4,ch-.45,-63.6],[-112.4,ch-.45,-24.4],.3);for(const x of[-130,-116])for(const z of[-56,-43,-30])addLight(x,y+2.2,z,[.97,.98,1],9,.55);
+ {const z=-63.7,x=-131;kDiscZ(x,y+3.5,z,.5,.08,D.k,24);kDiscZ(x,y+3.5,z+.045,.45,.01,MT.plain('#f4f6f2'),24);for(const[a,l]of[[1.0,.24],[2.4,.34]])kBeam([x,y+3.5,z+.06],[x+Math.cos(a)*l,y+3.5+Math.sin(a)*l,z+.06],.03,.01,D.k,[0,0,1])}
+ kSign(-123,y+2.8,-23.78,2.4,.45,'s','GYM','#7cc4ff','#1a2a3a');mr({x0:-136,z0:-64,x1:-110,z1:-24,y,n:'Gym',c:'#2a4a4a'});
+}
+
+/* ---------------- level 2: the spa (x -200..-136, z -64..-24) ---------------- */
+/* a clump of bamboo in gravel */
+function kBamboo(x,z,y,h,n,r,sd){const m=mt('white','#8fae5a',.5,0,{r:.45}),m2=mt('white','#a8bf6a',.5,0,{r:.45});for(let i=0;i<n;i++){const a=hsh(i,sd)*6.283,q=Math.sqrt(hsh(i+9,sd))*r,H=h*(.75+.25*hsh(i,sd+5)),px=x+Math.cos(a)*q,pz=z+Math.sin(a)*q,lx=(hsh(i,3+sd)-.5)*.3,lz=(hsh(i,8+sd)-.5)*.3;kTube([[px,y,pz],[px+lx*.4,y+H*.55,pz+lz*.4],[px+lx,y+H,pz+lz]],[.028,.024,.014],i%2?m:m2,6);for(let k=1;k<6;k++){const t=k/6;kRing(px+lx*t*t,y+H*t,pz+lz*t*t,.026,.006,m2,7,3)}kClump(px+lx,y+H*.86,pz+lz,.32,.4,5,MT.leafB,.5,i+sd)}}
+function kStones(x,z,y,r,n,sd){const C=['#8a8680','#a39c92','#6f6c6a','#b8b0a2'];for(let i=0;i<n;i++){const a=hsh(i,sd)*6.283,q=Math.sqrt(hsh(i+7,sd))*r,s=.12+.24*hsh(i+3,sd)**2;kLathe(x+Math.cos(a)*q,y-.02,z+Math.sin(a)*q,[[0,s*.9],[s*.35,s],[s*.62,s*.72],[s*.76,s*.3],[s*.78,0]],mt('limestone',C[i%4],.6,0,{r:.8}),10)}}
+function hotelSpa(){
+ const W=wallLine,LIM=MT.lime,BR_=MT.brass,F=furn(),y=L2,ch=16.1,D=dr(),ok=mt('oak','#ece2d6',.6,0,{r:.45}),st=mt('stoneFloor','#f0ece2',.42,0,{r:.5}),PL=mt('plasterF','#f2ece0',.35,0,{r:.9}),mr=o=>(MAPR.con=MAPR.con||[]).push(o),TL='#cfc4ae';
+ sFloor(-200,-64,-160,-24,y,st);sFloor(-160,-64,-136,-36,y,st);ceilQ(-200,-64,-160,-24,ch,PL);ceilQ(-160,-64,-136,-36,ch,PL);
+ W('v',-200,-64,-24,y,5.1,LIM,1);W('h',-64,-200,-136,y,5.1,LIM,1);W('h',-36,-160,-136,y,5.1,PL,-1);kOver('v',-136,-1,-63.8,-36.2,y,5.1,PL);kOver('h',-24,-1,-199.8,-160.2,y,5.1,PL);kWall('v',-160,-1,-36,-24.2,y,ch,0,.2,LIM);
+ // slats of pale oak hang across the ceiling in long soft waves; the light comes down between them
+ kFins(-199.6,-55.4,-160.4,-24.6,ch,{m:ok,h:.42,t:.05,gap:.8,along:'z',wave:.42,drop:.25});kFins(-159.6,-63.6,-136.4,-36.6,ch,{m:ok,h:.42,t:.05,gap:.8,along:'z',wave:.42,drop:.25});
+ // a timber path from the door to the water and on to the loungers
+ floorQ(-187,-34.6,-183,-24.2,y+.01,MT.timber);floorQ(-187,-34.6,-164,-31.6,y+.012,MT.timber);floorQ(-166.6,-54,-164,-34.6,y+.011,MT.timber);
+ // the desk: a block of stone, a bowl of water with petals, oils, the name cut out of light
+ kSoft(-195.6,y,-28.2,-188.2,y+1.02,-27,.04,LIM);kSoft(-195.7,y+1.02,-28.3,-188.1,y+1.1,-26.9,.02,ok,{b:1});colBox(-195.7,-28.3,-188.1,-26.9,y,y+1.1);kVase(-195,y+1.1,-27.5,1.2,MT.gloss('#cfc4ae'));for(let i=0;i<9;i++)kBottle(-190.2+i*.2,y+1.1,-27.4+(i%2)*.1,['#c9a46a','#8a9a7a','#e9dcc4'][i%3],.2);kLathe(-192.4,y+1.1,-27.6,[[0,.12],[.05,.24],[.1,.28],[.11,.26],[.07,.2]],MT.gloss('#5a6a66'),20);kDisc(-192.4,y+1.185,-27.6,.25,MT.water,20);
+ kWall('h',-24.02,-1,-195.6,-187.4,y,y+3.6,0,.06,D.slat);kSuper('h',-24.09,-1,-191.5,5,y+1.6,.9,'THE SPA','#8a6a3a');kTowels('h',-24.02,-1,-199,-196.2,y);for(const x of[-194.4,-191.9,-189.4])kGlobe(x,ch-.6,-27.6,2.1,.16,'#fff0d8',5,.55);kSign(-185,y+2.8,-23.78,3,.5,'s','THE SPA','#e9dcc4','#2a2420');
+ // the pool in the middle of it all: a ring of stone, dark water lit from inside, stepping stones, bamboo at both ends
+ {const x0=-178.2,x1=-168.8,z0=-46.6,z1=-38.4,wy=y+.36,e=.5;for(const[a,b,c,d]of[[x0-e,z0-e,x1+e,z0],[x0-e,z1,x1+e,z1+e],[x0-e,z0,x0,z1],[x1,z0,x1+e,z1]]){box(a,y,b,c,y+.4,d,LIM);kSoft(a-.04,y+.4,b-.04,c+.04,y+.47,d+.04,.02,mt('slate','#c8ccc8',.5,0,{r:.45}),{b:1})}
+  floorQ(x0,z0,x1,z1,y+.05,MT.mosaic);floorQ(x0,z0,x1,z1,wy,MT.water);for(const[a,b,c,d]of[[x0,z0,x1,z0+.03],[x0,z1-.03,x1,z1]])box(a,y+.2,b,c,y+.25,d,MT.glow('#9ae8e0',1.6),{col:false});colBox(x0,z0,x1,z1,y,y+.47);
+  for(let i=0;i<6;i++)kLathe(x0+.9+i*1.5,y+.05,-42.5+Math.sin(i*1.3)*.7,[[0,.5],[.36,.52],[.4,.48],[.41,0]],mt('slate',0,.5,0,{r:.6}),16);for(let i=0;i<7;i++){const px=x0+1+hsh(i,2)*(x1-x0-2),pz=i%2?z0+1.2+hsh(i,4):z1-1.2-hsh(i,4);kDisc(px,wy+.012,pz,.2+.12*hsh(i,5),mt('white','#5a8a4a',.5,0,{r:.5}),12);if(i%3===0)kLathe(px,wy+.01,pz,[[0,.04],[.05,.1],[.12,.07],[.13,0]],MT.gloss('#f4b8cc'),8)}
+  kBamboo(-180.2,-45.4,y,3.6,14,.7,1);kStones(-180.2,-45.4,y,.95,12,2);kBamboo(-167.5,-44.4,y,3.4,9,.35,7);kStones(-167.5,-44.4,y,.5,8,5);
+  // water falling off a stone lip into the far side
+  box(x0+2.6,y,z0-1.2,x1-2.6,y+2.3,z0-.5,mt('slate',0,.5,0,{r:.55}));box(x0+2.5,y+1.9,z0-.56,x1-2.5,y+1.98,z0-.18,LIM,{col:false,b:1});quad([x0+2.7,wy,z0+.02],[x1-2.7,wy,z0+.02],[x1-2.7,y+1.92,z0-.2],[x0+2.7,y+1.92,z0-.2],MT.water,3,1.4);floorDn(x0+2.7,z0-.24,x1-2.7,z0-.2,y+1.895,MT.glow('#c8f4f0',1.8));
+  for(let i=0;i<18;i++){const q=i/18*2-1;kPillar((x0+x1)/2+q*4.2,y+.47,z1+.24+.1*Math.sin(i*5),.04+.02*hsh(i,1),.08+.16*hsh(i,6))}addLight(-173.5,y+1.3,-42.5,[.68,.95,.95],9,.9);addLight(-173.5,y+1.1,-37.4,[1,.8,.52],6,.6)}
+ // a dry garden: pale gravel raked round three stones, a small maple that has been spoken to
+ {const x0=-191,x1=-181,z0=-54.2,z1=-49.6,gm=mt('gravel','#fbf2e0',.5,0,{r:1});for(const[a,b,c,d]of[[x0-.2,z0-.2,x1+.2,z0],[x0-.2,z1,x1+.2,z1+.2],[x0-.2,z0,x0,z1],[x1,z0,x1+.2,z1]])box(a,y,b,c,y+.16,d,F.k);floorQ(x0,z0,x1,z1,y+.06,gm);const g2=mt('white','#e6dcc6',.5,0,{r:1});for(let i=0;i<14;i++)box(x0+.1,y+.06,z0+.2+i*.32,x1-.1,y+.075,z0+.25+i*.32,g2,{col:false});for(const[x,z,r]of[[-188.8,-51.4,.7],[-185.4,-52.7,.5],[-183,-50.9,.6]]){kDisc(x,y+.08,z,r+.75,gm,30);for(let k=0;k<3;k++)kRing(x,y+.082,z,r+.2+k*.2,.02,g2,34,4);kStones(x,z,y+.04,r*.4,4,x+z)}kTree(-187.2,-52.9,y+.05,2.6,1.1,{nc:1});colBox(x0-.2,z0-.2,x1+.2,z1+.2,y,y+.3)}
+ // four treatment rooms behind linen, along the north wall
+ for(let i=0;i<4;i++){const x0=-199.8+i*6,x1=x0+5.6;box(x0,y,-63.8,x0+.14,y+3.1,-56,LIM);box(x0,y+3.1,-63.8,x1+.2,y+3.24,-55.9,ok,{col:false,b:1});kDrape('h',-56,x0+.2,x0+2.2,y+.03,y+3.05,MT.linen,.08);kDrape('h',-56,x0+3.6,x1,y+.03,y+3.05,MT.linen,.08);colBox(x0,-56.1,x0+2.2,-55.9,y,y+3);colBox(x0+3.6,-56.1,x1,-55.9,y,y+3);kMassage(x0+2.7,-61,y);kLamp(x0+5,-63.2,y,1.5,'#ffe2b0',F.w,5,.6);kPlant(x0+.8,-63.1,1.0,y,'#8a7a64');kWall('h',-63.8,1,x0+1.4,x0+4.2,y+1.0,y+2.6,0,.05,D.slat);addLight(x0+2.8,y+2.3,-59.5,[1,.88,.7],5.5,.6);if(i===3)box(x1,y,-63.8,x1+.14,y+3.1,-56,LIM)}
+ // the sauna: cedar, a glass front, two tiers of bench, hot stones
+ {const sx0=-172.4,sx1=-161.6,sz0=-63.8,sz1=-54,WP=mt('timber','#ffd8b4',.6,0,{r:.7});box(sx0,y,sz0,sx1,y+.02,sz1,MT.timber,{col:false});for(const[a,b,c,d]of[[sx0,sz0,sx0+.16,sz1],[sx1-.16,sz0,sx1,sz1]])box(a,y,b,c,y+2.8,d,WP);kWall('h',sz0,1,sx0,sx1,y,y+2.8,0,.12,WP);box(sx0-.06,y+2.8,sz0,sx1+.06,y+2.96,sz1+.1,WP,{col:false,b:1});kPartition('h',sz1,sx0+.16,-166.2,y,y+2.8);kPartition('h',sz1,-164.4,sx1-.16,y,y+2.8);box(-166.2,y+2.3,sz1-.03,-164.4,y+2.8,sz1+.03,MT.glass,{col:false});
+  for(const[z,h]of[[sz0+.14,.92],[sz0+1.3,.46]]){for(let k=0;k<6;k++)box(sx0+.2,y+h,z+k*.19,sx1-.2,y+h+.05,z+k*.19+.165,ok,{col:false,b:1});box(sx0+.2,y+h-.1,z+1.08,sx1-.2,y+h,z+1.12,ok,{col:false});floorDn(sx0+.3,z+1.0,sx1-.3,z+1.04,y+h-.005,MT.glow('#ffb870',1.6));colBox(sx0+.2,z,sx1-.2,z+1.15,y,y+h)}
+  box(-171.6,y,-59.8,-170.8,y+.8,-59,F.k);for(let i=0;i<16;i++)kLathe(-171.5+(i%4)*.2,y+.78+(i>7?.08:0),-59.7+((i>>2)%2)*.3+.1*(i%2),[[0,.06],[.05,.09],[.1,.05],[.11,0]],MT.plain(i%3?'#5a5452':'#7a706a'),7);for(let k=0;k<5;k++)kSoft(-169.6+k*1.7,y+1.0,sz0+.3,-169.2+k*1.7,y+1.1,sz0+.8,.04,MT.linen);addLight(-167,y+2.1,-59.6,[1,.72,.42],6.5,.95);kSuper('h',sz1+.11,1,-169.4,2.6,y+2.36,.36,'SAUNA','#8a4a24')}
+ // the quiet end: loungers facing the hot tub, a daybed, plants, lanterns
+ for(let i=0;i<7;i++){if(i===1)continue;kLounger(-157.4+i*3,-61.4,y,MT.linen,0,i%2?'#7fb0a8':0);box(-156.1+i*3,y,-61.7,-155.7+i*3,y+.38,-61.3,ok,{col:false})}for(let i=0;i<4;i++)kBamboo(-158.6+i*7,-63.1,y,3.2,5,.28,20+i);for(let i=0;i<8;i++)kPillar(-155.9+Math.floor(i/2)*6,y+.38,-61.58+(i%2)*.14,.035,.08+.05*(i%2));
+ {const cx=-148,cz=-46,R=2.6;kLathe(cx,y,cz,[[0,R+.42],[.1,R+.42],[.56,R+.36],[.6,R+.4],[.66,R+.38],[.66,R],[.2,R-.06]],mt('slats',0,.5,0,{r:.5}),44);kLathe(cx,y+.6,cz,[[0,R+.42],[.03,R+.46],[.08,R+.46],[.09,R-.04],[.0,R-.06]],LIM,44);kDisc(cx,y+.58,cz,R,MT.water,44);kLathe(cx,y+.4,cz,[[0,R-.02],[.05,R-.02]],MT.glow('#9ae8e0',1.6),44);for(const[a,b]of[[1,.42],[.42,1],[.75,.75]])colBox(cx-(R+.4)*a,cz-(R+.4)*b,cx+(R+.4)*a,cz+(R+.4)*b,y,y+.68);for(let i=0;i<14;i++){const a=2.2+i*.12;kPillar(cx+Math.cos(a)*(R+.2),y+.69,cz+Math.sin(a)*(R+.2),.04,.08+.12*hsh(i,2))}
+  kHalo(cx,y+3.5,cz,2.7,{w:.1,h:.2,col:'#fff0d8',m:ok,top:ch,in:1});addLight(cx,y+3.0,cz,[1,.94,.84],11,.9);addLight(cx,y+1.3,cz,[.68,.95,.95],6,.7);for(const s of[-1,1])box(cx+s*1-.0-.45,y,cz+R+.42,cx+s*1+.45,y+.3,cz+R+1,ok)}
+ kTowels('h',-36.2,-1,-156,-151,y);kSuite(-141,-40.4,y,1,{c:['#b8a88c','#7fa098','#8a7a5a'],w:2.2,rug:mt('carpetWool','#f0e4cc',.5,0,{r:.97}),top:ok});kPotTree(-157.6,-39,y,.6,.6,2.8,1.1,{m:mt('slate',0,.5,0,{r:.6})});
+ kSuite(-194.6,-46.4,y,3,{c:['#b8a88c','#7fa098','#8a7a5a'],w:2.4,rug:mt('carpetWool','#f0e4cc',.5,0,{r:.97}),top:ok});kSuite(-194.6,-36,y,3,{c:['#7fa098','#b8a88c','#8a7a5a'],w:2.4,rug:mt('carpetWool','#f0e4cc',.5,0,{r:.97}),top:ok});kSuite(-164.6,-28.4,y,0,{c:['#b8a88c','#7fa098','#8a7a5a'],w:2.2,rug:mt('carpetWool','#f0e4cc',.5,0,{r:.97}),top:ok});
+ kLiving('v',-199.8,1,-33,-27,y+.4,y+3.4);kLiving('v',-160.2,-1,-49.6,-44,y+.4,y+3.4);for(const[x,z]of[[-198.8,-41.2],[-198.8,-51.6],[-161.4,-37.4],[-176,-26],[-171,-25.6],[-137.4,-62.6],[-137.4,-37.6]])kPlant(x,z,1.7,y,'#e9e3da');
+ for(const[x,z]of[[-194.6,-46.4],[-194.6,-36],[-185,-31],[-164.6,-28.4],[-165,-46],[-141,-40.4],[-154,-58],[-142,-58]]){kGlobe(x,ch-.6,z,1.6,.26,'#fff0d8',8,.75)}for(const x of[-192,-178,-165])for(const z of[-51,-33])addLight(x,y+2,z,[1,.95,.86],9,.45);addLight(-148,y+2,-56,[1,.95,.86],10,.5);
+ mr({x0:-200,z0:-64,x1:-136,z1:-24,y,n:'Spa',c:'#3a3a30'});
+}
+/* a guitar-stand sort of thing: a music stand with a page on it */
+function kKit(x,z){const k=furn().k;for(let i=0;i<3;i++){const a=i*2.094;kTube([[x,.3,z],[x+Math.cos(a)*.26,.01,z+Math.sin(a)*.26]],.01,k,4)}kTube([[x,.2,z],[x,1.1,z]],.012,k,5);kBeam([x,1.08,z+.06],[x,1.4,z-.06],.46,.012,k,[1,0,0]);const n=nrm([0,.12,.32]);pq([x-.18,1.13,z+.055],[x+.18,1.13,z+.055],[x+.18,1.37,z-.035],[x-.18,1.37,z-.035],MT.plain('#fbf8f0'),[n,n,n,n])}
+/* the long galleries on all three floors: rings of light, places to sit along the glass, console tables between the piers.
+   y = floor, top = ceiling. The ground floor keeps its marble and gets taller planting. */
+function hotelGallery(y,top){const g=y<1,BR_=MT.brass,pot='#24443e';
+ for(const x of g?[-182,-122,-100,-76]:[-182,-122,-98,-75]){kHalo(x,top-1.05,-14,2.3,{w:.11,h:.22,col:'#ffe6c4',m:BR_,top,in:1});addLight(x,top-1.5,-14,[1,.93,.82],12,.95)}
+ for(const x of[-150,-120])addLight(x,top-2.2,-9,[1,.95,.88],11,.5);
+ const A=g?[[-101,-7.3,0,'#2f5a56'],[-88.6,-7.3,2,'#7a3040'],[-190,-7.4,0,'#7a3040'],[-171,-7.4,2,'#2f5a56']]:[[-101,-7.2,2,y>6?'#4a5a8a':'#7a3040'],[-84,-7.2,0,'#2f5a56'],[-184.5,-7.4,0,'#7a3040'],[-168,-7.4,2,'#2f5a56']];
+ A.forEach(([x,z,q,c],i)=>kSuite(x,z,y,q,{c:[c,i%2?'#b8864a':'#d0a878',i%2?'#22343a':'#3a1e28'],round:i%2,vase:i%2?'#e9e3da':'#b88a4a'}));
+ for(const x of g?[-107.6,-94.8,-67.4]:[-107.6,-92.4,-67.4])kPotTree(x,-6.3,y,.52,.66,g?3.2:2.7,1.1,{m:MT.gloss(pot)});for(const x of g?[-198,-178,-162.4]:[-176.2,-162.2])kPlant(x,-6,1.7,y,pot);for(const x of[-198.4,-66])if(g||x>-190)kPlant(x,-22.2,1.6,y,pot);
+ for(const x of g?[-172,-130,-116,-108,-72]:y<6?[-176,-168,-130,-115,-108.4,-84]:[-176,-168,-130,-115,-108.4,-72])kConsole(x,-23.8,y,x);
+ kSuper('h',-23.8,1,g?-130:-130,4.6,y+2.95,.42,g?'THE GRILL →':y<6?'MEETING ROOMS →':'THE GYM →','#8a6a34')}
+/* a console table against a north wall: stone top, brass legs, a lamp, flowers, a round mirror over it */
+function kConsole(x,z,y,s){const B=MT.brass,t=MT.mdark,w=.85;kSoft(x-w,y+.8,z,x+w,y+.85,z+.44,.014,t,{b:1});kSoft(x-w+.06,y+.68,z+.02,x+w-.06,y+.8,z+.4,.01,furn().w,{});for(const a of[-1,1])for(const b of[.07,.37])kLeg([x+a*(w-.1),y+.7,z+b],[x+a*(w-.07),y,z+b],.022,.013,B);box(x-w+.1,y+.14,z+.06,x+w-.1,y+.16,z+.38,B,{col:false});colBox(x-w,z,x+w,z+.44,y,y+.9);
+ const l=hsh(s,3)>.5?1:-1;kLamp(x+l*.55,z+.22,y+.85,.58,'#ffe2b0',MT.gloss(['#24443e','#e9e3da','#7a3040'][Math.floor(hsh(s,5)*3)]),5,.42);kVase(x-l*.45,y+.85,z+.22,.95,MT.gloss('#b88a4a'));for(let k=0;k<3;k++)box(x-.14+k*.01,y+.85+k*.03,z+.1,x+.16-k*.012,y+.878+k*.03,z+.32,MT.plain(['#8a3a3a','#2c4a78','#e0d6c0'][(k+Math.floor(hsh(s,9)*3))%3]),{col:false});
+ const n=28,R=.52,cy=y+1.72,m=mt('white','#c8c4bc',.5,0,{r:.04,m:.96});for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283,P=(q,r,d)=>[x+Math.cos(q)*r,cy+Math.sin(q)*r,z+d];tri([x,cy,z+.03],P(a,R,.03),P(b,R,.03),m,.5,.5);quad(P(a,R,.05),P(a,R+.05,.05),P(b,R+.05,.05),P(b,R,.05),B,.1,.05);quad(P(a,R+.05,.05),P(a,R+.05,0),P(b,R+.05,0),P(b,R+.05,.05),B,.1,.05)}}
 
 /* ============ WORLD ============ */
 const WD={x:0,y:0,z:0,yaw:0,pit:0,vx:0,vz:0,vy:0,eye:1.62,ground:true,reg:'home',area:null,active:false,keys:{},joy:null,look:null,near:null,t:0,lastSave:0,npcs:[],touch:false,bob:0,stepPh:0,fovk:0,land:0,bobAmp:0};
