@@ -23,8 +23,9 @@ const done=b=>!!(S&&S.done[b]);
 const stageOf=g=>STAGEN[clamp(scn(g)-1,0,5)];
 const dating=g=>scn(g)>=5;
 const loved=g=>!!ROUTES[g]&&scn(g)>=ROUTES[g].n;
-/* who someone looks like right now (Ellie changes out of her apron for the con, Kit wears her armour some days) */
-const lookOf=g=>{if(!S)return g;if(g==='ellie')return S.day>=3&&!S.f.ellie_apron?'ellie2':'ellie';if(g==='kit')return S.f.kit_armour?'kitc':'kit';if(g==='dave')return S.day>=2?'davex':'dave';return g};
+/* who someone looks like right now (Ellie changes out of her apron for the con, Kit wears her armour some days; Rin is in jeans or, on Days 3, 5 and 7,
+   the lilac skirt, except while the skirt is on its hanger in the scene in his room) */
+const lookOf=g=>{if(!S)return g;if(g==='ellie')return S.day>=3&&!S.f.ellie_apron?'ellie2':'ellie';if(g==='kit')return S.f.kit_armour?'kitc':'kit';if(g==='rin')return S.day>=3&&S.day%2===1&&!(scn('rin')===2&&CURBG==='hotel')?'rin2':'rin';if(g==='dave')return S.day>=2?'davex':'dave';return g};
 const romCount=()=>ROM.filter(loved).length;
 /* persistent across runs: achievements, endings, finished routes, solved mysteries */
 /* Three save files (profiles). Each holds everything that lasts across runs: achievements, endings and how you got them,

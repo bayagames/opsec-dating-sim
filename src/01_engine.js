@@ -11,12 +11,13 @@ const CH={
  bea:{name:'Bea',col:'#ff9a5c',skin:'#f5d6c4',hair:'#c2532b',style:'bun',eye:'#4d7a5c',outfit:'vest',oc:'#f2f2f2',acc:['freckles','earring']},
  mira:{name:'Mira',col:'#cfd8ff',skin:'#ecdfd9',hair:'#e3e7f0',brow:'#9aa3b5',style:'long',eye:'#8c96a8',outfit:'turtle',oc:'#17151c',acc:['clip']},
  ellie2:{name:'Ellie',col:'#ffb38a',skin:'#f3d2bc',hair:'#7a4a2c',style:'wavy',eye:'#5d7a3a',outfit:'cardigan',oc:'#f1e3c8',inn:'#c8504a',acc:['beret'],lower:{t:'skirt',c:'#3d4a6a',l:'#3d4a6a',s:'#6a3a2a',boot:1}},
+ rin2:{name:'Rin',col:'#c9b6ff',skin:'#f7e0d4',hair:'#d8c6ff',style:'fluffy',eye:'#4fb3c4',outfit:'hoodie',oc:'#ffd1e6',acc:['bandaid','catclip','choker2']},
  saoirse:{name:'Saoirse',col:'#e8a35c',skin:'#f4d8c6',hair:'#a0482a',style:'curly',eye:'#4a7a5a',outfit:'trench',oc:'#b59a6a',acc:['freckles','pencil'],lower:{t:'pants',c:'#2a2a34',s:'#5a3a2a',boot:1}},
  sunny:{name:'Sunny',col:'#ffe066',skin:'#6a4430',hair:'#f2e6b8',brow:'#2a1a10',style:'buzz',eye:'#3a2a1a',outfit:'hivis',oc:'#2a2a34',acc:['radio','earring'],lower:{t:'pants',c:'#2f3440',s:'#1a1a1a',boot:1}},
  tilly:{name:'Tilly',col:'#9fe3c0',skin:'#f6dccb',hair:'#9fe3c0',brow:'#6a8a7a',style:'braids',eye:'#7a5a3a',outfit:'overalls',oc:'#f0e6d8',acc:['goggles','bandaid'],lower:{t:'pants',c:'#6a8ab0',s:'#f4f4f4'}},
  petra:{name:'Petra',col:'#ff7a3c',skin:'#efd2bd',hair:'#1a1418',style:'hipony',eye:'#5a6a8a',outfit:'tank',oc:'#3a4a5a',acc:['grease','earring'],lower:{t:'pants',c:'#3a4a5a',s:'#1a1a1a',boot:1}},
  astrid:{name:'Astrid',col:'#a8d8ff',skin:'#f8e4d8',hair:'#f1e6c8',brow:'#c8b48a',style:'braid',eye:'#6aa0c8',outfit:'cardigan',oc:'#2a3a6a',inn:'#e9e3da',acc:['roundglasses','stars'],lower:{t:'long',c:'#6a5342',l:'#2a2c4a',s:'#4a3020',boot:1,y1:700,fl:7,btns:'#f0cf82'}},
- yuki:{name:'Yuki',col:'#3aa0ff',skin:'#f3d9c4',hair:'#14141c',streak:'#3aa0ff',style:'shag',eye:'#3a2a2a',outfit:'varsity',oc:'#c0283a',acc:['headphones'],lower:{t:'shorts',c:'#23232f',s:'#f4f4f4',sock:'#1a1a24',sockY:640,band:'#3aa0ff',sq:{acc:'#c0283a',hi:1},y1:494}},
+ yuki:{name:'Yuki',col:'#3aa0ff',skin:'#f3d9c4',hair:'#14141c',streak:'#3aa0ff',style:'shag',eye:'#3a2a2a',outfit:'varsity',oc:'#c0283a',acc:['headphones'],lower:{t:'shorts',c:'#3c4c72',s:'#f4f4f4',sock:'#1a1a24',sockY:640,band:'#3aa0ff',sq:{acc:'#c0283a',hi:1},y1:498,loose:.6}},
  vesper:{name:'Vesper',col:'#d64a5a',skin:'#efd0c0',hair:'#7a1a22',style:'waves',eye:'#6a4a2a',outfit:'gown',oc:'#141018',acc:['pearls','mole','lips'],lower:{t:'long',c:'#141018',s:'#7a1024',shoe:'heel'}},
  delphine:{name:'Delphine',col:'#9ab4d8',skin:'#f2dccd',hair:'#e8d29a',brow:'#b89a6a',style:'chignon',eye:'#7a8a9a',outfit:'blazer',oc:'#1f2a44',acc:['studs','lips2'],lower:{t:'skirt',pencil:1,c:'#1f2a44',l:'#e2c6b4',s:'#12121a',shoe:'heel',y1:590}},
  noor:{name:'Noor',col:'#5ac8a0',skin:'#c9946e',hair:'#1d4a3a',style:'hijab',eye:'#4a3020',outfit:'blazer',oc:'#6a4a3a',acc:['glasses'],lower:{t:'long',c:'#33303c',s:'#2a1a14',y1:806,fl:4,shoe:'flat'}},
@@ -44,7 +45,7 @@ const PC={};
 /* ---------- drawn art from the character creator (art/chars/<look>.js, made by tools/artprep.js) ----------
    A look without its own art borrows its base character's until it gets some (Ellie's cardigan, Kit's armour).
    Expressions that haven't been made yet fall back: angry → neutral, teary → worried. */
-const ARTBASE={ellie2:'ellie',kitc:'kit',davex:'dave'},ARTEX={a:'n',d:'b'};
+const ARTBASE={ellie2:'ellie',kitc:'kit',davex:'dave',rin2:'rin'},ARTEX={a:'n',d:'b'};
 /* looks the game draws itself (01a_*.js) even though there's an art file for them; build.py leaves their files out of the page */
 const DRAWN=['ellie','ellie2'];
 function artOf(id){if(DRAWN.includes(id))return null;const A=window.ART||{};return A[id]||A[ARTBASE[id]]||null}

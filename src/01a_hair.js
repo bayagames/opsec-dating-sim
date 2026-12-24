@@ -145,7 +145,7 @@ function hairOf(Z,q){Z.clips=Z.clips||(a=>{const i='k§_'+Z.D.length;Z.D.push(`<
  if(acc.includes('shades'))over+=lens(s=>HX(`M${ED-17} 111H${ED+17.500}C${ED+18} 122 ${ED+12} 134 ${ED} 134C${ED-12} 134 ${ED-17.500} 123 ${ED-17} 111Z`,s),'#121218',0,'#23232e',2.200)+L(`M${X(-5)} 114Q100 111 ${X(5)} 114`,'#121218',2.600)+both(s=>L(`M${X(s*(ED+17))} 114L${X(s*(w+1))} 115`,'#121218',2.600));
  /* marks on the skin */
  const pl=(x,y,r,a,b)=>P(xf(roundR(-9,-3.800,18,7.600,3.600),(u,v)=>[x+u*Math.cos(r)-v*Math.sin(r),y+u*Math.sin(r)+v*Math.cos(r)]),a,b,1.100)+P(xf(roundR(-3.300,-3.200,6.600,6.400,1),(u,v)=>[x+u*Math.cos(r)-v*Math.sin(r),y+u*Math.sin(r)+v*Math.cos(r)]),mixC(a,'#fff',.4));
- let marks='';if(acc.includes('bandaid'))marks+=id==='rin'?pl(X(-w+15),143,-.35,'#f4b8c8','#a86a78'):pl(X(w-14),143,.4,'#f0c49a','#a8754a');
+ let marks='';if(acc.includes('bandaid'))marks+=id==='rin'||id==='rin2'?pl(X(-w+15),143,-.35,'#f4b8c8','#a86a78'):pl(X(w-14),143,.4,'#f0c49a','#a8754a');
  if(acc.includes('mole'))marks+=O(X(W0m(K)+4.500),CY-19,1.250,'#4a2018');
  if(acc.includes('grease'))marks+=S(rib([[X(w-20),137.500,.3],[X(w-13),139,1.300],[X(w-6),137,.3]])+rib([[X(w-17),142,.3],[X(w-11),142.500,1],[X(w-6),141,.2]]),'#4a4650',.6,.5)+S(rib([[X(-13),87,.5],[X(-5),85.500,1.800],[X(2),86.500,.4]]),'#4a4650',.8,.4);
  if(acc.includes('dirt'))marks+=S(rib([[X(-w+8),142,.6],[X(-w+15),144,1.500],[X(-w+22),143,.3]]),'#8a5a34',.7,.42);
