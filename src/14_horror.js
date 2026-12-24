@@ -325,7 +325,7 @@ function hzLightK(k){if(G.glassDiff)G.glassDiff.value=hzOn()?.05:1;for(const key
 function hzNear(){let n=99;for(const e of HZ.ents)if(e.state==='hunt'&&e.reg===WD.reg)n=Math.min(n,Math.hypot(e.x-WD.x,e.z-WD.z)+Math.abs(e.y-WD.y)*4);return n}
 /* the atmosphere, after render() has worked out the normal one */
 function hzAtmo(){if(!hzOn())return;G.fog.color.setRGB(.018,.006,.008);G.fog.near=2;G.fog.far=HZ.torch?30:22;G.hemi.intensity=.12;G.hemi.color.setRGB(.5,.3,.3);
- if(G.skyU){G.skyU.col.value.setRGB(0,0,0);G.skyU.sun.value.setRGB(0,0,0);G.skyU.fog.value.copy(G.fog.color);G.skyU.day.value=0}G.scene.environmentIntensity=.05}
+ if(G.skyU){G.skyU.col.value.setRGB(0,0,0);G.skyU.sun.value.setRGB(0,0,0);G.skyU.fog.value.copy(G.fog.color);G.skyU.day.value=0}if(G.waterH)G.waterH.value=1;G.scene.environmentIntensity=.05}
 function hzSky(su){if(!hzOn())return;su.hz.value.setRGB(.03,.004,.006);su.zn.value.setRGB(0,0,0);su.st.value=0}
 /* a frame, now and then, that shouldn't be there */
 function hzSubliminal(dt){HZ.sub-=dt;if(HZ.sub>0)return;HZ.sub=35+Math.random()*55;const f=$('hzflash');

@@ -3,7 +3,7 @@
    per region, per 32 m chunk and per material, then turned into merged BufferGeometries so the scene is a
    few hundred draw calls with frustum culling. Lighting is real time: a hemisphere fill per area plus a
    pool of point lights that follows the player and picks the nearest level lights. */
-const G={qlog:window.__qlog?[]:null,qd:{},sun:{},zones:{},lmK:1,LK:7.6,HK:5.5,ok:false,regions:{},boxes:{},walls:{},lights:{},surf:{},tx:{},mats:{},rects:{},chars:[],q:'high'};
+const G={lmTry:+new URLSearchParams(location.search).get('lm')||0,qlog:window.__qlog?[]:null,qd:{},sun:{},zones:{},lmK:1,LK:7.6,HK:5.5,ok:false,regions:{},boxes:{},walls:{},lights:{},surf:{},tx:{},mats:{},rects:{},chars:[],q:'high'};
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const QUALITY={
  low:{dpr:1,lights:6,bloom:false,msaa:0,std:false,shadowBlobs:true},
@@ -12,7 +12,7 @@ const QUALITY={
 };
 /* the look, in one place: emissive gain is compressed above 1 so signs and fixtures read as lit without
    blooming into fog; bloom only catches what is genuinely bright */
-const LOOK={lsat:.6,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
+const LOOK={lsat:.5,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
 function tex(key,w,h,paint){
  if(G.tx[key])return key;
@@ -305,10 +305,10 @@ function meterStep(r,tx){const T=G.T;let m=G.meter;if(!m||m.r!==r){const rt=()=>
   for(const x of[m.a,m.b]){const c=r.getClearColor(new T.Color()),al=r.getClearAlpha(),o=r.getRenderTarget();r.setRenderTarget(x);r.setClearColor(0,0);r.clear();r.setRenderTarget(o);r.setClearColor(c,al)}}
  const now=performance.now(),u=m.m.uniforms;u.f.value=tx;u.p.value=m.a.texture;u.k.value=G.meterCut?1:1-Math.exp(-Math.min(.25,(now-m.t)/1000)*2.2);G.meterCut=false;m.t=now;u.tgt.value=G.meterTgt||.34;
  const o=r.getRenderTarget(),ac=r.autoClear;r.autoClear=false;r.setRenderTarget(m.b);r.render(m.sc,m.cam);r.setRenderTarget(o);r.autoClear=ac;const s=m.a;m.a=m.b;m.b=s;return m.a.texture}
-const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0},wb:{value:.5}},
+const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0},wb:{value:null}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse,tM;uniform float t,sat,con,vig,hz,wb;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
- 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}if(hz<=0.){vec4 mt=texture2D(tM,vec2(.5));float g=mt.r;if(g>.1){vec3 k=mix(vec3(1.),mt.gba,wb);x/=k/max(dot(k,vec3(.3,.59,.11)),.01);float l0=dot(x,vec3(.2126,.7152,.0722)),l1=pow(max(l0,1e-4),g);x=mix(pow(max(x,0.),vec3(g)),x*l1/max(l0,1e-3),.35);}}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
+ fragmentShader:'uniform sampler2D tDiffuse,tM;uniform float t,sat,con,vig,hz;uniform vec2 res;uniform vec3 sh,hi,wb;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
+ 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}if(hz<=0.){vec4 mt=texture2D(tM,vec2(.5));float g=mt.r;if(g>.1){x/=wb;float l0=dot(x,vec3(.2126,.7152,.0722)),l1=pow(max(l0,1e-4),g);x=mix(pow(max(x,0.),vec3(g)),x*l1/max(l0,1e-3),.35);}}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
  'float s=1.-smoothstep(0.,.45,l),g=smoothstep(.45,1.,l);x+=sh*s*.022;x*=mix(vec3(1.),hi,g*.6);'+
  'vec2 q=v-.5;q.x*=res.x/res.y;x*=1.-vig*smoothstep(.3,1.,length(q));'+
  'x+=(h(v*res+fract(t)*91.7)-.5)*(2.2/255.+hz*.16);x*=1.-hz*.55*smoothstep(.2,.9,length(q));gl_FragColor=vec4(clamp(x,0.,1.),c.a);}'};
@@ -383,10 +383,33 @@ function litPatch(m,o){
   sh.vertexShader=V;sh.fragmentShader=H+F};
  const key=['lp',std?1:0,o.sf?1:0,o.rm?1:0,o.sky?1:0,o.sun?1:0,o.lm2?1:0,o.gloss?1:0,o.bev?1:0].join('');m.customProgramCacheKey=()=>key;
  return m}
+/* water: what lies under it is drawn by the shader (tiles or stones, bent by the ripples and netted with light), the
+   ripples are three slow swells and some noise, and the surface reflects like any polished floor. A pool is lit from
+   inside; a pond takes its light from the sky, so it goes dark at night. d is the depth, t the tile size */
+const WATER={water:{d:1.1,tile:.12,sky:0,amp:1},pond:{d:.45,tile:0,sky:1,amp:1.25}};G.waterT={value:0};G.waterH={value:0};
+function waterPatch(m,W){m.onBeforeCompile=sh=>{const U=sh.uniforms;U.wt=G.waterT;U.wh=G.waterH;U.day=G.skyU.day;U.gk=G.glossU;U.envDS=G.envU;
+  sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWP=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader='varying vec3 vWP;\nuniform float wt,wh,day,gk;\nuniform vec2 envDS;\nvec3 wN;\n'+MACRO+`
+   vec2 swell(vec2 p){vec2 g=vec2(0.);vec3 q=vec3(p*1.9,wt*.35);float e=.09,n=vm(q);g+=vec2(vm(q+vec3(e,0.,0.))-n,vm(q+vec3(0.,e,0.))-n)/e*.055;q=vec3(p*6.3+3.,wt*.7);n=vm(q);g+=vec2(vm(q+vec3(e,0.,0.))-n,vm(q+vec3(0.,e,0.))-n)/e*.03;
+    g+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*2.1+wt*.9)*.012+vec2(-.5,.87)*cos(dot(p,vec2(-.5,.87))*3.3+wt*1.2)*.01;return g*${W.amp.toFixed(2)};}
+   float caus(vec2 u){vec2 p=mod(u*6.28318,6.28318)-250.,i=p;float c=1.,k=.005;for(int n=0;n<4;n++){float t=wt*.45*(1.-3.5/float(n+1));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/k),p.y/(cos(i.y+t)/k)));}c=1.17-pow(c/4.,1.4);return pow(abs(c),8.);}
+  `+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   vec2 sw=swell(vWP.xz)*(1.-wh*.8);wN=normalize(vec3(-sw.x,1.,-sw.y));normal=normalize((viewMatrix*vec4(wN,0.)).xyz);`)
+  .replace('#include <emissivemap_fragment>',`
+   {vec3 V=normalize(cameraPosition-vWP),R=refract(-V,wN,.75);vec2 q=vWP.xz+R.xz/max(.25,-R.y)*${W.d.toFixed(2)};float path=${W.d.toFixed(2)}/max(.3,-R.y),ca=caus(vWP.xz*.42+R.xz*.6),ca2=caus(q*.31+4.);vec3 bed;
+   ${W.tile?`vec2 u=q/${W.tile.toFixed(3)},f=fract(u),id=floor(u);float w=max(fwidth(u.x),fwidth(u.y)),g=smoothstep(.0,.07+w,min(min(f.x,1.-f.x),min(f.y,1.-f.y))),fd=smoothstep(.9,.25,w),h=hm(vec3(id,3.));
+    bed=mix(vec3(.30,.62,.72),vec3(.52,.82,.86),mix(.5,h,fd));bed=mix(vec3(.72,.86,.88),bed,mix(.9,g,fd));vec3 ab=exp(-path*vec3(1.15,.17,.10));bed*=.62+1.5*ca2;vec3 c=bed*ab+vec3(.0,.10,.15)*(1.-ab);c*=mix(1.,.16,wh);`
+   :`float s1=vm(vec3(q*9.,1.)),s2=vm(vec3(q*23.,5.));bed=mix(vec3(.10,.13,.11),vec3(.36,.36,.29),smoothstep(.35,.75,s1)*(.55+.6*s2));vec3 ab=exp(-path*vec3(1.5,.7,.9));vec3 c=(bed*(.6+1.6*ca2*day)*ab+vec3(.02,.07,.07)*(1.-ab))*mix(.07,.95,day);`}
+   float fr=pow(1.-max(dot(V,wN),0.),5.);totalEmissiveRadiance=c*diffuseColor.rgb*(1.-fr);diffuseColor.rgb=vec3(0.);}`)
+  .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=1.-gk*.92;')
+  .replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=1.-gk*.55;')};
+ m.customProgramCacheKey=()=>'water'+W.sky}
 function getMat(mk,lmk){
  const Q=QUALITY[G.q],key=mk+'|'+(Q.std?'s':'l')+(lmk?'|'+lmk:'');if(G.mats[key])return G.mats[key];
  const T=G.T,[t,kind,prof]=mk.split('|');
  let m;
+ if(WATER[t]&&Q.std){m=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,envMapIntensity:1.5});waterPatch(m,WATER[t]);return G.mats[key]=m}
  if(kind==='emit'){m=new T.MeshBasicMaterial({map:t==='white'?null:texObj(t),vertexColors:true});
   // the city's towers: by day their windows are sky-blue glass with the odd light left on, by night the grid of lit rooms
   if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.uniforms.facFog=G.skyU.fog;sh.fragmentShader='uniform float facDay;\nuniform vec3 facFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>',`
@@ -435,7 +458,7 @@ function buildAtlases(){
    Density is chosen per region so the whole region fits the page budget; a 1-texel gutter stops neighbours bleeding. */
 function packLM(Q,reg){
  const R=G.regions[reg]||{},S=2048,maxP=(R.lmPages||{high:4,medium:3,low:2})[G.q]||3;let area=0;for(const q of Q)area+=(q.w+.25)*(q.h+.25);
- let D=Math.min(R.lmCap||9,Math.max(1.5,Math.sqrt(maxP*S*S*.62/Math.max(1,area))));
+ let D=Math.min(G.lmTry||R.lmCap||9,Math.max(1.5,Math.sqrt(maxP*S*S*.62/Math.max(1,area))));
  const order=Q.map((q,i)=>i);
  const za={};for(const q of Q)za[q.z||0]=(za[q.z||0]||0)+(q.w+.25)*(q.h+.25);const cap=area/maxP*.9,zc={};let acc=0,c=0;
  for(const z of Object.keys(za).map(Number).sort((p,q)=>p-q)){if(acc>0&&acc+za[z]>cap){c++;acc=0}zc[z]=c;acc+=za[z]}const cl=Q.map(q=>zc[q.z||0]);
@@ -450,7 +473,7 @@ function packLM(Q,reg){
 function packAt(Q,order,S,D){let x=0,y=0,sh=0;const save=Q.map(q=>[q.x,q.y,q.pg]);
  for(const i of order){const q=Q[i],w=q.cw+2,h=q.ch+2;if(x+w>S){x=0;y+=sh;sh=0}if(y+h>S){Q.forEach((q,k)=>{[q.x,q.y,q.pg]=save[k]});return null}q.pg=0;q.x=x+1;q.y=y+1;x+=w;sh=Math.max(sh,h)}return{S,D,pages:1}}
 // make a geometry stand for one slice of its (shared) buffers, with bounds of its own
-function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3();for(let i=start;i<start+count;i++){v.fromArray(a,i*3);B.expandByPoint(v)}
+function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,B=new T.Box3(),v=new T.Vector3(),ix=g.index.array;for(let i=start;i<start+count;i++){v.fromArray(a,ix[i]*3);B.expandByPoint(v)}
  g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
  const T=G.T;buildAtlases();
@@ -469,13 +492,17 @@ function finishRegions(){
   // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
   // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
   const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
-  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0;for(const M of L){M.start=n;M.count=M.p.length/3;n+=M.count;if(M.solid)ns+=M.count}
-   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Float32Array(n*2),'l',2],bev:[new Int16Array(n*4),'b',4]},ga={};
-   for(const k2 in at){const[arr,f,sz]=at[k2];for(const M of L){arr.set(M[f],M.start*sz);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz)}ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
-   if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
+  for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0,iN=0;for(const M of L){
+    // the two triangles of a face share its corners: keep four of the six, and an index
+    const N=M.p.length/3,ix=[],keep=[],P=M.p,Q=M.l,same=(a,b)=>P[a*3]===P[b*3]&&P[a*3+1]===P[b*3+1]&&P[a*3+2]===P[b*3+2]&&Q[a*2]===Q[b*2]&&Q[a*2+1]===Q[b*2+1]&&M.n[a*3]===M.n[b*3]&&M.n[a*3+1]===M.n[b*3+1]&&M.u[a*2]===M.u[b*2]&&M.u[a*2+1]===M.u[b*2+1];
+    for(let v=0;v<N;v+=3){const k=keep.length;keep.push(v,v+1,v+2);ix.push(k,k+1,k+2);if(v+5<N&&same(v,v+3)&&same(v+2,v+4)){keep.push(v+5);ix.push(k,k+2,k+3);v+=3}}
+    M.keep=keep;M.ix=ix;M.v0=n;M.start=iN;M.count=ix.length;n+=keep.length;iN+=ix.length;if(M.solid)ns+=ix.length}
+   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Uint16Array(n*2),'l',2],bev:[new Int16Array(n*4),'b',4]},ga={};
+   for(const k2 in at){const[arr,f,sz]=at[k2],k=k2==='lmuv'?65535:1;for(const M of L){const A=M[f],K=M.keep;let w=M.v0*sz;for(let i=0;i<K.length;i++)for(let j=0;j<sz;j++)arr[w++]=k===1?A[K[i]*sz+j]:Math.round(A[K[i]*sz+j]*k);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz,k2==='lmuv')}ga.uv1=ga.lmuv;const ia=n>65535?new Uint32Array(iN):new Uint16Array(iN);for(const M of L){for(let i=0;i<M.count;i++)ia[M.start+i]=M.ix[i]+M.v0;M.ix=M.keep=null}ga.index=new T.BufferAttribute(ia,1);for(const M of L)M.ga=ga;
+   if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);g.setIndex(ga.index);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
   for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
-   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color','bev'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}sliceGeo(g,M.start,M.count);
+   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color','bev'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}g.setIndex(M.ga.index);sliceGeo(g,M.start,M.count);
    const mesh=new T.Mesh(g,null);mesh.userData.mk=M.mk;mesh.userData.pg=M.pg;mesh.userData.reg=k;mesh.userData.zone=+ck.split('~')[0];const kd=M.mk.split('|')[1];if(kd==='glass'||kd==='cut')mesh.userData.noAO=1;mesh.matrixAutoUpdate=false;root.add(mesh)}
   for(const c in cells)if(cells[c].aoMesh)root.add(cells[c].aoMesh);
   R.groups=null;R.obj=root;G.scene.add(root);

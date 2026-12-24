@@ -279,7 +279,10 @@ function render(dt){
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
  if(G.meterReg!==WD.reg+(TT.on?TT.i:'')){G.meterReg=WD.reg+(TT.on?TT.i:'');G.meterCut=true}G.meterTgt=A&&A.out?(TOD?.24+.12*TOD.day:.22):S&&S.slot>=4&&WD.reg==='home'?.26:.37;
  if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);u.sat.value=LOOK.sat;u.con.value=LOOK.con;u.vig.value=LOOK.vig;
-  u.wb.value=A&&A.wb!==undefined?A.wb:A&&A.out?.25:.5;u.sh.value=u.sh.value||new T.Vector3(.3,.34,.46);u.hi.value=u.hi.value||new T.Vector3(1.03,1.,.96)}
+  // white balance: whatever colour the lamps in this room are, you get used to about two thirds of it
+  {u.wb.value=u.wb.value||new T.Vector3(1,1,1);const Q=R.rooms,am=A&&A.wb!==undefined?A.wb:A&&A.out?.2:.66;let il=null,ar=1e9;if(Q)for(const q of Q)if(q.ill&&WD.x>q.x0&&WD.x<q.x1&&WD.z>q.z0&&WD.z<q.z1&&WD.y+1>q.y0&&WD.y+1<q.y1+.5){const a=(q.x1-q.x0)*(q.z1-q.z0);if(a<ar){ar=a;il=q.ill}}
+   const v=[0,1,2].map(k=>il?Math.pow(il[k],am):1),l=v[0]*.3+v[1]*.59+v[2]*.11,f=Math.min(1,ease*1.6);u.wb.value.x+=(v[0]/l-u.wb.value.x)*f;u.wb.value.y+=(v[1]/l-u.wb.value.y)*f;u.wb.value.z+=(v[2]/l-u.wb.value.z)*f}
+  u.sh.value=u.sh.value||new T.Vector3(.3,.34,.46);u.hi.value=u.hi.value||new T.Vector3(1.03,1.,.96)}
  if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
@@ -288,7 +291,7 @@ function render(dt){
   if(SU&&R.sunSep){const q=TOD?SU.k*LOOK.bake*TOD.sun1:0,c=TOD?TOD.sc:SU.c;G.sunT.setRGB(lin(c[0])*q,lin(c[1])*q,lin(c[2])*q)}else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
   const k=TOD?TOD.day*LOOK.sky*(R.skyK||1):0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();
   if(TOD)G.skyT.setRGB(TOD.sky[0]*k,TOD.sky[1]*k,TOD.sky[2]*k,T.SRGBColorSpace);else G.skyT.setRGB(0,0,0);sc.lerp(G.skyT,ease);
-  G.skyU.day.value+=((TOD?TOD.day:0)-G.skyU.day.value)*ease;
+  G.skyU.day.value+=((TOD?TOD.day:0)-G.skyU.day.value)*ease;if(G.waterH){G.waterH.value=0;G.waterT.value=performance.now()/1000%3600}
   if(TOD&&TOD.day>0){G.skyF=G.skyF||new T.Color();G.skyF.setRGB(TOD.fog[0],TOD.fog[1],TOD.fog[2],T.SRGBColorSpace);sf.lerp(G.skyF,ease)}else sf.lerp(G.fog.color,ease)}
  // camera
  const sp=Math.hypot(WD.vx,WD.vz),bamp=(WD.bobAmp||0)*(sp>6.5?.024:.016)*(SETTINGS.bob===false?0:1),bob=-bamp*(1-Math.cos(WD.bob*2))*.5-(WD.land||0);

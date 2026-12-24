@@ -214,7 +214,7 @@ kPlant(539.3,23.3,1.1,0,'#e9e3da');kPaper(535.3,.76,18.4,1);kPaper(535.9,.76,20.
   for(const[x,z]of[[576,-3],[584,23],[600,10],[610,40]])tree(x,z,P)}
  // Victoria Park, south: lawns, plane trees, paths, a pond, a bandstand
  {const Y=OGY+.12;floorQ(420,42,544.4,140,Y,MT.grass);floorQ(420,58,544.4,61,Y+.005,MT.gravel);floorQ(498,42,501,58,Y+.005,MT.gravel);floorQ(498,61,501,140,Y+.005,MT.gravel);
-  floorQ(510,72,540,92,Y+.01,MT.water);for(const[x0,z0,x1,z1]of[[509.6,71.6,540.4,72],[509.6,92,540.4,92.4],[509.6,72,510,92],[540,72,540.4,92]])box(x0,Y,z0,x1,Y+.3,z1,M.stoneW,{col:false});
+  floorQ(510,72,540,92,Y+.01,MT.pond);for(const[x0,z0,x1,z1]of[[509.6,71.6,540.4,72],[509.6,92,540.4,92.4],[509.6,72,510,92],[540,72,540.4,92]])box(x0,Y,z0,x1,Y+.3,z1,M.stoneW,{col:false});
   for(const[x,z]of[[440,48],[460,50],[480,47],[520,49],[536,46],[470,70],[452,84],[486,96],[530,104],[470,112],[508,122]])tree(x,z,Y);
   {const cx=476,cz=78,g=MT.gloss('#24493a');box(cx-4,Y,cz-4,cx+4,Y+.6,cz+4,M.stoneW,{col:false});for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;box(cx+Math.cos(a)*3.6-.1,Y+.6,cz+Math.sin(a)*3.6-.1,cx+Math.cos(a)*3.6+.1,Y+3.6,cz+Math.sin(a)*3.6+.1,g,{col:false})}
    box(cx-4.2,Y+3.6,cz-4.2,cx+4.2,Y+3.9,cz+4.2,g,{col:false});kSpire(cx,cz,Y+3.9,4,1.6,g,5)}

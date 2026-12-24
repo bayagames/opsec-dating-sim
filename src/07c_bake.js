@@ -140,13 +140,13 @@ function ceilRooms(reg){const o=[],F=G.ftag&&G.ftag[reg]||[];for(const[x0,z0,x1,
   if(o.some(q=>cx>q.x0&&cx<q.x1&&cz>q.z0&&cz<q.z1&&f<q.y1-.5&&y>q.y0+.5))continue;o.push({x0,z0,x1,z1,y0:f-.15,y1:y+.15})}return o}
 function roomScan(reg){const R=G.regions[reg];if(R.rooms)return R.rooms;const Z=(G.zones[reg]||[]).length?G.zones[reg]:null,src=Z?Z.map((q,i)=>Object.assign({zi:i},q)).filter(q=>!q.sky&&!q.bg):ceilRooms(reg);
  const mk=()=>({a:0,c:[0,0,0],h:{}});for(const q of src){q.f=[mk(),mk(),mk()]}const byZ={};for(const q of src)if(q.zi!==undefined)byZ[q.zi]=q;
- for(const o of R.obj.children){const u=o.userData;if(!u.mk||u.ao)continue;const[t,kind]=u.mk.split('|');if(kind!=='lit')continue;const av=texAvg(t),P=o.geometry.attributes.position.array,N=o.geometry.attributes.normal.array,C=o.geometry.attributes.color.array,d=o.geometry.drawRange;
-  for(let v=d.start,e=v+d.count;v<e;v+=3){const i=v*3,ax=P[i+3]-P[i],ay=P[i+4]-P[i+1],az=P[i+5]-P[i+2],bx=P[i+6]-P[i],by=P[i+7]-P[i+1],bz=P[i+8]-P[i+2],A=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;if(A<.05)continue;
-   const x=(P[i]+P[i+3]+P[i+6])/3+N[i]*.3,y=(P[i+1]+P[i+4]+P[i+7])/3+N[i+1]*.3,z=(P[i+2]+P[i+5]+P[i+8])/3+N[i+2]*.3;let q=u.zone>=0?byZ[u.zone]:null;if(!q&&u.zone>=0)continue;
+ for(const o of R.obj.children){const u=o.userData;if(!u.mk||u.ao)continue;const[t,kind]=u.mk.split('|');if(kind!=='lit')continue;const av=texAvg(t),P=o.geometry.attributes.position.array,N=o.geometry.attributes.normal.array,C=o.geometry.attributes.color.array,d=o.geometry.drawRange,I=o.geometry.index.array;
+  for(let v=d.start,e=v+d.count;v<e;v+=3){const i=I[v]*3,i1=I[v+1]*3,i2=I[v+2]*3,ax=P[i1]-P[i],ay=P[i1+1]-P[i+1],az=P[i1+2]-P[i+2],bx=P[i2]-P[i],by=P[i2+1]-P[i+1],bz=P[i2+2]-P[i+2],A=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;if(A<.05)continue;
+   const x=(P[i]+P[i1]+P[i2])/3+N[i]*.3,y=(P[i+1]+P[i1+1]+P[i2+1])/3+N[i+1]*.3,z=(P[i+2]+P[i1+2]+P[i2+2])/3+N[i+2]*.3;let q=u.zone>=0?byZ[u.zone]:null;if(!q&&u.zone>=0)continue;
    if(!q)q=src.find(q=>x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y>q.y0&&y<q.y1);if(!q)continue;const f=q.f[N[i+1]>.7?0:N[i+1]<-.7?1:2];f.a+=A;for(let k=0;k<3;k++)f.c[k]+=C[i+k]*av[k]*A;const hy=Math.round((y-N[i+1]*.3)*4);f.h[hy]=(f.h[hy]||0)+A}}
  for(const q of src){const top=f=>{let b=null,m=0;for(const k in f.h)if(f.h[k]>m){m=f.h[k];b=k/4}return b};q.fy=top(q.f[0]);q.cy=top(q.f[1]);if(q.fy===null)q.fy=q.y0;if(q.cy===null||q.cy<q.fy+1.5)q.cy=null;
   // (a coloured floor tints the room it's in, but only half as much as the sums say: eyes discount it)
-  q.al=q.f.map(f=>{if(!f.a)return[.3,.3,.3];const c=f.c.map(v=>v/f.a),l=c[0]*.25+c[1]*.6+c[2]*.15;return c.map(v=>Math.min(.85,l+(v-l)*.5))});roomLight(reg,q)}
+  q.al=q.f.map(f=>{if(!f.a)return[.3,.3,.3];const c=f.c.map(v=>v/f.a),l=c[0]*.25+c[1]*.6+c[2]*.15;return c.map(v=>Math.min(.85,l+(v-l)*.35))});roomLight(reg,q)}
  return R.rooms=src}
 /* how the light settles in one room: what each patch gets from the lamps, then three rounds of passing it on */
 function roomLight(reg,q){const R=G.regions[reg],L=(G.lights[reg]||[]).filter(l=>l[0]>q.x0-.4&&l[0]<q.x1+.4&&l[2]>q.z0-.4&&l[2]<q.z1+.4&&l[1]>q.y0&&l[1]<q.y1+.5);const W=q.x1-q.x0,D=q.z1-q.z0,H=(q.cy===null?q.y1:q.cy)-q.fy,P=[];q.P=P;q.amb=[0,0,0];if(!L.length||W<.5||D<.5||H<.5)return;
@@ -162,10 +162,12 @@ function roomLight(reg,q){const R=G.regions[reg],L=(G.lights[reg]||[]).filter(l=
    L.forEach((l,m)=>{const dx=l[0]-x[0],dy=l[1]-x[1],dz=l[2]-x[2],d=Math.hypot(dx,dy,dz),lr=l[6]*LOOK.reach;if(d>=lr||d<.01)return;const nl=(dx*n[0]+dy*n[1]+dz*n[2])/d;let f=(1-d/lr)*(1-d/lr)*(Math.max(0,nl)+BAKE.fill*(nl*.5+.5));if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));for(let k=0;k<3;k++)p.E[k]+=lc[m][k]*f/(a*b)})}
   for(let k=0;k<3;k++)p.B[k]=p.E[k]*p.al[k]}
  for(let it=0;it<2;it++){const nb=P.map(p=>{const n=PAX[p.ax],e=[0,0,0];for(const o of P){if(o===p)continue;const d=[0,1,2].map(k=>o.p[k]-p.p[k]),r2=Math.max(.01,d[0]*d[0]+d[1]*d[1]+d[2]*d[2]),m=PAX[o.ax],ci=n[0]*d[0]+n[1]*d[1]+n[2]*d[2],cj=-(m[0]*d[0]+m[1]*d[1]+m[2]*d[2]);if(ci<=0||cj<=0)continue;const F=o.A*ci*cj/(r2*(Math.PI*r2+o.A));for(let k=0;k<3;k++)e[k]+=o.B[k]*F}return e});
-  P.forEach((p,i)=>{for(let k=0;k<3;k++)p.B[k]=(p.E[k]+nb[i][k])*p.al[k]})}
+  P.forEach((p,i)=>{p.I=nb[i];for(let k=0;k<3;k++)p.B[k]=(p.E[k]+nb[i][k])*p.al[k]})}
+ // the colour of the light in here, taken over every surface: the eye gets used to most of it (see GRADE)
+ {const t=[0,0,0];for(const p of P)for(let k=0;k<3;k++)t[k]+=(p.E[k]+(p.I?p.I[k]:0))*p.A;const l=t[0]*.3+t[1]*.59+t[2]*.11;q.ill=l>1e-5?t.map(v=>Math.min(1.8,Math.max(.4,v/l))):null}
  let A=0;for(const p of P){A+=p.A;for(let k=0;k<3;k++)q.amb[k]+=p.B[k]*p.A}for(let k=0;k<3;k++)q.amb[k]*=BAKE.bounce/A}
 function bakeBounce(reg){const r=G.r,R=G.regions[reg],BK=bakeMats(),u=BK.bnc.uniforms,ac=r.autoClear;R.rooms=null;const Q=roomScan(reg);r.autoClear=false;
- for(const q of Q){if(!q.P.length)continue;u.b0.value.set(q.x0-.12,q.y0-.5,q.z0-.12);u.b1.value.set(q.x1+.12,q.y1+.5,q.z1+.12);
+ for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;u.b0.value.set(q.x0-.12,q.y0-.5,q.z0-.12);u.b1.value.set(q.x1+.12,q.y1+.5,q.z1+.12);
   for(let s=0;s<q.P.length;s+=64){const n=Math.min(64,q.P.length-s);u.pn.value=n;for(let i=0;i<n;i++){const p=q.P[s+i];u.pp.value[i].set(p.p[0],p.p[1],p.p[2],p.A);u.pc.value[i].set(p.B[0]*BAKE.bounce,p.B[1]*BAKE.bounce,p.B[2]*BAKE.bounce,p.ax)}
    for(let k=0;k<R.bk.rt.length;k++){let any=false;for(const b of R.bk.scn[k].children){const B=b.userData.bb;b.visible=B.max.x>q.x0-.2&&B.min.x<q.x1+.2&&B.max.z>q.z0-.2&&B.min.z<q.z1+.2&&B.max.y>q.y0-.5&&B.min.y<q.y1+.5;any=any||b.visible}
     if(!any)continue;R.bk.scn[k].overrideMaterial=BK.bnc;r.setRenderTarget(R.bk.rt[k]);r.render(R.bk.scn[k],R.bk.cam);R.bk.scn[k].overrideMaterial=null}}}
@@ -233,8 +235,8 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  get(k){return new Promise(res=>{if(!LMDB.db)return res(null);try{const q=LMDB.db.transaction('lm').objectStore('lm').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
- for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange;verts+=d.count;for(let i=d.start*2,e=i+d.count*2;i<e;i+=97)add(a[i]*1e4)}});
- return['v11',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
+ return['v12',reg,R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the

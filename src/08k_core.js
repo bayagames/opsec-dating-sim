@@ -209,7 +209,7 @@ function buildCourtyard(){
    for(const r of[[a,b,c,b+1.5],[a,d-1.5,c,d],[a,b+1.5,a+1.5,d-1.5],[c-1.5,b+1.5,c,d-1.5]]){floorQ(r[0],r[1],r[2],r[3],y,ms);surf(r[0],r[1],r[2],r[3],y)}
    quad([a,y,b],[c,y,b],[c,y+.4,b],[a,y+.4,b],m,1,1);quad([c,y,d],[a,y,d],[a,y+.4,d],[c,y+.4,d],m,1,1);quad([a,y,d],[a,y,b],[a,y+.4,b],[a,y+.4,d],m,1,1);quad([c,y,b],[c,y,d],[c,y+.4,d],[c,y+.4,b],m,1,1)}
   const fx=(AX0+AX1)/2,fz=(AZ0+AZ1)/2;floorQ(AX0+4.5,AZ0+4.5,AX1-4.5,AZ1-4.5,-1.2,MT.tile);surf(AX0+4.5,AZ0+4.5,AX1-4.5,AZ1-4.5,-1.2);
-  box(fx-2.4,-1.2,fz-2.4,fx+2.4,-.6,fz+2.4,MT.plain('#9a9aa8'));quad([fx-2.2,-.62,fz+2.2],[fx+2.2,-.62,fz+2.2],[fx+2.2,-.62,fz-2.2],[fx-2.2,-.62,fz-2.2],MT.water,2,2);
+  box(fx-2.4,-1.2,fz-2.4,fx+2.4,-.6,fz+2.4,MT.plain('#9a9aa8'));quad([fx-2.2,-.62,fz+2.2],[fx+2.2,-.62,fz+2.2],[fx+2.2,-.62,fz-2.2],[fx-2.2,-.62,fz-2.2],MT.pond,2,2);
   box(fx-.35,-.6,fz-.35,fx+.35,1.6,fz+.35,MT.plain('#9a9aa8'),{col:false});box(fx-.9,1.6,fz-.9,fx+.9,1.75,fz+.9,MT.plain('#9a9aa8'),{col:false});addLight(fx,.6,fz,[.5,.8,1],10,1);
   for(const[x,z]of[[AX0+.2,fz],[AX1-.2,fz],[fx,AZ0+.2],[fx,AZ1-.2]])box(x-.15,-.4,z-.15,x+.15,-.3,z+.15,MT.glow('#7cd4ff',1.6),{col:false})}
  // the big tree and its bench
