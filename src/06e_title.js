@@ -32,7 +32,8 @@ function tcFig(id){const A=typeof artOf==='function'&&artOf(id),d=document.creat
   if(A.face&&A.ex.h){const f=new Image();f.src=A.ex.h;f.alt='';f.className='tcface';f.style.cssText=`opacity:0;left:${(A.face[0]-b[0])*k}vh;top:${(A.face[1]-A.top)*k}vh;width:${A.face[2]*k}vh;height:${A.face[3]*k}vh`;inn.appendChild(f)}
   // taller characters' heads sit higher (Ellie's at the top margin)
   d.style.setProperty('--lift',((A.foot-A.top)/3078-1)*TCH+'vh')}
- else{const k=TCH/800,hs=hScale(id);inn.style.width=SPUW*k+'vh';inn.style.height=800*hs*k+'vh';inn.innerHTML=fullSVG(id,'n',1)+fullSVG(id,'h',1);[...inn.children].forEach((sv,i)=>{sv.removeAttribute('width');sv.removeAttribute('height');sv.style.cssText=`position:absolute;left:0;top:${-(SPF-800*hs)*k}vh;width:${SPUW*k}vh;height:${SPU*k}vh`;sv.classList.add(i?'tcface':'tcbase')});d.style.setProperty('--lift',(hs-1)*TCH+'vh')}
+ else{const k=TCH/800,hs=hScale(id);inn.style.width=SPUW*k+'vh';inn.style.height=800*hs*k+'vh';inn.innerHTML=fullSVG(id,'n',1)+fullSVG(id,'h',1);[...inn.children].forEach((sv,i)=>{sv.removeAttribute('width');sv.removeAttribute('height');sv.style.cssText=`position:absolute;left:0;top:${-(SPF-800*hs)*k}vh;width:${SPUW*k}vh;height:${SPU*k}vh`;sv.classList.add(i?'tcface':'tcbase')});// (big hair and hats need room above the head)
+  d.style.setProperty('--lift',Math.min((hs-1)*TCH,{fern:-7,pia:-5,sunny:1,vesper:4}[id]??5.5)+'vh')}
  return d}
 function tcPool(){const a=[...ROM];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function titleCast(on){const box=$('tcast');if(!box)return;

@@ -45,7 +45,10 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 
 ## Source map
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
-- `01a_cast.js`    how everyone's drawn: faces, hair, bodies, hands, clothes and expressions for the portraits and the 3D figures
+- `01a_cast.js`    everyone's build and features (LOOKX: height, shoulders, bust, waist, hips, face, eyes, mouth, pose), colours and drawing helpers
+- `01a_faces.js`   the faces, and each character's own seven expressions (FACES)
+- `01a_figure.js`  bodies, arms, hands, clothes, shoes, poses and accessories: one connected figure used by the portraits, the phone, the title and the 3D world
+- `01a_hair.js`    hair and hats, front and back
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
 - `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use
 - `02_games.js`    minigames you read: quiz, phishing, terminal pipelines, spot-the-difference
