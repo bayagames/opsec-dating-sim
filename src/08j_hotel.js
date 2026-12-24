@@ -23,13 +23,24 @@ function buildHotel(){
  // level 2
  D('h',-24,-87,3,3,L2);D('h',-24,-123,2,2.6,L2);D('h',-24,-185,2,2.6,L2);D('v',-110,-44,1.6,2.4,L2);
  /* ================= GROUND FLOOR ================= */
+ const b4=(a,j)=>a+(j-1.5)*.7;
  // ---- the atrium lobby ----
- sFloor(-160,-4,-110,60,0,MAR);
+ // honey stone set with dark green diamonds, and a pale walk from the revolving door to the stairs
+ const HON=mt('marble','#c4a273',.25,0,{r:.13}),GRN=mt('marbleDark','#5f8f7c',.25,0,{r:.12});sFloor(-160,-4,-110,60,0,HON);
+ {const U=[0,1,0],q=.42;for(let x=-156;x<=-114;x+=4)for(let z=0;z<=56;z+=4){if(x>-139&&x<-131||Math.hypot(x+135,z-38)<6.4)continue;pq([x-q,.003,z],[x,.003,z+q],[x+q,.003,z],[x,.003,z-q],GRN,[U,U,U,U])}
+  for(const[a,b]of[[43.6,58.2],[20,32.4]]){floorQ(-138.1,a,-131.9,b,.002,GRN);floorQ(-137.6,a,-132.4,b,.003,BR_);floorQ(-137.55,a,-132.45,b,.0035,mt('marble','#d8c9b2',.25,0,{r:.13}))}}
  // the floor: a dark marble border, brass lines, and a compass rose under the middle chandelier
  for(const[a,b,c,d]of[[-159.2,-3.2,-110.8,-2.2],[-159.2,58.2,-110.8,59.2],[-159.2,-2.2,-158.2,58.2],[-111.8,-2.2,-110.8,58.2]])floorQ(a,b,c,d,.004,MD);
  for(const[a,b,c,d]of[[-158.2,-2.2,-111.8,-2.15],[-158.2,58.15,-111.8,58.2],[-158.2,-2.15,-158.15,58.15],[-111.85,-2.15,-111.8,58.15]])floorQ(a,b,c,d,.005,BR_);
  {const cx=-135,cz=38,U=[0,1,0],dk=mt('marbleDark','#6a8a7a',.25,0,{r:.14});kDisc(cx,.004,cz,5.2,MD,48);kDisc(cx,.006,cz,5.05,BR_,48);kDisc(cx,.008,cz,4.98,MAR,48);kDisc(cx,.01,cz,4.1,dk,48);kDisc(cx,.012,cz,4.02,MAR,48);
-  for(let i=0;i<16;i++){const a=i/16*6.28318,r=i%2?2.5:i%4?3.4:4.0,w=i%2?.34:.52,P=(q,t)=>[cx+Math.cos(t)*q,.014+(i%2?0:.002),cz+Math.sin(t)*q];for(const k of[-1,1])pt(P(0,a),P(r,a),P(w,a+k*.3927*(i%2?.5:1)),k>0?(i%2?BR_:MD):(i%2?MD:LIM),[U,U,U])}kDisc(cx,.018,cz,.3,BR_,20)}
+  for(let i=0;i<16;i++){const a=i/16*6.28318,r=i%2?2.5:i%4?3.4:4.0,w=i%2?.34:.52,P=(q,t)=>[cx+Math.cos(t)*q,.014+(i%2?0:.002),cz+Math.sin(t)*q];for(const k of[-1,1])pt(P(0,a),P(r,a),P(w,a+k*.3927*(i%2?.5:1)),k>0?(i%2?BR_:MD):(i%2?MD:LIM),[U,U,U])}kDisc(cx,.018,cz,.3,BR_,20);
+  // a round table on the rose, and on it the kind of flowers that have their own budget
+  kLathe(cx,.01,cz,[[0,.62],[.05,.62],[.09,.4],[.2,.22],[.62,.2],[.7,.5],[.72,.5]],BR_,28);kLathe(cx,.73,cz,[[0,1.35],[.02,1.4],[.06,1.4],[.075,1.36],[.076,0]],GRN,44);colBox(cx-1.1,cz-1.1,cx+1.1,cz+1.1,0,1);
+  kLathe(cx,.806,cz,[[0,.2],[.04,.24],[.3,.36],[.5,.33],[.66,.2],[.74,.26],[.76,.24]],MT.gloss('#1f4a44'),26);for(let i=0;i<58;i++){const a=i*2.39996,t=i/58,l=.75+.75*hsh(i,5),e=.35+t*1.05,p=[cx+Math.cos(a)*Math.cos(e)*l,1.55+Math.sin(e)*l*1.15,cz+Math.sin(a)*Math.cos(e)*l],k=i%5;kTube([[cx+Math.cos(a)*.08,1.5,cz+Math.sin(a)*.08],[(cx*2+p[0])/3,1.5+(p[1]-1.5)*.45,(cz*2+p[2])/3],p],.009,MT.plain('#4a6a3a'),4);
+   if(k<3){const m=MT.plain(['#f6e4dc','#e88a8a','#f2b86a'][k]);for(let j=0;j<6;j++){const b=j*1.047+i;kSoft(p[0]+Math.cos(b)*.085-.07,p[1]-.04,p[2]+Math.sin(b)*.085-.07,p[0]+Math.cos(b)*.085+.07,p[1]+.09,p[2]+Math.sin(b)*.085+.07,.055,m,{b:1})}}else if(k===3)for(let j=0;j<4;j++)kFrond(p,b4(a,j),.42,.09,.35,.2,MT.leafB,3);else for(let j=0;j<7;j++){const f=j/6;kLathe(p[0]+.05*Math.cos(j*2.4),p[1]-.1+f*.42,p[2]+.05*Math.sin(j*2.4),[[0,.01],[.02,.034],[.05,.02],[.06,0]],MT.plain('#7a5aa8'),6)}}
+  for(let i=0;i<4;i++){const a=.6+i*1.6;box(cx+Math.cos(a)*.9-.14,.806,cz+Math.sin(a)*.9-.1,cx+Math.cos(a)*.9+.14,.822+.02*(i%2),cz+Math.sin(a)*.9+.1,MT.plain(['#8a3a3a','#e0d6c0','#24443e','#c9a46a'][i]),{col:false})}addLight(cx,3.6,cz+1.6,[1,.9,.74],6,.7)}
+ // trees in stone urns along the walk
+ for(const[x,z]of[[-141.6,53.5],[-141.6,46.5],[-130.2,41.4],[-141.6,33.4],[-128.4,33.4]])kPotTree(x,z,0,.72,.78,4.6,1.5,{m:MD});
  W('v',-160,-4,60,0,L1,LIM,1);W('v',-160,-4,60,L1,L2-L1,LIM,1);W('v',-160,-4,60,L2,16.5-L2,LIM,1);
  // the east facade: three storeys of glass onto the garden, stone piers outside, the garden door by the lounge
  W('v',-110,-4,60,0,16.5,MT.glass,-1);for(const z of[1.5,13,24,37,48,58.5])column(-109.6,z,0,16.5,.7,LIM,null);
