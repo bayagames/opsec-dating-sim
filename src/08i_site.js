@@ -85,15 +85,6 @@ function sFloor(x0,z0,x1,z1,y,m,holes,th,mu){const R=rectsMinus(x0,z0,x1,z1,hole
 function sCeil(x0,z0,x1,z1,y,m,holes){for(const r of rectsMinus(x0,z0,x1,z1,holes||[]))ceilQ(r[0],r[1],r[2],r[3],y,m)}
 /* a run of identical lights */
 function lightRow(x0,z0,x1,z1,n,y,col,rng,int,w,d){for(let i=0;i<n;i++){const t=n>1?i/(n-1):.5;lightPanel(x0+(x1-x0)*t,y,z0+(z1-z0)*t,w||1.2,d||1.2,col,rng,int)}}
-/* a downlight: a small glowing disc flush with the ceiling, and its baked light */
-function downl(x,y,z,col,rng,int){box(x-.12,y-.02,z-.12,x+.12,y,z+.12,MT.glow(col||'#ffe8c8',1.4),{col:false,b:1,nt:1});addLight(x,y-.5,z,hx(col||'#ffe8c8'),rng||6,int||.6,1)}
-/* a chandelier: tiers of glowing crystal round a brass stem */
-function chandelier(x,y,z,r,col,stem){const g=MT.glow(col||'#ffe2b0',1.6),st=stem===undefined?1.2:stem;box(x-.02,y-st,z-.02,x+.02,y,z+.02,MT.brass,{col:false});
- for(let t=0;t<3;t++){const rr=r*(1-t*.28),yy=y-st-t*.45;for(let i=0;i<10;i++){const a=i/10*Math.PI*2+t*.3,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;box(px-.05,yy-.32,pz-.05,px+.05,yy,pz+.05,g,{col:false,b:1})}
-  box(x-rr,yy+.01,z-.03,x+rr,yy+.05,z+.03,MT.brass,{col:false,b:1});box(x-.03,yy+.01,z-rr,x+.03,yy+.05,z+rr,MT.brass,{col:false,b:1})}
- box(x-.18,y-st-1.6,z-.18,x+.18,y-st-1.3,z+.18,g,{col:false,b:1});addLight(x,y-st-1,z,hx(col||'#ffe2b0'),r*7+6,1)}
-/* a column: square with a capital and base */
-function column(x,z,y0,y1,s,m,cap){box(x-s/2,y0,z-s/2,x+s/2,y1,z+s/2,m);if(cap){box(x-s/2-.08,y1-.3,z-s/2-.08,x+s/2+.08,y1,z+s/2+.08,cap,{col:false});box(x-s/2-.06,y0,z-s/2-.06,x+s/2+.06,y0+.18,z+s/2+.06,cap,{col:false})}}
 /* an escalator: a stair with glass balustrades and steel sides, plus the black handrails */
 function escalator(x0,z0,x1,z1,ya,yb,dir,o){o=o||{};stairs(x0,z0,x1,z1,ya,yb,dir,MT.metal,{nose:MT.plain('#ffd166'),solid:o.solid});const ax=dir[0],w=ax==='x'?z1-z0:x1-x0;
  if(ax==='z'){for(const x of[x0,x1]){const up=dir[1]==='-';railing(x,up?z1:z0,x,up?z0:z1,ya,{y2:yb,m:MT.plain('#14141a'),h:1})}
@@ -121,7 +112,9 @@ function buildSite(){
   hfac:mt('hotelFac',0,.125,1,{k:.5}),cfac:mt('conFac',0,.125,1,{k:.5}),clad:mt('cladding',0,.25,0,{r:.5,m:.3}),screenBig:mt('screenBig',0,1,1,{k:1.35}),screenSide:mt('screenSide',0,1,1,{k:1.3}),
   expoBanner:mt('expoBanner',0,1,1,{k:1.2}),hazard:mt('hazard',0,1,0,{r:.6}),mapBoard:mt('mapBoard',0,1,1,{k:1.1}),scoreBig:mt('scoreBig',0,1,1,{k:1.35}),menuBoard:mt('menuBoard',0,1,1,{k:.9}),
   pressWall:mt('pressWall',0,.5,0,{r:.6}),books:mt('bookshelf',0,1,0,{r:.8}),locker2:mt('locker2',0,.5,0,{r:.5,m:.3}),rugH:mt('carpetHotel','#d8c8b0',.4,0,{r:1})});
- region('con',{fog:[.07,.04,.1],fr:[30,190],lmPages:{high:8,medium:5,low:3},lmCap:9});G.regions.con.amb=[.36,.32,.42];G.regions.con.lk=1.15;G.regions.con.sky=1;
+ region('con',{fog:[.07,.04,.1],fr:[30,190],lmPages:{high:8,medium:5,low:3},lmCap:9});G.regions.con.amb=[.36,.32,.42];G.regions.con.lk=1.15;G.regions.con.sky=1;G.regions.con.skyK=.72;
+ // the sun over the site: over your shoulder as you cross the plaza, down through the atrium roof, long across the Foyer
+ G.sun.con={d:[-.46,.62,.6],c:[1,.95,.86],k:2.5,c0:[-30,0,-6],half:206,res:4096};
  const Z=zone,Y0=-.3;
  // outdoors: the plaza and the boulevard, the hotel garden and the lane between the buildings, the bar terrace
  Z('plaza',-300,60,300,140,-.3,80,['lobby','foyer','food','cosplay','boutique','ramp','seConc','seConc1','skygarden','plazaE','garden','hotelL1','hotelL2']);Z('plazaE',80,34,300,60,-.3,80,['seConc','seConc1','cosplay','chill','naps','vcorr','vcorr1','aero','film']);

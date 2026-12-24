@@ -247,12 +247,12 @@ function charSVGKey(c){return lookOf(c.id)}
 /* time of day for the con, the hotel and the station: sky, the fog outdoors, and how much daylight reaches outside and
    through the glass. Home, the office and the station bake their sun apart from their lamps, so it follows the clock too. */
 const TODP=[
- {hz:[.86,.74,.68],zn:[.32,.52,.86],st:0,fog:[.62,.6,.66],amb:[.62,.6,.64],sun:3.2,inside:1.25,day:.8,sky:[.86,.84,.9]},
- {hz:[.74,.82,.92],zn:[.22,.48,.9],st:0,fog:[.66,.72,.82],amb:[.7,.72,.78],sun:3.8,inside:1.35,day:1,sky:[.84,.9,1]},
- {hz:[.92,.78,.6],zn:[.28,.45,.82],st:0,fog:[.7,.62,.54],amb:[.68,.62,.56],sun:3.2,inside:1.25,day:.85,sky:[1,.9,.78]},
- {hz:[.96,.5,.36],zn:[.2,.14,.38],st:.25,fog:[.42,.26,.3],amb:[.46,.32,.34],sun:1.8,inside:1.1,day:.38,sky:[1,.64,.52]},
- {hz:[.1,.06,.16],zn:[.012,.012,.05],st:1,fog:[.1,.06,.16],amb:[.3,.3,.35],sun:1,inside:1,day:0,sky:[0,0,0]},
- {hz:[.06,.04,.1],zn:[.008,.008,.03],st:1,fog:[.06,.04,.1],amb:[.24,.24,.3],sun:.85,inside:.95,day:0,sky:[0,0,0]}];
+ {hz:[.86,.7,.6],zn:[.16,.34,.74],st:0,fog:[.66,.64,.68],amb:[.62,.6,.64],sun:3.2,inside:1.25,day:.8,sky:[.8,.84,.96],sc:[1,.8,.56],sun1:.85,cv:.5},
+ {hz:[.6,.75,.92],zn:[.07,.24,.68],st:0,fog:[.64,.73,.85],amb:[.7,.72,.78],sun:3.8,inside:1.35,day:1,sky:[.76,.87,1],sc:[1,.95,.86],sun1:1,cv:.55},
+ {hz:[.88,.7,.5],zn:[.13,.29,.66],st:0,fog:[.72,.64,.56],amb:[.68,.62,.56],sun:3.2,inside:1.25,day:.85,sky:[.88,.86,.88],sc:[1,.78,.5],sun1:.95,cv:.5},
+ {hz:[.98,.42,.22],zn:[.1,.1,.32],st:.2,fog:[.46,.3,.32],amb:[.46,.34,.36],sun:1.8,inside:1.1,day:.42,sky:[.86,.62,.66],sc:[1,.45,.2],sun1:.5,cv:.66,el:.16},
+ {hz:[.075,.08,.15],zn:[.008,.012,.045],st:1,fog:[.085,.085,.15],amb:[.28,.3,.38],sun:1,inside:1,day:0,sky:[0,0,0],sc:[.3,.34,.5],sun1:0,cv:.5},
+ {hz:[.045,.05,.1],zn:[.005,.007,.028],st:1,fog:[.05,.05,.095],amb:[.22,.24,.32],sun:.85,inside:.95,day:0,sky:[0,0,0],sc:[.3,.34,.5],sun1:0,cv:.38}];
 function todNow(){if(TT.on)return TODP[TITLESHOTS[TT.i].slot];const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return TODP[clamp(S.slot,0,5)]}
 function render(dt){
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
@@ -260,7 +260,7 @@ function render(dt){
  const dpr=Math.max(.5,Math.min(devicePixelRatio||1,G.dprCap)*G.dprK);
  const w=Math.max(1,cv.clientWidth|0),h=Math.max(1,cv.clientHeight|0),key=w+'x'+h+'@'+dpr.toFixed(2);
  if(key!==G.sizeKey){G.sizeKey=key;r.setPixelRatio(dpr);r.setSize(w,h,false);if(G.composer){G.composer.setPixelRatio(dpr);G.composer.setSize(w,h)}if(G.fxaa)G.fxaa.material.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));cam.aspect=w/h}
- for(const k in G.regions){const o=G.regions[k].obj;if(o)o.visible=k===WD.reg}
+ for(const k in G.regions){const q=G.regions[k];if(q.obj){q.obj.visible=k===WD.reg;if(q.obj.visible&&!q.mOn)regionMats(k)}}
  // atmosphere: fog + hemisphere ease towards the current area's values
  const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog0=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fog=TOD&&R.day&&R.sunSep&&fog0===R.fog?fog0.map((v,i)=>TOD.fog[i]+(v-TOD.fog[i])*TOD.day):fog0,fr=(A&&A.fr)||R.fr,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
  const ease=G.atmoInit?Math.min(1,dt*2.5):1;G.atmoInit=true;
@@ -272,20 +272,20 @@ function render(dt){
  const fillK=G.baked?(A&&A.out?.36:LOOK.bakeFill*(R.day?1:1.6)):(QUALITY[G.q].env?LOOK.fill:1);
  // where the sky is baked, daylight on outdoor surfaces comes from it (the same from inside and out), so the fill
  // outdoors only has to carry the things without a lightmap (people, sprites)
- const skyB=!!(R.skyTex&&TOD&&TOD.day>0);
+ const skyB=!!(R.sky&&R.lm2&&TOD&&TOD.day>0);
  G.hemi.intensity=(A&&A.out?1.2*(TOD?TOD.sun:1)*(skyB?LOOK.skyHemi:1):1)*G.HK*fillK*(TOD&&!(A&&A.out)?TOD.inside:1);
  // reflections + directional fill from the region's environment (medium/high); outdoors leans on the sky instead
- if(QUALITY[G.q].env){const env=buildEnv(WD.reg);if(G.scene.environment!==env)G.scene.environment=env;const ek=(LOOK.env[WD.reg]||.7)*(A&&A.out?.55:1)*(A&&A.envk||1)*(G.baked&&!(A&&A.out)?LOOK.bakeEnv:1);
+ if(QUALITY[G.q].env){const cap=envCapture(),env=cap||buildEnv(WD.reg),mir=!!(R.lmTex&&cap);if(G.envU)G.envU.value.set(R.lmTex?(cap?.12:.5):1,mir?1.15:1);if(G.scene.environment!==env)G.scene.environment=env;const ek=(LOOK.env[WD.reg]||.7)*(A&&A.out?.55:1)*(A&&A.envk||1)*(G.baked&&!(A&&A.out)?LOOK.bakeEnv:1)*(mir?0:1)+(mir?1:0);
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
- if(G.meterReg!==WD.reg+(TT.on?TT.i:'')){G.meterReg=WD.reg+(TT.on?TT.i:'');G.meterCut=true}G.meterTgt=A&&A.out?(TOD?.24+.12*TOD.day:.22):S&&S.slot>=4&&WD.reg==='home'?.24:.33;
+ if(G.meterReg!==WD.reg+(TT.on?TT.i:'')){G.meterReg=WD.reg+(TT.on?TT.i:'');G.meterCut=true}G.meterTgt=A&&A.out?(TOD?.24+.12*TOD.day:.22):S&&S.slot>=4&&WD.reg==='home'?.26:.37;
  if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);u.sat.value=LOOK.sat;u.con.value=LOOK.con;u.vig.value=LOOK.vig;
-  u.sh.value=u.sh.value||new T.Vector3(.55,.25,.9);u.hi.value=u.hi.value||new T.Vector3(1.04,1.,.95)}
+  u.wb.value=A&&A.wb!==undefined?A.wb:A&&A.out?.25:.5;u.sh.value=u.sh.value||new T.Vector3(.3,.34,.46);u.hi.value=u.hi.value||new T.Vector3(1.03,1.,.96)}
  if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
- if(G.skyU){const SU=G.sun&&G.sun[WD.reg],sk=TOD?Math.min(1,Math.pow(TOD.day,1.4)*1.1):0;G.sunT=G.sunT||new T.Color();
+ if(G.skyU){const SU=G.sun&&G.sun[WD.reg];if(SU)G.skyU.dir.value.set(...SU.d).normalize();G.sunT=G.sunT||new T.Color();
   // a separately baked sun (the station): full at midday, warm and low at dusk, gone at night
-  if(SU&&R.sunSep)G.sunT.setRGB(lin(SU.c[0])*SU.k*LOOK.bake*sk,lin(SU.c[1])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.8:1),lin(SU.c[2])*SU.k*LOOK.bake*sk*(TOD&&TOD.day<.5?.6:1));else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
+  if(SU&&R.sunSep){const q=TOD?SU.k*LOOK.bake*TOD.sun1:0,c=TOD?TOD.sc:SU.c;G.sunT.setRGB(lin(c[0])*q,lin(c[1])*q,lin(c[2])*q)}else G.sunT.setRGB(0,0,0);G.skyU.sun.value.lerp(G.sunT,ease);
   const k=TOD?TOD.day*LOOK.sky*(R.skyK||1):0,sc=G.skyU.col.value,sf=G.skyU.fog.value;G.skyT=G.skyT||new T.Color();
   if(TOD)G.skyT.setRGB(TOD.sky[0]*k,TOD.sky[1]*k,TOD.sky[2]*k,T.SRGBColorSpace);else G.skyT.setRGB(0,0,0);sc.lerp(G.skyT,ease);
   G.skyU.day.value+=((TOD?TOD.day:0)-G.skyU.day.value)*ease;
@@ -298,8 +298,8 @@ function render(dt){
  else if(WD.cut&&cutOn()){const p=cutCam(cam);zoneCull(WD.reg,p[0],p[1],p[2])}
  else{cam.position.set(WD.x,WD.eye+bob,WD.z);WD.roll=(WD.roll||0)+((worldLive()?-(Math.cos(WD.yaw)*WD.vx-Math.sin(WD.yaw)*WD.vz)*.0022:0)-(WD.roll||0))*Math.min(1,dt*6);cam.rotation.set(WD.pit,WD.yaw,WD.roll,'YXZ');if(typeof trainSway==='function')trainSway(cam);zoneCull(WD.reg,WD.x,WD.eye,WD.z)}
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
- const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st}
- else{su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
+ const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize()}
+ else{su.cv.value=.4;su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
  if(S&&S.hz&&typeof hzSky==='function')hzSky(su);
  updLights(dt);crowdTick(TOD,A&&A.out);
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
@@ -314,9 +314,9 @@ function pinTarget(){const w=S&&S.wp;return w&&w.reg===WD.reg?{kind:'pin',reg:w.
 function mkBeacon(col){const T=G.T,g=new T.Group();
  const cv=document.createElement('canvas');cv.width=8;cv.height=128;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.75,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,.45)');x.fillStyle=gr;x.fillRect(0,0,8,128);
  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
- const colM=new T.Mesh(new T.CylinderGeometry(.22,.22,5,16,1,true),new T.MeshBasicMaterial({map:tx,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false}));colM.position.y=2.5;colM.userData.noAO=1;
+ const colM=new T.Mesh(new T.CylinderGeometry(.22,.22,5,16,1,true),new T.MeshBasicMaterial({map:tx,color:col,transparent:true,depthWrite:false,...glowBlend(),side:T.DoubleSide,fog:false}));colM.position.y=2.5;colM.userData.noAO=1;
  const gem=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,fog:false}));gem.scale.y=1.5;gem.userData.noAO=1;
- const ring=new T.Mesh(new T.RingGeometry(.34,.4,40),new T.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.userData.noAO=1;
+ const ring=new T.Mesh(new T.RingGeometry(.34,.4,40),new T.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,...glowBlend(),side:T.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.userData.noAO=1;
  g.add(colM,gem,ring);g.userData={col:colM,gem,ring};G.scene.add(g);return g}
 function placeBeacon(b,o,person){if(!o||o.reg!==WD.reg||Math.abs((o.y||0)-WD.y)>2.6){b.visible=false;return 0}
  const d=Math.hypot(o.x-WD.x,o.z-WD.z),k=clamp((d-1.6)/5,0,1);if(k<=0){b.visible=false;return 0}

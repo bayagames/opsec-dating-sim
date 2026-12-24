@@ -31,7 +31,7 @@ function vfxPoints(n,mode,o){
   smoke:`uniform vec3 col;uniform float op;varying float va;varying vec3 vs;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;gl_FragColor=vec4(col,va*op*(1.-d*2.)*(1.-d*2.));}`,
   birds:`uniform vec3 col;uniform float op;varying float va;varying vec3 vs;void main(){vec2 q=gl_PointCoord-.5;float f=vs.y*.12;float y=abs(q.x)*(.6+f)-q.y*1.2-.05;if(abs(y)>.07||abs(q.x)>.45)discard;gl_FragColor=vec4(col,op);}`}[mode];
  const m=new T.ShaderMaterial({uniforms:u,vertexShader:vs.replace('mode_SIZE',ps),fragmentShader:fs,transparent:true,depthWrite:false,
-  blending:mode==='dust'?T.AdditiveBlending:T.NormalBlending});
+  ...(mode==='dust'?glowBlend():{})});
  const pts=new T.Points(g,m);pts.renderOrder=3;return pts;
 }
 /* a sunbeam: the window's rectangle swept along the sun's direction into the room, brightest at the glass,
@@ -46,7 +46,7 @@ function vfxBeam(e){
   vertexShader:'attribute vec2 bt;varying vec2 v;varying vec3 wp;void main(){v=bt;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
   fragmentShader:'uniform float t,fy,op;uniform vec3 col;varying vec2 v;varying vec3 wp;void main(){if(wp.y<fy)discard;float f=pow(1.-v.x,1.6)*smoothstep(0.,.25,v.y)*smoothstep(1.,.75,v.y)*smoothstep(fy,fy+.4,wp.y);'+
    'float n=.85+.15*sin(wp.x*3.+wp.z*2.+t*.4);gl_FragColor=vec4(col*f*op*n,1.);}',
-  transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending});
+  transparent:true,depthWrite:false,side:T.DoubleSide,...glowBlend()});
  const mesh=new T.Mesh(g,m);mesh.renderOrder=4;return mesh;
 }
 /* a window that shows the real time of day: sky, skyline, stars and lit windows at night, drawn by a shader

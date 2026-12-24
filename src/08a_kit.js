@@ -21,18 +21,6 @@ function kBeam(p0,p1,w,h,m,sv){const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],L=M
  const P=(a,b,c)=>[p0[0]+u[0]*a+s[0]*b+t[0]*c,p0[1]+u[1]*a+s[1]*b+t[1]*c,p0[2]+u[2]*a+s[2]*b+t[2]*c],hw=w/2,hh=h/2;
  const c=[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
  for(let i=0;i<4;i++){const[a1,b1]=c[i],[a2,b2]=c[(i+1)%4];quad(P(0,a1,b1),P(0,a2,b2),P(L,a2,b2),P(L,a1,b1),m,L*(m.s||.5),.5)}}
-// an office chair: five-star base on castors, gas lift, padded seat, tall back, armrests. f = the way the sitter faces
-function kChair(x,z,f,y,col){y=y||0;const c=MT.plain('#1a1a20'),fab=MT.fabric(col||'#3a3a4a');
- for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3,ex=x+Math.cos(a)*.3,ez=z+Math.sin(a)*.3;kBeam([x,y+.08,z],[ex,y+.08,ez],.05,.04,c,[0,1,0]);box(ex-.03,y,ez-.03,ex+.03,y+.06,ez+.03,c,{col:false})}
- box(x-.06,y+.05,z-.06,x+.06,y+.118,z+.06,c,{col:false});box(x-.03,y+.118,z-.03,x+.03,y+.44,z+.03,MT.chrome,{col:false});box(x-.25,y+.44,z-.25,x+.25,y+.52,z+.25,fab,{col:false});
- const back={n:[0,.24],s:[0,-.24],e:[-.24,0],w:[.24,0]}[f],bx=x+back[0],bz=z+back[1],hz=f==='n'||f==='s';
- box(hz?x-.23:bx-.03,y+.58,hz?bz-.03:z-.23,hz?x+.23:bx+.03,y+1.12,hz?bz+.03:z+.23,fab,{col:false});box(hz?x-.04:bx-.02,y+.52,hz?bz-.02:z-.04,hz?x+.04:bx+.02,y+.58,hz?bz+.02:z+.04,c,{col:false});
- for(const k of[-1,1]){const ax=hz?x+k*.27:x,az=hz?z:z+k*.27;box(ax-(hz?.025:.16),y+.66,az-(hz?.16:.025),ax+(hz?.025:.16),y+.7,az+(hz?.16:.025),c,{col:false});
-  box(ax-.015,y+.52,az-.015,ax+.015,y+.66,az+.015,c,{col:false})}
- colBox(x-.3,z-.3,x+.3,z+.3,y,y+.5)}
-// a simple four-legged chair or stool
-function kStool(x,z,h,m,y){y=y||0;const lg=MT.plain('#2a2a30');for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])box(x+a*.15-.015,y,z+b*.15-.015,x+a*.15+.015,y+h-.04,z+b*.15+.015,lg,{col:false});
- box(x-.19,y+h-.04,z-.19,x+.19,y+h,z+.19,m,{col:false});box(x-.16,y+.3,z-.16,x+.16,y+.32,z+.16,lg,{col:false});colBox(x-.2,z-.2,x+.2,z+.2,y,y+h)}
 // a desk: top, two panel ends, a modesty panel on the side away from the sitter (facing f)
 function kDesk(x,z,w,d,f,m,y,h){y=y||0;h=h||.74;const hz=f==='n'||f==='s',W=hz?w:d,D=hz?d:w,leg=MT.plain('#d8dce4');
  box(x-W/2,y+h-.03,z-D/2,x+W/2,y+h,z+D/2,m,{col:false});
@@ -44,32 +32,32 @@ function kMonitor(x,y,z,f,m,w){w=w||.56;const h=w*.6,k=MT.plain('#16161c'),hz=f=
  if(hz){box(x-.11,y,z-.09,x+.11,y+.012,z+.09,k,{col:false});box(x-.025,y+.012,z-s*.02-.015,x+.025,y+.2,z-s*.02+.015,k,{col:false});box(x-w/2,y+.14,z-.02,x+w/2,y+.14+h,z+.02,k,{col:false});panel(x,y+.155,z+s*.025,w-.03,h-.03,f,m)}
  else{box(x-.09,y,z-.11,x+.09,y+.012,z+.11,k,{col:false});box(x-s*.02-.015,y+.012,z-.025,x-s*.02+.015,y+.2,z+.025,k,{col:false});box(x-.02,y+.14,z-w/2,x+.02,y+.14+h,z+w/2,k,{col:false});panel(x+s*.025,y+.155,z,w-.03,h-.03,f,m)}}
 function kKeyboard(x,y,z,along){const k=MT.plain('#2a2a30');if(along==='x')box(x-.22,y,z-.07,x+.22,y+.02,z+.07,k,{col:false});else box(x-.07,y,z-.22,x+.07,y+.02,z+.22,k,{col:false})}
-// a potted plant: a glossy pot with a rim, soil, and crossed leaf cards (single double-sided faces: no flicker)
-function kPlant(x,z,s,y,pot){y=y||0;const pm=MT.gloss(pot||'#e9e3da');box(x-.2*s,y,z-.2*s,x+.2*s,y+.42*s,z+.2*s,pm);box(x-.17*s,y+.42*s,z-.17*s,x+.17*s,y+.42*s+.008,z+.17*s,MT.plain('#3a2418'),{col:false});
- for(let i=0;i<3;i++)card(x,y+.4*s,z,.95*s,1.25*s,i*Math.PI/3+.3,MT.leaves)}
-// a big plant in a planter box
-function kPlanter(x0,z0,x1,z1,h,y,m){y=y||0;box(x0,y,z0,x1,y+h,z1,m||MT.plain('#3a3e48'));floorQ(x0+.05,z0+.05,x1-.05,z1-.05,y+h-.03,MT.plain('#3a2418'));
- const n=Math.max(1,Math.round((x1-x0)*(z1-z0)/1.2));for(let i=0;i<n;i++){const px=x0+.3+((i*.618)%1)*(x1-x0-.6),pz=z0+.3+((i*.382+.5)%1)*(z1-z0-.6);for(let k=0;k<2;k++)card(px,y+h-.05,pz,1.1,1.3,i+k*Math.PI/2,MT.leaves)}}
 // a bin, a mug, a stack of paper
-function kBin(x,z,y,col){y=y||0;box(x-.15,y,z-.15,x+.15,y+.4,z+.15,MT.gloss(col||'#3a3a44'))}
-function kMug(x,y,z,col){box(x-.04,y,z-.04,x+.04,y+.095,z+.04,MT.gloss(col||'#e9e3da'),{col:false})}
+function kBin(x,z,y,col){y=y||0;kLathe(x,y,z,[[0,.12],[.02,.13],[.38,.16],[.4,.165],[.4,.15],[.1,.12]],MT.gloss(col||'#3a3a44'),12);colBox(x-.15,z-.15,x+.15,z+.15,y,y+.4)}
+function kMug(x,y,z,col){const m=MT.gloss(col||'#e9e3da'),a=hsh(x,z)*6.28,c=Math.cos(a),s=Math.sin(a);kLathe(x,y,z,[[0,.028],[.012,.036],[.09,.04],[.09,.034],[.075,.033]],m,9);kDisc(x,y+.074,z,.034,MT.plain('#3a2014'),8);kTube([[x+c*.037,y+.075,z+s*.037],[x+c*.064,y+.066,z+s*.064],[x+c*.062,y+.034,z+s*.062],[x+c*.035,y+.022,z+s*.035]],.006,m,4)}
+// a can, a bottle, a loaf, a plate of something
+function kCan(x,y,z,col){kLathe(x,y,z,[[0,.027],[.008,.032],[.11,.032],[.12,.027],[.12,0]],MT.gloss(col||'#8affc1'),9)}
+function kBottle(x,y,z,col,h){h=h||.28;kLathe(x,y,z,[[0,.03],[.01,.036],[h*.58,.036],[h*.74,.014],[h*.95,.013],[h*.95,.016],[h,.015],[h,0]],mt('white',col||'#2a4a2a',.5,0,{r:.12}),9)}
+function kLoaf(x,y,z,l,along,col){const m=MT.plain(col||'#c88a40'),t=mt('white','#e6c08a',.5,0,{r:.9}),w=.1,h=.1,N=5,P=(u,k)=>{const f=Math.pow(Math.max(0,1-Math.pow(Math.abs(u*2),3)),.5),a=k/N*3.14159,p=-Math.cos(a)*w*f,q=Math.sin(a)*h*(.35+.65*f);return along==='z'?[x+p,y+q,z+u*l]:[x+u*l,y+q,z+p]},Nn=(u,k)=>{const a=k/N*3.14159,e=u*Math.abs(u)*3.2;return nrm(along==='z'?[-Math.cos(a),Math.sin(a)+.1,e]:[e,Math.sin(a)+.1,-Math.cos(a)])};
+ const U=[-.5,-.4,-.2,0,.2,.4,.5];for(let i=0;i<U.length-1;i++)for(let k=0;k<N;k++)pq(P(U[i],k),P(U[i+1],k),P(U[i+1],k+1),P(U[i],k+1),m,[Nn(U[i],k),Nn(U[i+1],k),Nn(U[i+1],k+1),Nn(U[i],k+1)]);
+ for(let i=-1;i<=1;i++){const u=i*l*.22,a=along==='z'?[x-.05,y+h*.93,z+u-.02]:[x+u-.02,y+h*.93,z-.05],b=along==='z'?[x+.05,y+h*.93,z+u+.02]:[x+u+.02,y+h*.93,z+.05];kTube([a,[(a[0]+b[0])/2,y+h*1.0,(a[2]+b[2])/2],b],.008,t,3)}}
+/* a pair of curtains, hung in folds from a rod with turned ends */
+function kCurtain(o,face,s,c,w,y,h,col,gap){const m=MT.fabric(col),P=(a,d,yy)=>o==='h'?[a,yy,face+s*d]:[face+s*d,yy,a],V=(a,d)=>nrm(o==='h'?[a,0,s*d]:[s*d,0,a]),W=gap||.46,n=16,y0=y-.12,y1=y+h+.24;
+ for(const k of[-1,1]){const p=c+k*(w/2+.1),pt=i=>p-W/2+W*i/n,dp=(i,t)=>.1+Math.sin(i*1.1+k)*.03*(1-.35*t),nr=i=>V(-Math.cos(i*1.1+k)*.75,1);for(let i=0;i<n;i++){const q=(j,t)=>{const a=pt(j)+(p-pt(j))*.16*(t?0:1)*Math.sin(3.1416*.5);return P(a,dp(j,t),t?y1:y0)};pq(q(i,0),q(i+1,0),q(i+1,1),q(i,1),m,[nr(i),nr(i+1),nr(i+1),nr(i)])}}
+ kTube([P(c-w/2-.42,.1,y1+.02),P(c+w/2+.42,.1,y1+.02)],.013,MT.brass,6);for(const k of[-1,1]){const e=P(c+k*(w/2+.45),.1,y1-.015);kLathe(e[0],e[1],e[2],[[0,0],[.012,.026],[.035,.034],[.058,.026],[.07,0]],MT.brass,8)}}
+/* shelves of real books: spines of every height and colour, a few leaning, a few lying flat with something on top.
+   o/face/s as for kWall; a0..a1 along the wall, d deep, rows shelves from y0 to y1 */
+function kBooks(o,face,s,a0,a1,y0,y1,d,rows,wood){const w=wood||furn().w,B=(a,b,ya,yb,p,q,m)=>kWall(o,face,s,a,b,ya,yb,p,q,m),H=(y1-y0-.04)/rows,C=['#7a2430','#2c4a78','#cdbb92','#24563c','#b8924f','#4c2f5a','#dcd4c4','#7c3c20','#2c2c33','#3d7088','#a8505e','#69705a'];
+ B(a0,a0+.03,y0,y1,0,d,w);B(a1-.03,a1,y0,y1,0,d,w);B(a0+.03,a1-.03,y0,y1,0,.012,w);for(let r=0;r<=rows;r++)B(a0+.03,a1-.03,y0+r*H,y0+r*H+.03,.012,d,w);
+ for(let r=0;r<rows;r++){const y=y0+r*H+.03,mx=H-.08;let a=a0+.05,i=0;while(a<a1-.09){const h=hsh(a*31.7,r*7.3+face),g=hsh(a*17.1,r+face*3),bw=.022+.034*g,bh=Math.min(mx,mx*(.62+.36*h)),col=C[Math.floor(hsh(a*53.3,r*3.1)*C.length)];
+   if(h>.93&&a<a1-.4){for(let k=0;k<3;k++)B(a,a+.24-k*.02,y+k*.035,y+k*.035+.033,.03,d-.05,MT.plain(C[(i+k*5)%C.length]));a+=.27}else if(h<.05){a+=.09}else{B(a,a+bw,y,y+bh,.03,d-.035-.03*g,MT.plain(col));if(bw>.034)B(a+.002,a+bw-.002,y+bh*.72,y+bh*.78,d-.036-.03*g,d-.033-.03*g,MT.brass);a+=bw+.002}i++}}
+ if(o==='h')colBox(a0,Math.min(face,face+s*d),a1,Math.max(face,face+s*d),y0,y1);else colBox(Math.min(face,face+s*d),a0,Math.max(face,face+s*d),a1,y0,y1)}
+/* a lamp for a table or (tall) the floor: a turned base, a drum shade glowing from inside */
+function kLamp(x,z,y,h,col,base,rng,int){const m=base||MT.brass,r=h>1?.2:.13,sh=h>1?.26:.18;kLathe(x,y,z,h>1?[[0,.14],[.02,.14],[.035,.03],[.05,.012],[h-sh,.012]]:[[0,.06],[.015,.065],[h*.18,.075],[h*.38,.045],[h*.5,.02],[h-sh,.012]],m,12);kLathe(x,y+h-sh,z,[[0,r],[sh,r*.78]],MT.glow(col||'#ffd9a0',.95),16);kDisc(x,y+h-.01,z,r*.77,MT.glow(col||'#ffd9a0',1.25),12);if(rng)addLight(x,y+h+.05,z,hx(col||'#ffe0b0'),rng,int||.4)}
 function kPaper(x,y,z,n){for(let i=0;i<(n||1);i++)box(x-.105+i*.01,y+i*.004,z-.148,x+.105+i*.01,y+i*.004+.003,z+.148,MT.plain('#f4f4f0'),{col:false})}
-// a hanging ceiling light panel (baked point light under it)
-function kPanelLight(x,y,z,w,d,col,rng,int){box(x-w/2,y-.04,z-d/2,x+w/2,y,z+d/2,MT.plain('#d8dce4'),{col:false,nt:1});box(x-w/2+.03,y-.045,z-d/2+.03,x+w/2-.03,y-.04,z+d/2-.03,MT.glow(col||'#f4f6ff',1.2),{col:false,b:1,nt:1});addLight(x,y-.35,z,hx(col||'#f4f6ff'),rng||7,int||.6,1)}
-// a pendant: flex, shade, glowing underside
-function kPendant(x,y,z,len,r,col,rng,int,shade){box(x-.006,y-len,z-.006,x+.006,y,z+.006,MT.plain('#222'),{col:false});box(x-r,y-len-.22,z-r,x+r,y-len,z+r,MT.plain(shade||'#1a1a20'),{col:false,nt:1});
- box(x-r+.02,y-len-.225,z-r+.02,x+r-.02,y-len-.215,z+r-.02,MT.glow(col||'#ffe2b0',1.3),{col:false,b:1,nt:1});addLight(x,y-len-.45,z,hx(col||'#ffe2b0'),rng||6,int||.7,1)}
-// a street lamp (daytime: no light of its own)
-function kStreetLamp(x,z,y){const m=MT.plain('#2a2a30');box(x-.07,y,z-.07,x+.07,y+.5,z+.07,m,{col:false});box(x-.045,y+.5,z-.045,x+.045,y+5.2,z+.045,m,{col:false});box(x-.22,y+5.2,z-.22,x+.22,y+5.5,z+.22,m,{col:false});box(x-.16,y+5.15,z-.16,x+.16,y+5.2,z+.16,MT.plain('#f4efe6'),{col:false})}
 // a stepped pyramid roof (quads can only be parallelograms, so steps stand in for slopes far away)
 function kSpire(cx,cz,y,r,h,m,n){n=n||8;for(let i=0;i<n;i++){const s=r*(1-i/n),y0=y+h*i/n;box(cx-s,y0,cz-s,cx+s,y0+h/n,cz+s,m,{col:false})}}
 /* ---- shapes that aren't boxes ---- */
-// a triangle that always faces away from a point
-function kTriOut(a,b,c,ctr,m){const e1=b.map((v,i)=>v-a[i]),e2=c.map((v,i)=>v-a[i]),n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
- if((a[0]-ctr[0])*n[0]+(a[1]-ctr[1])*n[1]+(a[2]-ctr[2])*n[2]<0)tri(a,c,b,m);else tri(a,b,c,m)}
-// something turned on a lathe: rings of [height, radius], n sides; lean pushes the top over
-function kLathe(x,y,z,rings,m,n,lean,turn){n=n||8;const L=lean||[0,0],top=rings[rings.length-1][0]||1,P=(k,i)=>{const[h,r]=rings[k],a=(i%n)/n*Math.PI*2+(turn||0),q=(h/top)**2;return[x+Math.cos(a)*r+L[0]*q,y+h,z+Math.sin(a)*r+L[1]*q]},ctr=[x,y+top*.4,z];
- for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){const a=P(k,i),b=P(k,i+1),c=P(k+1,i+1),d=P(k+1,i);if(rings[k][1]>.001)kTriOut(a,b,c,ctr,m);if(rings[k+1][1]>.001)kTriOut(a,c,d,ctr,m)}}
 // a square table with chairs stacked on it, under a dust sheet: square at the table top, slumped over the chairs, and
 // gathering into folds on its way to the floor. seed makes each one hang its own way
 function kSheeted(x,z,m,seed){const N=28,R=[[0,.73,.085],[.22,.69,.06],[.52,.655,.03],[.77,.635,0],[.81,.6,0],[.86,.45,.02],[1.04,.36,.035],[1.2,.3,.03],[1.31,.2,.015],[1.36,.07,0],[1.365,0,0]],ph=(seed*7.13)%6.28,lx=Math.cos(ph)*.12,lz=Math.sin(ph)*.12,ctr=[x,.55,z];

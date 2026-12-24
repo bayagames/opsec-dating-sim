@@ -139,13 +139,13 @@ function trainSceneryBuild(){if(TRV.root||!G.ok)return;const T=G.T,X=TRN.x,TX=tr
   const ch=sGeo(.9,1.6,1.4);ch.translate(2.6,6.9,0);pool(ch,bMat(TX.brick,'#ffffff',{vc:1}),it.map(h=>({x:h.x,y:h.y,z:h.z,r:r()<.5?0:Math.PI})));
   // garden walls between the back gardens
   {const gw=[];for(const h of it){const dir=h.x<X?1:-1;gw.push({x:h.x+dir*7.5,y:Y0,z:h.z+3.6})}const wg=sGeo(6,1.5,.25);pool(wg,bMat(TX.brick,'#ffffff',{vc:1}),gw)}
-  const lit=pool(hg,bMat(TX.houseLit,'#ffffff',{tr:true,glow:1,extra:{blending:T.AdditiveBlending}}),it);lit.lit=1;
+  const lit=pool(hg,bMat(TX.houseLit,'#ffffff',{tr:true,glow:1,extra:glowBlend()}),it);lit.lit=1;
   // sheds at the ends of the gardens
   const sh=[];for(const h of it)if(r()<.4)sh.push({x:h.x+(h.x<X?8:-8),y:Y0,z:h.z+r()*2,c:['#6a8a5a','#8a6a4a','#5a6a8a'][(r()*3)|0]});pool(sGeo(2,2.1,2.4),bMat(null,'#ffffff',{vc:1}),sh)}
  // the city: towers and blocks, near and far; a few big ones on the skyline
  {const it=[];for(let i=0;i<120;i++){const z=r()*500,side=r()<.5?-1:1,dx=34+r()*200,w=14+r()*20,h=18+r()*(dx>120?90:50);it.push({x:side<0?X-dx:X+5+dx,y:Y0,z,sx:w/10,sy:h/10,sz:(10+r()*14)/10,c:['#ffffff','#d8dce8','#e8e0d8','#c8d0d8'][(r()*4)|0]})}
   for(let i=0;i<40;i++){const z=r()<.7?r()*620:1330+r()*260,side=r()<.5?-1:1,dx=230+r()*55;it.push({x:side<0?X-dx:X+5+dx,y:Y0,z,sx:2+r()*2,sy:6+r()*10,sz:2+r()*2,c:'#c8ccd8'})}
-  const g=sGeo(10,10,10);pool(g,bMat(TX.tower,'#ffffff',{vc:1}),it);const l=pool(g,bMat(TX.towerLit,'#ffffff',{tr:true,glow:1,extra:{blending:T.AdditiveBlending}}),it);l.lit=1}
+  const g=sGeo(10,10,10);pool(g,bMat(TX.tower,'#ffffff',{vc:1}),it);const l=pool(g,bMat(TX.towerLit,'#ffffff',{tr:true,glow:1,extra:glowBlend()}),it);l.lit=1}
  // warehouses and yards past the city
  {const it=[];for(let i=0;i<26;i++){const z=1400+r()*200,side=r()<.5?-1:1,dx=26+r()*80;it.push({x:side<0?X-dx:X+5+dx,y:Y0,z,sx:2+r()*2.5,sy:.8+r()*.5,sz:1.5+r()*2})}pool(sGeo(12,8,12),bMat(TX.ware,'#ffffff',{vc:1}),it)}
  // concrete retaining walls along the cutting through the city
@@ -175,7 +175,7 @@ function trainSceneryBuild(){if(TRV.root||!G.ok)return;const T=G.T,X=TRN.x,TX=tr
   g.position.set(X,Y0,-9999);g.visible=false;root.add(g);TRV.tun={g,len,z:null}}
  // a train the other way, on the next track
  {const g=new T.Group(),len=72;const body=new T.Mesh(sGeo(2.8,3.6,len),bMat(null,'#e9ece8',{vc:1}));g.add(body);
-  for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainSide,'#ffffff'));p.rotation.y=s*Math.PI/2;p.position.set(s*1.41,1.6,0);g.add(p);const lp=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainLit,'#ffffff',{tr:true,glow:1,extra:{blending:T.AdditiveBlending}}));lp.rotation.y=s*Math.PI/2;lp.position.set(s*1.42,1.6,0);g.add(lp)}
+  for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainSide,'#ffffff'));p.rotation.y=s*Math.PI/2;p.position.set(s*1.41,1.6,0);g.add(p);const lp=new T.Mesh(new T.PlaneGeometry(len,1.6),bMat(TX.trainLit,'#ffffff',{tr:true,glow:1,extra:glowBlend()}));lp.rotation.y=s*Math.PI/2;lp.position.set(s*1.42,1.6,0);g.add(lp)}
   g.position.set(X+4.2,Y0+.3,-9999);g.visible=false;root.add(g);TRV.pass={g,len,z:null}}
  // people in the seats: the top of a passer-by, cut off at the waist, sitting
  {const tb=trainTable(),pick=TRN.seats.filter((s,i)=>((i*2654435761)>>>0)%100<11&&!(tb&&Math.hypot(s.x-tb.x,s.z-tb.z)<1.6));for(const[i,s]of pick.entries()){const v=(i*7)%CROWDN,t=spriteTex('anon'+v,()=>crowdSVG(v),340,960);const g=new T.PlaneGeometry(SPW,SPM*.636);const uv=g.attributes.uv;for(let j=0;j<uv.count;j++)uv.setY(j,.364+uv.getY(j)*.636);g.translate(0,SPM*.636/2,0);

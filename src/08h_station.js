@@ -55,6 +55,7 @@ function buildStation(){
  const longZ=(z0,z1,f,step)=>{step=step||24;for(let z=z0;z<z1-1e-6;z+=step)f(z,Math.min(z1,z+step))};
  const flo=(x0,z0,x1,z1,y,m,step)=>longZ(z0,z1,(a,b)=>floorQ(x0,a,x1,b,y,m),step);
  const mapR=(x0,z0,x1,z1,n,c)=>(MAPR.station=MAPR.station||[]).push({x0,z0,x1,z1,y:0,n,c:c||'#4a4a5a'});
+ roomOf(700,20,772,48,9,0);roomOf(700,-66,772,20,16,0);
  /* ================= THE TRAIN SHED ================= */
  const ISL=[[704.55,715.45,'1','2'],[723.55,734.45,'3','4'],[742.55,753.45,'5','6'],[761.55,772,'7',null]];
  const TRK=[703,717,722,736,741,755,760],BEDS=[[700,704.55],[715.45,723.55],[734.45,742.55],[753.45,761.55]];

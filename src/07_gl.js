@@ -7,15 +7,16 @@ const G={qlog:window.__qlog?[]:null,qd:{},sun:{},zones:{},lmK:1,LK:7.6,HK:5.5,ok
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const QUALITY={
  low:{dpr:1,lights:6,bloom:false,msaa:0,std:false,shadowBlobs:true},
- medium:{dpr:1.5,lights:10,bloom:true,msaa:0,std:true,env:true,grade:true,ao:true,aoS:10,bump:true},
- high:{dpr:2,lights:16,bloom:true,msaa:0,fxaa:true,std:true,env:true,grade:true,ao:true,aoS:16,bump:true}
+ medium:{dpr:1.5,lights:10,bloom:true,msaa:0,std:true,env:true,grade:true,ao:true,aoS:10,bump:true,ssr:14},
+ high:{dpr:2,lights:16,bloom:true,msaa:0,fxaa:true,std:true,env:true,grade:true,ao:true,aoS:16,bump:true,ssr:30,envc:true}
 };
 /* the look, in one place: emissive gain is compressed above 1 so signs and fixtures read as lit without
    blooming into fog; bloom only catches what is genuinely bright */
-const LOOK={exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
+const LOOK={lsat:.6,exposure:1.05,hemi:3.2,fill:.5,env:{home:.6,con:.5,f13:.55,office:.7,station:.7,train:.75,under:.28},bloomStr:.17,bloomRad:.42,bloomThr:1.3,ao:1,sat:1.04,con:1.03,vig:.08,light:7.6,reach:1.3,bake:1.7,bakeFill:.13,bakeEnv:.5,sky:3.4,skyHemi:.5};
 /* ---- textures: every texture gets its own canvas; small non-repeating ones are packed into atlases later ---- */
 function tex(key,w,h,paint){
  if(G.tx[key])return key;
+ if(SURF[key]){G.tx[key]={c:null,w,h,rep:true,used:false,paint,sf:1};return key} // painted by the graphics card (07d_surface.js)
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');paint(x,w,h);
  G.tx[key]={c,w,h,rep:false,used:false,paint};return key;
 }
@@ -55,7 +56,7 @@ function grp(m,cx,cz,cy,n,pts){
  // a big face that runs through more than one zone (one floor under three rooms) must not vanish from any of them
  if(zi>=0&&pts)for(const p of pts){const q=[cx+(p[0]-cx)*.9+n[0]*.3,cy+(p[1]-cy)*.9+n[1]*.3,cz+(p[2]-cz)*.9+n[2]*.3];if(zoneOf(BR,q[0],q[1],q[2])!==zi){zi=-1;break}}
  const cs=zi>=0?96:64,k=zi+'~'+Math.floor(cx/cs)+','+Math.floor(cz/cs)+'|'+t+'|'+kind+'|'+prof;
- const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
+ const g=R.groups[k]||(R.groups[k]={t,kind,prof,zi,r:m.r,m:m.m||0,p:[],n:[],u:[],c:[],l:[],q:[],b:[]});g.rm=plain?[m.r!==undefined?m.r:.85,m.m||0]:null;return g;
 }
 function quad(a,b,c,d,m,uw,vh){
  if(G.ox){a=[a[0]+G.ox,a[1],a[2]];b=[b[0]+G.ox,b[1],b[2]];c=[c[0]+G.ox,c[1],c[2]];d=[d[0]+G.ox,d[1],d[2]]}
@@ -65,6 +66,10 @@ function quad(a,b,c,d,m,uw,vh){
  nx/=nl;ny/=nl;nz/=nl;
  const cx=(a[0]+c[0])/2,cz=(a[2]+c[2])/2;const g=grp(m,cx,cz,(a[1]+c[1])/2,[nx,ny,nz],(Math.hypot(e1[0],e1[2])>3||Math.hypot(e2[0],e2[2])>3)?[a,b,c,d]:null);
  const T=G.tx[m.t||'white'];if(T){T.used=true;if(uw>1.01||vh>1.01||uw<0||vh<0)T.rep=true}
+ // painted surfaces are laid out in world space at their true size, so courses, boards and stripes run on across every
+ // doorway and join; the ones made to fit (coffers) get a whole number of tiles instead
+ let u0=0,v0=0;const SF=!m.e&&SURF[m.t];if(SF){const l1=Math.hypot(e1[0],e1[1],e1[2]),l2=Math.hypot(e2[0],e2[1],e2[2]),k=m.s;uw=l1*k;vh=l2*k;
+  if(SF.fit){uw=Math.max(1,Math.round(uw));vh=Math.max(1,Math.round(vh))}else{u0=(a[0]*e1[0]+a[1]*e1[1]+a[2]*e1[2])/l1*k;v0=(a[0]*e2[0]+a[1]*e2[1]+a[2]*e2[2])/l2*k;u0-=Math.floor(u0);v0-=Math.floor(v0)}}
  const col=m.c||[1,1,1];const gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0;
  const lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  // breakpoints along the vertical edge so walls darken towards the floor (cheap baked AO)
@@ -72,14 +77,18 @@ function quad(a,b,c,d,m,uw,vh){
  const vert=Math.abs(ny)<.5&&!m.e&&!m.glass&&G.ao!==undefined;
  if(vert){const vAx=Math.abs(e2[1])>=Math.abs(e1[1])?2:1,ev=vAx===2?e2:e1,y0=vAx===2?a[1]:a[1];
   const br=[0,1];for(const yy of[G.ao+.3,G.ao+1.1]){const t=(yy-y0)/(ev[1]||1e-9);if(t>.02&&t<.98)br.push(t)}br.sort((p,q)=>p-q);if(vAx===2)ts=br;else ss=br}
- const P=(s,t)=>[a[0]+e1[0]*s+e2[0]*t,a[1]+e1[1]*s+e2[1]*t,a[2]+e1[2]*s+e2[2]*t];
- const ao=y=>vert?(.62+.38*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
+ // a fourth corner off the parallelogram bends the face to meet it; G.vn / G.quv (set by pq) give the corners their own
+ // normals, so curved things shade round, and their own place in the picture
+ const vn=G.vn,qv=G.quv,ex=[c[0]-a[0]-e1[0]-e2[0],c[1]-a[1]-e1[1]-e2[1],c[2]-a[2]-e1[2]-e2[2]],bend=Math.abs(ex[0])+Math.abs(ex[1])+Math.abs(ex[2])>1e-3;
+ const P=(s,t)=>{const k=bend?s*t:0;return[a[0]+e1[0]*s+e2[0]*t+ex[0]*k,a[1]+e1[1]*s+e2[1]*t+ex[1]*k,a[2]+e1[2]*s+e2[2]*t+ex[2]*k]};
+ const mix4=(q,s,t,i)=>(q[0][i]*(1-s)+q[1][i]*s)*(1-t)+(q[3][i]*(1-s)+q[2][i]*s)*t;
+ const ao=y=>vert?(.84+.16*Math.min(1,Math.max(0,(y-G.ao)/1.1))):1;
  // every lit quad gets its own patch in the region's lightmap (packed later); (s,t) place each vertex inside it
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0],d[0]),Math.min(a[1],b[1],c[1],d[1]),Math.min(a[2],b[2],c[2],d[2]),Math.max(a[0],b[0],c[0],d[0]),Math.max(a[1],b[1],c[1],d[1]),Math.max(a[2],b[2],c[2],d[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+(m.cut?'c':'')+(m.c?m.c.join(','):'')]);
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(e1[0],e1[1],e1[2])*G.lmK,h:Math.hypot(e2[0],e2[1],e2[2])*G.lmK,z:g.zi})-1:-1;
  // foliage cut-outs are one double-sided face: a normal of length 2 tells the baker to light both sides
- const nk=m.cut?2:1;
- const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq)};
+ const nk=m.cut?2:1,bw=Math.hypot(e1[0],e1[1],e1[2])*1000,bh=Math.hypot(e2[0],e2[1],e2[2])*1000,be=G.be&&!vn&&!m.e&&!m.cut&&!m.glass&&bw<32000&&bh<32000&&bw>8&&bh>8;
+ const push=(s,t)=>{const p=P(s,t),k=ao(p[1]);g.p.push(p[0],p[1],p[2]);if(vn){const x=mix4(vn,s,t,0),y=mix4(vn,s,t,1),z=mix4(vn,s,t,2),l=Math.hypot(x,y,z)||1;g.n.push(x/l,y/l,z/l)}else g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(mix4(qv,s,t,0),mix4(qv,s,t,1));else g.u.push(u0+uw*s,v0+vh*t);g.c.push(lc[0]*k,lc[1]*k,lc[2]*k);g.l.push(s,t);g.q.push(lmq);g.b.push(be?s*bw:0,be?t*bh:0,be?bw:0,be?bh:0)};
  for(let i=0;i<ss.length-1;i++)for(let j=0;j<ts.length-1;j++){const s0=ss[i],s1=ss[i+1],t0=ts[j],t1=ts[j+1];push(s0,t0);push(s1,t0);push(s1,t1);push(s0,t0);push(s1,t1);push(s0,t1)}
 }
 /* a single triangle (gables, spires, hips): quads above can only be parallelograms. UVs run along a->b and a->c */
@@ -92,21 +101,28 @@ function tri(a,b,c,m,uw,vh){
  const col=m.c||[1,1,1],gk0=m.e?(m.k!==undefined?m.k:(m.t==='white'||!m.t?1.9:1.05)):1,gk=gk0>1?1+(gk0-1)*.3:gk0,lc=[lin(col[0])*gk,lin(col[1])*gk,lin(col[2])*gk];
  if(G.qlog)G.qlog.push([BR,nx,ny,nz,nx*a[0]+ny*a[1]+nz*a[2],Math.min(a[0],b[0],c[0]),Math.min(a[1],b[1],c[1]),Math.min(a[2],b[2],c[2]),Math.max(a[0],b[0],c[0]),Math.max(a[1],b[1],c[1]),Math.max(a[2],b[2],c[2]),(m.t||'white')+(m.e?'*':'')+(m.glass?'g':'')+'t']);
  const lmq=!m.e&&!m.glass?(G.qd[BR]||(G.qd[BR]=[])).push({w:Math.hypot(...e1)*G.lmK,h:Math.hypot(...e2)*G.lmK,z:g.zi})-1:-1,nk=m.cut?2:1;
- for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);g.n.push(nx*nk,ny*nk,nz*nk);if(g.rm)g.u.push(g.rm[0],g.rm[1]);else g.u.push(uw*s,vh*t);g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq)}
+ const vn=G.vn,qv=G.quv,SF=!m.e&&SURF[m.t],ax=Math.abs(nx)>.6?0:Math.abs(ny)>.6?1:2;let vi=0;
+ for(const[p,s,t]of[[a,0,0],[b,1,0],[c,0,1]]){g.p.push(p[0],p[1],p[2]);if(vn){const v=vn[vi];g.n.push(v[0],v[1],v[2])}else g.n.push(nx*nk,ny*nk,nz*nk);
+  if(g.rm)g.u.push(g.rm[0],g.rm[1]);else if(qv)g.u.push(qv[vi][0],qv[vi][1]);else if(SF)g.u.push((ax===0?p[2]:p[0])*m.s,(ax===1?p[2]:p[1])*m.s);else g.u.push(uw*s,vh*t);vi++;g.c.push(lc[0],lc[1],lc[2]);g.l.push(s,t);g.q.push(lmq);g.b.push(0,0,0,0)}
 }
 function colBox(x0,z0,x1,z1,y0,y1){const o=G.ox||0;G.boxes[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y0,y1])}
+/* a box in a floorboard material is joinery, not flooring: it gets solid timber (mt's fx), with the grain along the
+   longer side of each face */
 function box(x0,y0,z0,x1,y1,z1,m,o){
- o=o||{};const s=(m.side||m),t=(m.top||m),bt=(m.bottom||m);
- const sc=x=>x*(s.s||.5);
- const W=x1-x0,H=y1-y0,D=z1-z0;
+ o=o||{};const fx=q=>q.fx||q,s=fx(m.side||m),t=o.walk?(m.top||m):fx(m.top||m),bt=fx(m.bottom||m);
+ const W=x1-x0,H=y1-y0,D=z1-z0,be0=G.be;
+ // furniture-sized boxes get their edges rounded off in the shader (see USE_BEV)
+ G.be=G.ao===undefined&&!o.sharp&&(W<2.5)+(H<2.5)+(D<2.5)+(Math.max(W,H,D)<4.6)>=2;
+ const f=(a,b,c,d,w,h,q)=>{const k=q.s||.5;if(q.gr&&h>w*1.15)quad(b,c,d,a,q,h*k,w*k);else quad(a,b,c,d,q,w*k,h*k)};
  if(!o.nf){
- if(!o.nz1)quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],s,sc(W),sc(H));
- if(!o.nz0)quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],s,sc(W),sc(H));
- if(!o.nx1)quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],s,sc(D),sc(H));
- if(!o.nx0)quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],s,sc(D),sc(H));
+ if(!o.nz1)f([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],W,H,s);
+ if(!o.nz0)f([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],W,H,s);
+ if(!o.nx1)f([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],D,H,s);
+ if(!o.nx0)f([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],D,H,s);
  }
- if(!o.nt)quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],t,W*(t.s||.5),D*(t.s||.5));
- if(o.b)quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],bt,W*(bt.s||.5),D*(bt.s||.5));
+ if(!o.nt)f([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],W,D,t);
+ if(o.b)f([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],W,D,bt);
+ G.be=be0;
  if(o.col!==false&&H>.1)colBox(x0,z0,x1,z1,y0,y1);
  if(o.walk){surf(x0,z0,x1,z1,y1);ftag(x0,z0,x1,z1,y1,t)}
 }
@@ -120,7 +136,9 @@ function panel(cx,y,cz,w,h,dir,m){
 /* every floor remembers what it's made of, so footsteps can sound like it */
 function ftag(x0,z0,x1,z1,y,m,st){const o=G.ox||0;if(G.ftag&&G.ftag[BR]&&m)G.ftag[BR].push([Math.min(x0,x1)+o,Math.min(z0,z1),Math.max(x0,x1)+o,Math.max(z0,z1),y,m.t||'white',st?1:0,m.m||0])}
 function floorQ(x0,z0,x1,z1,y,m){ftag(x0,z0,x1,z1,y,m);quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],m,(x1-x0)*m.s,(z1-z0)*m.s)}
-function ceilQ(x0,z0,x1,z1,y,m){quad([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],m,(x1-x0)*m.s,(z1-z0)*m.s)}
+/* a ceiling is what makes a room: the light baker bounces light between it and the floor below (07c, roomScan) */
+function roomOf(x0,z0,x1,z1,y,y0){(G.ceils=G.ceils||{})[BR]=G.ceils[BR]||[];G.ceils[BR].push([Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),y,y0])}
+function ceilQ(x0,z0,x1,z1,y,m){const o=G.ox||0;roomOf(x0+o,z0,x1+o,z1,y);quad([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],m,(x1-x0)*m.s,(z1-z0)*m.s)}
 function cross(x,y,z,w,h,m){const hw=w/2;
  quad([x-hw,y,z],[x+hw,y,z],[x+hw,y+h,z],[x-hw,y+h,z],m,1,1);quad([x+hw,y,z],[x-hw,y,z],[x-hw,y+h,z],[x+hw,y+h,z],m,1,1);
  quad([x,y,z+hw],[x,y,z-hw],[x,y+h,z-hw],[x,y+h,z+hw],m,1,1);quad([x,y,z-hw],[x,y,z+hw],[x,y+h,z+hw],[x,y+h,z-hw],m,1,1)}
@@ -183,10 +201,40 @@ function glInit(cv){
  T.ShaderChunk.lights_fragment_maps=T.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;','vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.a * '+BAKE.rgbm.toFixed(1)+' * lightMapIntensity;');
  // the sky term (places with a clock): a baked page of how much open sky each texel sees, lit by the time of day,
  // and the fog on those surfaces leans to the daylight haze, so outdoors looks like outdoors from either side of the glass
- {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;','#ifdef USE_SKYMAP\n\t\tvec2 skyT = texture2D( skyMap, vLightMapUv ).rg;\n\t\tskyV = skyT.r;\n\t\tlightMapIrradiance += skyV * ( .4 + .6 * skyV ) * skyCol;\n\t\t#ifdef USE_SUNMAP\n\t\tlightMapIrradiance += skyT.g * sunCol;\n\t\t#endif\n\t#endif\n\t\tirradiance += lightMapIrradiance;');
+ {const a=T.ShaderChunk.lights_fragment_maps,b=a.replace('irradiance += lightMapIrradiance;',`
+	#ifdef USE_LM2
+		vec4 lm2 = texture2D( skyMap, vLightMapUv );
+	#endif
+	#ifdef USE_DIRMAP
+		// which way this texel's light comes from, across the surface (see bakeLight): lights relief from the right side
+		vec2 dG = ( lm2.ba * 2. - 1. ) * DIRMAX;
+		vec3 dU = abs( wNg.y ) < .9 ? vec3( 0., 1., 0. ) : vec3( 0., 0., 1. ), dT = normalize( cross( dU, wNg ) ), dB = cross( wNg, dT ), dW = dT * dG.x + dB * dG.y;
+		#if defined( USE_SURF ) || defined( USE_BEV )
+			lightMapIrradiance *= clamp( 1. + dot( wNs, dW ) + ( dot( wNs, wNg ) - 1. ) * .8, .1, 2.4 );
+		#endif
+		{	PhysicalMaterial bm = material; bm.roughness = max( bm.roughness, .22 );
+			vec3 bL = normalize( ( viewMatrix * vec4( dW + wNg * .8, 0. ) ).xyz );
+			reflectedLight.directSpecular += lightMapIrradiance * BRDF_GGX( bL, geometryViewDir, normal, bm ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6; }
+	#endif
+	#ifdef USE_SKYMAP
+		skyV = lm2.r;
+		vec3 skyI = skyV * ( .4 + .6 * skyV ) * skyCol;
+		#ifdef USE_SURF
+			skyI *= .7 + .3 * wNs.y / max( abs( wNg.y ), .35 ) * sign( wNg.y + .001 ) * step( .35, abs( wNg.y ) ) + .3 * step( abs( wNg.y ), .35 );
+		#endif
+		lightMapIrradiance += skyI;
+		#ifdef USE_SUNMAP
+			#ifdef USE_SURF
+				lightMapIrradiance += lm2.g * sunCol * clamp( dot( wNs, sunDir ) / max( dot( wNg, sunDir ), .12 ), 0., 2.4 );
+			#else
+				lightMapIrradiance += lm2.g * sunCol;
+			#endif
+		#endif
+	#endif
+	irradiance += lightMapIrradiance;`.replace(/DIRMAX/g,BAKE.dir.toFixed(1)));
   const f=T.ShaderChunk.fog_fragment,g=f.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );','#ifdef USE_SKYMAP\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mix( fogColor, skyFog, smoothstep( .04, .35, skyV ) ), fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
   if(a===b||f===g)console.warn('sky: shader chunks not patched');T.ShaderChunk.lights_fragment_maps=b;T.ShaderChunk.fog_fragment=g}
- G.skyU={col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0}};
+ G.glossU={value:0};G.envU={value:new T.Vector2(1,1)};G.skyU={dir:{value:new T.Vector3(0,1,0)},col:{value:new T.Color(0,0,0)},fog:{value:new T.Color(0,0,0)},sun:{value:new T.Color(0,0,0)},day:{value:0}};
  G.scene=new T.Scene();
  // near plane at 8 cm: depth precision across the plaza matters more than nosing into a wall
  G.cam=new T.PerspectiveCamera(70,1,.08,500);G.cam.rotation.order='YXZ';
@@ -205,11 +253,12 @@ function setQuality(q){
  while(G.pool.length<NL){const l=new T.PointLight(0xffffff,0,10,1);l.userData={src:-1,k:0,tk:0};G.scene.add(l);G.pool.push(l)}
  while(G.pool.length>NL){const l=G.pool.pop();G.scene.remove(l);l.dispose&&l.dispose()}
  G.poolT=0;G.poolReg=null;
- // swap world materials
- for(const k in G.regions){const R=G.regions[k];if(!R.obj)continue;R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk)o.material=getMat(o.userData.mk,o.userData.lmk)})}
+ // swap world materials: a new quality level paints its surfaces afresh at its own size
+ if(G.matQ!==q){G.matQ=q;for(const k in G.mats)G.mats[k].dispose();G.mats={};surfDrop()}
+ for(const k in G.regions){const R=G.regions[k];if(R.obj)regionMats(k,!(R.lmTex||k===WD.reg))}
  // post-processing
  if(G.composer){G.composer.renderTarget1.dispose();G.composer.renderTarget2.dispose();G.composer=null}
- G.bloom=null;G.gtao=null;G.grade=null;G.fxaa=null;
+ if(G.ssr)G.ssr.dispose();G.ssr=null;G.bloom=null;G.gtao=null;G.grade=null;G.fxaa=null;
  if(Q.bloom||G.revZ){
   const size=G.r.getDrawingBufferSize(new T.Vector2());
   const rt=new T.WebGLRenderTarget(Math.max(1,size.x),Math.max(1,size.y),{type:T.HalfFloatType,samples:Q.msaa});
@@ -218,6 +267,8 @@ function setQuality(q){
   // (a cloned target would share the first one's depth, and the AO pass reads one while drawing into the other)
   if(G.revZ)c.renderTarget2.depthTexture=new T.DepthTexture(rt.width,rt.height,T.FloatType);
   c.addPass(new T.RenderPass(G.scene,G.cam));
+  // polished floors mirror the room (07e_reflect.js)
+  G.glossU.value=0;if(Q.ssr&&G.revZ){G.ssr=ssrPass(Q.ssr);c.addPass(G.ssr);G.glossU.value=1}
   // glossy floors right under bright lights can overflow half-float to Inf; bloom would smear that into NaN
   // ambient occlusion: contact shadows where walls meet floors, under furniture, round people's feet
   if(Q.ao&&T.GTAOPass){try{const ao=new T.GTAOPass(G.scene,G.cam,Math.max(1,size.x>>1),Math.max(1,size.y>>1));
@@ -233,7 +284,7 @@ function setQuality(q){
     bm.fragmentShader='uniform float intensity,nr;uniform sampler2D tDiffuse,dM,dA;varying vec2 vUv;void main(){vec4 x=texture2D(tDiffuse,vUv);float m=nr/max(texture2D(dM,vUv).r,1e-5),a=nr/max(texture2D(dA,vUv).r,1e-5);gl_FragColor=vec4(mix(vec3(1.),x.rgb,intensity*(1.-smoothstep(.1,.35,a-m))),x.a);}';bm.needsUpdate=true;
     const rr=ao.render.bind(ao);ao.render=(r,wb,rb,...q)=>{U.dM.value=rb.depthTexture;U.dA.value=ao.depthTexture;rr(r,wb,rb,...q)}}
    const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
-  c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=c;}'}));
+  c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=vec4(c.rgb,1.);}'}));
   if(Q.bloom){G.bloom=new T.UnrealBloomPass(new T.Vector2(size.x/2,size.y/2),LOOK.bloomStr,LOOK.bloomRad,LOOK.bloomThr);c.addPass(G.bloom)}
   c.addPass(new T.OutputPass());
   if(Q.grade){G.grade=new T.ShaderPass(GRADE);const gr=G.grade.render.bind(G.grade);G.grade.render=(rr,wb,rb,...a)=>{G.grade.uniforms.tM.value=meterStep(rr,rb.texture);gr(rr,wb,rb,...a)};c.addPass(G.grade)}
@@ -244,19 +295,21 @@ function setQuality(q){
 /* colour grade, after tone mapping: a touch of contrast and saturation, cool aubergine shadows, warm highlights,
    a soft vignette, and a whisper of animated grain that also dithers away banding in the dark gradients */
 /* the eye adjusting: a one-pixel light meter samples the finished frame on a grid, eases towards it over a second or
-   so, and the grade bends its tone curve by it: dim rooms open up, bright ones settle. All on the GPU, no readback. */
+   so, and the grade bends its tone curve by it: dim rooms open up, bright ones settle. It reads the
+   room's overall tint too, and half of that is taken back out, as eyes do: lamplight stays warm without going orange.
+   All on the GPU, no readback. */
 const METER={vs:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fs:'uniform sampler2D f,p;uniform float k,tgt;void main(){float s=0.;for(int i=0;i<12;i++)for(int j=0;j<8;j++){vec3 c=texture2D(f,vec2((float(i)+.5)/12.,(float(j)+.5)/8.)).rgb;s+=dot(c,vec3(.3,.59,.11));}s=clamp(s/96.,.015,.85);float g=clamp(mix(1.,log(tgt)/log(s),.6),.6,1.12),o=texture2D(p,vec2(.5)).r;gl_FragColor=vec4(o<=0.?g:mix(o,g,k),0.,0.,1.);}'};
+ fs:'uniform sampler2D f,p;uniform float k,tgt;void main(){float s=0.;vec3 a=vec3(0.);for(int i=0;i<12;i++)for(int j=0;j<8;j++){vec3 c=texture2D(f,vec2((float(i)+.5)/12.,(float(j)+.5)/8.)).rgb;s+=dot(c,vec3(.3,.59,.11));a+=c;}a=clamp(a/max(s,.01),.62,1.5);s=clamp(s/96.,.015,.85);float g=clamp(mix(1.,log(tgt)/log(s),.6),.6,1.12);vec4 o=texture2D(p,vec2(.5)),q=vec4(g,a);gl_FragColor=o.r<=0.?q:mix(o,q,k);}'};
 function meterStep(r,tx){const T=G.T;let m=G.meter;if(!m||m.r!==r){const rt=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   m=G.meter={r,a:rt(),b:rt(),cam:new T.Camera(),sc:new T.Scene(),t:performance.now(),m:new T.ShaderMaterial({uniforms:{f:{value:null},p:{value:null},k:{value:1},tgt:{value:.34}},vertexShader:METER.vs,fragmentShader:METER.fs,depthTest:false,depthWrite:false,toneMapped:false})};const q=new T.Mesh(new T.PlaneGeometry(2,2),m.m);q.frustumCulled=false;m.sc.add(q);
   for(const x of[m.a,m.b]){const c=r.getClearColor(new T.Color()),al=r.getClearAlpha(),o=r.getRenderTarget();r.setRenderTarget(x);r.setClearColor(0,0);r.clear();r.setRenderTarget(o);r.setClearColor(c,al)}}
  const now=performance.now(),u=m.m.uniforms;u.f.value=tx;u.p.value=m.a.texture;u.k.value=G.meterCut?1:1-Math.exp(-Math.min(.25,(now-m.t)/1000)*2.2);G.meterCut=false;m.t=now;u.tgt.value=G.meterTgt||.34;
  const o=r.getRenderTarget(),ac=r.autoClear;r.autoClear=false;r.setRenderTarget(m.b);r.render(m.sc,m.cam);r.setRenderTarget(o);r.autoClear=ac;const s=m.a;m.a=m.b;m.b=s;return m.a.texture}
-const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0}},
+const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},t:{value:0},res:{value:null},sat:{value:1},con:{value:1},vig:{value:0},sh:{value:null},hi:{value:null},hz:{value:0},wb:{value:.5}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D tDiffuse,tM;uniform float t,sat,con,vig,hz;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
- 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}if(hz<=0.){float g=texture2D(tM,vec2(.5)).r;if(g>.1){float l0=dot(x,vec3(.2126,.7152,.0722)),l1=pow(max(l0,1e-4),g);x=mix(pow(max(x,0.),vec3(g)),x*l1/max(l0,1e-3),.35);}}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
- 'float s=1.-smoothstep(0.,.45,l),g=smoothstep(.45,1.,l);x+=sh*s*.06;x*=mix(vec3(1.),hi,g*.6);'+
+ fragmentShader:'uniform sampler2D tDiffuse,tM;uniform float t,sat,con,vig,hz,wb;uniform vec2 res;uniform vec3 sh,hi;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'+
+ 'void main(){vec2 w=v;if(hz>0.){float b=step(.985,h(vec2(floor(v.y*40.),floor(t*7.))));w.x+=b*(h(vec2(t,v.y))-.5)*.06*hz;}vec4 c=texture2D(tDiffuse,w);vec3 x=c.rgb;if(hz>0.){vec2 o=vec2(.0035*hz*(1.+sin(t*1.7)),0.);x.r=texture2D(tDiffuse,w+o).r;x.b=texture2D(tDiffuse,w-o).b;float m=dot(x,vec3(.3,.59,.11));x=mix(x,vec3(m*1.15,m*.82,m*.8),clamp(hz,0.,1.)*.75);x*=1.-.18*hz*step(.5,fract(v.y*240.));}if(hz<=0.){vec4 mt=texture2D(tM,vec2(.5));float g=mt.r;if(g>.1){vec3 k=mix(vec3(1.),mt.gba,wb);x/=k/max(dot(k,vec3(.3,.59,.11)),.01);float l0=dot(x,vec3(.2126,.7152,.0722)),l1=pow(max(l0,1e-4),g);x=mix(pow(max(x,0.),vec3(g)),x*l1/max(l0,1e-3),.35);}}float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=clamp((x-.5)*con+.5,0.,1.);'+
+ 'float s=1.-smoothstep(0.,.45,l),g=smoothstep(.45,1.,l);x+=sh*s*.022;x*=mix(vec3(1.),hi,g*.6);'+
  'vec2 q=v-.5;q.x*=res.x/res.y;x*=1.-vig*smoothstep(.3,1.,length(q));'+
  'x+=(h(v*res+fract(t)*91.7)-.5)*(2.2/255.+hz*.16);x*=1.-hz*.55*smoothstep(.2,.9,length(q));gl_FragColor=vec4(clamp(x,0.,1.),c.a);}'};
 /* reflection + soft ambient light per region: a small room built from that region's own light colours
@@ -285,11 +338,56 @@ function buildEnv(reg){
    strong values turn every speck in it into grit */
 const BUMP={brick:1.1,tile:.6,tileDark:.6,concrete:.5,wood:.4,woodDark:.4,marble:.2,carpetCon:.6,carpetHotel:.6,carpetDark:.6,carpetGrey:.6,carpetGallery:.5,wallHotel:.3,wallCon:.3,panel:.5,pavers:1,gravel:1.2,grass:.8,ceil:.4,metal:.3,road:.5,rug:.5,fabric:.4,linen:.3,pegs:.6};
 /* materials are shared between regions and chunks: one per texture/kind/profile */
+/* one material per texture, kind and finish. Lit ones are three's standard material with extra pieces added to its shader:
+   surf   the painted surface (07d): its colour, roughness, slope and crevices, with a slow drift over metres so a big
+          floor never shows its repeat, and a finer copy of itself up close
+   rm     plain colours carry roughness and metalness in their texture coordinates; they get a touch of grain
+   lm2    the second lightmap page: how much sky and sun a texel sees, and which way its light comes from, so relief
+          is lit from the right side and polished things show a highlight where the lamps are
+   gloss  floors and tabletops write how shiny they are into alpha for the reflection pass (07e) */
+const MACRO=`float hm(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float vm(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hm(i),hm(i+vec3(1.,0.,0.)),f.x),mix(hm(i+vec3(0.,1.,0.)),hm(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hm(i+vec3(0.,0.,1.)),hm(i+vec3(1.,0.,1.)),f.x),mix(hm(i+vec3(0.,1.,1.)),hm(i+vec3(1.)),f.x),f.y),f.z);}
+`;
+function litPatch(m,o){
+ const T=G.T,std=m.isMeshStandardMaterial;
+ m.onBeforeCompile=sh=>{let V=sh.vertexShader,F=sh.fragmentShader,H='';const U=sh.uniforms;
+  if(o.bev){V='#define USE_BEV\nattribute vec4 bev;\nvarying vec4 vBv;\n'+V;H+='#define USE_BEV\nvarying vec4 vBv;\nfloat bvE=0.;\n'}
+  V='varying vec3 vWP;\nvarying vec3 vWN;\nvarying vec2 vSU;\n'+V.replace('#include <begin_vertex>','#include <begin_vertex>\n\t'+(o.bev?'vBv=bev;':'')+'vSU=uv;vWP=(modelMatrix*vec4(position,1.)).xyz;vWN=mat3(modelMatrix)*normal;');
+  H+='varying vec3 vWP;\nvarying vec3 vWN;\nvarying vec2 vSU;\nvec3 wNg;\nvec3 wNs;\n';
+  if(o.sky){H+='#define USE_SKYMAP\n'+(o.sun?'#define USE_SUNMAP\n':'')+'uniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nuniform vec3 sunDir;\nfloat skyV=0.;\n';U.skyCol=G.skyU.col;U.skyFog=G.skyU.fog;U.sunCol=G.skyU.sun;U.sunDir=G.skyU.dir}
+  if(o.lm2){H+='#define USE_LM2\nuniform sampler2D skyMap;\n'+(std?'#define USE_DIRMAP\n':'');U.skyMap={value:o.lm2}}
+  if(std){
+   H+=MACRO;let nrm='';
+   if(o.sf){H+='#define USE_SURF\nuniform sampler2D sfA,sfB;\nvec4 sA,sB;\n';U.sfA={value:o.sf.a};U.sfB={value:o.sf.n};
+    F=F.replace('#include <map_fragment>',`sA=texture2D(sfA,vSU);sB=texture2D(sfB,vSU);
+ {float dn=length(vWP-cameraPosition),nr=smoothstep(5.,.8,dn);if(nr>0.){float dt=texture2D(sfB,vSU*5.37+.31).a-textureLod(sfB,vSU*5.37+.31,5.).a;sA.rgb*=1.+dt*.16*nr;sA.a+=dt*.08*nr;}
+ float mc=vm(vWP*.23)*.6+vm(vWP*.9+7.)*.4;sA.rgb*=.86+.28*mc;sA.a+=(mc-.5)*.16*(1.-sA.a);}
+ diffuseColor.rgb*=sA.rgb;`)
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(sA.a,.08,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness;');
+    nrm=`{vec3 t=vec3(sB.xy*2.-1.,0.);t.z=sqrt(max(0.,1.-dot(t.xy,t.xy)));vec3 q0=dFdx(vWP),q1=dFdy(vWP);vec2 s0=dFdx(vSU),s1=dFdy(vSU);vec3 a=cross(q1,wNg),b=cross(wNg,q0),X=a*s0.x+b*s1.x,Y=a*s0.y+b*s1.y;float d=max(dot(X,X),dot(Y,Y));d=d>0.?inversesqrt(d):0.;wNs=normalize(X*d*t.x+Y*d*t.y+wNg*t.z);normal=normalize((viewMatrix*vec4(wNs,0.)).xyz);}`;
+   }else if(o.rm)F=F.replace('#include <map_fragment>','#include <map_fragment>\n float mc=vm(vWP*vec3(2.1,2.1,2.1))*.5+vm(vWP*9.)*.5;diffuseColor.rgb*=.95+.1*mc;').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vSU.x+(mc-.5)*.14*(1.-vSU.y*.5),.1,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vSU.y;');
+   // rounded edges on furniture-sized boxes: over the last few millimetres of a face the normal leans out towards its
+   // neighbour, so every edge catches a thin line of light, and the paint there is a shade more worn. Once the edge is
+   // finer than a pixel the effect spreads to a pixel's width and fades with distance
+   if(o.bev){F=F.replace('#include <lights_physical_fragment>','diffuseColor.rgb*=1.+bvE*(.1+.22*vm(vWP*7.))*(1.-.6*metalnessFactor);\n#include <lights_physical_fragment>');
+    nrm+=`if(vBv.z>0.){vec3 q0=dFdx(vWP),q1=dFdy(vWP);vec2 s0=dFdx(vBv.xy),s1=dFdy(vBv.xy);vec3 a=cross(q1,wNg),b=cross(wNg,q0),X=a*s0.x+b*s1.x,Y=a*s0.y+b*s1.y;float lx=length(X),ly=length(Y),fw=max(length(s0),length(s1));
+     if(lx>0.&&ly>0.){float R=min(9.,.2*min(vBv.z,vBv.w)),r=max(R,fw*1.3),k=pow(R/r,.75);vec2 e=smoothstep(vec2(r),vec2(0.),vBv.zw-vBv.xy)-smoothstep(vec2(r),vec2(0.),vBv.xy);bvE=max(abs(e.x),abs(e.y))*k;wNs=normalize(wNs+(X/lx*e.x+Y/ly*e.y)*.95*k);normal=normalize((viewMatrix*vec4(wNs,0.)).xyz);}}`}
+   F=F.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n wNg=normalize(vWN)*(gl_FrontFacing?1.:-1.);wNs=wNg;'+nrm);
+   if(o.sf)F=F.replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(1.,sB.z,.85);reflectedLight.indirectSpecular*=sB.z;reflectedLight.directSpecular*=sB.z;');
+   if(o.gloss){U.glossK=G.glossU;H+='uniform float glossK;\n';F=F.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=1.-glossK*smoothstep(.6,.12,roughnessFactor)*smoothstep(.9,.97,wNg.y)*(1.-metalnessFactor*.6);');
+    // where the reflection pass will draw the room into a floor, the soft general reflection steps back
+    F=F.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=1.-glossK*.6*smoothstep(.6,.12,roughnessFactor)*smoothstep(.9,.97,wNg.y);')}
+  }
+  // the environment map's soft light is already in the lightmap: only what it adds as a reflection is wanted in full
+  if(std){U.envDS=G.envU;H+='uniform vec2 envDS;\n';F=F.replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))}
+  sh.vertexShader=V;sh.fragmentShader=H+F};
+ const key=['lp',std?1:0,o.sf?1:0,o.rm?1:0,o.sky?1:0,o.sun?1:0,o.lm2?1:0,o.gloss?1:0,o.bev?1:0].join('');m.customProgramCacheKey=()=>key;
+ return m}
 function getMat(mk,lmk){
- const key=mk+'|'+(QUALITY[G.q].std?'s':'l')+(lmk?'|'+lmk:'');if(G.mats[key])return G.mats[key];
- const T=G.T,[t,kind,prof]=mk.split('|');const map=t==='white'?null:texObj(t);
+ const Q=QUALITY[G.q],key=mk+'|'+(Q.std?'s':'l')+(lmk?'|'+lmk:'');if(G.mats[key])return G.mats[key];
+ const T=G.T,[t,kind,prof]=mk.split('|');
  let m;
- if(kind==='emit'){m=new T.MeshBasicMaterial({map,vertexColors:true});
+ if(kind==='emit'){m=new T.MeshBasicMaterial({map:t==='white'?null:texObj(t),vertexColors:true});
   // the city's towers: by day their windows are sky-blue glass with the odd light left on, by night the grid of lit rooms
   if(t==='facade'){m.onBeforeCompile=sh=>{sh.uniforms.facDay=G.skyU.day;sh.uniforms.facFog=G.skyU.fog;sh.fragmentShader='uniform float facDay;\nuniform vec3 facFog;\n'+sh.fragmentShader.replace('#include <fog_fragment>',`
    // the city is always outdoors: it fades into the sky's haze, even when you're looking at it from inside a room
@@ -299,24 +397,24 @@ function getMat(mk,lmk){
     vec3 glass=mix(vec3(.30,.40,.54),vec3(.52,.62,.74),smoothstep(.75,.2,cu.y)*.7+h*.3);
     vec3 day=mix(vec3(.36,.35,.40),glass,win);float lit=step(.93,h)*win;
     diffuseColor.rgb=mix(diffuseColor.rgb,mix(day,diffuseColor.rgb,lit*.7),facDay);}`)};m.customProgramCacheKey=()=>'facade'}}
- else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=QUALITY[G.q].std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
+ else if(kind==='glass'){const o={vertexColors:true,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide};m=Q.std?new T.MeshStandardMaterial(Object.assign(o,{roughness:.05,metalness:.15,envMapIntensity:1.6})):new T.MeshLambertMaterial(o);
   // a torch shone at a window goes through it: only the glint comes back
   G.glassDiff=G.glassDiff||{value:1};m.onBeforeCompile=sh=>{sh.uniforms.glassDiff=G.glassDiff;sh.fragmentShader='uniform float glassDiff;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n\treflectedLight.directDiffuse*=glassDiff;')};m.customProgramCacheKey=()=>'glass'}
- else{const pr=prof==='rm'?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1];
-  const o={map,vertexColors:true};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
-  if(QUALITY[G.q].std){o.roughness=Math.max(.3,rough);o.metalness=metal;
-   // surface relief from the texture itself: grout lines, brick courses, wood grain, carpet pile catch the light
-   const bk=QUALITY[G.q].bump&&map&&BUMP[t];if(bk){o.bumpMap=map;o.bumpScale=bk}
-   m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o)}
- if(lmk&&m.isMeshStandardMaterial||lmk&&m.isMeshLambertMaterial){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;
-  const sk=R.skyTex&&R.skyTex[+pg];if(sk){m.onBeforeCompile=sh=>{sh.uniforms.skyMap={value:sk};sh.uniforms.skyCol=G.skyU.col;sh.uniforms.skyFog=G.skyU.fog;
-   sh.uniforms.sunCol=G.skyU.sun;sh.fragmentShader='#define USE_SKYMAP\n'+(R.sunSep?'#define USE_SUNMAP\n':'')+'uniform sampler2D skyMap;\nuniform vec3 skyCol;\nuniform vec3 sunCol;\nuniform vec3 skyFog;\nfloat skyV = 0.0;\n'+sh.fragmentShader};m.customProgramCacheKey=()=>R.sunSep?'skysun':'sky'}}}
- if(prof==='rm'&&m.isMeshStandardMaterial){const f0=m.onBeforeCompile,k0=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{f0.call(m,sh,r);sh.vertexShader='varying vec2 vRM;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvRM=uv;');
-   sh.fragmentShader='varying vec2 vRM;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=max(.3,vRM.x);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.y;')};
-  const kk=k0===G.T.Material.prototype.customProgramCacheKey?'':k0.call(m);m.customProgramCacheKey=()=>'rm'+kk}
+ else{const rm=prof==='rm',pr=rm?[1,1]:prof.split(':'),rough=+pr[0],metal=+pr[1],sf=SURF[t]&&Q.std?surfTex(t):null;
+  const o={map:t==='white'||sf?null:texObj(t),vertexColors:true},x={sf,rm,gloss:Q.ssr&&kind==='lit',bev:Q.std&&kind==='lit'};if(kind==='cut'){o.alphaTest=.5;o.side=T.DoubleSide}
+  if(Q.std){o.roughness=sf?1:Math.max(.3,rough);o.metalness=metal;
+   // canvas-painted things (signs, labels, posters) take a little relief from their own picture
+   const bk=Q.bump&&o.map&&BUMP[t];if(bk){o.bumpMap=o.map;o.bumpScale=bk}
+   m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o);
+  if(lmk){const[rg,pg]=lmk.split(':'),R=G.regions[rg];if(R&&R.lmTex&&R.lmTex[+pg]){m.lightMap=R.lmTex[+pg];m.lightMapIntensity=LOOK.bake;x.lm2=R.lm2&&R.lm2[+pg];x.sky=!!R.sky;x.sun=!!R.sunSep}}
+  litPatch(m,x)}
  return G.mats[key]=m;
 }
+/* give a place's meshes their materials. Only the place you're in (and the one you just left) has them: that is what
+   decides which surfaces are painted and kept */
+function regionMats(reg,off){const R=G.regions[reg];if(!R||!R.obj)return;G.matOff=G.matOff||new G.T.MeshBasicMaterial();R.mOn=!off;R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk)o.material=off?G.matOff:getMat(o.userData.mk,o.userData.lmk)})}
 function texObj(t){
+ if(SURF[t])return surfTex(t).a;
  const X=G.tx[t];if(!X)return null;if(X.obj)return X.obj;
  const T=G.T,isA=X.atlas!==undefined,o=isA?G.atlas[X.atlas].tex:new T.CanvasTexture(X.c);
  if(!isA){o.colorSpace=T.SRGBColorSpace;o.wrapS=o.wrapT=T.RepeatWrapping;o.anisotropy=G.aniso;o.generateMipmaps=true;o.minFilter=T.LinearMipmapLinearFilter}
@@ -326,7 +424,7 @@ function texObj(t){
 function buildAtlases(){
  G.atlas=[];const T=G.T;const W=2048,H=2048;let A=null,sx=0,sy=0,sh=0;
  const fresh=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;A={c,x:c.getContext('2d'),n:G.atlas.length};G.atlas.push(A);sx=sy=sh=0};
- const list=Object.entries(G.tx).filter(([k,X])=>X.used&&!X.rep&&k!=='white'&&X.w<=512&&X.h<=512).sort((a,b)=>b[1].h-a[1].h);
+ const list=Object.entries(G.tx).filter(([k,X])=>X.used&&!X.rep&&!X.sf&&k!=='white'&&X.w<=512&&X.h<=512).sort((a,b)=>b[1].h-a[1].h);
  for(const[k,X]of list){const w=X.w+6,h=X.h+6;if(!A)fresh();if(sx+w>W){sx=0;sy+=sh;sh=0}if(sy+h>H){fresh()}
   const px=sx+3,py=sy+3;const x=A.x;
   for(const[ox,oy]of[[-2,0],[2,0],[0,-2],[0,2]])x.drawImage(X.c,px+ox,py+oy);x.drawImage(X.c,px,py);
@@ -364,20 +462,20 @@ function finishRegions(){
    const mk=tk+'|'+g.kind+'|'+g.prof;
    // a merged mesh may only use one lightmap page, so split by page as well as chunk and material
    for(let v=0;v<g.q.length;v+=3){const q=g.q[v]>=0?QD[g.q[v]]:null,pg=q?q.pg:-1,ck=gk.split('|')[0]+'|'+mk+'|'+pg;
-    const M=merged[ck]||(merged[ck]={mk,pg,p:[],n:[],u:[],c:[],l:[]});
-    for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);
+    const M=merged[ck]||(merged[ck]={mk,pg,p:[],n:[],u:[],c:[],l:[],b:[]});
+    for(let w=v;w<v+3;w++){M.p.push(g.p[w*3],g.p[w*3+1],g.p[w*3+2]);M.n.push(g.n[w*3],g.n[w*3+1],g.n[w*3+2]);M.u.push(g.u[w*2],g.u[w*2+1]);M.c.push(g.c[w*3],g.c[w*3+1],g.c[w*3+2]);M.b.push(g.b[w*4],g.b[w*4+1],g.b[w*4+2],g.b[w*4+3]);
      if(q)M.l.push((q.x+g.l[w*2]*q.cw)/LM.S,(q.y+g.l[w*2+1]*q.ch)/LM.S);else M.l.push(0,0)}}}
   G.qd[k]=null;
   // everything in one cell shares one set of vertex buffers; each material draws its own slice of them. The ambient
   // occlusion pass doesn't care about materials, so it gets one mesh per cell that draws every solid slice at once
   const cells={};for(const ck in merged){const M=merged[ck];if(!M.p.length)continue;const kd=M.mk.split('|')[1];M.solid=kd==='lit'||kd==='emit';const c=ck.split('|')[0];(cells[c]=cells[c]||[]).push(M)}
   for(const c in cells){const L=cells[c].sort((a,b)=>b.solid-a.solid);let n=0,ns=0;for(const M of L){M.start=n;M.count=M.p.length/3;n+=M.count;if(M.solid)ns+=M.count}
-   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Float32Array(n*2),'l',2]},ga={};
+   const at={position:[new Float32Array(n*3),'p',3],normal:[new Float32Array(n*3),'n',3],uv:[new Float32Array(n*2),'u',2],color:[new Float32Array(n*3),'c',3],lmuv:[new Float32Array(n*2),'l',2],bev:[new Int16Array(n*4),'b',4]},ga={};
    for(const k2 in at){const[arr,f,sz]=at[k2];for(const M of L){arr.set(M[f],M.start*sz);M[f]=null}ga[k2]=new T.BufferAttribute(arr,sz)}ga.uv1=ga.lmuv;for(const M of L)M.ga=ga;
    if(ns){const g=new T.BufferGeometry();g.setAttribute('position',ga.position);g.setAttribute('normal',ga.normal);sliceGeo(g,0,ns);const m=new T.Mesh(g,G.aoM=G.aoM||new T.MeshBasicMaterial());m.userData.ao=1;m.userData.zone=+c.split('~')[0];m.visible=false;m.matrixAutoUpdate=false;cells[c].aoMesh=m}}
   for(const ck in merged){const M=merged[ck];if(!M.count)continue;
    if(M.mk.startsWith('@atlas')){const n=+M.mk.split('|')[0].slice(6);const ak='@atlas'+n;if(!G.tx[ak])G.tx[ak]={atlas:n,used:true}}
-   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}sliceGeo(g,M.start,M.count);
+   const g=new T.BufferGeometry();for(const k2 of['position','normal','uv','color','bev'])g.setAttribute(k2,M.ga[k2]);if(M.pg>=0){g.setAttribute('uv1',M.ga.uv1);g.setAttribute('lmuv',M.ga.lmuv)}sliceGeo(g,M.start,M.count);
    const mesh=new T.Mesh(g,null);mesh.userData.mk=M.mk;mesh.userData.pg=M.pg;mesh.userData.reg=k;mesh.userData.zone=+ck.split('~')[0];const kd=M.mk.split('|')[1];if(kd==='glass'||kd==='cut')mesh.userData.noAO=1;mesh.matrixAutoUpdate=false;root.add(mesh)}
   for(const c in cells)if(cells[c].aoMesh)root.add(cells[c].aoMesh);
   R.groups=null;R.obj=root;G.scene.add(root);
@@ -403,14 +501,6 @@ function zoneCull(reg,x,y,z){const R=G.regions[reg],Z=G.zones[reg];if(!R||!R.obj
  let at=zonesAt(reg,x,y,z,1.2);if(at.length>1)at=at.filter(i=>!Z[i].bg);const key=at.join(',');if(key===R.zkey)return;R.zkey=key;
  let vis=null;if(at.length){vis=new Set();for(const i of at)for(const j of Z[i].vs)vis.add(j)}
  for(const o of R.obj.children){const zi=o.userData.zone,on=vis===null||zi<0||vis.has(zi);if(o.userData.ao)o.userData.on=on;else o.visible=on}}
-/* ---- sky dome: gradient + stars, follows the camera, fog colour is the horizon ---- */
-function sky(){
- const T=G.T;
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},t:{value:0},st:{value:1}},
-  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}',
-  fragmentShader:'uniform vec3 hz;uniform vec3 zn;uniform float t;uniform float st;varying vec3 vp;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}void main(){float y=clamp(vp.y,0.,1.);vec3 c=mix(hz,zn,pow(y,.55));vec3 q=floor(vp*260.);float s=h(q);float sr=st*step(.9975,s)*smoothstep(.05,.35,vp.y)*(.6+.4*sin(t*2.+s*90.));c+=vec3(sr);c+=hz*.35*pow(1.-y,10.);gl_FragColor=vec4(c,1.);}'});
- G.sky=new T.Mesh(new T.SphereGeometry(300,32,16),m);G.sky.userData.noAO=1;G.sky.renderOrder=-10;G.sky.frustumCulled=false;G.scene.add(G.sky);
-}
 /* ---- light pool: the nearest level lights are mirrored into a fixed set of real point lights ---- */
 /* ---- light pool (only without baked lighting): the nearest level lights are mirrored into a few real point lights ---- */
 function updLights(dt,force){
@@ -425,7 +515,7 @@ function updLights(dt,force){
   for(const p of P){const u=p.userData;if(u.src>=0&&want.has(u.src)&&!instant){u.tk=1;have.add(u.src)}else{u.tk=0;if(instant){u.k=0;u.src=-1}}}
   const free=P.filter(p=>p.userData.src<0||(p.userData.k<=.01&&p.userData.tk===0));
   for(const i of want){if(have.has(i))continue;const p=free.shift();if(!p)break;const l=L[i],u=p.userData;u.src=i;u.k=instant?1:0;u.tk=1;
-   p.position.set(l[0],l[1],l[2]);p.color.setRGB(lin(l[3]),lin(l[4]),lin(l[5]));p.distance=l[6]*LOOK.reach;u.base=l[7]*G.LK}
+   p.position.set(l[0],l[1],l[2]);p.color.setRGB(...lcol(l));p.distance=l[6]*LOOK.reach;u.base=l[7]*G.LK}
  }
  for(const p of P){const u=p.userData;if(u.src<0){p.intensity=0;continue}u.k+=(u.tk-u.k)*Math.min(1,dt*5);if(u.tk===0&&u.k<.01){u.k=0;u.src=-1}
   p.intensity=u.base*u.k}

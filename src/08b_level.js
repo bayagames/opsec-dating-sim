@@ -4,23 +4,38 @@ const LEVELS={home:[[0,'Bakery'],[3.9,'Flat 1A'],[7.1,'Second floor'],[10.3,'Thi
 function door(o,at,c,w,h,y,nf){(DOORS[BR]=DOORS[BR]||[]).push({o,at,c,w,h:h||2.7,y:y||0,nf})}
 /* a wide opening between two spaces: a door with no frame */
 const gap=(o,at,c,w,h,y)=>door(o,at,c,w,h,y,1);
+/* how a wall is finished, by what it's made of: its skirting, the moulding where it meets the ceiling, its door casings,
+   and (in the panelled rooms) a dado of raised walnut panels under a rail */
+const FIN={t:null,of(m){if(!FIN.t){const W=mt('oak','#fffaf0',.6,0,{r:.5}),pa=mt('white','#ece6da',.5,0,{r:.5}),pc=mt('white','#f1ece2',.5,0,{r:.85}),wn=mt('walnut',0,.6,0,{r:.38}),dk=mt('white','#25242c',.5,0,{r:.42,m:.35}),st=mt('white','#d8cfbf',.5,0,{r:.6});
+  const con={sk:dk,sh:.1,fr:dk,co:dk,cs:.05,sq:1},home={sk:pa,sh:.15,fr:pa,co:pc,cs:.1},hot={sk:wn,sh:.18,fr:wn,co:pc,cs:.18},pan={sk:wn,sh:.2,fr:MT.brass,co:wn,cs:.12},sto={sk:MT.mdark||dk,sh:.16,fr:MT.brass,co:st,cs:.2},raw={sk:null,fr:dk};
+  FIN.t={wallCon:con,wallPale:Object.assign({},con,{sq:1}),panel:con,wallWarm:home,plasterF:home,wallHotel:hot,wallpaper:Object.assign({dado:1},hot),woodPanel:pan,limestone:sto,marbleDark:sto,concrete:raw,brick:raw,metro:raw,tile:raw,cladding:raw,timber:raw,ashlar:raw}}
+ return FIN.t[m.t]||(m.t==='white'?FIN.t.wallCon:{sk:MT.skirt,sh:.13,fr:MT.frame})}};
+/* a moulding run along a wall face: pf is its profile, [out from the wall, height] from the bottom up; nearly straight
+   turns in it shade round */
+function kMould(o,face,s,a0,a1,pf,m){const P=(a,q)=>o==='h'?[a,q[1],face+s*q[0]]:[face+s*q[0],q[1],a],S=[];for(let i=0;i<pf.length-1;i++){const dx=pf[i+1][0]-pf[i][0],dy=pf[i+1][1]-pf[i][1],l=Math.hypot(dx,dy)||1;S.push([dy/l,-dx/l])}
+ const V=n=>o==='h'?[0,n[1],s*n[0]]:[s*n[0],n[1],0],av=(a,b)=>b&&a[0]*b[0]+a[1]*b[1]>.6?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a;
+ for(let i=0;i<S.length;i++){const n0=nrm(V(av(S[i],S[i-1]))),n1=nrm(V(av(S[i],S[i+1])));pq(P(a0,pf[i]),P(a1,pf[i]),P(a1,pf[i+1]),P(a0,pf[i+1]),m,[n0,n0,n1,n1])}}
 function wallLine(o,fixed,a0,a1,Y,H,m,inward,frame){
  const ds=(DOORS[BR]||[]).filter(d=>d.o===o&&Math.abs(d.at-fixed)<.6&&d.c>a0&&d.c<a1&&d.y>=Y-.1&&d.y<Y+H-.5).sort((p,q)=>p.c-q.c);
- const t0=inward>0?fixed:fixed-.2,t1=inward>0?fixed+.2:fixed,face=inward>0?t1:t0;
+ const t0=inward>0?fixed:fixed-.2,t1=inward>0?fixed+.2:fixed,face=inward>0?t1:t0,F=m.glass||m.e?null:FIN.of(m),dado=F&&F.dado&&H>2.3?.95:0;
  const P=[];let cur=a0;
  for(const d of ds){P.push([cur,d.c-d.w/2,Y,Y+H]);if(d.y>Y+.05)P.push([d.c-d.w/2,d.c+d.w/2,Y,d.y]);if(d.y+d.h<Y+H)P.push([d.c-d.w/2,d.c+d.w/2,d.y+d.h,Y+H]);cur=d.c+d.w/2;
-  if(frame!==false&&!d.nf){const fm=m.glass?MT.chrome:MT.frame,e=face+inward*.05,a=d.c-d.w/2,b=d.c+d.w/2,y1=d.y+d.h;
-   if(o==='h'){box(a-.1,d.y,Math.min(face,e),a,y1+.1,Math.max(face,e),fm,{col:false});box(b,d.y,Math.min(face,e),b+.1,y1+.1,Math.max(face,e),fm,{col:false});box(a,y1,Math.min(face,e),b,y1+.1,Math.max(face,e),fm,{col:false})}
-   else{box(Math.min(face,e),d.y,a-.1,Math.max(face,e),y1+.1,a,fm,{col:false});box(Math.min(face,e),d.y,b,Math.max(face,e),y1+.1,b+.1,fm,{col:false});box(Math.min(face,e),y1,a,Math.max(face,e),y1+.1,b,fm,{col:false})}}}
+  if(frame!==false&&!d.nf){const fm=m.glass?MT.chrome:F?F.fr:MT.frame,a=d.c-d.w/2,b=d.c+d.w/2,y1=d.y+d.h,B=(p,q,y0,y2,out)=>{const e=face+inward*out,lo=Math.min(face,e),hi=Math.max(face,e);if(o==='h')box(p,y0,lo,q,y2,hi,fm,{col:false});else box(lo,y0,p,hi,y2,q,fm,{col:false})};
+   // the casing: a flat board with a raised outer edge, up both sides and across the top; the reveal is lined to match
+   B(a-.12,a,d.y,y1,.035);B(b,b+.12,d.y,y1,.035);B(a-.12,b+.12,y1,y1+.13,.04);B(a-.14,a-.105,d.y,y1+.13,.06);B(b+.105,b+.14,d.y,y1+.13,.06);B(a-.14,b+.14,y1+.12,y1+.155,.07);
+   if(!m.glass){const L=(p0,p1,q0,q1,n)=>{const g=(p,q)=>o==='h'?[p,q]:[q,p],[x0,z0]=g(p0,q0),[x1,z1]=g(p1,q1);return[x0,z0,x1,z1]},r=.014,lo=t0-.001,hi=t1+.001;let q=L(a,a+r,lo,hi);box(q[0],d.y,q[1],q[2],y1-r,q[3],fm,{col:false});q=L(b-r,b,lo,hi);box(q[0],d.y,q[1],q[2],y1-r,q[3],fm,{col:false});q=L(a,b,lo,hi);box(q[0],y1-r,q[1],q[2],y1,q[3],fm,{col:false,b:1})}}}
  P.push([cur,a1,Y,Y+H]);
  G.ao=Y;
  for(const s of P){if(s[1]-s[0]<.01||s[3]-s[2]<.01)continue;
   if(m.glass){glassSeg(o,fixed,s[0],s[1],s[2],s[3],t0,t1,s[2]>Y+.05);G.walls[BR].push(o==='h'?[s[0],fixed,s[1],fixed,s[2],s[3]]:[fixed,s[0],fixed,s[1],s[2],s[3]]);continue}
-  const nt=G.wallNT&&H>=3&&Math.abs(s[3]-(Y+H))<.01?1:0;if(o==='h')box(s[0],s[2],t0,s[1],s[3],t1,m,{nt});else box(t0,s[2],s[0],t1,s[3],s[1],m,{nt});
+  const foot=Math.abs(s[2]-Y)<.01&&!m.e,head=Math.abs(s[3]-(Y+H))<.01,dd=dado&&foot&&s[3]-s[2]>dado+.3?Y+dado:0,nt=G.wallNT&&H>=3&&head?1:0,W=(y0,y1,mm,op)=>{if(o==='h')box(s[0],y0,t0,s[1],y1,t1,mm,op);else box(t0,y0,s[0],t1,y1,s[1],mm,op)};
+  if(dd){W(s[2],dd,MT.dado,{nt:1});W(dd,s[3],m,{nt})}else W(s[2],s[3],m,{nt});
   if(s[3]-s[2]>1)G.walls[BR].push(o==='h'?[s[0],fixed,s[1],fixed,s[2],s[3]]:[fixed,s[0],fixed,s[1],s[2],s[3]]);
-  if(Math.abs(s[2]-Y)<.01&&!m.e){const sk=MT.skirt,f=face+inward*.012;
-   if(o==='h'){if(inward>0)quad([s[0],Y,f],[s[1],Y,f],[s[1],Y+.13,f],[s[0],Y+.13,f],sk,1,1);else quad([s[1],Y,f],[s[0],Y,f],[s[0],Y+.13,f],[s[1],Y+.13,f],sk,1,1)}
-   else{if(inward>0)quad([f,Y,s[1]],[f,Y,s[0]],[f,Y+.13,s[0]],[f,Y+.13,s[1]],sk,1,1);else quad([f,Y,s[0]],[f,Y,s[1]],[f,Y+.13,s[1]],[f,Y+.13,s[0]],sk,1,1)}}}
+  if(!F)continue;const ao=G.ao;G.ao=undefined;
+  if(foot&&F.sk&&s[3]-s[2]>.4){const h=F.sh;kMould(o,face,inward,s[0],s[1],F.sq?[[.012,Y],[.012,Y+h],[0,Y+h]]:[[.02,Y],[.02,Y+h*.72],[.014,Y+h*.86],[.004,Y+h]],F.sk)}
+  if(dd)kMould(o,face,inward,s[0],s[1],[[.004,dd-.035],[.022,dd-.03],[.03,dd-.005],[.03,dd+.018],[.012,dd+.034],[0,dd+.036]],F.sk);
+  if(head&&F.co&&frame!==false&&H>2.2){const t=Y+H,c=Math.min(F.cs,H*.05);kMould(o,face,inward,s[0],s[1],F.sq?[[0,t-c],[c*.5,t-c],[c*.5,t]]:[[0,t-c*1.15],[c*.14,t-c*1.12],[c*.16,t-c],[c*.3,t-c*.62],[c*.62,t-c*.28],[c,t-c*.14],[c,t]],F.co)}
+  G.ao=ao}
  G.ao=undefined;
 }
 function room(o){
@@ -45,34 +60,12 @@ function roofTop(x0,z0,x1,z1,y,m){floorQ(x0,z0,x1,z1,y,m||MT.gravel)}
 /* a run of theatre seats as one long seat + back (much cheaper than single chairs) */
 function seatRow(x0,x1,z,y,dir,col){((G.seats=G.seats||{})[BR]=G.seats[BR]||[]).push([x0+(G.ox||0),x1+(G.ox||0),z,y,dir]);const m=MT.fabric(col),d=dir==='n'?-1:1,k=MT.plain('#1a1420');box(x0,y,z-.3,x1,y+.42,z+.3,k,{col:false});box(x0,y+.42,z-.3,x1,y+.5,z+.3,m,{col:false});box(x0,y+.5,z+d*.3-(d>0?.08:0),x1,y+1.02,z+d*.3+(d<0?.08:0),m,{col:false});
  for(let x=x0;x<=x1;x+=.55)box(x-.025,y+.5,z-.3,x+.025,y+.7,z+.3,k,{col:false});colBox(x0,z-.32,x1,z+.32,y,y+.9)}
-function car(x,z,ax,col,o){o=o||{};const L=4.4,W=1.9,b=MT.gloss(col),dk=MT.plain('#14121a'),gl=MT.gloss('#2a3444'),Y=o.y||0;
- const R=(a0,a1,c0,c1,y0,y1,m,op)=>ax==='x'?box(x+a0,Y+y0,z+c0,x+a1,Y+y1,z+c1,m,op):box(x+c0,Y+y0,z+a0,x+c1,Y+y1,z+a1,m,op);
- R(-L/2,L/2,-W/2,W/2,.3,.95,b);R(-1.1,1.2,-W/2+.1,W/2-.1,.95,1.5,gl,{col:false});R(-1,1.1,-W/2+.15,W/2-.15,1.5,1.55,b,{col:false});
- for(const a of[-1.4,1.4])for(const c of[-W/2-.03,W/2-.21])R(a-.36,a+.36,c,c+.24,0,.68,dk,{col:false});
- R(L/2-.02,L/2+.02,-W/2+.15,-W/2+.5,.62,.8,MT.glow('#fff4d8',2.4),{col:false});R(L/2-.02,L/2+.02,W/2-.5,W/2-.15,.62,.8,MT.glow('#fff4d8',2.4),{col:false});
- R(-L/2-.02,-L/2+.02,-W/2+.15,-W/2+.5,.62,.8,MT.glow('#ff2a3a',2),{col:false});R(-L/2-.02,-L/2+.02,W/2-.5,W/2-.15,.62,.8,MT.glow('#ff2a3a',2),{col:false});
- if(o.bonnet)R(L/2-1.3,L/2-.1,-W/2+.05,W/2-.05,1.55,1.6,b,{col:false});
- if(o.taxi){R(-.3,.3,-.25,.25,1.55,1.8,MT.glow('#ffd166',1.8),{col:false})}
- if(o.plate)R(-L/2-.04,-L/2-.01,-.45,.45,.42,.6,mt(signTex(o.plate,'#1b1026','#f6eefc',256,64),0,1,0,{r:.6}),{col:false})}
 // a box van, nose to +z
 function kVan(x,z,col,y){const b=MT.gloss(col),dk=MT.plain('#14121a');box(x-1,y+.4,z-2.6,x+1,y+2.3,z+1.4,b);box(x-.98,y+.4,z+1.4,x+.98,y+1.15,z+2.5,b,{col:false});box(x-.92,y+1.15,z+1.4,x+.92,y+2,z+2,MT.gloss('#2a3444'),{col:false});colBox(x-1,z+1.4,x+1,z+2.5,y,y+1.4);
  for(const c of[-1.03,.79])for(const a of[-1.6,1.5])box(x+c,y,z+a-.38,x+c+.24,y+.72,z+a+.38,dk,{col:false});for(const s of[-1,1]){box(x+s*.7-.16,y+.75,z+2.48,x+s*.7+.16,y+.93,z+2.52,MT.glow('#fff4d8',.9),{col:false});kSign(x+s*1.006,y+1.2,z-.7,2.8,.7,s>0?'e':'w','AV HIRE · WE LIFT WITH OUR KNEES','#1b1026',col,false)}}
 function rack(x,z,dir,y){y=y||0;box(x-.32,y,z-.5,x+.32,y+2.1,z+.5,MT.gloss('#16161c'));const f=dir==='e'?x+.33:x-.33;for(let i=0;i<9;i++){const yy=y+.2+i*.21;box(Math.min(f,f+(dir==='e'?.01:-.01)),yy,z-.4,Math.max(f,f+(dir==='e'?.01:-.01)),yy+.03,z+.4,MT.glow(['#8affc1','#7cc4ff','#ffd166','#8affc1'][i%4],1.6),{col:false})}}
 function area(k,n,reg,r,sp,bg,o){AREAS[k]=Object.assign({k,n,reg,r,sp,bg,y0:-2,y1:4.9},o||{})}
-function table(x,z,w,d,m,h,y){y=y||0;h=h||.76;box(x-w/2,y+h-.06,z-d/2,x+w/2,y+h,z+d/2,m,{col:false});const lg=MT.plain('#2a2530');for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])box(x+sx*(w/2-.08)-.03,y,z+sz*(d/2-.08)-.03,x+sx*(w/2-.08)+.03,y+h-.06,z+sz*(d/2-.08)+.03,lg,{col:false,nt:1});colBox(x-w/2,z-d/2,x+w/2,z+d/2,y,y+h)}
-function chair(x,z,dir,m,y){y=y||0;const s=.22;box(x-s,y+.42,z-s,x+s,y+.48,z+s,m,{col:false});const bx={n:[x-s,z-s,x+s,z-s+.06],s:[x-s,z+s-.06,x+s,z+s],e:[x+s-.06,z-s,x+s,z+s],w:[x-s,z-s,x-s+.06,z+s]}[dir];box(bx[0],y+.48,bx[1],bx[2],y+.95,bx[3],m,{col:false});box(x-.03,y,z-.03,x+.03,y+.42,z+.03,MT.plain('#222'),{col:false,nt:1})}
 function card(x,y,z,w,h,a,m){const c=Math.cos(a)*w/2,d=Math.sin(a)*w/2;quad([x-c,y,z-d],[x+c,y,z+d],[x+c,y+h,z+d],[x-c,y+h,z-d],m,1,1);if(!m.cut)quad([x+c,y,z+d],[x-c,y,z-d],[x-c,y+h,z-d],[x+c,y+h,z+d],m,1,1)}
-function plant(x,z,s,y){s=s||1;y=y||0;box(x-.25*s,y,z-.25*s,x+.25*s,y+.5*s,z+.25*s,MT.gloss('#b0603a'));box(x-.22*s,y+.5*s,z-.22*s,x+.22*s,y+.52*s,z+.22*s,MT.plain('#3a2418'),{col:false});for(let i=0;i<3;i++)card(x,y+.38*s,z,1.1*s,1.4*s,i*Math.PI/3,MT.leaves)}
-function tree(x,z,y){y=y||0;box(x-.16,y,z-.16,x+.16,y+2.4,z+.16,MT.plain('#4a3020'));const a0=rnd()*3;for(let i=0;i<4;i++)card(x,y+1.5,z,3.4,3.4,a0+i*Math.PI/4,MT.leaves);for(let i=0;i<3;i++)card(x,y+2.7,z,2.4,2.4,a0+.4+i*Math.PI/3,MT.leaves)}
-// a sofa (or, under a metre wide, an armchair): feet, frame, arms, separate cushions. dir is the side its back is on
-function sofa(x,z,w,dir,c,y){y=y||0;const m=MT.fabric(c),d=w<1.1?.82:.9,hz=dir==='n'||dir==='s',X0=hz?x-w/2:x-d/2,X1=hz?x+w/2:x+d/2,Z0=hz?z-d/2:z-w/2,Z1=hz?z+d/2:z+w/2;
- const dk=MT.fabric('#'+hx(c).map(v=>Math.round(v*200).toString(16).padStart(2,'0')).join('')),B=(u0,v0,u1,v1,y0,y1,mm)=>{const r=dir==='n'?[X0+u0,Z0+v0,X0+u1,Z0+v1]:dir==='s'?[X0+u0,Z1-v1,X0+u1,Z1-v0]:dir==='w'?[X0+v0,Z0+u0,X0+v1,Z0+u1]:[X1-v1,Z0+u0,X1-v0,Z0+u1];box(r[0],y+y0,r[1],r[2],y+y1,r[3],mm,{col:false})};
- const a=w<1.1?.13:.17,n=Math.max(1,Math.round((w-a*2)/.8)),cw=(w-a*2)/n,ft=MT.plain('#1c1410');for(const u of[.05,w-.11])for(const v of[.05,d-.11])B(u,v,u+.06,v+.06,0,.1,ft);
- B(a*.5,.04,w-a*.5,d-.05,.1,.27,dk);B(0,0,a,d,.1,.62,m);B(w-a,0,w,d,.1,.62,m);B(a,0,w-a,.17,.27,.82,dk);
- for(let i=0;i<n;i++){const u=a+i*cw;B(u+.012,.17,u+cw-.012,d+.02,.27,.45,m);B(u+.03,.15,u+cw-.03,.34,.45,.88,m)}colBox(X0,Z0,X1,Z1,y,y+.88)}
-function lightPanel(x,y,z,w,d,col,rng,int){box(x-w/2-.05,y-.03,z-d/2-.05,x+w/2+.05,y,z+d/2+.05,MT.plain('#2a2a30'),{col:false,nt:1});box(x-w/2,y-.07,z-d/2,x+w/2,y-.03,z+d/2,MT.glow(col||'#fff4e0'),{col:false,b:1,nt:1});addLight(x,y-.4,z,hx(col||'#fff4e0'),rng||10,int||.8,1)}
-function pendant(x,y,z,col,rng){box(x-.01,y-.9,z-.01,x+.01,y,z+.01,MT.plain('#222'),{col:false});box(x-.2,y-1.1,z-.2,x+.2,y-.9,z+.2,MT.glow(col||'#ffd98a'),{col:false,b:1});addLight(x,y-1.3,z,hx(col||'#ffd98a'),rng||6,.9)}
-function lamp(x,z,y,col){y=y||0;box(x-.06,y,z-.06,x+.06,y+3.6,z+.06,MT.plain('#2a2a30'));box(x-.25,y+3.6,z-.25,x+.25,y+3.9,z+.25,MT.glow(col||'#ffd98a'),{col:false,b:1});addLight(x,y+3.3,z,hx(col||'#ffd98a'),9,.9)}
 function screen(x,y,z,w,h,dir,m){panel(x,y,z,w,h,dir,m)}
 function int(reg,x,z,label,act,o){INTS.push(Object.assign({reg,x,z,y:0,label,act,r:2.2},o||{}))}
 const doorSign=(x,y,z,dir,t,fg)=>panel(x,y,z,Math.min(6,t.length*.3+1),.65,dir,sign(t,fg||'#ffd166'));
