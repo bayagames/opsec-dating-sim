@@ -345,14 +345,15 @@ function hudMark(id,o,col,h){let el=$(id);if(!el){el=document.createElement('div
  el.style.transform=`translate(${x|0}px,${y|0}px)`;
  el.querySelector('span').textContent=(Math.abs(dy)>2.6?(dy>0?'▲ ':'▼ '):'')+Math.round(Math.hypot(d,dy))+' m';
 }
-/* people who have a back to see (just Ellie so far). They get on with things: most of the time facing whoever's across the
-   counter, some of the time turned to the shelves. Come right up to them and they turn round to you */
-const BACKS={ellie:1};
-function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.fw=0;let best=9;
- for(let i=0;i<16;i++){const a=i/16*Math.PI*2;for(let r=.45;r<Math.min(best,2);r+=.2)if(blockedAt(c.reg,c.x+Math.sin(a)*r,c.z+Math.cos(a)*r,c.y||0,.12)){best=r;c.fw=a;break}}return c.fw}
-function seenFromBehind(c,tt){if(!BACKS[c.id]||TT.on||WD.cut||c.sit)return false;
- const dx=WD.x-c.x,dz=WD.z-c.z,d=Math.hypot(dx,dz)||.01;if(d<1.7){c.met=tt;return false}if(tt-(c.met||-9)<4)return false;
- const a=faceDir(c)+(tt%19<11?0:Math.PI),dot=(dx*Math.sin(a)+dz*Math.cos(a))/d;return dot<(c.bk?.15:-.15)}
+/* Everybody stands facing one way and keeps to it: across the counter if they're behind one, otherwise out into the room,
+   towards where people come in. Walk round behind them and it's their back you see; nobody turns to follow you.
+   what's in the way at (x, z): 0 nothing, 1 something about waist height (a counter, a table), 2 a wall */
+function inWay(reg,x,z,y){const H=G.regions[reg].hash,L=H[Math.floor(x/4)+','+Math.floor(z/4)];let k=0;if(L)for(const q of L)if(x+.08>q[0]&&x-.08<q[2]&&z+.08>q[1]&&z-.08<q[3]&&q[5]>y+.4&&q[4]<y+1.7){if(q[5]>y+1.5)return 2;k=1}return k}
+function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.fw=0;try{const y=c.y||0,N=16,op=[],ct=[],a=areaAt(c.reg,c.x,c.z,y),sp=a&&AREAS[a].sp,sx=sp?sp[0]-c.x:0,sz=sp?sp[1]-c.z:0,sl=Math.hypot(sx,sz);
+  for(let i=0;i<N;i++){const t=i/N*Math.PI*2;let r=.35;ct[i]=0;for(;r<8;r+=.25){const w=inWay(c.reg,c.x+Math.sin(t)*r,c.z+Math.cos(t)*r,y);if(w===2)break;if(w===1&&r<1.300)ct[i]=1}op[i]=r}
+  let bs=-9;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,q=(op[i]*2+op[(i+1)%N]+op[(i+N-1)%N])/4,s=Math.min(q,7)*.6+(ct[i]&&op[i]>2?2.200+.8*(ct[(i+1)%N]+ct[(i+N-1)%N]):0)+(sl>1.200?1.600*(Math.sin(t)*sx+Math.cos(t)*sz)/sl:0);if(s>bs){bs=s;c.fw=t}}}catch(e){}return c.fw}
+/* is the player round the back of someone facing fw? (bk: they were a moment ago, so it doesn't flicker on the line) */
+const behindOf=(x,z,fw,bk)=>{const dx=WD.x-x,dz=WD.z-z;return(dx*Math.sin(fw)+dz*Math.cos(fw))/(Math.hypot(dx,dz)||.01)<(bk?-.08:-.2)};
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
@@ -362,25 +363,28 @@ function updSprites(dt){
   const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
-  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',bk=seenFromBehind(c,tt);
-  if(bk!==!!c.bk&&tt-(c.tw||-9)>.5){c.bk=bk;c.tw=tt}
-  // a turn: the cut-out narrows to nothing, and opens again as the other side
-  const tp=Math.min(1,(tt-(c.tw||-9))/.3),bs=!artOf(sk)&&(tp<.5?!c.bk:c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
-  if(BACKS[c.id]&&!artOf(sk))spriteTex('c:'+sk+':back',()=>fullSVG(sk,'n',0,1));
+  const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',fr=TT.on||WD.cut||c.sit||artOf(sk),bs=c.bk=!fr&&behindOf(c.x,c.z,faceDir(c),c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
+  // (the other side is drawn before you get there)
+  if(!fr&&!c.bkL&&Math.abs(c.x-WD.x)+Math.abs(c.z-WD.z)<16){c.bkL=1;spriteTex('c:'+sk+':back',()=>fullSVG(sk,'n',0,1))}
   // (a new face waits until it's drawn, so nobody blinks out for a frame)
   if(t&&(t.rdy||!c.objKey||c.objKey.split(':')[0]!==sk)){c.objKey=key;const bd=c.obj.userData.body,b=bd.material;b.map=t;b.emissiveMap=t;b.needsUpdate=true;if(bd.customDistanceMaterial){bd.customDistanceMaterial.map=t;bd.customDistanceMaterial.needsUpdate=true}}
   if(TT.on){const m=TT.cast[c.id];c.obj.position.set(m[0],m[2]||0,m[1]);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,m[0],(m[2]||0)+1.2,m[1],tt,CHAR_MIN);continue}
   // sitting down (a seat on the train): the same figure, lowered so the floor hides the legs
-  const sy=(c.y||0)-(c.sit&&!WD.cut?.44:0);c.obj.position.set(c.x,sy,c.z);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,c.x,(c.y||0)+1.2,c.z,tt,CHAR_MIN);
-  const body=c.obj.userData.body;body.scale.y=1+Math.sin(tt*1.7+c.x)*.007;body.scale.x=(1-Math.sin(tt*1.7+c.x)*.004)*Math.max(.05,Math.abs(Math.cos(Math.PI*tp)));
-  if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+1.65*hScale(sk)+.42+Math.sin(tt*3)*.06,c.z)}
+  const sy=(c.y||0)-(c.sit&&!WD.cut?.5:0);c.obj.position.set(c.x,sy,c.z);c.obj.rotation.y=yaw;litSprite(c.obj,WD.reg,c.x,(c.y||0)+1.2,c.z,tt,CHAR_MIN);
+  const body=c.obj.userData.body;body.scale.y=1+Math.sin(tt*1.7+c.x)*.007;body.scale.x=1-Math.sin(tt*1.7+c.x)*.004;
+  if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+1.65*PSC*hScale(sk)+.4+Math.sin(tt*3)*.06,c.z)}
  }
  for(const n of WD.npcs){
   if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
   const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
-  if(!n.obj){if(!vis)continue;const v=n.role?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+v+(n.role||''),()=>crowdSVG(v,n.role),340,960),SPW,SPM);G.scene.add(n.obj)}
+  if(!n.obj){if(!vis)continue;n.sv=n.role?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>crowdSVG(n.sv,n.role),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
-  const moving=!n.still&&n.wait<=0;const ph=tt*6.5+n.hx;
+  const moving=!n.still&&n.wait<=0;
+  // they face the way they're walking, and stay facing that way when they stop. (Except in the dark: then they all face you)
+  if(n.still||n.fw===undefined)n.fw=faceDir(n);if(moving&&Math.hypot(n.tx-n.x,n.tz-n.z)>.25)n.fw=Math.atan2(n.tx-n.x,n.tz-n.z);
+  const nb=!(S&&S.hz)&&!TT.on&&!(WD.cut&&cutOn())&&behindOf(n.x,n.z,n.fw,n.bk);
+  if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>crowdSVG(n.sv,n.role,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
+const ph=tt*6.5+n.hx;
   n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;b.material.color.setRGB(...(S&&S.hz?[.1,.08,.09]:[1,1,1]));
   b.position.y=moving?Math.abs(Math.sin(ph))*.035:0;b.rotation.z=moving?Math.sin(ph)*.025:Math.sin(tt*.8+n.hx)*.008;
  }

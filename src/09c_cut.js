@@ -105,7 +105,7 @@ function cutBlend(d){if(!WD.cut||!WD.cut.pose)return;WD.cut.from=d?{pose:WD.cut.
 function cutClose(id,force){const c=WD.cut;if(!c||!c.cast[id])return;c.safe=undefined;const m=c.cast[id],base=movesPose(c.C.moves,0).eye;
  let dx=base[0]-m.x,dz=base[2]-m.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
  c.side=-c.side;const th=c.side*.42,cs=Math.cos(th),sn=Math.sin(th),ux=dx*cs-dz*sn,uz=dx*sn+dz*cs,px=-uz,pz=ux;
- const hy=m.y+1.5*hScale(typeof lookOf==='function'?lookOf(id):id)+.02,d0=2.75,d1=2.35,off=c.side*.38;
+ const hy=m.y+1.5*PSC*hScale(typeof lookOf==='function'?lookOf(id):id)+.02,d0=2.75*PSC,d1=2.35*PSC,off=c.side*.38;
  c.sub={id,moves:[{eye:[m.x+ux*d0,hy+.08,m.z+uz*d0],at:[m.x+px*off,hy-.2,m.z+pz*off],to:{eye:[m.x+ux*d1,hy+.04,m.z+uz*d1],at:[m.x+px*off,hy-.17,m.z+pz*off]},dur:9,fov:34,fov1:32}],t0:performance.now()};
  c.lock=!!force;c.from=null}
 /* called for each line in a cutscene: cover whoever is talking */

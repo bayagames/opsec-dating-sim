@@ -48,7 +48,7 @@ The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
 - `01a_cast.js`    everyone's build and features (LOOKX: height, shoulders, bust, waist, hips, face, eyes, mouth, pose), colours and drawing helpers
 - `01a_faces.js`   the faces, and each character's own seven expressions (FACES)
-- `01a_figure.js`  bodies, arms, hands, clothes, shoes, poses and accessories: one connected figure used by the portraits, the phone, the title and the 3D world. `o.back` draws them from behind (pockets, seams, heels, apron strings); `BACKS` in `09_world.js` says who turns round in the 3D world (Ellie, so far)
+- `01a_figure.js`  bodies, arms, hands, clothes, shoes, poses and accessories: one connected figure used by the portraits, the phone, the title and the 3D world. `o.back` draws them from behind (hair, pockets, seams, hems, heels, apron strings), for the whole cast and the crowd. In the 3D world nobody turns: `faceDir` in `09_world.js` picks the one way each person stands, and you see their back when you walk round behind them. `SPM` in `07b_chars.js` is how big people are
 - `01a_hair.js`    hair and hats, front and back
 - `01b_core.js`    the week (days and six parts of each), Skill and Clout ranks, closeness, Exposure and its daily reset and fail, clues, achievements, the story summary, what carries over between runs
 - `01c_script.js`  the scene language: scenes are written as plain text (`~` narration, `*` thoughts, `name.x:` lines, `moth:` recordings, `?` choices, `if`, `[commands]`) and parsed on first use

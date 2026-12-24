@@ -1,11 +1,13 @@
 /* ============ PEOPLE IN THE 3D WORLD ============ */
 /* The figures from 01a_cast.js, rendered into canvases and stood up in the world as cut-outs, at their real heights:
-   a sprite is SPM metres tall and covers SPU units of the drawing (484.8 units to the metre). */
-const LOWER={ellie:{t:'pants',c:'#3d5a8a',s:'#f4f4f4'},nyx:{t:'skirt',c:'#1a1520',l:'#2e2236',s:'#141018',boot:1,flare:11,y1:508,belt:'#0e0a12',ring:1},ada:{t:'pants',c:'#6d90c2',s:'#ffffff',sq:{acc:'#ff8a3d'}},priya:{t:'pants',c:'#2a3040',s:'#1a1a22',shoe:'heel'},
+   a sprite is SPM metres tall and covers SPU units of the drawing (426.7 units to the metre).
+   That makes a 165 cm person 1.87 m: a little larger than life, because eyes at 1.62 m (WD.eye) looking at a true-scale
+   flat figure read as looking down on it. PSC is that enlargement, for anything placed by the height of a head. */
+const LOWER={ellie:{t:'pants',c:'#3d5a8a',s:'#f4f4f4',cuff:1},nyx:{t:'skirt',c:'#1a1520',l:'#2e2236',s:'#141018',boot:1,flare:11,y1:508,belt:'#0e0a12',ring:1},ada:{t:'pants',c:'#6d90c2',s:'#ffffff',cuff:1,sq:{acc:'#ff8a3d'}},priya:{t:'pants',c:'#2a3040',s:'#1a1a22',shoe:'heel'},
  juno:{t:'skirt',c:'#9b59ff',l:'#ffffff',thigh:1,s:'#ff8fc8',flare:17,hem:'#ffd6ee',band:'#ff8fc8',y1:512},kit:{t:'pants',c:'#5a5a46',s:'#2a2a2a',boot:1,belt:'#3a281c'},kitc:{t:'pants',c:'#1c2133',s:'#2bf0ff',boot:1,knee:'#2bf0ff',sq:{lace:0}},rin:{t:'skirt',c:'#c9b6ff',l:'#ff9fd0',thigh:1,s:'#ffffff',flare:12,y1:520,band:'#ffffff'},
  bea:{t:'pants',c:'#1d1a24',s:'#16141a',shoe:'flat'},mira:{t:'long',c:'#1b1822',l:'#2a2632',s:'#121016',boot:1,y1:752,fl:3,slit:26,belt:'#3a3648'},dave:{t:'shorts',c:'#c9a46a',s:'#ffffff'},davex:{t:'shorts',c:'#c9a46a',s:'#ffffff'},victor:{t:'pants',c:'#2c3140',s:'#0d0d10'},marge:{t:'long',c:'#4a3a5a',l:'#3a3048',s:'#3a2a2a',y1:752,fl:4,shoe:'flat'},
  linda:{t:'skirt',pencil:1,c:'#2b2d3c',l:'#4a4252',s:'#17141c',shoe:'heel',y1:596},vesper:{t:'long',c:'#141018',s:'#7a1024',shoe:'heel'}};
-const SPM=2.2,SPW=.78,SPU=1066.7,SPUW=378.2,SPF=1060;
+const SPM=2.5,SPW=.886,SPU=1066.7,SPUW=378.2,SPF=1060,PSC=SPM/2.2;
 const spG=(hs,inner)=>`<g transform="translate(${(SPUW/2-100*hs).toFixed(2)} ${(SPF-848*hs).toFixed(2)}) scale(${hs.toFixed(4)})">${inner}</g>`;
 function fullSVG(id,x,live,back){
  return uniq(`<svg viewBox="0 0 ${SPUW} ${SPU}" width="${SPUW}" height="${SPU}" xmlns="http://www.w3.org/2000/svg">${spG(hScale(id),figure(id,x||'n',{full:1,still:!live,back}))}</svg>`)}
