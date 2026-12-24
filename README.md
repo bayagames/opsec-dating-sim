@@ -51,6 +51,11 @@ Three fonts: Anybody (`--df`) for names, titles and buttons, narrow and heavy wh
 
 The stylesheets, in order: `01_base` (colours, fonts, buttons, panels, faces), `02_title`, `03_play` (the world, dialogue, choices), `04_phone`, `05_maps`, `06_cards` (chapter cards, small games, shops, the plan, endings), `07_postgame`, `08_horror`, `20_scenes` (painted backdrops for when there's no 3D), `99_last` (reduced motion). Each one ends with its own rules for a phone held upright and sideways.
 
+## How the world looks
+Each place has its own few colours, a floor, a wall treatment and a kind of lamp, and nothing is a bare box: walls have skirting, panels and cornices, ceilings have beams, coffers or rafts, and lamps you can see are where the light comes from. Three layers do the work. **Surfaces** (`07d`) carry relief and gloss as well as colour, so grout, grain and pile catch the light. **Light** (`07c`) is worked out once per place and stored: soft shadows, light bounced off floors and walls, and daylight kept separate so it can follow the clock. **Reflections** (`07e`) put the room into polished floors, brass and glass.
+
+To add a room: build the shell with `wallLine` and `floorQ`, then dress it with the kits in `08a`, `08c` and `08e`. Pick materials with `mt(texture, tint, scale, glow, {r, m})`. Lamps are `kPendant`, `kGlobe`, `kSconce` and friends, which draw the fitting and add its light. New shapes should take their randomness from `hsh(a, b)`, because `rnd()` is shared by the whole level.
+
 ## Source map
 - `01_engine.js`   portraits, VN engine (including Pam's recorded voice, the `moth:` speaker), tutorials, HUD
 - `01a_cast.js`    everyone's build and features (LOOKX: height, shoulders, bust, waist, hips, face, eyes, mouth, pose), how each of them stands (STANCE: which hip carries the weight, how far the body is turned, where the feet and the free knee go), colours and drawing helpers
@@ -81,9 +86,16 @@ The stylesheets, in order: `01_base` (colours, fonts, buttons, panels, faces), `
 - `docs/STORY_BIBLE.md` the cast, the true history, the keys, the mysteries, the calendar and the endings (spoilers)
 - `07_gl.js`       three.js renderer: level builder API, chunked geometry, glass, light pool, per-region environment maps, lightmap packing, bump relief, AO, bloom, colour grade, sky. `LOOK` holds every lighting knob in one place. Everything in one cell of the map shares a single set of vertex buffers: each material draws a slice of it, plain surfaces (any colour, matt or chrome) are one material, and the ambient-occlusion pass draws one mesh per cell, which keeps a busy hall at 1,200 to 1,800 draw calls on High
 - `07c_bake.js`    baked lighting, one place at a time (places with a clock also bake how much sky each texel sees, and keep their sun in its own channel, so daylight follows the time of day from either side of the glass): the first visit to a place renders a cube shadow map per light and accumulates them into its lightmaps (soft shadows, falloff, fill, RGBM), caches them in IndexedDB, and frees the previous place's GPU memory. Moving things are lit by `probeAt`
+- `07d_surface.js` every floor, wall and cloth as a few lines of GLSL: height, colour and roughness, drawn once into textures the first time a place needs them (`SURF`; `M` is how many metres one tile covers)
+- `07e_reflect.js` floors that mirror the room, what brass and glass reflect, and the sky with its clouds, sun, moon and stars
+- `07f_art.js`     signs, posters, slides, screens and scoreboards: everything in the world with words or pictures on it
 - `07b_chars.js`   full-body character and crowd art
 - `08_level.js`    textures and materials
 - `08b_level.js`   level helpers + home (flat and bakery)
+- `08c_forms.js`   everything that isn't a flat box: turned shapes, bent tubes, soft-edged boxes, and the furniture, plants and lamps made of them
+- `08e_dress.js`   what the convention is made of: cladding, felt, big lettering, lightboxes, trussing, shelves, cartons, stage and work lights
+- `08s_suites.js`  the hotel's big rooms, one function each, called from `08j_hotel.js`
+- `08t_flat.js`    the paint, joinery and furniture of Flat 1A, the bakery, the bakehouse and the stairs, called from `08f_home.js`
 - `08i_site.js`    the site: textures, builder helpers (floors with holes, stair shells, escalators, booths, chandeliers) and the visibility zones (which part of the building can see which)
 - `08j_hotel.js`   the Halcyon Hotel, drawn on its own plan and placed 64 m west of it: atrium lobby with a glass front onto its garden, promenade, bar and its terrace in the lane, grill, kitchen, back rooms; mezzanine, ballroom, Lumen Lounge, meeting rooms, library; pool, gym, spa; tower and facades
 - `08k_core.js`    the convention core: the Foyer atrium with registration, the cloakroom, the Lumen booth and escalators; the Link and Skybridge to the hotel; Hall C and the Badge Lab; the three-level Ring; the courtyard
