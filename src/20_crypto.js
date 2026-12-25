@@ -25,8 +25,17 @@ function sha256(s){const v=pad(B(s),1),h=SH0.slice(),w=new Int32Array(64);
  for(let o=0;o<v.byteLength;o+=64){for(let i=0;i<16;i++)w[i]=v.getInt32(o+i*4);for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(ror(x,7)^ror(x,18)^(x>>>3))+w[i-7]+(ror(y,17)^ror(y,19)^(y>>>10)))|0}
   let[a,b,c,d,e,f,g,q]=h;for(let i=0;i<64;i++){const t=(q+(ror(e,6)^ror(e,11)^ror(e,25))+((e&f)^(~e&g))+SK[i]+w[i])|0,u=((ror(a,2)^ror(a,13)^ror(a,22))+((a&b)^(a&c)^(b&c)))|0;q=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+u)|0}
   [a,b,c,d,e,f,g,q].forEach((x,i)=>h[i]=(h[i]+x)|0)}return words(h,1)}
-const ALG={md5,sha1,sha256};
-function hmac(alg,k,m){const H=ALG[alg];k=B(k);if(k.length>64)k=H(k);const a=new Uint8Array(64).fill(54),b=new Uint8Array(64).fill(92);k.forEach((v,i)=>{a[i]^=v;b[i]^=v});return H(cat(b,H(cat(a,B(m)))))}
+/* SHA-512 family: 64-bit words kept as pairs of 32 */
+const p512=[];{let n=2;while(p512.length<80){let k=1;for(let i=2;i*i<=n;i++)if(n%i===0){k=0;break}if(k)p512.push(n);n++}}
+const iroot=(n,k)=>{let x=1n<<BigInt(Math.ceil(n.toString(2).length/k)+1);for(;;){const y=k===2?(x+n/x)>>1n:(2n*x+n/(x*x))/3n;if(y>=x)return x;x=y}},M64=(1n<<64n)-1n,hl=v=>[Number(v>>32n)|0,Number(v&0xffffffffn)|0];
+let K512=null;const V512={sha512:null,sha384:null};function init512(){K512=new Int32Array(160);p512.forEach((p,i)=>{const[a,b]=hl(iroot(BigInt(p)<<192n,3)&M64);K512[i*2]=a;K512[i*2+1]=b});V512.sha512=p512.slice(0,8).flatMap(p=>hl(iroot(BigInt(p)<<128n,2)&M64));V512.sha384=p512.slice(8,16).flatMap(p=>hl(iroot(BigInt(p)<<128n,2)&M64))}
+const W5=new Int32Array(160);function s5(name,s,len){if(!K512)init512();const m=B(s),n=((m.length+17+127)>>7)<<7,u=new Uint8Array(n);u.set(m);u[m.length]=128;const v=new DataView(u.buffer);v.setUint32(n-4,(m.length*8)>>>0);v.setUint32(n-8,Math.floor(m.length/536870912));const H=V512[name].slice(),w=W5;
+ for(let o=0;o<n;o+=128){for(let i=0;i<32;i++)w[i]=v.getInt32(o+i*4);for(let i=32;i<160;i+=2){let h=w[i-30],l=w[i-29];const ah=(h>>>1|l<<31)^(h>>>8|l<<24)^h>>>7,al=(l>>>1|h<<31)^(l>>>8|h<<24)^(l>>>7|h<<25);h=w[i-4];l=w[i-3];const bh=(h>>>19|l<<13)^(l>>>29|h<<3)^h>>>6,bl=(l>>>19|h<<13)^(h>>>29|l<<3)^(l>>>6|h<<26);const lo=(al>>>0)+(bl>>>0)+(w[i-31]>>>0)+(w[i-13]>>>0);w[i+1]=lo|0;w[i]=(ah+bh+w[i-32]+w[i-14]+Math.floor(lo/4294967296))|0}
+  let[ah,al,bh,bl,ch,cl,dh,dl,eh,el,fh,fl,gh,gl,hh,hl2]=H;for(let i=0;i<160;i+=2){const Sh=(eh>>>14|el<<18)^(eh>>>18|el<<14)^(el>>>9|eh<<23),Sl=(el>>>14|eh<<18)^(el>>>18|eh<<14)^(eh>>>9|el<<23),xh=(eh&fh)^(~eh&gh),xl=(el&fl)^(~el&gl);const l1=(hl2>>>0)+(Sl>>>0)+(xl>>>0)+(K512[i+1]>>>0)+(w[i+1]>>>0),t1l=l1|0,t1h=(hh+Sh+xh+K512[i]+w[i]+Math.floor(l1/4294967296))|0;const Rh=(ah>>>28|al<<4)^(al>>>2|ah<<30)^(al>>>7|ah<<25),Rl=(al>>>28|ah<<4)^(ah>>>2|al<<30)^(ah>>>7|al<<25),jh=(ah&bh)^(ah&ch)^(bh&ch),jl=(al&bl)^(al&cl)^(bl&cl);const l2=(Rl>>>0)+(jl>>>0),t2l=l2|0,t2h=(Rh+jh+(l2>4294967295?1:0))|0;hh=gh;hl2=gl;gh=fh;gl=fl;fh=eh;fl=el;let q=(dl>>>0)+(t1l>>>0);el=q|0;eh=(dh+t1h+(q>4294967295?1:0))|0;dh=ch;dl=cl;ch=bh;cl=bl;bh=ah;bl=al;q=(t1l>>>0)+(t2l>>>0);al=q|0;ah=(t1h+t2h+(q>4294967295?1:0))|0}
+  const z=[ah,al,bh,bl,ch,cl,dh,dl,eh,el,fh,fl,gh,gl,hh,hl2];for(let i=0;i<16;i+=2){const q=(H[i+1]>>>0)+(z[i+1]>>>0);H[i+1]=q|0;H[i]=(H[i]+z[i]+(q>4294967295?1:0))|0}}return words(H,1).slice(0,len)}
+const sha512=s=>s5('sha512',s,64),sha384=s=>s5('sha384',s,48);sha512.bs=sha384.bs=128;
+const ALG={md5,sha1,sha256,sha384,sha512},HLEN={md5:16,sha1:20,sha256:32,sha384:48,sha512:64};
+function hmac(alg,k,m){const H=ALG[alg],z=H.bs||64;k=B(k);if(k.length>z)k=H(k);const a=new Uint8Array(z).fill(54),b=new Uint8Array(z).fill(92);k.forEach((v,i)=>{a[i]^=v;b[i]^=v});return H(cat(b,H(cat(a,B(m)))))}
 const cat=(...a)=>{a=a.map(B);const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
 function pbkdf2(alg,pw,salt,n,len){let o=[];for(let i=1;o.length<len;i++){let u=hmac(alg,pw,cat(salt,[i>>>24,i>>>16&255,i>>>8&255,i&255])),t=Array.from(u);for(let k=1;k<n;k++){u=hmac(alg,pw,u);for(let j=0;j<t.length;j++)t[j]^=u[j]}o=o.concat(t)}return Uint8Array.from(o.slice(0,len))}
 /* AES, encryption direction only: counter mode needs no other */
@@ -45,4 +54,4 @@ const shadow=(pw,salt)=>'$5$'+salt+'$'+b64(sha256(salt+pw)).replace(/=+$/,'').re
 const check=(pw,h)=>{if(!h||h==='*'||h==='!')return false;const m=/^\$5\$([^$]*)\$/.exec(h);if(m)return shadow(pw,m[1])===h;if(/^[0-9a-f]{32}$/i.test(h))return H('md5',pw)===h.toLowerCase();if(/^[0-9a-f]{40}$/i.test(h))return H('sha1',pw)===h.toLowerCase();if(/^[0-9a-f]{64}$/i.test(h))return H('sha256',pw)===h.toLowerCase();return pw===h};
 /* WPA2 for real: the pairwise master key is 4096 rounds, which is what makes it slow. Here 2 */
 const wpa=(essid,pw)=>hex(pbkdf2('sha1',pw,essid,2,32));
-return{B,T,hex,unhex,md5,sha1,sha256,ALG,hmac,pbkdf2,aesCtr,b64,unb64,crc32,H,shadow,check,wpa,cat}})();
+return{B,T,hex,unhex,md5,sha1,sha256,sha384,sha512,HLEN,ALG,hmac,pbkdf2,aesCtr,b64,unb64,crc32,H,shadow,check,wpa,cat}})();
