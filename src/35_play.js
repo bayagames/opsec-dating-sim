@@ -14,8 +14,18 @@ function ld(on,what,f){const e=$('loading');if(!e)return;const was=e.classList.c
 /* ---------- starting ---------- */
 const slot=()=>slotKey('city');
 const saved=()=>{try{const t=LS.get(slot());return t?JSON.parse(t):null}catch(e){return null}};
-function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:62,exp:0,city:E.fresh(o)});S.city.pos=null;enter(1)}
-function resume(s){titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0)}
+function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:62,exp:0,city:E.fresh(o)});S.city.pos=null;LS.set(ckK(),'[]');enter(1)}
+function resume(s){if(s.over){$('title').classList.remove('on');titleCamOn(false);S=s;LAW.screen(s.over);return}titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0)}
+/* ---------- places to go back to: when you woke up, when you last came home, the day you arrived ---------- */
+const ckK=()=>slot()+'_ck';
+const cks=()=>{try{return JSON.parse(LS.get(ckK())||'[]')}catch(e){return[]}};
+function ckpt(w){const K=k();if(!K||busy||S.over||COP.w>0||WG.on)return;save(1);let L=cks().filter(c=>c.t<CT.t);const nm={up:`${CT.wd()} at ${CT.hm()}, waking up`,in:`${CT.wd()} at ${CT.hm()}, coming home`,start:'The day you arrived'}[w];
+ L.push({w,t:Math.round(CT.t),n:nm,p:place(),d:JSON.stringify(S)});/* three mornings, the last time you came home, and the first day until there are mornings */
+ const up=L.filter(c=>c.w==='up').slice(-3),ho=L.filter(c=>c.w==='in').slice(-1),st=up.length>2?[]:L.filter(c=>c.w==='start').slice(-1);L=[...st,...up,...ho].sort((a,b)=>a.t-b.t);
+ for(;;){try{localStorage.setItem(ckK(),JSON.stringify(L));break}catch(e){if(L.length<2)break;L.shift()}}}
+/* undo everything since then */
+function back(t){const L=cks(),c=L.find(x=>x.t===t);if(!c)return;LS.set(ckK(),JSON.stringify(L.filter(x=>x.t<=t)));const e=$('over');let s=null;try{s=JSON.parse(c.d)}catch(x){}if(!s)return;delete s.over;LS.set(slot(),JSON.stringify(s));LIFE.on&&(LIFE.PP.length=0);if(inn){try{INN.leave()}catch(x){}inn=null}resume(s);const w=setInterval(()=>{if(!busy){clearInterval(w);if(e)e.remove()}},80)}
+function again(){LS.set(slot(),'');LS.set(ckK(),'[]');try{localStorage.removeItem(slot())}catch(e){}location.reload()}
 async function enter(first){if(busy)return;busy=1;S.inWorld=0;WD.active=false;show('world');ld(1,'Opening the shutters',.01);
  try{await new Promise(f=>initWorld(f));if(!G.ok){busy=0;ld(0);S=null;show('title');toast('The city needs 3D graphics, and this browser will not give us any','var(--coral)');titleStage('menu');titleView('main');return}
   const w0=performance.now();while(G.lmBusy&&performance.now()-w0<20000)await new Promise(f=>setTimeout(f,60));
@@ -25,7 +35,7 @@ async function enter(first){if(busy)return;busy=1;S.inWorld=0;WD.active=false;sh
   if(p&&p[0]&&INN.has(p[0])&&(K.homes[p[0]]||CT.open(P[p[0]]))){inn=p[0];INN.enter(p[0],p)}else if(p&&p[0]&&P[p[0]]){const d=TOWN.door(p[0],2.2);CTY.put(d.x,d.z,d.yaw+Math.PI)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
   S.inWorld=1;WD.area=null;CT.rate=1;if(WD.reg==='city'){aim();LIFE.arriveAt();VEH.arriveAt()}}
  catch(e){console.error('city',e);busy=0;ld(0);toast('The city would not load: '+(e.message||e),'var(--coral)');S=null;show('title');titleStage('menu');titleView('main');return}
- busy=0;ld(0);show('world');save(1);hub();if(first)setTimeout(()=>say('new',WD.touch?'This is your street. The phone, top right, has everything else in it.':'Your laptop is in your bag: press R to open it anywhere. P is your phone, M is the map.'),1500)}
+ busy=0;ld(0);show('world');save(1);hub();if(first)ckpt('start');if(first)setTimeout(()=>say('new',WD.touch?'This is your street. The phone, top right, has everything else in it.':'Your laptop is in your bag: press R to open it anywhere. P is your phone, M is the map.'),1500)}
 /* outside your own front door, or in it */
 function home(first){const K=k(),id=K.home;if(typeof INN!=='undefined'&&INN.has(id)){inn=id;INN.enter(id)}else{const d=TOWN.door(id,2.4);CTY.put(d.x,d.z,d.yaw+Math.PI)}}
 const aim=()=>{G.cam.position.set(WD.x,WD.eye||1.7,WD.z);G.cam.rotation.set(WD.pit,WD.yaw,0,'YXZ');G.cam.updateMatrixWorld(true)};
@@ -143,7 +153,7 @@ async function skip(min,o){o=o||{};stop=0;const K=k(),end=CT.t+min;const sp=NET.
 /* fade, let the time go, come back */
 function pass(min,o,then){o=o||{};const f=$('fade');WD.active=false;sfx('whoosh');f.classList.add('on');setTimeout(async()=>{const ok=await skip(min,o);if(WD.reg==='city'){LIFE.arriveAt();VEH.arriveAt()}save(1);G.meterCut=true;G.forceFrame=true;setTimeout(()=>f.classList.remove('on'),260);if(then)then(ok);else if(ok)hub()},460)}
 /* ---------- in and out of buildings ---------- */
-function goIn(id,o){if(typeof INN==='undefined'||!(o&&o.side?INN.side(id):INN.has(id)))return STREET.panel(id);WD.active=false;sfx('door');fadeTp(()=>{K0();inn=id;INN.enter(id,o&&o.pos);save();setTimeout(hub,60)})}
+function goIn(id,o){if(typeof INN==='undefined'||!(o&&o.side?INN.side(id):INN.has(id)))return STREET.panel(id);WD.active=false;sfx('door');fadeTp(()=>{K0();inn=id;INN.enter(id,o&&o.pos);save();setTimeout(()=>{hub();if(k().homes[id]&&!COP.w&&!(ckpt.t>CT.t-90))ckpt.t=CT.t,ckpt('in')},60)})}
 const K0=()=>{S.wp=S.wp&&inn===null&&S.wp.pl&&Math.hypot(S.wp.x-WD.x,S.wp.z-WD.z)<12?null:S.wp};
 function goOut(id,o){id=id||inn;WD.active=false;sfx('door');fadeTp(()=>{const f=INN.D[id]&&INN.D[id].bye;INN.leave();inn=null;if(f)f();const b=o&&o.back&&behind(P[id]),d=b||TOWN.door(id,1.7);CTY.put(d.x,d.z,d.yaw+Math.PI);WD.yaw=b?b.yaw:Math.atan2(-P[id].nx,-P[id].nz);aim();LIFE.arriveAt();VEH.arriveAt();street2();save();setTimeout(hub,60)})}
 /* the far side of a building: the first bit of ground back there that you could stand on */
@@ -159,4 +169,4 @@ function hooks(){VEH.listen('you',(c,sp)=>{if(!k())return;hurt(Math.max(6,(sp-3)
  CTY.TK.push(()=>{})}
 /* back to the title */
 function quit(){save(1);DESK.forget();if(WG.on)wgEnd(()=>{});inn=null;S.inWorld=0;S=null;document.body.classList.remove('driving');for(const id of['wanted','grab','pings']){const e=$(id);if(e)e.remove()}wOn=0;location.reload()}
-return{start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get mine(){return mine},get stopped(){return stop}}})();
+return{start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),ckpt,cks,back,again,halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get mine(){return mine},get stopped(){return stop}}})();

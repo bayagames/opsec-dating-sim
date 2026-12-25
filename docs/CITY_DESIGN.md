@@ -33,7 +33,7 @@ All of it is simulated: every host, company, person and address is invented and 
 | `33b_build.js`, `33bb_market.js`, `33bc_gardens.js`, `33c_blocks.js`, `33d_city.js` | `CB` parts of buildings, `MKT` the market square, `GDN` gardens, allotments and works yards, `CITYPLAN` what goes where, `CTY` and `CT` loading it and the clock |
 | `33e_inside.js`, `33f_rooms.js`, `33g`-`33l` | `INN` what happens indoors, `RM` how a room is made, then the rooms: civic, known, grand, shops, trade, homes |
 | `34_cars.js`, `34b_life.js`, `34c_traffic.js`, `34d_drive.js` | `CARS` how vehicles look, `LIFE` lights, screens and pedestrians, `VEH` traffic and physics, `DRV` you at the wheel |
-| `35_play.js`, `35b_phone.js`, `35c_street.js`, `35d_places.js`, `35e_law.js` | `PLAY` the save and the day, `LAP`/`CPH`/`MAP` laptop, phone and map, `STREET` what you can do with what's in front of you, `PLACES` every counter, `LAW` arrest, questions, court, hospital |
+| `35_play.js`, `35b_phone.js`, `35c_street.js`, `35d_places.js`, `35e_law.js` | `PLAY` the save and the day, `LAP`/`CPH`/`MAP` laptop, phone and map, `STREET` what you can do with what's in front of you, `PLACES` every counter, `LAW` arrest (which is game over), questions, handing yourself in, hospital |
 
 ## Adding things
 - **A command:** `D('name','how to call it','what it does',async(a,io)=>…)` in one of the `26` files.

@@ -78,8 +78,6 @@ body.cutscene #gl{filter:none!important;transform:none!important}
 #sign{display:none!important}
 #por{position:absolute;left:0;right:0;bottom:118px;height:calc(100% - 158px);display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:5}
 #por svg,#por img{height:100%;max-height:560px;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 12px 26px #12082880);transition:filter .3s,translate .3s}
-#por.blink .eo{display:none}#por.blink .ec{display:inline!important}#por.talk .mc{display:none}#por.talk .mt{display:inline!important}
-#por .ec,#por .mt,.hbig .ec,.hbig .mt{display:none}
 #por svg.enter{animation:porIn .5s var(--ez)}@keyframes porIn{from{opacity:0;transform:translateY(26px)}}@keyframes porInL{from{opacity:0;transform:translateX(-60px)}}
 #por svg.re{animation:reA .34s var(--ez)}#por svg.re-s{animation:reS .42s var(--ez)}#por svg.re-a{animation:reX .36s linear}#por svg.re-b,#por svg.re-d{animation:reD .6s cubic-bezier(.3,.7,.3,1)}
 @keyframes reA{0%{transform:translateY(4px) scale(.996)}100%{transform:none}}@keyframes reS{0%{transform:scale(.985,1.02)}45%{transform:translateY(-8px)}100%{transform:none}}@keyframes reX{0%,100%{transform:none}25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}@keyframes reD{0%{transform:none}40%{transform:translateY(7px) scale(1.004,.994)}100%{transform:translateY(0)}}

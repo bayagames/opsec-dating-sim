@@ -173,9 +173,9 @@ function update(dt){
  for(const n of WD.npcs){if(n.reg!==WD.reg||n.still||S.hz)continue;
   if(n.wait>0){n.wait-=dt;continue}
   const ddx=n.tx-n.x,ddz=n.tz-n.z,d=Math.hypot(ddx,ddz);
-  if(d<.2){n.wait=2+rnd()*6;if(!AREAS[n.ar])continue;const ar=AREAS[n.ar].r;for(let t=0;t<6;t++){const tx=n.hx+(rnd()-.5)*6,tz=n.hz+(rnd()-.5)*6;if(tx>ar[0]+.6&&tx<ar[2]-.6&&tz>ar[1]+.6&&tz<ar[3]-.6&&!blockedAt(n.reg,tx,tz,n.y,.3)&&Math.abs((heightAt(n.reg,tx,tz,n.y)??-9)-n.y)<.05){n.tx=tx;n.tz=tz;break}}continue}
+  if(d<.2){n.wait=2+rnd()*6;if(!AREAS[n.ar])continue;const ar=AREAS[n.ar].r;for(let t=0;t<6;t++){const tx=n.hx+(rnd()-.5)*6,tz=n.hz+(rnd()-.5)*6;if(tx>ar[0]+.6&&tx<ar[2]-.6&&tz>ar[1]+.6&&tz<ar[3]-.6&&!blockedAt(n.reg,tx,tz,n.y,.3)&&!someoneAt(n,tx,tz,1.1)&&Math.abs((heightAt(n.reg,tx,tz,n.y)??-9)-n.y)<.05){n.tx=tx;n.tz=tz;break}}continue}
   const s=.7*dt,mx=n.x+ddx/d*s,mz=n.z+ddz/d*s;
-  if(blockedAt(n.reg,mx,mz,n.y,.25)||Math.hypot(mx-WD.x,mz-WD.z)<.7){n.tx=n.x;n.tz=n.z;continue}
+  if(blockedAt(n.reg,mx,mz,n.y,.25)||Math.hypot(mx-WD.x,mz-WD.z)<.7||someoneAt(n,mx,mz,.95)&&!someoneAt(n,n.x,n.z,.95)){n.tx=n.x;n.tz=n.z;continue}
   n.x=mx;n.z=mz;
  }
  // area
@@ -185,6 +185,10 @@ function update(dt){
  if(S&&!S.ending&&performance.now()-(WD.bcT||0)>300){WD.bcT=performance.now();beatCheck()}
  if(!S.hz&&!S.city&&performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
 }
+/* is anybody else standing within r of here? */
+function someoneAt(n,x,z,r){for(const c of WCH)if(c!==n&&c.reg===n.reg&&c.obj&&c.obj.visible&&Math.hypot(c.x-x,c.z-z)<r&&Math.abs((c.y||0)-(n.y||0))<1.5)return true;for(const o of WD.npcs)if(o!==n&&!o.out&&o.reg===n.reg&&Math.abs(o.x-x)<r&&Math.hypot(o.x-x,o.z-z)<r&&Math.abs((o.y||0)-(n.y||0))<1.5)return true;return false}
+/* the first time a place is used: extras who were put down on top of each other find a space of their own */
+function settle(reg){const st=WD.settled=WD.settled||{};if(st[reg])return;st[reg]=1;const L=WD.npcs.filter(n=>n.reg===reg&&!n.inn&&!n.ag);for(const n of L){const near=(x,z)=>L.some(o=>o!==n&&Math.abs((o.y||0)-(n.y||0))<1.5&&Math.hypot(o.x-x,o.z-z)<.95)||WCH.some(c=>c.reg===reg&&Math.abs((c.y||0)-(n.y||0))<1.5&&Math.hypot(c.x-x,c.z-z)<.8);if(!near(n.x,n.z))continue;search:for(let r=.5;r<2.6;r+=.35)for(let i=0;i<10;i++){const a=i*.628+r,x=n.x+Math.sin(a)*r,z=n.z+Math.cos(a)*r;if(near(x,z)||blockedAt(reg,x,z,n.y||0,.3))continue;const h=heightAt(reg,x,z,n.y||0);if(h===null||Math.abs(h-(n.y||0))>.1)continue;n.x=n.hx=n.tx=x;n.z=n.hz=n.tz=z;n.fk=0;break search}}}
 /* ---------- interaction ---------- */
 const ACTIV={ctf:['Practise a CTF challenge',()=>ctfPractice()],hallB:['Catch a talk in Hall B',()=>attendTalk()],hallC:['Catch a talk in Hall C',()=>attendTalk()],workshopA:['Join the workshop',()=>attendTalk()],workshop:['Join the workshop',()=>attendTalk()],lounge:['Take a breather',()=>restSlot()],naps:['Borrow a nap pod',()=>restSlot()],quiet:['Sit in the quiet for a while',()=>restSlot()]};
 /* stepping into an area that isn't open yet: you stop at its edge and are told why (never trapped: you can always leave) */
@@ -372,13 +376,19 @@ function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.f
 /* is the player round the back of someone facing fw? (bk: they were a moment ago, so it doesn't flicker on the line) */
 const behindOf=(x,z,fw,bk)=>{const dx=WD.x-x,dz=WD.z-z;return(dx*Math.sin(fw)+dz*Math.cos(fw))/(Math.hypot(dx,dz)||.01)<(bk?-.08:-.2)};
 const npcSVG=(n,b)=>n.role==='cop'?copSVG(n.sv,b):crowdSVG(n.sv,n.role,b);
+/* While somebody is talking to you, their picture is the person. Nobody's figure in the room stands behind it: not theirs,
+   and not anybody else's who happens to be right in front of you */
+const TALK={seen:0,ids:new Set()};
+function talkClear(){return TALK.seen>0}
+const inFront=(x,z,y)=>{const dx=x-WD.x,dz=z-WD.z,d=Math.hypot(dx,dz);return d<3.2&&Math.abs((y||0)-WD.y)<2&&-Math.sin(WD.yaw)*dx-Math.cos(WD.yaw)*dz>d*.3};
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
  const pid=document.body.classList.contains('talking')&&!(WD.cut&&cutOn())&&$('vn').classList.contains('haspor')&&$('por').dataset.id;
+ if(!document.body.classList.contains('talking')||WD.cut&&cutOn()){if(TALK.seen){TALK.seen=0;TALK.ids.clear()}}else if(pid){TALK.seen=1;TALK.ids.add(pid)}
  for(const c of WCH){
   // whoever has stepped up to talk is in the portrait, not standing behind it as well
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&mine3(c)&&c.when();
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(TALK.seen&&(TALK.ids.has(lookOf(c.id))||TALK.ids.has(c.id)||inFront(c.x,c.z,c.y)))&&mine3(c)&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
   const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',fr=TT.on||WD.cut||c.sit||artOf(sk),bs=c.bk=!fr&&behindOf(c.x,c.z,faceDir(c),c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
@@ -392,9 +402,10 @@ function updSprites(dt){
   const body=c.obj.userData.body;body.scale.y=1+Math.sin(tt*1.7+c.x)*.007;body.scale.x=1-Math.sin(tt*1.7+c.x)*.004;
   if(!c.sit&&(G.news.has(c.id)||storyMark(c))){c.mark.visible=true;c.mark.position.set(c.x,sy+1.65*PSC*hScale(sk)+.4+Math.sin(tt*3)*.06,c.z)}
  }
+ settle(WD.reg);
  for(const n of WD.npcs){
   if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
-  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep)&&(!(S&&S.city)||n.inn||!INN.night);
+  const vis=n.reg===WD.reg&&!n.out&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep)&&(!(S&&S.city)||n.inn||!INN.night)&&!(TALK.seen&&!n.ag&&inFront(n.x,n.z,n.y));
   if(!n.obj){if(!vis)continue;n.sv=n.role&&n.role!=='cop'&&!n.ex?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>npcSVG(n),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=n.ag?n.ag.sp>.1:!n.still&&n.wait<=0;if(n.ag&&n.ag.off){n.obj.visible=false;continue}

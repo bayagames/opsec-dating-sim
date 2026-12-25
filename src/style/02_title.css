@@ -97,7 +97,7 @@
 .tc{position:absolute;width:max-content;top:calc(7vh - var(--lift,0vh));left:50%;transform-origin:50% 30%;will-change:transform,opacity;transition:transform 1s var(--ez),opacity .5s ease;opacity:0;transform:translateX(calc(-50% + 16vw))}
 .tc .tcin{position:relative;transform-origin:50% 60%;animation:tcbreathe 6s ease-in-out infinite;animation-delay:var(--bd,0s)}
 .tc img,.tc svg{display:block;position:absolute;max-width:none}
-.tcast .ec,.tcast .mt{display:none}
+
 .tc .tcface{transition:opacity .25s ease}
 .tc.s0{transform:translateX(-50%);opacity:1;filter:drop-shadow(0 0 1px #1d1138) drop-shadow(14px 14px 0 #1d113838)}
 .tc.gone{opacity:0;transform:translateX(calc(-50% - 14vw));transition-duration:.7s,.4s}

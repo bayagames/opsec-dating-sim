@@ -163,7 +163,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `30`-`32`        money, work, the police, the guides
 - `33`-`33l`       the city itself: light, building parts, blocks, and the rooms behind the doors
 - `34`-`34d`       vehicles, people on the pavement, traffic, driving
-- `35`-`35e`, `36` playing it: the save and the clock, phone and map, the street, the counters, arrest and court, and "Zero logs"
+- `35`-`35e`, `36` playing it: the save and the clock, phone and map, the street, the counters, arrest (game over, and the mornings you can go back to), and "Zero logs"
 - `99_boot.js`     startup
 
 ## Map

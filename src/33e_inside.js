@@ -18,7 +18,7 @@ function ready(id){const d=D[id],r=rg(id);if(!G.regions[r]&&d.build){const t0=pe
 function enter(id,pos,o){if(cur)leave();const d=D[id],r=ready(id);cur=id;def=d;OPEN={};held=0;pol=null;backT=0;shutT=0;const b=STREET.bg;nt=b&&b.p&&b.p.id===id?{b,cam:0,t:0}:null;
  const s=pos&&pos.length>3&&!blockedAt(r,pos[1],pos[2],pos[4]||0,.3)?[pos[1],pos[2],pos[3],pos[4]||0]:(nt&&d.nsp)||d.sp||[d.door.x,d.door.z-1.5,0,0];teleport(r,s[0],s[1],s[2]||0,s[3]||0);WD.area=null;
  if(COP.w>0&&COP.lost<.45)pol={t:0,n:0};people();gearS='';if(d.home)gear();if(nt)dark();G.meterCut=true;return r}
-function leave(){if(!cur)return;for(const n of LIVE)gone(n);LIVE=[];for(let i=AG.length-1;i>=0;i--)if(AG[i].inn){const a=AG[i];if(a.bub)a.bub.remove();if(a.pool){G.scene.remove(a.pool)}const j=WD.npcs.indexOf(a.npc);if(j>=0)WD.npcs.splice(j,1);gone(a.npc);AG.splice(i,1)}
+function leave(){if(!cur)return;for(const n of WD.npcs)if(n.out)n.out=0;for(const n of LIVE)gone(n);LIVE=[];for(let i=AG.length-1;i>=0;i--)if(AG[i].inn){const a=AG[i];if(a.bub)a.bub.remove();if(a.pool){G.scene.remove(a.pool)}const j=WD.npcs.indexOf(a.npc);if(j>=0)WD.npcs.splice(j,1);gone(a.npc);AG.splice(i,1)}
  for(const c of cam)if(c.m)G.scene.remove(c.m);cam=[];light();for(const g of GR)G.scene.remove(g);GR=[];gearS='';if(SNK.cv)SNK.cv.style.display='none';SNK.cam=0;cur=null;def=null;nt=null;pol=null}
 function gone(n){if(n.obj){G.scene.remove(n.obj);n.obj=null}if(n.mark){G.scene.remove(n.mark);n.mark=null}let i=WD.npcs.indexOf(n);if(i>=0)WD.npcs.splice(i,1);i=WCH.indexOf(n);if(i>=0)WCH.splice(i,1)}
 const exit=id=>{const d=D[id];return d?{reg:rg(id),x:d.door.x,z:d.door.z,y:d.door.y||0}:null};
@@ -29,6 +29,8 @@ const BUSY=h=>h<6?.12:h<9?.45:h<11?.6:h<14?1:h<17?.7:h<20?.85:h<23?.7:.3;
 function people(){const d=def,r=rg(cur);if(!nt){if(d.keep)stand(who(),d.keep[0],d.keep[1],d.keep[2],d.keep[3]);for(const s of d.also||[]){const w=typeof s[0]==='function'?s[0]():s[0];stand(w,s[1],s[2],s[3],s[4])}
   const f=d.folk,n=Math.round(f.length*(d.busy?d.busy(CT.h):BUSY(CT.h))),sd=CT.day*7+Math.floor(CT.h);const o=f.map((q,i)=>[hsh(i*3.7,sd),q,i]).sort((a,b)=>a[0]-b[0]).slice(0,n),seen=new Set([who&&d.keep?who():0,...(d.also||[]).map(s=>typeof s[0]==='function'?s[0]():s[0])].map(w=>w&&FOLK.by[w]?FOLK.by[w].s:-1)),look=i=>{let v=(Math.floor(hsh(sd*1.7,3)*36)+i*7)%36;while(seen.has(v))v=(v+1)%36;seen.add(v);return v};
   for(const[h,q,i]of o){const p={id:'v'+i,v:look(i),role:null,reg:r,x:q[0],z:q[1],y:q[3]||0,hx:q[0],hz:q[1],ar:r,tx:q[0],tz:q[1],wait:R()*4,still:q[2]!==undefined&&q[2]!==null,inn:1,cust:1};if(p.still){p.fk=r+p.x+','+p.z;p.fw=q[2]}WD.npcs.push(p);LIVE.push(p)}}
+ /* rooms the story uses too: its extras make way for whoever is really here tonight */
+ for(const n of WD.npcs)if(!n.inn&&!n.ag&&n.reg===r)n.out=LIVE.some(o=>Math.hypot(o.x-n.x,o.z-n.z)<1&&Math.abs((o.y||0)-(n.y||0))<1.5)?1:0;
  for(const g of d.guards){if(g.night&&!nt||g.day&&nt||g.when&&!g.when(nt))continue;guard(g)}
  for(const c of d.cams)camera(c)}
 /* the computers you keep here, on the desk or in the rack, with their lights on */

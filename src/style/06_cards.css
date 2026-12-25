@@ -79,7 +79,7 @@
 .endc h2{margin:10px 0 0;font:900 clamp(60px,9.4vw,168px)/.84 var(--df);font-stretch:58%;text-shadow:0 5px 0 #12082880;animation:chUp .8s .2s var(--ez) backwards}
 .endd{margin:22px 0 0;max-width:34em;font-size:clamp(18px,1.6vw,22px);line-height:1.5;text-wrap:pretty;animation:chUp .8s .35s var(--ez) backwards}
 .endface{grid-column:2;grid-row:1;position:sticky;top:0;align-self:end;height:100dvh;animation:endIn 1s .1s var(--ez) backwards}@keyframes endIn{from{opacity:0;translate:60px 0}}
-.endface svg,.endface img{position:absolute;left:50%;bottom:-6%;height:104%;width:auto;translate:-54% 0;filter:drop-shadow(0 0 0 #0000) drop-shadow(0 18px 40px #0c062099)}.endface .ec,.endface .mt{display:none}
+.endface svg,.endface img{position:absolute;left:50%;bottom:-6%;height:104%;width:auto;translate:-54% 0;filter:drop-shadow(0 0 0 #0000) drop-shadow(0 18px 40px #0c062099)}
 .endstats{display:flex;flex-wrap:wrap;gap:18px 34px;margin-top:32px;animation:chUp .8s .5s var(--ez) backwards}.endstats b{display:block;font:900 46px/.9 var(--df);font-stretch:62%}.endstats b small{font-size:26px;opacity:.6}.endstats span{font-size:15px;color:#d9cff0}.endr{margin:16px 0 0;color:#d9cff0}
 .ehints{max-width:620px;margin-top:30px}.ehints h4{margin-bottom:12px;font-size:22px;color:var(--butter)}.hint{margin:0 0 9px;padding:12px 18px 13px;border-radius:4px 4px 16px 4px;background:#ffe08a;color:#2a1c08;font-size:16px;line-height:1.4;box-shadow:var(--lift1)}.hint:nth-child(odd){rotate:-.5deg}.hint.riddle{background:var(--lilac)}
 .endc .row{margin-top:30px}.endc .btn{min-height:54px;padding:12px 28px 14px;font-size:19px}

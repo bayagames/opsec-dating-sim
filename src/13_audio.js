@@ -172,6 +172,8 @@ function sfx(k,o){
   case'kettle':{const g=gain(AC,d,0);g.gain.linearRampToValueAtTime(.14,t+1.5);g.gain.setTargetAtTime(0,t+2.3,.12);const s=AC.createBufferSource();s.buffer=ctxNoise();s.loop=true;s.connect(filt(AC,g,'lowpass',700));s.start(t);s.stop(t+3.2);hit(AC,d,t+2.3,.4,.03,1500,1.5);break}
   case'pour':{for(let i=0;i<60;i++){const f=500+i*9+Math.random()*300;tone(AC,d,t+i*.028+Math.random()*.02,f,.05,{v:.02,a:.004,r:.045,slide:f*1.4})}break}
   case'paper':for(let i=0;i<9;i++)hit(AC,d,t+i*.045+Math.random()*.03,.12+Math.random()*.1,.05,3200+Math.random()*2500,1);break;
+  // a camera on a stand: the flash goes, the mirror comes down
+  case'shutter':hit(AC,d,t,.6,.02,2600,1.2);hit(AC,d,t+.035,.45,.05,900,1);tone(AC,d,t+.05,7200,1.5,{v:.006,a:.05,r:1.3,slide:11800});break;
   case'pin':tone(AC,d,t,2600,.05,{v:.06,a:.001,r:.045,type:'triangle'});hit(AC,d,t,.2,.015,4200,2);break;
   case'key':hit(AC,d,t,.16,.018,2600+Math.random()*1400,1.1);break;
   case'good':[659,880].forEach((f,i)=>T(f,.22,{v:.06,at:i*.08,type:'triangle'}));break;

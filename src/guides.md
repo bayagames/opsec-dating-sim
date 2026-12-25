@@ -1362,7 +1362,7 @@ If somebody sees you do it, they ring. The lamps at the top of your screen are h
 
 They search a circle round the last place anyone **saw** you, blue on the map. Get out of it without being seen. Change direction, change cars, put a hood on, go indoors. If they lose you for long enough they stop, for today.
 
-If an officer is within reach and you stop moving, that is an arrest. You get one chance to twist free.
+If an officer is within reach and you stop moving, that is an arrest. You get one chance to twist free. **If they take you, it is game over**: you go back to a morning, or to the last time you came home, and everything since then has not happened.
 
 ## Afterwards
 
@@ -1379,13 +1379,19 @@ Each thing they find makes them more sure. Somewhere past half they will ring an
 
 They can only find what is still there. That is the whole game.
 
-## If you are arrested
+## If they come to your door
+
+You get a moment. There is a back window and a drainpipe. There is also lying on the floor and not breathing, which works about half the time, and only puts it off.
+
+## Walking in by yourself
+
+You can settle it before they catch you. Go to the desk on the High Street and hand yourself in:
 
 - **A solicitor** costs money and makes things shorter.
 - **Talking** makes this one shorter, and gives them the next one.
 - **Saying nothing** costs what it costs.
 
-The things they took from you are in the evidence room. It is a real room.
+You pay, you may spend a night or two, and it is over. The things they took from you are in the evidence room. It is a real room.
 
 ## Their computers
 

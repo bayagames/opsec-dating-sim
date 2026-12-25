@@ -24,6 +24,8 @@ addEventListener('keydown',e=>{
   if(isPhone){e.preventDefault();closePhone();return}
   if(!ovOn){e.preventDefault();phone();return}
  }
+  if((k==='m'||k==='M')&&isPhone&&/^(map|world)$/.test($('ov').dataset.app||'')){e.preventDefault();e.stopImmediatePropagation();closePhone();return}
+ if((k==='Escape'||k==='Backspace')&&ovOn&&!isPhone&&$('ov').classList.contains('ctrov')&&$('cx')){e.preventDefault();$('cx').click();return}
  // Esc on a map (a building's or the city's) closes it outright; the on-screen ‹ City button is the way back out
  if(k==='Escape'&&isPhone){e.preventDefault();WD.phoneEscAt=performance.now();const ap=$('ov').dataset.app;if(ap==='world'&&WV.mode!=='phone')worldClose();else if(ap==='map'||ap==='world')closePhone();else if(ap)phoneBack();else closePhone();return}
  // Esc opens the phone (in the world the browser also uses Esc to release the mouse, which opens it too)

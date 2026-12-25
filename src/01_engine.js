@@ -158,7 +158,11 @@ function say(st){
   if(e>=full.length)doneTyping()},16);
 }
 /* eyes blink: every few seconds, sometimes twice */
-(function blinkLoop(){setTimeout(()=>{const P=$('por');if(P&&P.firstElementChild&&!document.hidden){const b=d=>{P.classList.add('blink');setTimeout(()=>P.classList.remove('blink'),d)};b(120);if(Math.random()<.18)setTimeout(()=>b(100),260)}blinkLoop()},1900+Math.random()*3600)})();
+/* everyone whose picture is up blinks now and then: in conversations, behind counters, on the phone */
+const LIVEP='#por,.cface.por,.hbig';
+(function blinkLoop(){setTimeout(()=>{if(!document.hidden)for(const P of document.querySelectorAll(LIVEP)){if(!P.firstElementChild||P.id!=='por'&&Math.random()<.4)continue;const b=d=>{P.classList.add('blink');setTimeout(()=>P.classList.remove('blink'),d)};b(120);if(Math.random()<.18)setTimeout(()=>b(100),260)}blinkLoop()},1900+Math.random()*3600)})();
+/* a mouth that moves for as long as it takes to say this */
+function mouthFor(P,t){if(!P)return;let n=Math.min(26,Math.round(String(t||'').length/4.5));clearInterval(P.$m);P.$m=setInterval(()=>{if(!P.isConnected||--n<0){clearInterval(P.$m);P.classList.remove('talk');return}P.classList.toggle('talk',Math.random()<.62&&!P.classList.contains('talk'))},105)}
 function doneTyping(){clearInterval(typing);typing=null;$('por').classList.remove('talk');$('txt').textContent=full;$('nexti').style.visibility='visible'}
 $('phoneBtn').onclick=e=>{e.stopPropagation();if(S)phone()};
 /* choices sit just above the text box however tall it is; on an upright phone whoever's talking moves up out of their way */

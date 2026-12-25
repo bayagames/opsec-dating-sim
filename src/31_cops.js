@@ -75,7 +75,7 @@ E.ON.noshow=e=>{const c=law().c[e.c];if(!c||c.st!=='open'||c.spoke)return;q(CAD,
 E.ON.cold=e=>{const c=law().c[e.c];if(!c||c.st!=='open')return;c.st='cold';q(CAD,"UPDATE cases SET state = 'cold', notes = 'Nothing left to pull on.' WHERE id = ?",c.id)};
 /* ---------- a warrant is a row in a table, until it is four people on the stairs ---------- */
 const locked=d=>{let h;try{h=NET.H(d.id)}catch(e){}return!!(h&&h.luks)};
-E.ON.raid=e=>{const K=k(),L=law(),c=L.c[e.c];if(!c||c.st!=='open')return;const w=q(CAD,"SELECT * FROM warrants WHERE kase = ? AND state = 'open'",c.id);if(!w)return E.at(CT.t+120,'raid',e);if(!w.length){c.war=0;return E.at(CT.t+rq(900,1800),'probe',{c:c.id,late:1})}if(!isK(w[0].who))return;
+E.ON.raid=e=>{const K=k(),L=law(),c=L.c[e.c];if(!c||c.st!=='open')return;/* the second knock */if(e.again){if(L.arrest&&typeof PLAY!=='undefined'&&PLAY.inHome&&PLAY.inHome())bust('home',c);return}const w=q(CAD,"SELECT * FROM warrants WHERE kase = ? AND state = 'open'",c.id);if(!w)return E.at(CT.t+120,'raid',e);if(!w.length){c.war=0;return E.at(CT.t+rq(900,1800),'probe',{c:c.id,late:1})}if(!isK(w[0].who))return;
  const h=Object.keys(K.homes),took=[];q(CAD,"UPDATE warrants SET state = 'served' WHERE kase = ?",c.id);
  if(e.kind==='search')for(const d of K.dev){if(d.at==='bag'||d.at==='safe')continue;if(locked(d)){q(CAD,'INSERT INTO evidence(kase, kind, what, at, pts, src) VALUES (?, ?, ?, ?, ?, ?)',c.id,'device',`${d.n}: the disk is encrypted. It looks like static. It would be nice to have the password.`,stamp(),0,'dev'+d.id)}else{took.push(d.n);disk(d,c)}}
  const nm=h.includes('home0')?'Ellie':'Nyx';const homeNow=typeof PLAY!=='undefined'&&PLAY.inHome&&PLAY.inHome();if(homeNow){bust('home',c);return}
@@ -183,8 +183,13 @@ const PLACE=(x,z)=>{const s=TOWN.near(x,z);return s&&s.st?s.st.n:'the street'};
 const FINE={ledger:2500,theft:1200,fraud:900,computer:700,burglary:1100,assault:220,hitrun:340,cartheft:480,damage:150,tamper:2200};
 function charges(){const L=law(),o=[];for(const id in L.c){const c=L.c[id];if(c.st!=='open')continue;const r=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(r&&r.state==='open'&&sure(c.id)>=50)o.push({c,t:c.title,n:(FINE[c.kind]||300)+Math.min(9000,Math.round(c.val*.8))})}return o}
 const HOT=['picks','jammer','relay','cards','d_plates'];
-function bust(how,c0){const K=k(),L=law();if(L.jail)return;if(how==='street'&&!L.loose&&!VEH.me&&typeof LAW!=='undefined'){L.loose=1;L.jail=1;const w0=L.w;LAW.wriggle(ok=>{L.jail=0;if(ok)heat(Math.min(5,w0+1),'You pulled free');else bust('held')});return}L.jail=1;const w=L.w;const ch=charges();if(c0&&!ch.some(x=>x.c===c0))ch.push({c:c0,t:c0.title,n:FINE[c0.kind]||400});const st=L.st.slice(-4);const base=st.length?120+w*130:0;const total=Math.round((ch.reduce((a,b)=>a+b.n,0)+base)*(1+.15*Math.min(4,L.conv)));const tools=HOT.filter(x=>K.inv[x]);
- const day=[0,0,1,1,2,3][w]||0;const nights=Math.min(5,Math.max(day,Math.ceil(ch.length/2)));calm(0);units.forEach(u=>{u.home=1;u.gone=20});
+/* how: street (a hand on your arm), held (they didn't let go), home (they came to you), desk (you walked in and said so).
+   Walking in is a bill. Being caught is the end of this life: LAW.over */
+function bust(how,c0){const K=k(),L=law();if(L.jail)return;const sayL=typeof LAW!=='undefined';if(how==='street'&&!L.loose&&!VEH.me&&sayL){L.loose=1;L.jail=1;const w0=L.w;LAW.wriggle(ok=>{L.jail=0;if(ok)heat(Math.min(5,w0+1),'You pulled free');else bust('held')});return}
+ if(how==='home'&&sayL&&!L.knock){L.jail=1;L.knock=1;LAW.knock(c0,r=>{L.jail=0;L.knock=0;if(r==='run'){L.arrest=1;heat(3,'They are on the stairs and you are not')}else if(r==='quiet'){L.arrest=1;E.at(CT.t+rq(70,150),'raid',{c:c0?c0.id:0,kind:'arrest',again:1})}else bust('taken',c0)});return}
+ L.jail=1;const w=L.w;const ch=charges();if(c0&&!ch.some(x=>x.c===c0))ch.push({c:c0,t:c0.title,n:FINE[c0.kind]||400});const st=L.st.slice(-5);const base=st.length?120+w*130:0;const total=Math.round((ch.reduce((a,b)=>a+b.n,0)+base)*(1+.15*Math.min(4,L.conv)));const tools=HOT.filter(x=>K.inv[x]);
+ if(how!=='desk'&&sayL){const ev=[];for(const x of ch)for(const r of q(CAD,'SELECT kind, what, pts FROM evidence WHERE kase = ? ORDER BY pts DESC',x.c.id)||[])if(r.pts>0)ev.push(r);ev.sort((a,b)=>b.pts-a.pts);LAW.over({how,w,ch:ch.map(x=>x.t),st:st.map(x=>x.k),ev:ev.slice(0,3).map(r=>({k:r.kind,t:r.what}))});return}
+ const nights=Math.min(5,Math.ceil(ch.length/2));calm(0);units.forEach(u=>{u.home=1;u.gone=20});
  if(typeof PLAY!=='undefined'&&PLAY.busted)PLAY.busted({how,ch,st,total,nights,tools,done:o=>release(o,{ch,total,nights,tools})});else release({},{ch,total,nights,tools})}
 /* o: {lawyer, talk} */
 function release(o,B){const K=k(),L=law();o=o||{};let n=B.total;if(o.lawyer)n=Math.round(n*.7);if(o.talk)n=Math.round(n*.55);if(o.lawyer)E.move(K.acc,'10000013',Math.min(150,E.bal()||0),'OK Solicitor');const have=Math.max(0,Math.floor(Math.min(n,(E.bal()||0))));if(have)E.move(K.acc,'10000013',have,'OK Court fine');let left=n-have;const cashT=Math.min(left,Math.floor((S.money||0)*.8));if(cashT>0){S.money=E.r2(S.money-cashT);left-=cashT}
@@ -199,6 +204,6 @@ const good=n=>{law().good=Math.min(40,law().good+n)};
 /* ---------- each frame ---------- */
 let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
-function reset(){units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
+function reset(){for(const u of units)if(u.c){u.c.keep=0;VEH.remove(u.c)}units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;L.knock=0;L.loose=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
 return{crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();

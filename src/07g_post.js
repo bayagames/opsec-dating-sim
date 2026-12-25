@@ -68,6 +68,8 @@ const POST={
   // pull a history that no longer fits back to the edge of what's around this pixel now
   vec3 md=(a+b)*.5,ex=(b-a)*.5+1e-4,dv=h-md,un=abs(dv/ex);float mx=max(un.x,max(un.y,un.z));if(mx>1.)h=md+dv/mx;
   float mv=length((u-v)*res),al=mix(fb,.16,clamp(mv/40.,0.,1.));
+  // somebody has walked into this pixel, or out of it: what was here before is no use, so it goes quickly
+  float hz=min(texture2D(tH,u).a,min(min(texture2D(tH,u+px).a,texture2D(tH,u-px).a),min(texture2D(tH,u+vec2(px.x,-px.y)).a,texture2D(tH,u-vec2(px.x,-px.y)).a)));al=max(al,.62*smoothstep(.035,.14,abs(hz-q.w)/max(min(hz,q.w),.1)));
   gl_FragColor=vec4(it(cy(mix(h,c,al))),c0.a);if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e5))gl_FragColor=c0;}`,
  // exposure: a one-pixel light meter reads the finished light (before it's squeezed into what a screen can show), weighted
  // to the middle of the view, and the picture is scaled by it: outdoors at noon settles, a dim bar opens up, night stays night
