@@ -10943,8 +10943,15 @@ function packLM(Q,reg){
 function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
  const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
- const T=G.T;buildAtlases();
- for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
+ buildAtlases();for(const k in G.regions)finishRegion(k);
+ for(const k in G.tx)if(G.tx[k].c&&G.tx[k].atlas!==undefined)G.tx[k].c=null;
+ setQuality(G.q);
+}
+/* one place's quads into meshes. Also called on its own, for a place built after the game has started (33e_inside.js):
+   its new pictures are too late for the shared sheets and stand on their own */
+function finishRegion(k){
+ const T=G.T;
+  const R=G.regions[k];const root=new T.Group();root.visible=false;
   // merge groups that now share an atlas texture
   const merged={},LM=R.lm=packLM(G.qd[k]||[],k),QD=G.qd[k]||[];
   for(const gk in R.groups){const g=R.groups[gk],X=G.tx[g.t];let tk=g.t;
@@ -10982,9 +10989,7 @@ function finishRegions(){
   const put=(Tb,b,x0,z0,x1,z1)=>{for(let x=Math.floor(x0/4);x<=Math.floor(x1/4);x++)for(let z=Math.floor(z0/4);z<=Math.floor(z1/4);z++)(Tb[x+','+z]=Tb[x+','+z]||[]).push(b)};
   for(const b of G.boxes[k])put(H,b,b[0],b[1],b[2],b[3]);
   for(const s of G.surf[k])put(SH,s,s.x0,s.z0,s.x1,s.z1);
-  R.hash=H;R.shash=SH;}
- for(const k in G.tx)if(G.tx[k].c&&G.tx[k].atlas!==undefined)G.tx[k].c=null;
- setQuality(G.q);
+  R.hash=H;R.shash=SH;
 }
 /* show only the zones visible from where the camera is (and anything outside every zone) */
 function zoneCull(reg,x,y,z){const R=G.regions[reg],Z=G.zones[reg];if(!R||!R.obj||!Z||!Z.length)return;
@@ -17059,7 +17064,9 @@ function lockedAt(reg,x,z,y){const a=areaAt(reg,x,z,y);if(!a||a===WD.area)return
  // already somewhere that's closed (a lift, a scene, a gap): every way out is open, so nobody gets stuck
  if(WD.area&&areaLock(WD.area))return false;
  if(performance.now()-(WD.lockT||0)>2500){WD.lockT=performance.now();toast(m,'var(--coral)')}return true}
-function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&c.when())}
+/* in the city, only the people the rooms themselves put there (33e_inside.js) */
+const mine3=c=>!(S&&S.city)||c.inn;
+function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&mine3(c)&&c.when())}
 function candidates(){if(cityOn())return PLAY.cands();
  if(typeof hzOn==='function'&&hzOn())return hzCandidates();
  const L=[];
@@ -17130,7 +17137,7 @@ const TODP=[
  {hz:[.98,.42,.22],zn:[.1,.1,.32],st:.2,fog:[.46,.3,.32],amb:[.46,.34,.36],sun:1.8,inside:1.1,day:.42,sky:[.86,.62,.66],sc:[1,.45,.2],sun1:.5,cv:.66,el:.16},
  {hz:[.075,.08,.15],zn:[.008,.012,.045],st:1,fog:[.085,.085,.15],amb:[.28,.3,.38],sun:1,inside:1,day:0,sky:[.036,.042,.07],sc:[.3,.34,.5],sun1:0,cv:.5},
  {hz:[.045,.05,.1],zn:[.005,.007,.028],st:1,fog:[.05,.05,.095],amb:[.22,.24,.32],sun:.85,inside:.95,day:0,sky:[.028,.034,.06],sc:[.3,.34,.5],sun1:0,cv:.38}];
-function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='city')return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
+function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='city'||S&&S.city)return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
 function render(dt){
  wxTick(dt);
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
@@ -17161,7 +17168,7 @@ function render(dt){
   {u.wb.value=u.wb.value||new T.Vector3(1,1,1);const Q=R.rooms,am=A&&A.wb!==undefined?A.wb:A&&A.out?.2:.66;let il=null,ar=1e9;if(Q)for(const q of Q)if(q.ill&&WD.x>q.x0&&WD.x<q.x1&&WD.z>q.z0&&WD.z<q.z1&&WD.y+1>q.y0&&WD.y+1<q.y1+.5){const a=(q.x1-q.x0)*(q.z1-q.z0);if(a<ar){ar=a;il=q.ill}}
    const v=[0,1,2].map(k=>il?Math.pow(il[k],am):1),l=v[0]*.3+v[1]*.59+v[2]*.11,f=Math.min(1,ease*1.6);u.wb.value.x+=(v[0]/l-u.wb.value.x)*f;u.wb.value.y+=(v[1]/l-u.wb.value.y)*f;u.wb.value.z+=(v[2]/l-u.wb.value.z)*f}
   u.sh.value=u.sh.value||new T.Vector3(.3,.34,.46);u.hi.value=u.hi.value||new T.Vector3(1.03,1.,.96)}
- if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
+ if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();else if(S&&S.city)INN.atmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
  if(G.skyU){G.skyU.base.value=R.streetY||0;const SU=G.sun&&G.sun[WD.reg];if(SU)G.skyU.dir.value.set(...SU.d).normalize();G.sunT=G.sunT||new T.Color();
@@ -17236,13 +17243,14 @@ function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.f
   let bs=-9;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,q=(op[i]*2+op[(i+1)%N]+op[(i+N-1)%N])/4,s=Math.min(q,7)*.6+(ct[i]&&op[i]>2?2.200+.8*(ct[(i+1)%N]+ct[(i+N-1)%N]):0)+(sl>1.200?1.600*(Math.sin(t)*sx+Math.cos(t)*sz)/sl:0);if(s>bs){bs=s;c.fw=t}}}catch(e){}return c.fw}
 /* is the player round the back of someone facing fw? (bk: they were a moment ago, so it doesn't flicker on the line) */
 const behindOf=(x,z,fw,bk)=>{const dx=WD.x-x,dz=WD.z-z;return(dx*Math.sin(fw)+dz*Math.cos(fw))/(Math.hypot(dx,dz)||.01)<(bk?-.08:-.2)};
+const npcSVG=(n,b)=>n.role==='cop'?copSVG(n.sv,b):crowdSVG(n.sv,n.role,b);
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
  const pid=document.body.classList.contains('talking')&&!(WD.cut&&cutOn())&&$('vn').classList.contains('haspor')&&$('por').dataset.id;
  for(const c of WCH){
   // whoever has stepped up to talk is in the portrait, not standing behind it as well
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&mine3(c)&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
   const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',fr=TT.on||WD.cut||c.sit||artOf(sk),bs=c.bk=!fr&&behindOf(c.x,c.z,faceDir(c),c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
@@ -17258,14 +17266,14 @@ function updSprites(dt){
  }
  for(const n of WD.npcs){
   if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
-  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
-  if(!n.obj){if(!vis)continue;n.sv=n.role?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>crowdSVG(n.sv,n.role),340,960),SPW,SPM);G.scene.add(n.obj)}
+  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep)&&(!(S&&S.city)||n.inn||!INN.night);
+  if(!n.obj){if(!vis)continue;n.sv=n.role&&n.role!=='cop'?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>npcSVG(n),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=n.ag?n.ag.sp>.1:!n.still&&n.wait<=0;if(n.ag&&n.ag.off){n.obj.visible=false;continue}
   // they face the way they're walking, and stay facing that way when they stop. (Except in the dark: then they all face you)
   if(n.ag)n.fw=n.ag.yaw;else if(n.still||n.fw===undefined)n.fw=faceDir(n);if(moving&&Math.hypot(n.tx-n.x,n.tz-n.z)>.25)n.fw=Math.atan2(n.tx-n.x,n.tz-n.z);
   const nb=!(S&&S.hz)&&!TT.on&&!(WD.cut&&cutOn())&&behindOf(n.x,n.z,n.fw,n.bk);
-  if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>crowdSVG(n.sv,n.role,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
+  if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>npcSVG(n,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
 const ph=tt*6.5+n.hx;
   n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;b.material.color.setRGB(...(S&&S.hz?[.1,.08,.09]:[1,1,1]));
   b.position.y=moving?Math.abs(Math.sin(ph))*.035:0;b.rotation.z=moving?Math.sin(ph)*.025:Math.sin(tt*.8+n.hx)*.008;
@@ -17273,7 +17281,7 @@ const ph=tt*6.5+n.hx;
  for(const d of DYN){const vis=!TT.on&&d.reg===WD.reg&&d.when()&&d.spr;
   if(!d.obj){if(!vis)continue;d.obj=cutout(tapeTex(),1.3,2.4,{noShadow:1,glow:.3});G.scene.add(d.obj)}
   d.obj.visible=!!vis;if(vis){d.obj.position.set(d.spr[0],d.spr[2],d.spr[1]);d.obj.rotation.y=yaw}}
- for(const g of GATES){const vis=!TT.on&&g.reg===WD.reg&&!g.open();if(!g.obj){if(!vis)continue;g.obj=gateObj(g);G.scene.add(g.obj)}g.obj.visible=vis}
+ for(const g of GATES){const vis=!TT.on&&g.reg===WD.reg&&mine3(g)&&!g.open();if(!g.obj){if(!vis)continue;g.obj=gateObj(g);G.scene.add(g.obj)}g.obj.visible=vis}
 }
 /* with baked lighting there are no realtime lights: a cut-out's glow is set from the lights around it instead */
 const _pr={r:0,g:0,b:0};
@@ -17618,7 +17626,7 @@ function placeGates(){
 /* a door that only keeps you in (g.out: the direction of outside) opens once you've stood just outside it, and stays
    open until you're clear of it on the way in: arrive by taxi or fast travel and you can always get back indoors,
    but walking up to it from inside doesn't let you out */
-function gateClosedAt(reg,x,z,y,r){if(!S)return false;const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||g.open())continue;
+function gateClosedAt(reg,x,z,y,r){if(!S)return false;const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||!mine3(g)||g.open())continue;
   if(g.out){const cx=(g.x0+g.x1)/2,cz=(g.z0+g.z1)/2,s=(WD.x-cx)*g.out[0]+(WD.z-cz)*g.out[1],lat=Math.abs((WD.x-cx)*g.out[1]-(WD.z-cz)*g.out[0]),hl=Math.hypot(g.x1-g.x0,g.z1-g.z0)/2;
    if(s>0&&s<6&&lat<hl+2)g.pass=true;else if(s<-(r+.75)||Math.hypot(WD.x-cx,WD.z-cz)>9)g.pass=false;if(g.pass)continue}const q=gateBox(g);if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}return false}
 function gateAct(g){
@@ -18005,6 +18013,8 @@ function charAct(c){
      birds  a flock wheeling in a slow loop overhead */
 const VFXU={t:{value:0}};
 function vfx(type,o){(G.vfxDef=G.vfxDef||{});(G.vfxDef[BR]=G.vfxDef[BR]||[]).push(Object.assign({type},o))}
+/* the same for one place, built later */
+function vfxLate(reg){if(!G.vfxRoot||!G.vfxDef||!G.vfxDef[reg])return;const root=new G.T.Group();root.visible=false;G.scene.add(root);G.vfxRoot[reg]=root;for(const e of G.vfxDef[reg]){const o=vfxMake(e);if(o){o.userData.noAO=1;o.frustumCulled=false;root.add(o)}}}
 function vfxBuild(){
  const T=G.T;G.vfxRoot={};if(!G.vfxDef)return;
  for(const reg in G.vfxDef){const root=new T.Group();root.visible=false;G.scene.add(root);G.vfxRoot[reg]=root;
@@ -18681,7 +18691,7 @@ function focusStep(dt){const B=document.body.classList,lens=!!G.dof;B.toggle('le
  else if(WD.near&&WD.near.kind==='talk'&&worldLive()&&!(S&&S.hz)){const d=Math.hypot(WD.near.x-WD.x,WD.near.z-WD.z);if(d<3.2)F={d:Math.max(1,d),far:.15,near:0}}
  G.focus=F;WD.talkK=(WD.talkK||0)+((talk?1:0)-(WD.talkK||0))*Math.min(1,dt*3.2)}
 /* leaning in to talk: a little closer, and never quite still */
-function talkCam(cam){const k=WD.talkK||0;if(k<.004)return;const t=performance.now()/1000;cam.fov*=1-.085*k;cam.rotation.x+=(Math.sin(t*.43)*.0042+Math.sin(t*.91+1)*.0016)*k;cam.rotation.y+=(Math.sin(t*.31+2)*.0055)*k;cam.updateProjectionMatrix()}
+function talkCam(cam){if(S&&S.city&&INN.low)cam.position.y-=INN.low;const k=WD.talkK||0;if(k<.004)return;const t=performance.now()/1000;cam.fov*=1-.085*k;cam.rotation.x+=(Math.sin(t*.43)*.0042+Math.sin(t*.91+1)*.0016)*k;cam.rotation.y+=(Math.sin(t*.31+2)*.0055)*k;cam.updateProjectionMatrix()}
 /* ============ ON YOUR FEET ============
    Jump (Space), crouch (C or Ctrl: hold), slide (crouch while running), and climb onto anything up to chest height by
    jumping at it. Crouched you're 1.1 m tall and nearly silent: WD.noise is how far your last sound carried, in metres. */
@@ -19145,13 +19155,13 @@ function sneakHear(x,z,r,on){for(const a of AG){if(a.off||a.reg!==WD.reg)continu
 function agSay(a,t){a.say={t,k:2.6}}
 /* the con's guards only care when you're somewhere with a badge that isn't yours */
 const AGL={see:['Hey. Excuse me? Excuse me.','You. With the shoes.','That\'s not your corridor.'],hear:['Hello?','Who\'s that?','Dave? Is that you?'],lose:['...Must be the pipes.','Rats. Big, polite rats.','I need a holiday.'],spot:['STOP RIGHT THERE. PLEASE.','OI! LANYARD!','Got one! Service corridor!']};
-function sneakTick(dt){if(!S||S.hz){return}if(S.day>=1&&worldLive()&&!WG.on&&sigOK()&&(SNK.tip=(SNK.tip||0)+dt)>9){const T=S.tips||{};if(!T.v&&S.day>=2){guide('v',()=>WD.touch?'There\'s more in this room than you can see. Open the phone\'s Favours page for small paid jobs.':'Press V to see every signal in the room, and use it. The phone\'s Favours page has three small paid jobs a day.');SNK.tip=-40}else if(!T.mv&&!WD.touch){guide('mv',()=>'Space jumps, and climbs onto anything up to your chest. C crouches, or slides if you\'re running. O takes a photo.');SNK.tip=-40}}const hot=worldLive()&&!WG.on&&!(S.epilogue)&&trespass(WD.area);SNK.on=hot;let mx=0;
+function sneakTick(dt){if(!S||S.hz){return}if(!S.city&&S.day>=1&&worldLive()&&!WG.on&&sigOK()&&(SNK.tip=(SNK.tip||0)+dt)>9){const T=S.tips||{};if(!T.v&&S.day>=2){guide('v',()=>WD.touch?'There\'s more in this room than you can see. Open the phone\'s Favours page for small paid jobs.':'Press V to see every signal in the room, and use it. The phone\'s Favours page has three small paid jobs a day.');SNK.tip=-40}else if(!T.mv&&!WD.touch){guide('mv',()=>'Space jumps, and climbs onto anything up to your chest. C crouches, or slides if you\'re running. O takes a photo.');SNK.tip=-40}}const hot=worldLive()&&!WG.on&&(S.city?INN.hot():!(S.epilogue)&&trespass(WD.area));SNK.on=hot;let mx=0;
  for(const a of AG){a.off=a.when&&!a.when();if(a.off||a.reg!==WD.reg){a.aw=0;continue}if(!worldLive()||WG.on)continue;const near=Math.abs(a.x-WD.x)+Math.abs(a.z-WD.z)<70;if(!near){a.aw=Math.max(0,a.aw-dt);if(a.st!=='patrol'){a.st='patrol';a.way=null}}
-  const care=a.cares?a.cares():hot,see=care&&near?agSees(a):0;if(see>0){const pre=a.aw;a.aw=Math.min(1,a.aw+see*dt*(a.st==='chase'?3:.75));a.memo=[WD.x,WD.z];a.t=0;if(pre<.36&&a.aw>=.36&&a.st!=='chase'){a.st='go';a.way=null;agSay(a,pick(AGL.hear));const c=wgAC();if(c)tone(c,AU.sfx,c.currentTime,196,.5,{v:.09,a:.01,r:.4,slide:233,type:'triangle'})}if(a.aw>=1&&a.st!=='chase'){a.st='chase';a.way=null;agSay(a,pick(AGL.spot));SNK.seen=(SNK.seen||0)+1;const c=wgAC();if(c)for(const f of[330,466])tone(c,AU.sfx,c.currentTime,f,.35,{v:.12,a:.005,r:.3,type:'sawtooth',lp:1800});padRumble(.7,180);for(const b of AG)if(b!==a&&b.reg===a.reg&&Math.hypot(b.x-a.x,b.z-a.z)<26&&b.st==='patrol'){b.st='go';b.memo=[WD.x,WD.z];b.way=null}}}
+  const care=a.cares?a.cares():hot,see=care&&near?agSees(a):0;if(see>0){const pre=a.aw;a.aw=Math.min(1,a.aw+see*dt*(a.st==='chase'?3:.75));a.memo=[WD.x,WD.z];a.t=0;if(pre<.36&&a.aw>=.36&&a.st!=='chase'){a.st='go';a.way=null;agSay(a,pick((a.L||AGL).hear));const c=wgAC();if(c)tone(c,AU.sfx,c.currentTime,196,.5,{v:.09,a:.01,r:.4,slide:233,type:'triangle'})}if(a.aw>=1&&a.st!=='chase'){a.st='chase';a.way=null;agSay(a,pick((a.L||AGL).spot));SNK.seen=(SNK.seen||0)+1;const c=wgAC();if(c)for(const f of[330,466])tone(c,AU.sfx,c.currentTime,f,.35,{v:.12,a:.005,r:.3,type:'sawtooth',lp:1800});padRumble(.7,180);for(const b of AG)if(b!==a&&b.reg===a.reg&&Math.hypot(b.x-a.x,b.z-a.z)<26&&b.st==='patrol'){b.st='go';b.memo=[WD.x,WD.z];b.way=null}}}
   else a.aw=Math.max(a.st==='go'?.3:0,a.aw-dt*(a.st==='chase'?.12:.16));
-  if(care&&near&&a.st!=='chase'&&WD.noise>0){const d=Math.hypot(a.x-WD.x,a.z-WD.z);if(d<WD.noise&&Math.abs(a.y-WD.y)<3&&(a.st!=='go'||!a.memo)){a.st='go';a.memo=[WD.x,WD.z];a.way=null;a.aw=Math.max(a.aw,.36);agSay(a,pick(AGL.hear))}}
+  if(care&&near&&a.st!=='chase'&&WD.noise>0){const d=Math.hypot(a.x-WD.x,a.z-WD.z);if(d<WD.noise&&Math.abs(a.y-WD.y)<3&&(a.st!=='go'||!a.memo)){a.st='go';a.memo=[WD.x,WD.z];a.way=null;a.aw=Math.max(a.aw,.36);agSay(a,pick((a.L||AGL).hear))}}
   if(a.st==='patrol'){const p=a.path[a.pi%a.path.length];if(a.look>0){a.look-=dt;a.sp=0;a.yaw+=Math.sin(a.look*1.7)*dt*.7}else if(agGo(a,dt,p[0],p[1],a.walk)){a.pi=(a.pi+1)%a.path.length;a.way=null;a.look=1.4+hsh(a.pi,a.x|0)*2.6}}
-  else if(a.st==='go'){a.t+=dt;if(a.memo&&agGo(a,dt,a.memo[0],a.memo[1],a.walk*1.7)){a.sp=0;a.yaw+=Math.sin(a.t*1.5)*dt*1.8;if(a.t>5.5){a.st='patrol';a.memo=null;a.way=null;a.aw=0;agSay(a,pick(AGL.lose))}}else if(see<=0&&a.t>16){a.st='patrol';a.way=null}}
+  else if(a.st==='go'){a.t+=dt;if(a.memo&&agGo(a,dt,a.memo[0],a.memo[1],a.walk*1.7)){a.sp=0;a.yaw+=Math.sin(a.t*1.5)*dt*1.8;if(a.t>5.5){a.st='patrol';a.memo=null;a.way=null;a.aw=0;agSay(a,pick((a.L||AGL).lose))}}else if(see<=0&&a.t>16){a.st='patrol';a.way=null}}
   else if(a.st==='chase'){a.t+=dt;const d=Math.hypot(WD.x-a.x,WD.z-a.z);agGo(a,dt,see>0?WD.x:a.memo[0],see>0?WD.z:a.memo[1],a.run);if(!care&&!a.keep){a.st='go';a.t=0;a.way=null}else if(d<1.15&&Math.abs(a.y-WD.y)<1.4&&see>0){a.st='patrol';a.aw=0;a.way=null;(a.caught||conCaught)(a);return}else if(a.t>6.5){a.st='go';a.t=0;a.way=null;agSay(a,'Where did they go?')}}
   a.npc.x=a.npc.tx=a.x;a.npc.z=a.npc.tz=a.z;a.npc.y=a.y;if(a.say&&(a.say.k-=dt)<=0)a.say=null;mx=Math.max(mx,a.aw)}
  // the cameras watch too; three seconds on one and somebody in the Security Office puts their tea down
@@ -25210,6 +25220,8 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
 const need=()=>13+W()*8;
+/* somebody can see you right now, indoors */
+const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */
 let ptT=0;function patrol(dt){const L=law();if((ptT-=dt)>0)return;ptT=1.3;const want=L.arrest||L.jw;const y=you();for(const o of VEH.L){if(!o.S.cop||o===VEH.me||o.mode!=='rail')continue;if(want&&!hood()&&sees(o.x,o.z,24)){heat(2,'They know your face');return}if(VEH.me&&VEH.me.hot&&sees(o.x,o.z,26)&&R()<.35){heat(2,`${VEH.me.plate} is on their list`);return}}}
 /* a stolen car goes on the list when its owner looks out of the window */
@@ -25244,7 +25256,7 @@ const good=n=>{law().good=Math.min(40,law().good+n)};
 let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
 function reset(){units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
-return{crime,heat,calm,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
+return{crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();
 
 /* ============ THE GUIDES ============
@@ -26066,8 +26078,347 @@ FAR.city=1250;LOOK.env.city=.7;AIRK.city={dens:.022,sun:.0016,mistY:-1,mistH:2.6
 function put(x,z,yaw,y){teleport('city',x,z,yaw||0,y===undefined?(ground(x,z)||0):y)}
 return{build,ground,onRoad,topAt,frame,sun,TK,put,lampList,HG,get chunks(){return chunks},get ok(){return state===2},get R(){return R}}})();
 
-/* ============ ROOMS ============ */
-const INN=(()=>{return{has:()=>false,enter(){},leave(){},exit:()=>null,cands:()=>[],tick(){}}})();
+/* ============ ROOMS ============
+   What's behind the city's doors. Each place is a set of rooms built the first time you walk in (33f to 33j), lit once
+   like everywhere else in the game, and kept. This file is what happens inside them: who is about, what you can put
+   your hands on, what changes when the place is shut and you are in it anyway, who watches, and what the police do when
+   they saw you go in.
+   INN.def(id, {w, d, h, build(I), door, keep, folk, things, night, cams, guards, gates, staff, back, areas}) */
+const INN=(()=>{
+const D={},P=TOWN.P,E=ECO,R=Math.random,k=()=>S.city,one=a=>a[Math.floor(R()*a.length)];
+let cur=null,def=null,nt=null,LIVE=[],GS=[],OPEN={},pol=null,shutT=0,backT=0,cam=[],spot=null,dimK=1,held=0;
+const has=id=>!!D[id]&&!!G.ok&&!D[id].bad&&(!!D[id].reg||trial(id)),rg=id=>D[id].reg||'i_'+id;
+function set(id,o){D[id]=Object.assign({id,things:[],folk:[],gates:[],staff:[],cams:[],guards:[],night:{}},o)}
+/* ---------- built the first time ---------- */
+/* a place that will not build is a place with a counter and no rooms, not a game that stops */
+function trial(id){try{ready(id);return true}catch(e){return false}}
+function ready(id){const d=D[id],r=rg(id);if(!G.regions[r]&&d.build){const t0=performance.now(),R0=BR,ao=G.ao;G.ao=undefined;try{RM.begin(d,r);d.build(RM,d);RM.end(d,r);finishRegion(r);vfxLate(r)}catch(e){console.error('room '+id,e);delete G.regions[r];d.bad=1;throw e}finally{BR=R0;G.ao=ao;G.lmK=1}d.ms=Math.round(performance.now()-t0)}
+ if(!d.gs){d.gs=1;d.gates.forEach((g,i)=>{g.id=g.id||'g'+i;GATES.push({reg:r,kind:g.kind||'card',x0:g.x0,z0:g.z0,x1:g.x1,z1:g.z1,y:g.y||0,open:()=>cur!==id||!!OPEN[g.id]||!!(g.free&&g.free()),label:g.l||'Staff only',inn:id,g})})}return r}
+/* ---------- in and out ---------- */
+function enter(id,pos,o){if(cur)leave();const d=D[id],r=ready(id);cur=id;def=d;OPEN={};held=0;pol=null;backT=0;shutT=0;const b=STREET.bg;nt=b&&b.p&&b.p.id===id?{b,cam:0,t:0}:null;
+ const s=pos&&pos.length>3&&!blockedAt(r,pos[1],pos[2],pos[4]||0,.3)?[pos[1],pos[2],pos[3],pos[4]||0]:(nt&&d.nsp)||d.sp||[d.door.x,d.door.z-1.5,0,0];teleport(r,s[0],s[1],s[2]||0,s[3]||0);WD.area=null;
+ if(COP.w>0&&COP.lost<.45)pol={t:0,n:0};people();if(nt)dark();G.meterCut=true;return r}
+function leave(){if(!cur)return;for(const n of LIVE)gone(n);LIVE=[];for(let i=AG.length-1;i>=0;i--)if(AG[i].inn){const a=AG[i];if(a.bub)a.bub.remove();if(a.pool){G.scene.remove(a.pool)}const j=WD.npcs.indexOf(a.npc);if(j>=0)WD.npcs.splice(j,1);gone(a.npc);AG.splice(i,1)}
+ for(const c of cam)if(c.m)G.scene.remove(c.m);cam=[];light();if(SNK.cv)SNK.cv.style.display='none';SNK.cam=0;cur=null;def=null;nt=null;pol=null}
+function gone(n){if(n.obj){G.scene.remove(n.obj);n.obj=null}if(n.mark){G.scene.remove(n.mark);n.mark=null}let i=WD.npcs.indexOf(n);if(i>=0)WD.npcs.splice(i,1);i=WCH.indexOf(n);if(i>=0)WCH.splice(i,1)}
+const exit=id=>{const d=D[id];return d?{reg:rg(id),x:d.door.x,z:d.door.z,y:d.door.y||0}:null};
+/* ---------- who's in ---------- */
+const who=()=>{if(def.who)return def.who();const x=PLACES.X[cur];if(!x)return null;try{return x().who}catch(e){return null}};
+function stand(w,x,z,yaw,y){if(!w)return null;const r=rg(cur),fk=r+x+','+z;let o;if(CH[w]){o={id:w,reg:r,x,z,y:y||0,when:()=>!!cur&&!nt,inn:1,fk,fw:yaw||0};WCH.push(o)}else{const f=FOLK.by[w],cop=w==='sol';o={id:'k'+w,v:cop?5:f?f.s:0,role:cop?'cop':null,reg:r,x,z,y:y||0,hx:x,hz:z,ar:r,tx:x,tz:z,wait:9,still:true,inn:1,fk,fw:yaw||0};WD.npcs.push(o)}LIVE.push(o);return o}
+const BUSY=h=>h<6?.12:h<9?.45:h<11?.6:h<14?1:h<17?.7:h<20?.85:h<23?.7:.3;
+function people(){const d=def,r=rg(cur);if(!nt){if(d.keep)stand(who(),d.keep[0],d.keep[1],d.keep[2],d.keep[3]);for(const s of d.also||[]){const w=typeof s[0]==='function'?s[0]():s[0];stand(w,s[1],s[2],s[3],s[4])}
+  const f=d.folk,n=Math.round(f.length*(d.busy?d.busy(CT.h):BUSY(CT.h))),sd=CT.day*7+Math.floor(CT.h);const o=f.map((q,i)=>[hsh(i*3.7,sd),q,i]).sort((a,b)=>a[0]-b[0]).slice(0,n);
+  for(const[h,q,i]of o){const p={id:'v'+i,v:Math.floor(hsh(i,sd*1.7)*36)%36,role:null,reg:r,x:q[0],z:q[1],y:q[3]||0,hx:q[0],hz:q[1],ar:r,tx:q[0],tz:q[1],wait:R()*4,still:q[2]!==undefined&&q[2]!==null,inn:1,cust:1};if(p.still){p.fk=r+p.x+','+p.z;p.fw=q[2]}WD.npcs.push(p);LIVE.push(p)}}
+ for(const g of d.guards){if(g.night&&!nt||g.day&&nt||g.when&&!g.when(nt))continue;guard(g)}
+ for(const c of d.cams)camera(c)}
+/* somebody whose job is to notice. path in metres, role 'cop' for an officer */
+const LN={cop:{see:['Can I help you?'],hear:['Hello?','Is that you, Pike?','Who is that?'],lose:['Must be the boiler.','I need to go home.','Nobody. Right.'],spot:['You! Stay there!','Stop! Constabulary!','That is not a badge!']},
+ night:{see:['Hello?'],hear:['Is somebody there?','Is it about the crossword?','That was not the pipes.'],lose:['Old buildings.','It is always the pipes.','Four letters. Sea fog.'],spot:['Hey! Hey, you!','I am ringing somebody!','Oh no. An actual one.']}};
+function guard(g){const a=agent({reg:rg(cur),x:g.path[0][0],z:g.path[0][1],y:g.y||0,path:g.path,v:g.v===undefined?7:g.v,role:g.role||'cop',ar:rg(cur),walk:g.walk||1.1,run:g.run||4.6,range:g.range||12,fov:g.fov||.95,L:LN[g.role&&g.role!=='cop'?'night':'cop'],cares:()=>hot()||!!g.cares,caught:x=>caught(x)});a.inn=1;a.r0=a.range;if(g.role&&g.role!=='cop')a.torch=1;if(nt||g.torch)a.pool=pool(.5,.42,.26,1.5);return a}
+/* a soft patch of light on the floor */
+function pool(r,g,b,s){const T=G.T;if(!G.poolT0){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),q=x.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'#fff');q.addColorStop(.55,'#8a8a8a');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,128,128);G.poolT0=new T.CanvasTexture(c)}
+ const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:G.poolT0,color:new T.Color(r,g,b),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));m.rotation.x=-Math.PI/2;m.scale.setScalar(s||1.4);m.userData.noAO=1;m.renderOrder=3;G.scene.add(m);return m}
+/* ---------- cameras: a red patch that goes to and fro on the floor. Switched off properly, there is no patch ---------- */
+function camera(c){const o={...c,ph:R()*6,k:0,on:true};cam.push(o);return o}
+const camLive=c=>{try{return!c.id||SITES.camOn(c.id)}catch(e){return true}};
+function cams(dt,live){if(!cam.length)return;const H=hot(),jam=k().jamT>CT.t;for(const c of cam){c.on=camLive(c)&&!jam;const see=c.on&&H;if(!see){if(c.m)c.m.visible=false;c.k=Math.max(0,c.k-dt);continue}if(!c.m)c.m=pool(.75,.07,.1,c.r||1.5);if(live)c.ph+=dt*(c.v||.45);const t=(1-Math.cos(c.ph))/2,x=c.a[0]+(c.b[0]-c.a[0])*t,z=c.a[1]+(c.b[1]-c.a[1])*t;c.m.position.set(x,(c.fy||0)+.03,z);c.m.visible=true;
+  if(live&&Math.hypot(WD.x-x,WD.z-z)<(c.r||1.5)*.72&&lineClear(WD.reg,c.x,c.y,c.z,WD.x,WD.y+1.3,WD.z)){c.k+=dt;c.m.material.color.setRGB(1.5,.12,.12);if(c.k>.9){c.k=-6;if(nt){nt.b.incam=1;COP.heat(2,'A camera has just had a very good look at you')}else{backT+=1;for(const a of AG)if(a.inn){a.st='go';a.memo=[WD.x,WD.z];a.way=null;a.t=0;a.aw=Math.max(a.aw,.4)}E.note('The camera saw you. Somebody is coming to look','var(--coral)')}}}else{c.k=c.k<0?Math.min(0,c.k+dt):Math.max(0,c.k-dt*.8);c.m.material.color.setRGB(.75,.07,.1)}}}
+/* ---------- the parts of a place that aren't for you ---------- */
+const inBack=()=>!!def&&def.staff.some(q=>WD.x>q[0]&&WD.x<q[2]&&WD.z>q[1]&&WD.z<q[3]&&(q[4]===undefined||Math.abs(WD.y-q[4])<2));
+const hot=()=>!!cur&&!held&&(!!nt||COP.w>0||inBack());
+const badge=()=>(k().badges||{})[def.badge]>0;
+/* caught by somebody indoors */
+function caught(a){const K=k(),p=P[cur];WD.keys={};if(COP.w>0||a.npc.role==='cop'){if(!COP.w){COP.crime('burglary',{val:600,where:{x:p.dx,z:p.dz,n:p.n},eyes:2,title:nt?`Somebody was found inside ${p.n}`:`Somebody who does not work there was in the back of ${p.n}`});COP.heat(cur==='police'?2:1,'You are somewhere you should not be')}
+  a.aw=0;a.st='go';a.memo=[WD.x,WD.z];const v=a.run;a.run=0;a.walk=0;setTimeout(()=>{a.run=v;a.walk=1.3},4200);COP.bust('street');return}
+ WD.active=false;for(const b of AG){b.aw=0;b.st='patrol';b.way=null}COP.crime('burglary',{val:nt?nt.b.val+200:300,where:{x:p.dx,z:p.dz,n:p.n},eyes:1,title:`Somebody was in ${p.n} who should not have been`});
+ run([N(nt?'A hand lands on your shoulder, and then a torch lands on your face.':'"Sorry, who are you with?" You open your mouth, and it turns out you did not prepare for that.'),{w:a.nm||'The guard',np:1,t:one(nt?['"I am sixty-eight. Do not make me run."','"I have already rung them. I rang them when I heard the door."','"Put it down. Whatever it is, put it down."']:['"I have never seen you before, and I have been here since it was a fish shop."','"Out. Before I have to fill in the form. It is a long form."'])}],()=>{COP.heat(nt?2:1,nt?'The guard has rung it in':'They have rung somebody');slip()})}
+/* out of the door, with whatever that makes you */
+function slip(o){const id=cur;if(nt)done();PLAY.goOut(id,o)}
+function done(){const b=nt.b;nt=null;PLACES.burgleEnd(b.p,b)}
+/* ---------- in front of you ---------- */
+const say=r=>{if(r===1||r===true)return;if(typeof r==='string'&&r)STREET.bark(null,r);PLAY.hub()};
+const act=f=>async()=>{let r;try{r=await f()}catch(e){console.error('room',e)}say(r)};
+function cands(){const L=[],d=def;if(!d)return L;const K=k(),Y=WD.y,put=(x,z,label,a,o)=>{if(label&&Math.abs(((o&&o.y)||0)-Y)<2.2)L.push({x,z,y:(o&&o.y)||0,h:(o&&o.h)||1.1,r:(o&&o.r)||2.1,label,act:a,col:(o&&o.col)||'#7df0b8',kind:o&&o.kind})};
+ if(held)return L;
+ put(d.door.x,d.door.z-.15,nt?'Get out':d.door.l||'Go outside',()=>slip(),{h:1.25,r:2.2,col:'#fbf7ff',y:d.door.y});
+ if(d.back)put(d.back[0],d.back[1],d.back[2]||'Slip out of the back',()=>{if(d.back[3]&&!nt)d.back[3]();slip({back:1})},{h:1.25,r:2,col:'#fbf7ff',y:d.back[4]});
+ // people
+ for(const c of WCH)if(c.inn&&c.reg===WD.reg&&!nt)put(c.x,c.z,'Talk to '+CH[c.id].name,()=>c.talk?c.talk():PLACES.counter(cur),{r:2.5,kind:'talk',col:CH[c.id].col,y:c.y,h:1.45});
+ for(const n of LIVE){if(!n.fw&&n.fw!==0||n.reg!==WD.reg||WCH.includes(n))continue;if(n.cust)put(n.x,n.z,'Listen to them talk',()=>{STREET.bark('Somebody',one(STREET.NEWS));PLAY.hub()},{r:1.7,kind:'talk',col:'#9a98a6',y:n.y,h:1.45});else{const f=FOLK.by[n.id.slice(1)];put(n.x,n.z,'Talk to '+(PLACES.name(n.id.slice(1))||'them'),()=>PLACES.counter(cur),{r:2.5,kind:'talk',col:'#ff9fc6',y:n.y,h:1.45})}}
+ // things
+ for(const t of d.things){if(nt?!t.n:t.no)continue;if(t.w&&!t.w(nt))continue;const l=typeof t.l==='function'?t.l():t.l;if(!l)continue;put(t.x,t.z,l,t.o?()=>PLACES.only(cur,t.o):act(()=>t.f(nt)),t)}
+ // doors that need a card
+ for(const g of d.gates){if(OPEN[g.id]||g.free&&g.free())continue;const X0=Math.min(g.x0,g.x1),X1=Math.max(g.x0,g.x1),Z0=Math.min(g.z0,g.z1),Z1=Math.max(g.z0,g.z1);put(Math.max(X0,Math.min(X1,WD.x)),Math.max(Z0,Math.min(Z1,WD.z)),g.l||'Staff only',()=>gateAsk(g),{h:1.3,r:1.9,col:'#ff5d73',y:g.y})}
+ // what's left lying about for you, in the dark
+ if(nt){for(const r of PLACES.nightRows(nt.b.p,nt.b)){if(!r||r.off)continue;const q=at(r.key);if(q)put(q[0],q[1],r.go||r.t,act(r.f),{y:q[2]||0,h:q[3]||1.05,r:2,col:'#ffd166'})}}
+ for(const c of K.parcels)if(c.at==='home'&&c.home===cur&&!nt)put(d.door.x+.9,d.door.z-.7,'Open the parcel from '+c.from,()=>{const n=E.collect(c);E.note(n.join(', '),'var(--mint)');sfx('paper');PLAY.hub()},{h:.4});
+ return L}
+const at=key=>{const N=def.night,q=N[key]||key&&N[key.split(':')[0]];if(!q)return def.keep?[def.keep[0],def.keep[1]]:[def.door.x,def.door.z-3];return typeof q[0]==='object'?q[(+key.replace(/\D/g,'')||0)%q.length]:q};
+/* a locked door between you and the interesting half of the building */
+function gateAsk(g){const K=k(),nm=P[cur].n,open=t=>{OPEN[g.id]=1;sfx('door');if(t)E.note(t,'var(--mint)');backT=0;E.stat('staffdoors')};
+ return STREET.quick({t:g.l||'Staff only',s:g.s||'A grey box by the handle, with a small red light.',o:[
+  def.badge?['Use the copied badge',()=>{if(!badge())return;open('Beep. Green light')},'You work here now',badge()?'':'You have not got a badge that says so']:null,
+  g.code?['Type the code',()=>STREET.keypad({t:'Four numbers',s:g.hint||'The 2 and the 7 are shinier than the rest.',code:g.code(),secs:40,tries:4},ok=>{if(ok)open('It opens')}),'If you know it']:null,
+  ['Pick the lock',()=>{STREET.game({game:'pins',n:g.n||2,hard:g.hard,title:g.l||'A staff door'},(ok,m)=>{STREET.sh=null;if(ok<m){E.note('It does not want to','var(--coral)');for(const a of AG)if(a.inn&&!a.off){a.st='go';a.memo=[WD.x,WD.z];a.way=null;a.t=0}return}E.stat('locks');open('It opens');return 1});return true},'It is not quiet work',E.inv('picks')?'':'You need picks'],
+  !nt&&K.vestOn!==undefined&&E.inv('vest')?['Carry something and look sorry',()=>{if(!K.vestOn){K.vestOn=1}if(R()<.72){open('Somebody holds it open for you. "Heavy, is it?"')}else{K.vestOn=0;STREET.bark('Somebody','Who are you with?');E.note('You take the vest off and look at a poster','var(--coral)')}},'The vest does most of the talking']:null,
+  !nt?['Wait for somebody to come through',()=>{const ok=R()<(COP.w?0:cur==='police'?.35:.5);PLAY.pass(ok?6:14,{},()=>{PLAY.hub();if(ok)open('You catch it with your foot');else STREET.bark('Somebody','Are you all right there? You have been reading that sign for a while.')});return true},'Hands full of nothing, eyes on your phone']:null]})}
+/* ---------- the dark ---------- */
+const TORCH={on:true};
+function dark(){dimK=0;const T=G.T;if(!spot){spot=new T.SpotLight(0xfff0d8,0,26,.42,.6,1.15);spot.castShadow=false;G.scene.add(spot);G.scene.add(spot.target)}spot.visible=true;TORCH.on=true;PLAY.say('torch',WD.touch?'It is dark, and you are not supposed to be here. Keep out of other people\'s light.':'T for the torch, C to crouch. Keep out of other people\'s light.')}
+function light(){if(spot){spot.visible=false;spot.intensity=0}if(!dimK){dimK=1;for(const key in G.mats){const m=G.mats[key];if(m.userData.dk){m.userData.dk=0;if(m.lightMap)m.lightMapIntensity=LOOK.bake;else if(m.isMeshBasicMaterial)m.color.setScalar(1)}}if(G.glassDiff)G.glassDiff.value=1}}
+addEventListener('keydown',e=>{if(!nt||!worldLive()||e.repeat)return;if(e.key.toLowerCase()==='t'){TORCH.on=!TORCH.on;sfx('tap')}});
+/* after the ordinary atmosphere is worked out: lamps off, screens on standby, a little street through the glass */
+function atmo(){if(!nt||WD.reg!==rg(cur))return;const R0=G.regions[WD.reg];if(R0&&R0.obj)for(const o of R0.obj.children){const m=o.material;if(!m||!o.userData.mk||m.userData.dk)continue;m.userData.dk=1;if(m.lightMap)m.lightMapIntensity=LOOK.bake*.03;else if(m.isMeshBasicMaterial)m.color.setScalar(o.userData.mk.startsWith('white')?.035:.42)}
+ G.hemi.intensity*=.2;G.meterTgt=.13;G.scene.environmentIntensity=.06;if(G.glassDiff)G.glassDiff.value=.05;
+ const c=G.cam,f=new G.T.Vector3();c.getWorldDirection(f);spot.position.copy(c.position);spot.position.y-=.18;spot.target.position.copy(c.position).addScaledVector(f,6);spot.intensity+=((TORCH.on?9:0)-spot.intensity)*.35}
+/* ---------- every frame ---------- */
+function tick(dt,live){if(!def)return;const K=k(),d=def;if(d.tick)d.tick(dt,live);
+ if(spot&&spot.visible)spot.target.updateMatrixWorld();
+ const nv=badge()?3.2:K.vestOn?5.5:K.hoodOn?13:11,back=inBack();for(const a of AG){if(!a.inn)continue;a.range=nt||COP.w?a.r0:nv;if(a.pool){a.pool.position.set(a.x+Math.sin(a.yaw)*2.6,a.y+.03,a.z+Math.cos(a.yaw)*2.6);a.pool.visible=!!nt||hot()}}
+ cams(dt,live);if(nt)nt.t+=dt;
+ // with the torch on they see you from further away
+ if(nt&&TORCH.on)WD.noise=Math.max(WD.noise||0,2.5);
+ sneakTick(dt);if(!live)return;
+ // the police saw which door you went through
+ if(COP.w>0){if(!pol)pol={t:0,n:0};if(!d.home||pol.n){pol.t+=dt;const w=Math.ceil(COP.w);if(pol.t>(pol.n?5.5:9-w)&&pol.n<1+Math.floor(w/2)&&(COP.lost<.5||pol.n)){pol.t=0;pol.n++;const a=guard({path:[[d.door.x,d.door.z-1.1]],role:'cop',v:[0,7,13][pol.n%3],range:16,run:4.9+w*.12});a.st='chase';a.memo=[WD.x,WD.z];a.t=0;a.aw=1;a.keep=1;sfx('door');agSay(a,one(['In here!','Stay where you are!','Constabulary!']));if(pol.n===1)E.note(d.back?'They have followed you in. There is a back way':'They have followed you in','var(--coral)')}}
+  if(AG.some(a=>a.inn&&a.st==='chase'))COP.spot()}else if(pol){pol=null}
+ if(WD.reg!==rg(cur))return;
+ // closing time
+ if(!nt&&!K.homes[cur]&&P[cur].open&&!CT.open(P[cur])&&!back){if(!shutT){shutT=1;STREET.bark(PLACES.name(who())||'Somebody',one(['We are shutting. Not in a nasty way. But we are.','That is us done for today. Mind the step.','Lights go off in one minute, and I am not joking about the lights.']))}else if((shutT+=dt)>26){shutT=0;PLAY.goOut(cur)}}else shutT=0}
+/* into a room without walking through the door, and kept there: the interview room, a cell, a hospital bed. sp is where
+   you are, L who is in there with you ([who, x, z, facing]), low how far below standing your eyes are */
+function put(id,sp,L,low){if(!has(id))return false;STREET.bg=null;if(cur)leave();PLAY.inn=id;enter(id);teleport(rg(id),sp[0],sp[1],sp[2]||0,sp[3]||0);WD.pit=sp[4]||0;held=low||.01;for(const q of L||[])stand(...q);WD.area=null;WD.active=false;S.inWorld=1;G.meterCut=true;const a=areaAt(WD.reg,sp[0],sp[1],sp[3]||0);if(a)setBG(a);return true}
+/* the same building, but now it is somebody else's part of it (the stair at home comes down into the bakery) */
+function swap(id){const at=[id,WD.x,WD.z,WD.yaw,WD.y],pit=WD.pit,p0=pol,b=STREET.bg;STREET.bg=null;PLAY.inn=id;enter(id,at);STREET.bg=b;WD.pit=pit;pol=p0;WD.active=true;PLAY.hud&&PLAY.hud()}
+/* the little map, indoors: the floor plan turning round you. Doors that want a card are coral, things you can use are
+   mint, and anybody who is looking for you is a cone */
+function mini(c){const x=c.x2||(c.x2=c.getContext('2d',{willReadFrequently:true})),W=c.width,H=c.height,u=W/132,r=WD.reg,sc=(def&&def.mz||4.6)*u,yaw=WD.yaw,cy=H*.55,y=WD.y,lv=q=>Math.abs((q||0)-y)<2.2;x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.fillStyle='#1b1038';x.fillRect(0,0,W,H);x.translate(W/2,cy);x.rotate(yaw);x.scale(sc,sc);x.translate(-WD.x,-WD.z);
+ const near=(a,b,c1,d)=>c1>WD.x-22&&a<WD.x+22&&d>WD.z-22&&b<WD.z+22;for(const q of MAPR[r]||[]){if(!lv(q.y)||!near(q.x0,q.z0,q.x1,q.z1))continue;x.fillStyle=typeof pastel==='function'?mixc(q.c.length===7?q.c:'#4a3a80','#6a5aa8',.45):q.c;x.fillRect(q.x0-.05,q.z0-.05,q.x1-q.x0+.1,q.z1-q.z0+.1)}
+ x.strokeStyle='#fbf7ff';x.lineWidth=.28;x.lineCap='round';x.beginPath();for(const w of G.walls[r]||[]){if(w[4]>y+1.2||w[5]<y+1.2||!near(Math.min(w[0],w[2]),Math.min(w[1],w[3]),Math.max(w[0],w[2]),Math.max(w[1],w[3])))continue;x.moveTo(w[0],w[1]);x.lineTo(w[2],w[3])}x.stroke();
+ for(const g of GATES)if(g.inn===cur&&!g.open()&&lv(g.y)){x.strokeStyle='#ff5d73';x.lineWidth=.42;x.beginPath();x.moveTo(g.x0,g.z0);x.lineTo(g.x1,g.z1);x.stroke()}
+ const D1=(px,pz,q,f)=>{x.fillStyle=f;x.beginPath();x.arc(px,pz,q/4.6,0,7);x.fill()};if(def){for(const t of def.things){if(nt?!t.n:t.no||t.w&&!t.w(nt))continue;if(lv(t.y))D1(t.x,t.z,1.5,'#7df0b8')}D1(def.door.x,def.door.z-.2,2.6,'#fbf7ff')}
+ for(const n of LIVE)if(lv(n.y))D1(n.x,n.z,1.7,n.cust?'#b9a5ff88':'#ff9fc6');for(const q of cam)if(q.on&&q.m&&q.m.visible){x.fillStyle='#ff3a5a66';x.beginPath();x.arc(q.m.position.x,q.m.position.z,q.r||1.5,0,7);x.fill()}
+ for(const a of AG)if(a.inn&&lv(a.y)){const h=hot();if(h){const t=Math.PI/2-a.yaw;x.fillStyle=a.st==='chase'?'#ff3a4a77':'#ffd16655';x.beginPath();x.moveTo(a.x,a.z);x.arc(a.x,a.z,Math.min(9,a.range*.6),t-a.fov*.8,t+a.fov*.8);x.closePath();x.fill()}D1(a.x,a.z,2.4,a.role==='cop'?'#7cc4ff':'#ffb03a')}
+ x.restore();x.save();x.setTransform(1,0,0,1,0,0);x.translate(W/2,cy);x.scale(u*1.1,u*1.1);x.beginPath();x.moveTo(0,-8);x.lineTo(5.6,6.4);x.lineTo(0,3.2);x.lineTo(-5.6,6.4);x.closePath();x.fillStyle='#ff5d73';x.strokeStyle='#fbf7ff';x.lineWidth=2.6;x.lineJoin='round';x.stroke();x.fill();x.restore()}
+return{def:set,D,mini,swap,get low(){return cur?held:0},has,enter,leave,exit,cands,tick,atmo,put,slip,ready,hot,inBack,stand,guard,rg,gone,act,opens:id=>{OPEN[id]=1},get night(){return nt},get id(){return cur},get d(){return def},get held(){return held},set held(v){held=v},TORCH}})();
+
+/* ============ BUILDING A ROOM ============
+   What every place behind a city door is made with. A place has its own plan: x across, z from the back wall (0) to
+   the street (d.d), the way in at the street end. RM gives it a floor, walls, a front with the street outside it, and
+   the fittings that turn up more than once. The places themselves are below and in 33g to 33j. */
+const RM=(()=>{
+const PT=(c,r,m)=>mt('white',c,.5,0,{r:r===undefined?.45:r,m:m||0}),FB=c=>MT.fabric(c),GL=(c,k)=>MT.glow(c,k);
+let I=null;
+function begin(d,r){region(r,{fog:d.fog||[.72,.74,.8],fr:d.fr||[70,460],day:1});const RG=G.regions[r],p=TOWN.P[d.id],W=d.w/2,S1=d.sun||[.44,.62,.66];RG.amb=d.amb||[.62,.6,.62];RG.sky=1;RG.skyK=d.skyK||.8;RG.lmCap=d.cap||20;RG.lmPages=d.pages||{high:2,medium:2,low:1};RG.skyBox=[-W-24,-3,-6,W+24,Math.max(16,(d.h||4)+6),d.d+24];RG.streetY=d.sy||0;
+ G.sun[r]={d:S1,c:[1,.9,.76],k:d.sunK===undefined?2.6:d.sunK,c0:[0,0,d.d/2],half:Math.max(W,d.d/2)+12,res:2048};LDNAME[r]=d.n||p.n;LEVELS[r]=d.lv||[[0,d.n||p.n]];FAR[r]=260;LOOK.env[r]=d.env||.7;
+ I=Object.assign(RM,{W,D:d.d,H:d.h||3.6,R:RG,K:dr(),r});return I}
+function end(d,r){const W=d.w/2,p=TOWN.P[d.id],b=d.box||[-W-.5,-.5,W+.5,d.d+.5];area(r,d.n||p.n,r,b,d.sp||[d.door.x,d.door.z-1.5,0,0],r,{hide:1,y0:-9,y1:60,ex:d.ex});for(const a of d.areas||[])area(r+'_'+a[0],a[1],r,a[2],a[3]||d.sp||[0,1,0,0],r,Object.assign({hide:1,sub:1},a[4]||{}))}
+/* ---------- walls with holes in ---------- */
+/* a window in a wall: ask for the hole before the wall goes up (hole), fill it after (win) */
+const hole=(o,at,c,w,h,y)=>door(o,at,c,w,h,y,1);
+/* bars: panes across and up. back: what the frame is made of. sill: a shelf inside */
+function win(o,at,s,c,w,h,y,o2){o2=o2||{};const m=o2.m||PT('#f2ece0',.5),t=o2.t||.06,B=(a,b,p,q,d0,d1,mm)=>kWall(o,at,s,a,b,p,q,d0,d1,mm),nx=o2.nx||Math.max(1,Math.round(w/.9)),ny=o2.ny||Math.max(1,Math.round(h/1));const g0=-.03,g1=-.01;B(c-w/2,c+w/2,y,y+h,g0,g1,MT.glass);
+ for(let i=0;i<=nx;i++){const a=c-w/2+w*i/nx,e=i===0||i===nx?t:t*.55;B(Math.max(c-w/2,a-e/2-(i===nx?e/2:0)),Math.min(c+w/2,a+e/2+(i?0:e/2)),y,y+h,-.06,.02,m)}for(let j=0;j<=ny;j++){const q=y+h*j/ny,e=j===0||j===ny?t:t*.55;B(c-w/2,c+w/2,Math.max(y,q-e/2),Math.min(y+h,q+e/2),-.055,.015,m)}
+ if(o2.sill!==0){B(c-w/2-.1,c+w/2+.1,y-.045,y,-.02,.26,o2.sm||m)}if(o==='h')colBox(c-w/2,at-.2,c+w/2,at+.2,y,y+h);else colBox(at-.2,c-w/2,at+.2,c+w/2,y,y+h)}
+/* a shut door: a leaf in a frame, glazed if gl. dir s is into the room */
+function leaf(o,at,s,c,w,h,y,o2){o2=o2||{};y=y||0;const m=o2.m||PT('#5a3a28',.45),fr=o2.fr||m,B=(a,b,p,q,d0,d1,mm,col)=>kWall(o,at,s,a,b,y+p,y+q,d0,d1,mm,col),n=o2.two?2:1,lw=w/n;B(c-w/2-.1,c-w/2,0,h+.1,-.02,.07,fr);B(c+w/2,c+w/2+.1,0,h+.1,-.02,.07,fr);B(c-w/2-.1,c+w/2+.1,h,h+.1,-.02,.07,fr);
+ for(let i=0;i<n;i++){const a=c-w/2+lw*i+.01,b=a+lw-.02;if(o2.gl){const st=o2.st||.11;B(a,a+st,0,h-.01,0,.045,m);B(b-st,b,0,h-.01,0,.045,m);B(a+st,b-st,0,o2.kick||.3,0,.045,m);B(a+st,b-st,h-.01-st,h-.01,0,.045,m);B(a+st,b-st,o2.kick||.3,h-.01-st,.015,.03,MT.glass);if(o2.bar)B(a+st,b-st,1.0,1.06,0,.045,m)}
+  else{B(a,b,0,h-.01,0,.045,m);if(!o2.flat)for(const[p,q]of o2.pn||[[.2,.86],[1.06,h-.24]]){const e=.13;B(a+e,b-e,p,p+.025,.045,.058,m);B(a+e,b-e,q-.025,q,.045,.058,m);B(a+e,a+e+.025,p,q,.045,.058,m);B(b-e-.025,b-e,p,q,.045,.058,m)}if(o2.eye)B(c-.13,c+.13,1.35,1.75,.046,.05,PT('#1a2430',.1))}
+  const hx=n===2?(i?a+.09:b-.09):o2.hl?a+.09:b-.09;if(o2.bar2){B(a+.1,b-.1,1.0,1.05,.045,.1,o2.hm||MT.chrome)}else{B(hx-.02,hx+.02,.92,1.16,.045,.052,o2.hm||MT.brass);B(hx-(n===2&&i?0:.12),hx+(n===2&&i?.12:0),1.03,1.055,.06,.085,o2.hm||MT.brass);B(hx-.012,hx+.012,1.03,1.055,.045,.085,o2.hm||MT.brass)}}
+ if(o==='h')colBox(c-w/2,at-.12,c+w/2,at+.12,y,y+h);else colBox(at-.12,c-w/2,at+.12,c+w/2,y,y+h)}
+/* a shop's whole front seen from inside: a low wall, big panes to the head, a door. o: {m frame, sill, top, door:[c,w,h], wall, sm} */
+function front(o){const{W,D,H}=I,z=D,s=-1,m=o.m||PT('#24303a',.45),sill=o.sill===undefined?.55:o.sill,top=o.top||Math.min(H-.35,3),dc=o.door?o.door[0]:0,dw=o.door?o.door[1]:1.1,dh=o.door?o.door[2]:2.35,B=(a,b,p,q,d0,d1,mm,col)=>kWall('h',z,s,a,b,p,q,d0,d1,mm,col),wl=o.wall||MT.wallPale,x0=o.x0===undefined?-W:o.x0,x1=o.x1===undefined?W:o.x1;
+ if(top<H)box(x0,top,z,x1,H,z+.24,wl,{col:false});for(const[a,b]of[[x0,dc-dw/2],[dc+dw/2,x1]]){if(b-a<.05)continue;if(sill>0){box(a,0,z,b,sill,z+.24,o.sm||wl,{col:false});B(a,b,sill,sill+.045,-.24,.12,m)}const n=Math.max(1,Math.round((b-a)/(o.pane||1.7)));for(let i=0;i<=n;i++){const p=a+(b-a)*i/n;B(Math.max(a,p-.035),Math.min(b,p+.035),sill,top,-.1,.02,m)}B(a,b,top-.09,top,-.1,.02,m);B(a,b,sill+.04,sill+.1,-.1,.02,m);if(o.tr)B(a,b,o.tr-.03,o.tr+.03,-.1,.02,m);B(a,b,sill,top,-.06,-.045,MT.glass);colBox(a,z-.02,b,z+.3,0,H)}
+ if(dh<top){B(dc-dw/2,dc+dw/2,dh+.1,top,-.06,-.045,MT.glass);B(dc-dw/2,dc+dw/2,top-.09,top,-.1,.02,m)}leaf('h',z,s,dc,dw,dh,0,{m,gl:1,two:dw>1.5,bar:1,hm:o.hm,...(o.leaf||{})});kWall('h',z,s,dc-dw/2-.2,dc+dw/2+.2,0,.012,.05,1.15,o.mat||FB('#3a3a42'));
+ if(o.back)for(const[t,c,w,y,h]of o.back)kTq(c,y,z-.075,w,h,'n',superM(t.split('').reverse().join(''),'#ffffff',w,h),1,1)}
+/* ---------- what's outside ---------- */
+/* the other side of the street: a pavement, a road with somebody's car on it, shops with homes over them */
+function street(sd,o){o=o||{};const{W,D}=I,z0=D+.24,Y=-.1,X=o.half||46,K=G.lmK;G.lmK=.2;sd=sd||1;const pv=MT.pavers,rd=MT.road,kb=mt('concrete','#e4dac8',.5,0,{r:.8}),ln=PT('#efe8da',.8),r=k=>hsh(sd*3.7+k,k*1.9);const p0=z0+3.6,p1=p0+(o.road||10.5),p2=p1+3.6;
+ floorQ(-X,z0,X,p0,Y,pv);floorQ(-X,p0,X,p1,Y-.12,rd);floorQ(-X,p1,X,p2,Y,pv);box(-X,Y-.12,p0-.14,X,Y+.005,p0,kb,{col:false});box(-X,Y-.12,p1,X,Y+.005,p1+.14,kb,{col:false});for(let x=-X+2;x<X;x+=6)box(x,Y-.12,(p0+p1)/2-.07,x+3,Y-.116,(p0+p1)/2+.07,ln,{col:false});
+ let x=-X;let i=0;while(x<X-4){const w=8+r(i)*7,h=8+r(i+20)*9,x1=Math.min(X,x+w);cityBuilding(x+.02,p2,x1-.02,p2+13,Y,Y+h,sd*7+i);const n=Math.max(1,Math.round((x1-x)/6));for(let k=0;k<n;k++)if(o.shops!==0)shopfront('h',p2-.02,-1,x+(x1-x)*(k+.5)/n,(x1-x)/n-.12,sd*5+i*3+k,Y);x=x1;i++}
+ for(let k=0;k<6;k++)cityBuilding(-X+k*X/3+.3,p2+20,-X+(k+1)*X/3-1.5,p2+38,Y,Y+16+r(k+40)*24,sd*11+k);
+ const C=['#c0304a','#2a4a8a','#e9e3da','#3a6a5a','#3a3a44','#d98a2e'];for(let k=0;k<4;k++){const q=-X*.7+k*X*.46+r(k+60)*7;if(Math.abs(q)<2.6)continue;car(q,p1-1.3,'x',C[Math.floor(r(k+70)*6)],{y:Y-.12})}if(o.near!==0&&r(5)<.7)car(W*(r(6)<.5?-.7:.75),p0+1.3,'x',C[Math.floor(r(80)*6)],{y:Y-.12});
+ for(let k=0;k<3;k++){kStreetLamp(-X*.6+k*X*.6,p1+.6,Y);if(o.trees!==0)kTree(-X*.45+k*X*.52,p1+1.3,Y,5.5+r(k+90)*2,1.7+r(k+91)*.5)}kStreetLamp(o.lamp===undefined?W*.8+1:o.lamp,p0-.5,Y);
+ vfx('birds',{b0:[-20,14,p2+4],b1:[24,20,p2+30],n:10,size:1,col:[.16,.15,.18],op:.8,sp:.7});G.lmK=K}
+/* a yard, a quay, or just air beyond a high window */
+function yard(o){o=o||{};const{D}=I,K=G.lmK,X=40,Y=o.y===undefined?-.1:o.y;G.lmK=.2;floorQ(-X,D+.24,X,D+26,Y,o.m||MT.concrete);for(let k=0;k<5;k++)cityBuilding(-X+k*16+.2,D+26,-X+k*16+15,D+42,Y,Y+(o.h||9)+hsh(k,o.sd||3)*6,(o.sd||3)*5+k);G.lmK=K}
+/* ---------- light ---------- */
+/* fluorescent tubes in a row: nothing flatters anybody */
+function tubes(x0,x1,z0,z1,y,nx,nz,o){o=o||{};for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+(x1-x0)*(i+.5)/nx,z=z0+(z1-z0)*(j+.5)/nz,l=o.l||1.2,v=o.v;const hx=v?.07:l/2,hz=v?l/2:.07;box(x-hx-.03,y-.09,z-hz-.03,x+hx+.03,y,z+hz+.03,PT('#e4e2de',.5),{col:false,nt:1});floorDn(x-hx,z-hz,x+hx,z+hz,y-.093,GL(o.col||'#eef4ff',o.k||1.6));addLight(x,y-.3,z,o.rgb||[.9,.96,1],o.r||6.5,o.i||.6,1)}}
+/* small round lights set into a ceiling */
+function spots(pts,y,o){o=o||{};for(const[x,z]of pts){kLathe(x,y-.012,z,[[0,.075],[.012,.085]],PT(o.m||'#e8e4de',.4),12);kDisc(x,y-.013,z,.055,GL(o.col||'#ffe4bc',o.k||2),10,1);addLight(x,y-.25,z,o.rgb||[1,.88,.7],o.r||5,o.i||.55,1)}}
+const lamp=(x,y,z,c,r,i,dn)=>addLight(x,y,z,c,r,i,dn);
+/* ---------- counters and shelves ---------- */
+/* a counter: o along x ('h') or z ('v'); a body with a top that sticks out over the customers' side s */
+function counter(o,a0,a1,at,d,h,s,m,top,o2){o2=o2||{};const P=(a,b,y0,y1,d0,d1,mm,q)=>{const p=at+s*d0,r=at+s*d1;if(o==='h')box(a,y0,Math.min(p,r),b,y1,Math.max(p,r),mm,q||{col:false});else box(Math.min(p,r),y0,a,Math.max(p,r),y1,b,mm,q||{col:false})};P(a0+.04,a1-.04,0,.1,-d/2+.05,d/2-.06,dr().k);P(a0,a1,.1,h-.05,-d/2,d/2,m,{});P(a0-.03,a1+.03,h-.05,h,-d/2-.02,d/2+(o2.lip===undefined?.12:o2.lip),top,{col:false,b:1});if(o2.led)P(a0+.05,a1-.05,h-.075,h-.052,d/2+.002,d/2+.03,GL(o2.led,1.6));if(o2.pn){const n=Math.round((a1-a0)/o2.pn),w=(a1-a0)/n;for(let i=0;i<n;i++){const a=a0+i*w+.07,b=a+w-.14;P(a,b,.2,.23,d/2,d/2+.018,o2.pm||m);P(a,b,h-.18,h-.15,d/2,d/2+.018,o2.pm||m);P(a,a+.03,.2,h-.15,d/2,d/2+.018,o2.pm||m);P(b-.03,b,.2,h-.15,d/2,d/2+.018,o2.pm||m)}}}
+/* a till: a slab with a screen on it, facing whoever is serving (f is the way the customer's side lies) */
+function till(x,y,z,f){const s=f==='s'?1:f==='n'?-1:0,k=dr().k;kSoft(x-.17,y,z-.18,x+.17,y+.09,z+.18,.015,k);kMonitor(x,y+.06,z-s*.02,s>0?'n':'s',MT.dash,.36);kBox(x+.3,y,z+s*.08,.09,.05,.16,PT('#20202a',.3),{col:false});kOnWall('h',z+s*.19,s,x,.24,y+.02,.05,PT('#cfd4dc',.3,.5))}
+/* a wall of shelves with things on: cols are the colours of the things, k how full */
+function shelf(o,face,s,a0,a1,y0,y1,d,rows,m,cols,k,o2){o2=o2||{};const B=(a,b,p,q,d0,d1,mm,c)=>kWall(o,face,s,a,b,p,q,d0,d1,mm,c),h=(y1-y0)/rows;if(o2.bk!==0)B(a0,a1,y0,y1,0,.02,o2.bk||m);for(let r=0;r<=rows;r++)B(a0,a1,y0+r*h-(r?.03:0),y0+r*h+(r?0:.03),0,d,m);const nb=Math.max(1,Math.round((a1-a0)/(o2.bay||1.2)));for(let i=0;i<=nb;i++){const a=a0+(a1-a0)*i/nb;B(Math.max(a0,a-.015),Math.min(a1,a+.015),y0,y1,0,d,m)}
+ for(let r=0;r<rows;r++){let a=a0+.05,n=0;while(a<a1-.12){const q=hsh(a*7.1+r,r*3.3+face),q2=hsh(q*91,n),w=(o2.wmin||.09)+q*(o2.w||.2),hh=Math.min(h-.07,(o2.hmin||.1)+q2*(h-.14)*.8);n++;if(a+w>a1-.03)break;if(q2<(k||.85)){const c=cols[Math.floor(hsh(q*53,r)*cols.length)],y=y0+r*h+.001;if(o2.kind==='b'){const p=a+w/2,g=face+s*d*.55;if(o==='h')kBottle(p,y,g,c,hh);else kBottle(g,y,p,c,hh)}else if(o2.kind==='c')B(a,a+w,y,y+hh,.04,d-.04,PT(c,.5));else if(q<.3){const p=a+w/2,g=face+s*d*.5;kLathe(o==='h'?p:g,y,o==='h'?g:p,[[0,w*.3],[hh*.2,w*.46],[hh*.8,w*.42],[hh,w*.2],[hh,0]],PT(c,.35),10)}else B(a,a+w,y,y+hh,.05,.06+Math.min(d-.1,.1+q*.3),PT(c,.55))}a+=w+.03+q2*.06}}{const p0=face,p1=face+s*d;if(o==='h')colBox(a0,Math.min(p0,p1),a1,Math.max(p0,p1),y0,y1);else colBox(Math.min(p0,p1),a0,Math.max(p0,p1),a1,y0,y1)}}
+/* a picture painted here and now */
+const pic=(k,w,h,f,o)=>mt(tex('rm_'+k,w,h,f),0,1,o&&o.lit?1:0,o&&o.lit?{k:o.k||1.1}:{r:(o&&o.r)||.75,...(o&&o.cut?{cut:1}:{})});
+/* a framed notice with real words on. L: lines, first is the heading */
+function note(o,face,s,c,w,y,h,L,bg,fg,o2){o2=o2||{};const key='n'+L.join('|').slice(0,60)+w+h;kWall(o,face,s,c-w/2-.02,c+w/2+.02,y-.02,y+h+.02,0,.018,o2.fr||PT('#2a2630',.5));kOnWall(o,face+s*.018,s,c,w,y,h,pic(key,Math.round(w*420),Math.round(h*420),(x,W,H)=>{x.fillStyle=bg||'#f6f0e2';x.fillRect(0,0,W,H);x.fillStyle=fg||'#1d1138';x.textBaseline='top';const p=W*.07;let q=p;L.forEach((t,i)=>{let f=i?H*(o2.b||.075):H*(o2.a||.15);x.font=`${i?600:900} ${f}px ${i?'"Atkinson Hyperlegible Next",sans-serif':'"Anybody","Atkinson Hyperlegible Next",sans-serif'}`;while(x.measureText(t).width>W-p*2&&f>8){f*=.94;x.font=x.font.replace(/[\d.]+px/,f+'px')}x.fillText(t,p,q);q+=f*(i?1.4:1.45)})}))}
+/* a map-room for the little map */
+const plan=(x0,z0,x1,z1,n,c,y)=>(MAPR[I.r]=MAPR[I.r]||[]).push({x0,z0,x1,z1,y:y||0,n,c:c||'#4a3a80'});
+return{begin,end,PT,FB,GL,hole,win,leaf,front,street,yard,tubes,spots,lamp,counter,till,shelf,pic,note,plan}})();
+
+/* ============ THE CITY'S SERIOUS BUILDINGS ============
+   The Constabulary (and everything behind its front desk), Harbour Mutual, the Maritime Museum, the Guildhall, the
+   university library, St Brannock's, and the rooms that were already in the game: Proof, your flat, Brindle, the
+   station and the Undercroft. Each is a plan in its own metres: z 0 is the back wall, the street is at z d. */
+(()=>{
+const E=ECO,k=()=>S.city,{PT,FB,GL}=RM,P=TOWN.P,PI=Math.PI,sit=(h,by)=>()=>{let q;try{q=NET.H(h)}catch(e){}if(!q||q.down)return'It does not come on.';return LAP.sit(h,{skin:'plain',by:()=>PLAY.hub()})?1:'It is not letting anybody sit there.'};
+const nap=(t)=>()=>t;
+/* ---------- the Quarter Constabulary ----------
+   A 1930s police station with a 2009 refit in the half the public never sees. Bottle-green tiles to shoulder height,
+   cream above, a blue lamp; then a door, and after the door it is all strip lights and one kettle.
+     foyer x -7..7, z 15..24     front desk along z 17.2     staff door x 5, z 15
+     corridor z 11..13           CID x -10..0, z 2..11       evidence x 0..6, z 2..11    backups x 6..10, z 2..11
+     interview room x -10..-5, z 13..17.4 (door off the corridor)    cells x 7..10, z 13..24 (behind the foyer's east wall) */
+INN.def('police',{w:20,d:24,h:3.5,n:'Quarter Constabulary',door:{x:0,z:24},sp:[0,22.3,0,0],badge:'police',busy:h=>h<6?.35:.7,sunK:2.2,pages:{high:3,medium:2,low:1},cap:20,
+ keep:[-1.4,16.35,0],staff:[[-10,1.8,10,12.95],[-10,12.9,-4.9,17.3],[6.9,12.9,10,24]],
+ folk:[[-6.1,20,PI/2],[-6.1,21.2,PI/2],[6.0,20.6,-PI/2],[3.4,18.6,PI],[-3.6,20.4]],
+ gates:[{id:'staff',x0:4.4,z0:15.1,x1:5.6,z1:15.1,l:'The staff door',s:'STAFF ONLY, on a brass plate somebody polishes. A grey box with a red light.',n:3}],
+ also:[],
+ guards:[{path:[[-8.6,12],[3,12],[8.4,12],[3,12]],v:7},{path:[[-3,9.2],[-7.6,5.2],[-2,4.4],[-1,9]],v:13,when:()=>CT.h>7&&CT.h<20},{path:[[3.1,9.4],[3.1,6.2]],v:0,range:7,when:()=>CT.h>7&&CT.h<19}],
+ cams:[{id:'cam-police',x:5.7,y:3,z:2.4,a:[3,3.6],b:[3.2,9.4],r:1.25,v:.4}],
+ things:[
+  {x:-7.55,z:18.4,l:'Read the wanted board',h:1.5,o:['Look at the board'],r:2.4},
+  {x:3.4,z:17,l:()=>COP.talkCase()?'Say you were asked to come in':COP.charges().length?'Hand yourself in':'Hand something in',o:['Say you were asked','Hand yourself in','Hand something in'],h:1.2},
+  {x:6.6,z:20.6,l:'Read the leaflets',h:1.3,f:()=>E.one(['"Is your password your cat\'s name? Then your cat is helping them."','"Bicycle theft: what we know." It is a very short leaflet.','"Victim of fraud? Ring this number." Somebody has written a different number under it, in biro. Do not ring that one.'])},
+  {x:-7.2,z:3.2,l:'Sit at the empty desk',h:.95,f:()=>{STREET.jot('QC-INTERNAL Wi-Fi: halt-who-goes-there. Files are copied to 10.110.0.20 at three every morning, user backup','Under a police keyboard');return sit('desk1')()}},
+  {x:-1.0,z:2.6,l:'Look at the case board',h:1.5,r:2.3,f:()=>{const c=COP.charges(),o=Object.values(COP.law().c).filter(c=>c.st==='open');return o.length?`Red string, four photographs, and ${o.length} card${o.length===1?'':'s'} that you know rather a lot about. One says: "${o[0].title}".`:'Red string, four photographs, and a drawing of a goose with WHO on it.'}},
+  {x:3,z:2.7,l:'Take what is yours off the shelf',h:1.3,r:2.4,col:'#ffd166',f:()=>PLACES.evid()},
+  {x:8.1,z:4.4,l:'Sit down at the backup machine',h:1.1,col:'#ffd166',f:sit('vault')},
+  {x:9.4,z:8.6,l:()=>E.inv('crumb')?'Leave a crumb behind the rack':null,h:.5,f:()=>{const c=E.plant('police',P.police.dx,P.police.dz);return c?`${c.id}.dyn.qtr. You label it "Facilities: do not unplug".`:'You do not have one.'}},
+  {x:-9.2,z:9.6,l:'Look in the biscuit tin',h:1,f:()=>E.one(['Sewing things. In a police station.','Two bourbons and a note: "I have counted these. Pike."'])},
+  {x:-7.4,z:15.4,l:'Look at the interview room',h:1,f:nap('Two chairs that match and one that does not. The tape machine has a tape in it. The label says "Tape".')},
+  {x:8.5,z:18,l:'Look in the cells',h:1.3,f:nap('Three doors, one mattress each, all of them blue. Somebody has scratched a moth into the paint, quite well.')}],
+ areas:[['room','Interview room',[-9.8,13,-5.1,17.2],[-7.4,16.4,0,0]],['cell','The cells',[7,13,10,24],[8.4,14.4,PI,0]]],
+ build(I){const{K,H}=I,G1='#1f5c4c',CR='#efe6cf',gt=mt('metro','#2f7a63',.9,0,{r:.22}),cr=mt('white',CR,.5,0,{r:.88}),wd=mt('walnut','#c8a184',.6,0,{r:.42}),pq=mt('parquet','#c9a27a',.5,0,{r:.42}),lino=mt('rubber','#8f9a94',.5,0,{r:.6}),cw=mt('wallPale','#e4e4de',.5,0,{r:.9}),gr=PT('#6f7a80',.5),dk=PT('#2a3038',.45),bl='#2456c8',tile=mt('ceilTile','#f4f2ec',.5,0,{r:.95});
+  const dado=(o,f,s,a,b)=>{kWall(o,f,s,a,b,0,1.5,0,.02,gt);kWall(o,f,s,a,b,1.5,1.58,0,.045,PT('#143d33',.3));kWall(o,f,s,a,b,0,.14,0,.035,PT('#143d33',.3))};
+  /* foyer */
+  door('h',15,5,1.2,2.3);room({x0:-7,z0:15,x1:7,z1:24,h:3.9,fl:pq,wa:cr,ce:MT.plaster,sides:'nwe',n:'Front desk',mc:'#2f5a86'});I.hole('h',24,-4.4,2.2,1.9,1.05);I.hole('h',24,4.4,2.2,1.9,1.05);I.hole('h',24,0,1.9,2.5,0);wallLine('h',24,-7,7,0,3.9,cr,-1);I.win('h',24,-1,-4.4,2.2,1.9,1.05,{nx:3,ny:3});I.win('h',24,-1,4.4,2.2,1.9,1.05,{nx:3,ny:3});I.leaf('h',23.95,-1,0,1.9,2.5,0,{m:PT('#143a66',.35),two:1,gl:1,kick:.9,hm:MT.brass});
+  dado('h',15.2,1,-7,4.3);dado('h',15.2,1,5.7,7);dado('v',-6.8,1,15.2,24);dado('v',6.8,-1,15.2,24);dado('h',23.8,-1,-7,-1.1);dado('h',23.8,-1,1.1,7);kMould('h',15.2,1,-7,7,[[0,3.6],[.05,3.62],[.08,3.72],[.16,3.86],[.16,3.9]],MT.plaster);
+  // the desk: walnut, raised, a brass rail, a gate that lifts
+  I.counter('h',-6.8,2.2,17,.62,1.12,1,wd,PT('#3a241a',.25),{pn:.9});kWall('v',2.2,1,15.2,17.3,0,1.12,-.04,.04,wd,1);box(2.1,1.12,15.2,2.3,1.17,17.35,PT('#3a241a',.25),{col:false});kTube([[-6.7,.24,17.52],[2.2,.24,17.52]],.022,MT.brass,8);for(const x of[-6,-3.4,-.8,1.8])kTube([[x,.24,17.52],[x,.24,17.34]],.014,MT.brass,6);
+  kMonitor(-2.6,1.12,16.94,'n',MT.dash,.44);kKeyboard(-2.6,1.12,16.74,'x');kBell(-.2,1.12,17.1);kMug(-1.9,1.12,16.82,'#2456c8');kPaper(.7,1.12,17,5);kTelephone(1.4,1.12,16.9,'#1a1a20');kBanker(-4.6,16.9,1.12);kWall('h',15.2,1,-6.6,-3.2,.0,1.05,0,.4,wd,1);for(let i=0;i<5;i++)kWall('h',15.2,1,-6.5+i*.66,-5.95+i*.66,1.05,1.05+.22+hsh(i,2)*.16,.05,.34,PT(['#8a3a30','#2f5a86','#c9a46a','#4a6a4a','#6a5a7a'][i],.6));
+  kSuper('h',15.22,1,-2.4,7.2,2.72,.5,'QUARTER CONSTABULARY',G1);kOnWall('h',15.21,1,-2.4,.9,1.72,.9,I.pic('crest',220,220,(c,w,h)=>{c.clearRect(0,0,w,h);c.translate(w/2,h/2);c.fillStyle='#c9a46a';for(let i=0;i<8;i++){c.rotate(PI/4);c.beginPath();c.moveTo(0,-104);c.lineTo(26,-34);c.lineTo(-26,-34);c.fill()}c.fillStyle='#143a66';c.beginPath();c.arc(0,0,58,0,7);c.fill();c.strokeStyle='#c9a46a';c.lineWidth=6;c.stroke();c.fillStyle='#fbf3e6';c.font='900 62px "Anybody",sans-serif';c.textAlign='center';c.fillText('QC',0,22)},{cut:1,r:.35}));
+  I.leaf('h',15.02,1,5,1.2,2.3,0,{m:PT('#143d33',.35),pn:[[.2,.9],[1.1,2.05]]});kSign(5,2.5,15.24,1.3,.22,'s','STAFF ONLY','#fff3c8','#143d33',false);kWall('h',15.2,1,5.78,5.92,1.1,1.32,0,.035,dk);kWall('h',15.2,1,5.82,5.88,1.24,1.27,.035,.04,GL('#ff3a3a',3));
+  // the blue lamp, benches, the board
+  for(const x of[-3.4,3.4])kGlobe(x,3.9,20,.75,.2,'#ffe9c4',7.5,.62);kGlobe(0,3.9,22.6,.6,.17,'#5a8cff',4.5,.5);I.lamp(-2.4,2.9,16.2,[1,.88,.7],5.5,.6,1);
+  kSeatBench(-6.45,20.7,4.2,'z',0,{w:.5,m:wd});kSeatBench(6.45,20.7,3.4,'z',0,{w:.5,m:wd});kPlant(6.3,23.3,1.5,0,'#c8a184');kWall('v',-6.8,1,16.9,19.7,1.0,2.45,0,.05,wd);kOnWall('v',-6.75,1,18.3,2.7,1.05,1.35,I.pic('wantb',640,320,(c,w,h)=>{c.fillStyle='#b98a58';c.fillRect(0,0,w,h);const R=k=>hsh(k,7);for(let i=0;i<2600;i++){c.fillStyle=i%2?'#a87a4a66':'#caa06e66';c.fillRect(R(i)*w,R(i+.5)*h,3,3)}c.fillStyle='#8a2430';c.fillRect(18,14,300,44);c.fillStyle='#fff3e0';c.font='900 32px "Anybody",sans-serif';c.fillText('Have you seen',30,47);const T1=['a grey van','this bicycle','this bicycle','a goose','him?','a bicycle'];for(let i=0;i<6;i++){const x=20+(i%4)*152+(i>3?30:0),y=i>3?196:72,W=126,Q=i>3?112:116;c.save();c.translate(x+W/2,y+Q/2);c.rotate((R(i+3)-.5)*.1);c.fillStyle='#fdf8ec';c.fillRect(-W/2,-Q/2,W,Q);c.fillStyle=['#8aa0b0','#c8b08a','#9ab08a','#d8d2c4','#a08ab0','#b08a8a'][i];c.fillRect(-W/2+8,-Q/2+8,W-16,Q-42);c.fillStyle='#1d1138';c.font='700 17px "Atkinson Hyperlegible Next",sans-serif';c.textAlign='center';c.fillText(T1[i],0,Q/2-13);c.fillStyle='#c0304a';c.beginPath();c.arc(0,-Q/2+5,5,0,7);c.fill();c.restore()}c.textAlign='left'}));
+  I.note('v',6.8,-1,18.6,.62,1.55,.84,['Lost property','Umbrellas: 41','Teeth: 1 set','Tortoise: collected'],'#f4ecd8');I.shelf('v',6.8,-1,17.0,17.9,1.1,1.75,.12,2,wd,['#2456c8','#d8455c','#f2b23a','#4a8a5a'],.95,{kind:'c',wmin:.1,w:.05});kVend('h',23.8,-1,5.9,0,1);
+  kRug(-1.4,18.2,1.4,23.6,0,mt('carpetGrey','#5a6a78',.6,0,{r:1}),'#143a66');
+  /* the interview room: the room this whole building exists for */
+  door('h',13,-7.4,1,2.2);room({x0:-10,z0:13,x1:-7.02,z1:17.4,h:2.9,fl:lino,wa:mt('acoustic','#a8b0ac',.6,0,{r:1}),ce:tile,sides:' ',n:'Interview room',mc:'#5a5a6a'});floorQ(-7.02,13,-5,15,0,lino);surf(-7.02,13,-5,15,0);
+  {const wa=mt('acoustic','#9aa6a2',.6,0,{r:1});wallLine('h',13,-10,-4.98,0,2.9,wa,1);wallLine('v',-10,13,17.4,0,2.9,wa,1);wallLine('h',17.4,-10,-7,0,2.9,wa,-1);wallLine('v',-7,15,17.4,0,2.9,wa,-1);wallLine('h',15,-7,-5,0,2.9,wa,-1);wallLine('v',-5,13,15,0,2.9,wa,-1);ceilQ(-7.02,13,-5,15,2.9,tile);
+   I.leaf('h',13.2,1,-7.4,1,2.2,0,{m:gr,eye:1,flat:1,hm:MT.chrome});table(-8.5,15.5,1.5,.8,PT('#8a7a66',.4),.74);kChair(-8.5,14.75,'s',0,'#3a4650');kChair(-9.15,14.8,'s',0,'#3a4650');chair(-8.5,16.4,'n',PT('#c86a2a',.5));kPaper(-8.9,.74,15.4,2);kLathe(-8.05,.74,15.4,[[0,.05],[.16,.06],[.2,.045],[.2,0]],MT.glass,14);kSoft(-9.1,.74,15.55,-8.72,.84,15.8,.01,dk);kBox(-8.8,.84,15.62,.03,.012,.03,GL('#ff3a3a',3),{col:false});
+   kWall('v',-9.8,1,14.4,16.6,1.1,2.1,0,.05,dk);kOnWall('v',-9.75,1,15.5,2.1,1.14,.92,mt('white','#1c2a30',.5,0,{r:.04,m:.9}));kLathe(-8.5,2.55,15.5,[[0,.24],[.03,.24],[.16,.1],[.17,0]],PT('#e8e2d4',.4),20);kDisc(-8.5,2.545,15.5,.22,GL('#fff0d0',1.7),18,1);I.lamp(-8.5,2.35,15.5,[1,.92,.78],5,.95,1);kWall('h',13.2,1,-9.4,-9.0,2.3,2.7,0,.03,dk);kOnWall('h',13.23,1,-9.2,.34,2.33,.34,I.pic('clk',128,128,(c,w)=>{c.fillStyle='#f6f2e8';c.fillRect(0,0,w,w);c.translate(64,64);c.strokeStyle='#1d1b24';c.lineWidth=4;for(let i=0;i<12;i++){c.rotate(PI/6);c.beginPath();c.moveTo(0,-54);c.lineTo(0,-46);c.stroke()}c.lineWidth=6;c.beginPath();c.moveTo(0,0);c.lineTo(20,-22);c.moveTo(0,0);c.lineTo(-34,18);c.stroke()}))}
+  /* the corridor */
+  room({x0:-10,z0:11,x1:10,z1:13,h:2.8,fl:lino,wa:cw,ce:tile,sides:'we',n:'Corridor',mc:'#3f4f66'});door('h',11,-2,1.1,2.2);door('h',11,3.2,1,2.2);door('h',11,8,1,2.2);door('h',13,5,1.2,2.3);door('h',13,8.4,1.1,2.2);
+  wallLine('h',11,-10,10,0,2.8,cw,1);wallLine('h',13,-5,10,0,2.8,cw,-1);for(const[a,b]of[[-10,-2.6],[-1.4,2.65],[3.75,7.45],[8.55,10]])kWall('h',11.2,1,a,b,.88,.98,0,.03,PT('#6a7a84',.5));I.tubes(-10,10,11.2,12.9,2.8,4,1,{r:6,i:.62});
+  // through from the staff door
+  floorQ(4.4,13,5.6,15,0,lino);surf(4.4,13,5.6,15,0);wallLine('v',4.4,13.2,15,0,2.8,cw,1);wallLine('v',5.6,13.2,15,0,2.8,cw,-1);ceilQ(4.4,13,5.6,15,2.8,tile);
+  I.note('h',12.8,-1,-1.5,.7,1.35,.9,['The kettle','is for everybody.','It is not for soup.','You know who you are.'],'#ffe9a8');I.note('h',12.8,-1,1.2,.9,1.3,1,['Change your password','every 30 days!','Pike: adding a 1','does not count.'],'#dfe9f4');for(const x of[-6.4,-5.6])kWall('h',11.2,1,x,x+.62,0,1.32,0,.5,gr,1);kBin(1.9,11.5,0,'#2456c8');kSign(-2,2.32,11.22,.9,.2,'s','CID','#ffffff','#2a3a4a',false);kSign(3.2,2.32,11.22,1.2,.2,'s','EVIDENCE','#ffffff','#8a2430',false);kSign(8,2.32,11.22,1.2,.2,'s','BACKUPS','#ffffff','#2a3a4a',false);kSign(8.4,2.32,12.78,1,.2,'n','CUSTODY','#ffffff','#2a3a4a',false);
+  /* the detectives */
+  room({x0:-10,z0:2,x1:0,z1:11,h:2.8,fl:mt('carpetTile','#7d8a94',.5,0,{r:1}),wa:cw,ce:tile,sides:'nwe',n:'CID',mc:'#4a4a6a'});wallLine('h',11,-10,0,0,2.8,cw,-1);I.tubes(-10,0,2,11,2.8,3,2,{r:7,i:.66});
+  for(const[x,z,f,t]of[[-7.2,3.4,'n',0],[-7.2,6.4,'n',1],[-3.6,6.4,'n',1],[-3.6,3.6,'n',0]]){kStation(x,z,f,0,t?MT.dash:MT.code,{w:1.6});kPaper(x+.55,.74,z+.05,3+Math.round(hsh(x,z)*8))}
+  kWhiteboard('h',2.2,1,-1.6,2.3,.95,1.35,1);kWall('h',2.2,1,-6.6,-3.6,1,2.3,0,.04,wd);kOnWall('h',2.24,1,-5.1,2.9,1.04,1.22,I.pic('caseb',768,330,(c,w,h)=>{c.fillStyle='#c79a68';c.fillRect(0,0,w,h);const Q=[[70,40],[250,120],[430,50],[620,150],[180,220],[500,226]];c.strokeStyle='#c0203a';c.lineWidth=4;c.beginPath();Q.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0]+50,p[1]+40));c.stroke();Q.forEach((p,i)=>{c.save();c.translate(p[0]+50,p[1]+40);c.rotate((hsh(i,2)-.5)*.16);c.fillStyle='#fdf8ec';c.fillRect(-52,-44,104,88);c.fillStyle=['#5a6a7a','#8a7a5a','#4a5a4a','#7a5a6a','#d8d2c4','#5a5a7a'][i];c.fillRect(-46,-38,92,58);c.fillStyle='#1d1138';c.font='700 14px sans-serif';c.textAlign='center';c.fillText(['who?','router','4:10 am','NOT Dave','goose','why a moth'][i],0,36);c.restore()})}));
+  kLockers('v',-9.8,1,2.6,5.8,0);kTeaPoint(-9.45,9.4,'v',0);kShelves(-.5,8.6,2.6,'v',0,['#8a94a0','#c9a46a','#4a5a6a','#b04a4a']);kPlant(-.6,2.7,1.2,0,'#6f7a80');kBin(-5.4,4.2,0);sofa(-6.6,10.4,2,'n','#4a5a78');
+  /* the evidence store: steel shelves of brown bags and a great many bicycles */
+  room({x0:0,z0:2,x1:6,z1:11,h:2.8,fl:MT.concrete,wa:PT('#c8ccc6',.9),ce:tile,sides:'nwe',n:'Evidence',mc:'#7a3a4a'});wallLine('h',11,0,6,0,2.8,PT('#c8ccc6',.9),-1);I.tubes(0,6,2.4,10.6,2.8,1,3,{r:6,i:.6,rgb:[.94,1,.94]});
+  I.shelf('h',2.2,1,.3,5.7,.1,2.4,.45,4,gr,['#b98a58','#c79a68','#a87a4a','#e8dcc6','#d8c8a8'],.92,{kind:'c',wmin:.2,w:.22,bk:0});I.shelf('v',5.8,-1,3,10,.1,2.4,.45,4,gr,['#b98a58','#c79a68','#a87a4a','#8a94a0'],.9,{kind:'c',wmin:.22,w:.25,bk:0});for(let i=0;i<5;i++)kCycle(.62,4.6+i*1.05,0,['#c0304a','#2a6a8a','#e8b23a','#3a7a4a','#6a4a8a'][i],.12);kDesk(3,8.7,1.2,.6,'s',PT('#8a7a66',.5));kPaper(2.8,.74,8.7,2);kMug(3.35,.74,8.6,'#c0304a');
+  /* the machine that hums */
+  room({x0:6,z0:2,x1:10,z1:11,h:2.8,fl:mt('white','#b8bec4',.5,0,{r:.4}),wa:PT('#aab4bc',.8),ce:PT('#3a424a',.8),sides:'nwe',n:'Backups',mc:'#2f6a7a'});wallLine('h',11,6,10,0,2.8,PT('#aab4bc',.8),-1);for(let i=0;i<4;i++)kRackUnit(6.72+i*.66+(i>1?.5:0),2.72,'s',0);kRackUnit(9.5,7.4,'w',0);kRackUnit(9.5,8.1,'w',0);kDesk(8.1,4.6,1.1,.55,'n',K.st);kMonitor(8.1,.74,4.5,'s',MT.code,.42);kKeyboard(8.1,.74,4.72,'x');kStool(8.1,5.3,.62,dk);kTray('h',6.2,9.8,3,2.55,.36);I.tubes(6,10,3,10.6,2.8,1,2,{r:5,i:.42,rgb:[.7,.88,1],col:'#d0e8ff'});I.lamp(8,1.5,3.9,[.3,.9,.7],3.4,.5);kAirUnit(9.4,10.2,.9,.8,0);
+  /* the cells */
+  room({x0:7,z0:13,x1:10,z1:24,h:2.8,fl:lino,wa:PT('#d8d4c4',.7),ce:PT('#c8c6bc',.9),sides:'sew',n:'Cells',mc:'#5a4a4a'});wallLine('h',13,7,10,0,2.8,PT('#d8d4c4',.7),1);I.tubes(7,8.4,13,24,2.8,1,3,{r:5,i:.5,v:1});
+  for(let i=0;i<3;i++){const z=14.9+i*3;kWall('v',9.8,-1,z,z+.12,0,2.8,0,1.4,PT('#d8d4c4',.7),1);for(let b=0;b<11;b++)kTube([[8.42,0,z+.3+b*.24],[8.42,2.75,z+.3+b*.24]],.018,PT('#3a4a5a',.4,.4),7);for(const y of[.5,2.1])box(8.4,y,z+.12,8.44,y+.05,z+2.9,PT('#3a4a5a',.4,.4),{col:false});colBox(8.34,z+.1,8.5,z+2.95,0,2.8);kSoft(8.95,.3,z+.4,9.75,.5,z+2.5,.05,FB('#2f62b8'));box(8.95,0,z+.4,9.8,.3,z+2.5,PT('#b0aca0',.8))}
+  I.street(3,{lamp:4.2})}});
+})();
+
+
+/* ============ PLACES YOU ALREADY KNOW ============
+   Rooms that were in the game before the city was: Proof and the flat over it, Brindle Mutual's sixteenth floor, the
+   station and the Undercroft. They keep their own regions; this says what they are when you walk in off the street. */
+(()=>{
+const E=ECO,k=()=>S.city,PI=Math.PI,sit=h=>()=>{let q;try{q=NET.H(h)}catch(e){}if(!q||q.down)return'It does not come on.';return LAP.sit(h,{skin:'plain',by:()=>PLAY.hub()})?1:'It is not letting anybody sit there.'};
+/* the stair joins the shop and the flats. Which of the two you are in decides whose rules there are */
+const shop=()=>WD.y<1.6&&WD.x>-305.7&&WD.x<-289&&Math.abs(WD.z)<12.2;
+const lives=()=>!!k().homes.home0&&!k().homes.home0.out;
+INN.def('proof',{reg:'home',d:12,mz:4.2,door:{x:-302.6,z:11.7},sp:[-302.6,9.8,0,0],back:[-292.5,-11.4,'Out of the back, past the bins'],busy:h=>h<8?.5:h<10?1:h<14?.8:.5,
+ keep:[-299,3.7,0],staff:[[-306,-12,-290,1.8]],
+ gates:[{id:'flat',x0:-306,z0:5.4,x1:-306,z1:6.6,y:3.9,l:'The door of Flat 1A',s:'It is somebody else\'s front door.',n:3,free:lives}],
+ folk:[[-303.6,7.2],[-300.2,8.6],[-295.4,8.7,-PI/2],[-293.2,8.2,PI],[-297.6,6.3]],
+ things:[
+  {x:-301.3,z:6,l:'Look in the display case',h:1.1,o:['On the counter']},
+  {x:-305.4,z:8.6,l:'Read the chalkboard',h:1.6,f:()=>E.one(['Today: cinnamon buns. Tomorrow: also cinnamon buns. Sunday: a surprise (it is cinnamon buns).','"Please do not ask the sourdough for its name. It is called Brian and it is shy."','"Lost: one glove. Found: one glove. They are not the same glove."'])},
+  {x:-292.7,z:3.4,l:'A coffee, from Ellie\'s machine',h:1.3,o:['Coffee and a croissant']},
+  {x:-291.4,z:9.4,l:'Sit in the window with your laptop',h:.9,o:['Sit in the window']},
+  {x:-302.2,z:-5.9,l:'Help with the morning bake',h:1.2,o:['Help with the morning bake'],w:nt=>!nt&&CT.h<11},
+  {x:-296.2,z:3.6,l:'Look at the tablet by the till',h:1.2,f:()=>'Orders, on orders.proof.dyn.qtr. It still says "admin" where the name should be.',w:nt=>!nt},
+  {x:-306,z:6,l:()=>lives()?'Up to your flat':'The stairs',h:1.2,r:1.5,f:()=>lives()?'It is up the stairs, behind the green door.':'Three flats, three doors. None of them is yours.',w:()=>!lives()}],
+ night:{till:[-300.4,4.4,0,1.15],pc:[[-296.2,3.6,0,1.15]],crumb:[-305.3,3.2,0,.4],look:[-298.6,3.2,0,.9]},
+ tick(){if(!shop()&&WD.x<-306.2&&WD.reg==='home'&&lives()&&!INN.night)INN.swap('home0')}});
+INN.def('home0',{reg:'home',d:12,home:1,mz:4.2,door:{x:-308,z:11.7},sp:[-296.5,7.6,-PI/2,3.9],folk:[],
+ gates:[{id:'shop',x0:-306,z0:5.4,x1:-306,z1:6.6,l:'The door into the bakery',s:'Ellie locks it at six and hides the key in the flour, which everybody knows, and nobody wants to put their hand in the flour.',n:2,free:()=>CT.open(TOWN.P.proof)}],
+ things:[
+  {x:-291.6,z:10.6,y:3.9,l:'Sit down at your desk',h:1.1,o:['Computers here'],r:2},
+  {x:-297.8,z:-6.6,y:3.9,l:'Your bed',h:.8,o:['Bed']},
+  {x:-295.5,z:2.6,y:3.9,l:'Open the fridge',h:1.1,o:['Kitchen']},
+  {x:-291.4,z:1.5,y:3.9,l:'Put the kettle on',h:1.1,f:()=>{const K=k();K.cal=Math.min(100,(K.cal||0)+14);sfx('kettle');return E.one(['You make a tea and forget about it. It is still a tea.','A tea. Two biscuits. The second biscuit was not planned.'])}},
+  {x:-299.9,z:2.2,y:3.9,l:'The mirror, and the hook behind the door',h:1.4,o:['Wardrobe']},
+  {x:-298.2,z:-2.6,y:3.9,l:'The homelab',h:1.1,o:['Computers here']},
+  {x:-296.5,z:11.2,y:3.9,l:'Look down at Linden Street',h:1.5,f:()=>COP.w?'Blue light on the ceiling. It goes past. It goes past again.':E.one(['Somebody is parking a van in four goes.','Two people are having a conversation about a goose.','The street, minding its own business.'])},
+  {x:-301.8,z:10.3,y:3.9,l:'Turn on the telly',h:1.1,f:()=>'On the news: "'+E.one(STREET.NEWS).replace(/"/g,"'")+'"'},
+  {x:-308,z:10.4,l:'Look at the post',h:1.2,f:()=>k().parcels.some(p=>p.at==='home'&&p.home==='home0')?'There is a parcel on the mat upstairs with your name on it.':E.one(['A pizza leaflet, a kebab leaflet, and a leaflet about leaflets.','A letter for somebody who moved out in 1994.'])}],
+ tick(){if(shop()&&CT.open(TOWN.P.proof)&&!INN.night)INN.swap('proof')},
+ back:[-292.5,-11.4,'Out of the back, past the bins']});
+/* ---------- Brindle Mutual ---------- */
+INN.def('brindle',{reg:'office',d:24,mz:3.6,badge:'brindle',door:{x:497.7,z:12,l:'Down in the lift, and out'},sp:[498.6,12,-PI/2,0],busy:h=>h<9?.3:h>17?.2:.9,
+ keep:[507,11.3,PI/2],staff:[[511.5,-4,540,24]],
+ folk:[[502.6,1.7,PI],[519.5,17.4,PI],[524.6,12.4],[515.4,7.6,0],[522.2,3.4],[513.6,20.4]],
+ gates:[],
+ guards:[{path:[[513,10.5],[528,10.5],[528,19.5],[514,19.5]],v:7,role:'temp',walk:.9,range:9,when:nt=>!nt||CT.h>20||CT.h<6}],
+ things:[
+  {x:505.4,z:14.4,l:'Sit down with a magazine about pensions',h:.8,o:['Sit in reception']},
+  {x:526.6,z:21,l:'Your old desk',h:1.05,f:()=>E.one(['Somebody called Callum sits here now. He has kept your stapler. He has put his name on it.','There is a ring on the desk where your mug used to live.'])},
+  {x:516.8,z:7.2,l:'Sit down at the claims computer',h:1.05,col:'#ffd166',f:sit('claims'),w:nt=>!nt},
+  {x:536.2,z:1.2,l:'Sit down at the payroll machine',h:1.05,col:'#ffd166',f:sit('staff'),w:nt=>!nt},
+  {x:505.6,z:18.7,l:'Look in the tray of the Accounts printer',h:1.1,f:()=>{STREET.jot('Brindle Wi-Fi password: BRINDLE-1961. The claims computer is 10.110.40.10, "staff" is .11','Left in the printer at Brindle Mutual');return'A memo about not leaving memos in the printer. It has the Wi-Fi password at the bottom.'}},
+  {x:497.6,z:1.6,l:'Make a tea',h:1.1,f:()=>{k().cal=Math.min(100,(k().cal||0)+10);return'It is a very particular kind of bad, and you have missed it.'}},
+  {x:508,z:-3.25,l:'Look out of the window',h:1.5,f:()=>'Sixteen floors up. From here the whole city looks like something you could unplug.'},
+  {x:533,z:3.4,l:()=>E.inv('crumb')?'Leave a crumb behind Linda\'s plant':null,h:.5,f:()=>{const c=E.plant('brindle',TOWN.P.brindle.dx,TOWN.P.brindle.dz);return c?`${c.id}.dyn.qtr. It looks like something that waters a plant.`:'You do not have one.'}}],
+ night:{till:[506.8,12.6,0,1.1],pc:[[516.8,7.2,0,1.05],[536.2,1.2,0,1.05]],crumb:[533,3.4,0,.5],look:[519,18,0,.9]}});
+/* ---------- the station ---------- */
+INN.def('station',{reg:'station',d:48,mz:2.4,door:{x:736,z:46.8},sp:[736,44.4,0,0],busy:h=>h<5?.12:h<10?1:h<16?.6:h<20?1:.4,
+ keep:[764.2,26.6,-PI/2],folk:[[724,31],[745.5,36.4],[731,27.4,0],[738.6,27,0],[741.4,28.4,0],[752,41],[718.6,38.2],[727,42.6],[748.2,24.6],[757,33],[727,9],[744,13],[731.5,2.6,PI/2]],
+ things:[
+  {x:736,z:23.4,l:'Read the departures board',h:2.2,r:3.2,f:()=>E.one(['The 17:04 to the coast: on time, which nobody believes.','"Platform 2 is closed because of a goose." It has been the same goose since Tuesday.','Everything is on time except the clock.'])},
+  {x:764.8,z:26,l:'Pasty Palace',h:1.2,o:['Kiosk pasty']},
+  {x:764.8,z:35.2,l:'Platform Coffee',h:1.2,f:()=>{if(!E.pay(2,'10000014','Platform Coffee'))return'You have not got two pounds.';k().cal=Math.min(100,(k().cal||0)+12);return'£2. It tastes of trains, in a good way.'}},
+  {x:701.5,z:35.7,l:'Buy a ticket to the coast',h:1.3,o:['Day return']},
+  {x:708,z:43.6,l:'Play the station piano',h:1.1,f:()=>{sfx('beacon');k().cal=Math.min(100,(k().cal||0)+8);return E.one(['You play the four chords you know. A commuter stops, smiles, and misses a train.','Somebody has written C on the C. It is a D.'])}},
+  {x:712,z:44.2,l:'The lockers',h:1.2,o:['Lockers'],r:2.4},
+  {x:727.6,z:36,l:'Sleep on a bench',h:.7,o:['Sleep on a bench']},
+  {x:744.6,z:36,l:'Sit under the big clock with your laptop',h:.7,o:['Sit under the big clock']},
+  {x:770,z:44,l:'Paper & Co',h:1.2,f:()=>`The front page of the Quarter Post: "${E.one(STREET.NEWS).replace(/"/g,"'")}"`}],
+ back:[734,4.4,'Get on the train, and off at the next stop']});
+/* ---------- the Undercroft ---------- */
+INN.def('under',{reg:'under',d:24,door:{x:1001.6,z:12.6,l:'Up the stairs'},sp:[1001.6,10.4,0,0],busy:()=>.7,
+ keep:[1003.6,-1.4,PI/2],folk:[[1009,4.4],[1012.6,-4.4,PI/2],[1014.8,5.4,-PI/2],[1018.4,3.2],[1010.6,-8.4]],
+ things:[
+  {x:1010.6,z:1.2,l:'Sit at the long table with your laptop',h:.9,o:['Sit at the long table']},
+  {x:1020.2,z:-7.6,l:'The Mothbox',h:1.3,f:()=>'Warm, and humming. On the little screen: '+E.one(['TELL THE MOTH','A MOTH IS LISTENING, POLITELY','NOTHING TODAY. TRY A LAMP'])+'.'},
+  {x:1011,z:-10.6,l:'Look at the photographs',h:1.5,f:()=>'Fifteen summers of the same party, and everybody in them getting better coats.'},
+  {x:1004.5,z:10.9,l:'The payphone',h:1.4,f:()=>'A dialling tone. In this day and age.'},
+  {x:1016.4,z:-10.2,l:'Practise on the locks on the pegboard',h:1.3,o:['Practise on the pegboard']},
+  {x:1006.2,z:-6.4,l:'What Nyx has got on the wall',h:1.4,o:['From the wall'],r:2.3},
+  {x:1024.5,z:0,l:'Stand on the little stage',h:.8,f:()=>'Eight inches high. From up here you could tell everybody something true. You step down again.'}],
+ back:[1026.8,8.8,'Out through the coal hole']});
+})();
 
 /* ============ CARS: WHAT THEY LOOK LIKE ============
    Every vehicle is a skin stretched over a few numbers: how long, how high the bonnet is, where the windscreen starts.
@@ -26559,7 +26910,7 @@ async function enter(first){if(busy)return;busy=1;S.inWorld=0;WD.active=false;sh
   await CTY.build((t,f)=>ld(1,t,f));ld(1,'Plugging everything in',.97);await new Promise(f=>setTimeout(f,20));
   E.build();if(CRD.paint&&!CRD.town){CRD.town=1;CRD.paint()}LIFE.start();VEH.start();if(!loaded)hooks();loaded=1;DESK.forget();garage();COP.reset();inn=null;lastSt=lastWhen='';gps={t:0,p:[]};
   const K=k();if(first){K.pos=null;WORK.welcome()}const p=K.pos;
-  if(p&&p[0]&&typeof INN!=='undefined'&&INN.has(p[0])){inn=p[0];INN.enter(p[0],p)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
+  if(p&&p[0]&&INN.has(p[0])&&(K.homes[p[0]]||CT.open(P[p[0]]))){inn=p[0];INN.enter(p[0],p)}else if(p&&p[0]&&P[p[0]]){const d=TOWN.door(p[0],2.2);CTY.put(d.x,d.z,d.yaw+Math.PI)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
   S.inWorld=1;WD.area=null;CT.rate=1;if(WD.reg==='city'){aim();LIFE.arriveAt();VEH.arriveAt()}}
  catch(e){console.error('city',e);busy=0;ld(0);toast('The city would not load: '+(e.message||e),'var(--coral)');S=null;show('title');titleStage('menu');titleView('main');return}
  busy=0;ld(0);show('world');save(1);hub();if(first)setTimeout(()=>say('new',WD.touch?'This is your street. The phone, top right, has everything else in it.':'Your laptop is in your bag: press R to open it anywhere. P is your phone, M is the map.'),1500)}
@@ -26648,7 +26999,7 @@ function dot(x,px,py,r,ic,col,on){x.save();x.translate(px,py);x.beginPath();x.ar
 /* things on the map that are only there for you */
 function marks(big){const K=k(),L=[];for(const id in P){const p=P[id];if(p.k==='home'&&!K.homes[id]&&!big)continue;if(id==='safe'&&!K.homes.safe&&!(K.jar&&K.jar.compass))continue;L.push({x:p.x,z:p.z,ic:p.icon||'home',c:K.homes[id]?'#7df0b8':ICOL[p.k],id,own:!!K.homes[id],r:K.homes[id]?1.15:1})}
  for(const v of K.veh){const o=mine[v.id];if(o&&o!==VEH.me)L.push({x:o.x,z:o.z,ic:'car',c:'#fbf7ff',car:v})}for(const c of K.parcels){const p=c.at==='locker'?P.station:c.at==='shop'?P[c.pl]:P[c.home];if(p)L.push({x:p.dx,z:p.dz,ic:'parcel',c:'#ff9f5c',par:c})}for(const c of K.crumbs)L.push({x:c.x,z:c.z,ic:'chip',c:'#7df0b8',crumb:c});return L}
-function mini(c,o){const x=c.x2||(c.x2=c.getContext('2d',{willReadFrequently:true})),W=c.width,H=c.height,L=layer(),me=at(),drv=!!VEH.me,u=W/132,sp=drv?Math.abs(VEH.me.v):0;const T=drv?1.06-Math.min(.42,sp*.016):1.25;mini.z=(mini.z||T)+(T-(mini.z||T))*.12;const sc=mini.z*u,yaw=WD.yaw;
+function mini(c,o){if(inn&&WD.reg!=='city')return INN.mini(c);const x=c.x2||(c.x2=c.getContext('2d',{willReadFrequently:true})),W=c.width,H=c.height,L=layer(),me=at(),drv=!!VEH.me,u=W/132,sp=drv?Math.abs(VEH.me.v):0;const T=drv?1.06-Math.min(.42,sp*.016):1.25;mini.z=(mini.z||T)+(T-(mini.z||T))*.12;const sc=mini.z*u,yaw=WD.yaw;
  x.save();x.clearRect(0,0,W,H);x.fillStyle='#241748';x.fillRect(0,0,W,H);x.translate(W/2,H*(drv?.62:.55));x.rotate(yaw);x.scale(sc,sc);x.translate(-me.x,-me.z);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';{const q=Math.hypot(W,H)*.62/sc,a=Math.max(L.X0,me.x-q),b=Math.max(L.Z0,me.z-q),a1=Math.min(L.X0+L.W,me.x+q),b1=Math.min(L.Z0+L.H,me.z+q);if(a1>a&&b1>b)x.drawImage(L.c,(a-L.X0)*MS,(b-L.Z0)*MS,(a1-a)*MS,(b1-b)*MS,a,b,a1-a,b1-b)}
  const g=inn?[]:route();if(g.length>1){x.lineCap=x.lineJoin='round';x.strokeStyle='#1d1138';x.lineWidth=7/mini.z;path(x,g);x.strokeStyle='#7df0b8';x.lineWidth=4.2/mini.z;path(x,g)}
  if(COP.area&&COP.w){x.fillStyle='#7cc4ff38';x.strokeStyle='#7cc4ff';x.lineWidth=1.6/mini.z;x.beginPath();x.arc(COP.area.x,COP.area.z,COP.area.r,0,7);x.fill();x.stroke()}
@@ -26682,9 +27033,11 @@ function pass(min,o,then){o=o||{};const f=$('fade');WD.active=false;sfx('whoosh'
 /* ---------- in and out of buildings ---------- */
 function goIn(id,o){if(typeof INN==='undefined'||!INN.has(id))return STREET.panel(id);WD.active=false;sfx('door');fadeTp(()=>{K0();inn=id;INN.enter(id,o&&o.pos);save();setTimeout(hub,60)})}
 const K0=()=>{S.wp=S.wp&&inn===null&&S.wp.pl&&Math.hypot(S.wp.x-WD.x,S.wp.z-WD.z)<12?null:S.wp};
-function goOut(id){id=id||inn;WD.active=false;sfx('door');fadeTp(()=>{if(INN.leave)INN.leave(inn);inn=null;const d=TOWN.door(id,1.7);CTY.put(d.x,d.z,d.yaw+Math.PI);WD.yaw=Math.atan2(-P[id].nx,-P[id].nz);aim();LIFE.arriveAt();VEH.arriveAt();street2();save();setTimeout(hub,60)})}
+function goOut(id,o){id=id||inn;WD.active=false;sfx('door');fadeTp(()=>{INN.leave();inn=null;const b=o&&o.back&&behind(P[id]),d=b||TOWN.door(id,1.7);CTY.put(d.x,d.z,d.yaw+Math.PI);WD.yaw=b?b.yaw:Math.atan2(-P[id].nx,-P[id].nz);aim();LIFE.arriveAt();VEH.arriveAt();street2();save();setTimeout(hub,60)})}
+/* the far side of a building: the first bit of ground back there that you could stand on */
+function behind(p){const w=(p.x1-p.x0)/2,l=(p.z1-p.z0)/2;for(let r=2;r<22;r+=2)for(const s of[0,.5,-.5,1,-1]){const x=p.x-p.nx*(w+r)+p.nz*s*w,z=p.z-p.nz*(l+r)+p.nx*s*l,g=CTY.ground(x,z);if(g===null||blockedAt('city',x,z,g,.5)||CTY.topAt(x,z)>1.5)continue;return{x,z,yaw:Math.atan2(p.nx,p.nz)}}return null}
 /* put you somewhere in the street */
-function drop(x,z,yaw){inn=null;CTY.put(x,z,yaw||0);aim();LIFE.arriveAt();VEH.arriveAt();street2()}
+function drop(x,z,yaw){INN.leave();inn=null;CTY.put(x,z,yaw||0);aim();LIFE.arriveAt();VEH.arriveAt();street2()}
 /* ---------- things the rest of the game asks for ---------- */
 function hub(){const K=k();closeOv();$('ov').classList.remove('phoneov','mapov');S.resume=null;if(busy)return;S.inWorld=1;show('world');WD.active=true;lastSt='';hud();updObjective();save();if(!WD.touch&&!locked())relock()}
 function wx(){const K=k();if(!K)return'clear';const b=Math.floor((CT.t+120)/300),h=CT.h,r=f=>{let q=Math.sin((K.wx||1)*.0137+b*78.233+f*12.9)*43758.5453;return q-Math.floor(q)};let kind=K.wxf||(b<3?'fair':r(1)<.36?'fair':r(1)<.55?'clear':r(1)<.72?'cloudy':r(1)<.82?'fresh':r(1)<.9?'drizzle':r(1)<.975?'rain':'storm');if(h>5&&h<7.5&&(kind==='clear'||kind==='fair'))kind='dawn';return kind}
@@ -26997,7 +27350,7 @@ function draw2(){const{v}=SH2,V=v.draw();SH2.V=V;const K=k(),rows=[];const w=V.w
 function closeSheet(q){const v=SH2&&SH2.v;SH2=null;document.body.classList.remove('ctron');$('ov').classList.remove('ctrov');closeOv();if(q)return;sfx('phoneClose');if(v&&v.gone&&v.gone()===true)return;PLAY.hub()}
 addEventListener('keydown',e=>{if(SH2&&e.key==='Escape'&&$('ov').classList.contains('ctrov')){e.preventDefault();e.stopImmediatePropagation();if(!SH2.busy)closeSheet()}},true);
 /* a minigame out of a counter, and back. cb(ok, of) gives the line to show */
-function game(st,cb){const me=SH2;$('ov').classList.remove('ctrov');document.body.classList.remove('ctron');GAMES[st.game]({...st,free:1,again:1,res(ok,n){st.$r=[ok,n]}},()=>{const[ok,n]=st.$r||[0,1];const x=cb(ok,n);if(x===1)return;SH2=me;if(me){me.line=typeof x==='string'?x:null;draw2()}else live()});return 1}
+function game(st,cb){const me=SH2;$('ov').classList.remove('ctrov');document.body.classList.remove('ctron');GAMES[st.game]({...st,free:1,again:1,res(ok,n){st.$r=[ok,n]}},()=>{const[ok,n]=st.$r||[0,1];const x=cb(ok,n);if(x===1)return;SH2=me;if(me){me.line=typeof x==='string'?x:null;draw2()}else{if(typeof x==='string'&&x)bark(null,x);PLAY.hub()}});return 1}
 /* a keypad with a clock on it. ok when the code is right in time */
 function keypad(o,cb){const me=SH2;$('ov').classList.remove('ctrov');document.body.classList.remove('ctron');let v='',t=o.secs||30,dead=false;ov(`<div class="card kpad"><h3>${esc(o.t)}</h3><p>${esc(o.s||'')}</p><div class="kpd"><b></b><i></i></div><div class="kpk">${[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(x=>`<button data-k="${x}">${x}</button>`).join('')}</div></div>`);const root=$('ov'),dsp=root.querySelector('.kpd b'),bar=root.querySelector('.kpd i');let tries=0,last=performance.now(),bp=0;
  const end=ok=>{if(dead)return;dead=true;removeEventListener('keydown',kd,true);sfx(ok?'unlock':'error');setTimeout(()=>{closeOv();const x=cb(ok);if(x===1)return;SH2=me;if(me){me.line=typeof x==='string'?x:null;draw2()}else live()},380)};
@@ -27081,10 +27434,11 @@ function shut(p){const K=k(),n=LIFE.eyes(WD.x,WD.z,30).length,b=(K.badges||{})[{
   b?['Use the copied badge',()=>{E.note('Beep. Green light. Good evening','var(--mint)');broke(p,1);return true},'You work here now']:null,['Look through the glass',()=>bark(null,{volt:'Forty televisions, all showing the same fish.',museum:'Dark, and one small gold thing in the middle of it.',proof:'Somebody is already in there, making tomorrow\'s bread.',bank:'A plant, a queue barrier, and a camera looking back at you.'}[p.id]||'Chairs on tables. A small red light in the corner, blinking.')]]})}
 /* inside a place that thinks it is shut */
 let BG=null;
-function broke(p,badge){const K=k();BG={p,t:CT.t,val:0,al:badge?0:1,badge,took:{},cam:null};E.stat('breakins');sfx('door');if(PLACES.has(p.id)&&INN.has(p.id)&&PLACES.night&&PLACES.night(p.id)){PLAY.goIn(p.id,{night:1});return true}
+function broke(p,badge){const K=k();BG={p,t:CT.t,val:0,al:badge?0:1,badge,took:{},cam:null};E.stat('breakins');sfx('door');
+ const inside=()=>{if(INN.has(p.id)){PLAY.goIn(p.id,{night:1});return true}return PLACES.burgle(p,BG)};
  const code=p.id==='museum'?1234:SHUTAL[p.id];if(p.id==='museum'){const z=E.q(['alarm','/srv/web/alarm.db'],'SELECT armed FROM zones');if(z&&!z.some(r=>r.armed))BG.al=0}if(!code)BG.al=0;try{const L=NET.lans[PLACES.LAN[p.id]];if(L&&NET.H(L.gw).down)BG.al=0}catch(e){}
- if(!BG.al)return PLACES.burgle(p,BG);
- return keypad({t:'The alarm wants a number',s:`It is counting. ${p.n} has a keypad by the door, and one of the keys is much shinier than the others.`,code,secs:28,tries:4},ok=>{if(ok){BG.al=0;E.note('It stops','var(--mint)')}else if(K.jamT>CT.t){BG.al=0;E.note('It screams at nobody. The jammer is on','var(--mint)')}else{sfx('sirens');BG.rang=1;COP.heat(2,`The alarm at ${p.n} has told everybody`)}PLACES.burgle(p,BG);return 1})}
+ if(!BG.al)return inside();
+ return keypad({t:'The alarm wants a number',s:`It is counting. ${p.n} has a keypad by the door, and one of the keys is much shinier than the others.`,code,secs:28,tries:4},ok=>{if(ok){BG.al=0;E.note('It stops','var(--mint)')}else if(K.jamT>CT.t){BG.al=0;E.note('It screams at nobody. The jammer is on','var(--mint)')}else{sfx('sirens');BG.rang=1;COP.heat(2,`The alarm at ${p.n} has told everybody`)}inside();return 1})}
 function jam(){const K=k();if(!E.inv('jammer'))return;K.jamT=CT.t+6;E.note('Nothing with an aerial works near you for a few minutes','var(--mint)');E.at(CT.t+rq(200,500),'jamrep',{});sfx('tapestop');for(const d of K.dev){const h=NET.live.get(d.id);if(h&&h.ap){try{NET.leave(h)}catch(e){}h.nowifi=1}}PLAY.hub()}
 E.ON.jamrep=()=>{COP.crime('computer',{val:120,title:'Every radio on '+PLAY.place()+' stopped at once'})};
 /* ---------- whatever else is near you ---------- */
@@ -27095,7 +27449,7 @@ function more(L){const K=k(),x=WD.x,z=WD.z,put=(X,Z,label,act,o)=>{if(Math.hypot
 /* where somebody's front step is: the nearest bit of pavement to their address */
 const DS={};function doorstep(f){if(DS[f.id])return DS[f.id];let b=[f.hx,f.hz],bd=1e9;for(let r=0;r<16;r+=1)for(let a=0;a<16;a++){const X=f.hx+Math.sin(a/16*6.283)*r,Z=f.hz+Math.cos(a/16*6.283)*r;if(CTY.ground(X,Z)===null||blockedAt('city',X,Z,CTY.ground(X,Z)||0,.35))continue;const n=TOWN.near(X,Z);const d=r+Math.abs(n.d-7);if(d<bd){bd=d;b=[X,Z]}}return DS[f.id]=b}
 const panel=id=>PLACES.open(id);
-return{folkPic,quick,bark,steady,jot,chat,person,personLabel,car,carLabel,prop,propLabel,door,doorLabel,more,ride,bus,sheet,it,till,game,keypad,eat,closeSheet,panel,atm,knock,buzz,house,jam,cable,live,lanNear,offLan,used,NEWS,ORGN,doorstep,broke,shut,redraw:l=>{if(SH2){SH2.line=l||SH2.line;draw2()}},get open(){return!!openQ||!!sw},get q(){return openQ},get sw(){return sw},get bg(){return BG},set bg(v){BG=v},get sh(){return SH2},set sh(v){SH2=v},how}})();
+return{NEWS,folkPic,quick,bark,steady,jot,chat,person,personLabel,car,carLabel,prop,propLabel,door,doorLabel,more,ride,bus,sheet,it,till,game,keypad,eat,closeSheet,panel,atm,knock,buzz,house,jam,cable,live,lanNear,offLan,used,NEWS,ORGN,doorstep,broke,shut,redraw:l=>{if(SH2){SH2.line=l||SH2.line;draw2()}},get open(){return!!openQ||!!sw},get q(){return openQ},get sw(){return sw},get bg(){return BG},set bg(v){BG=v},get sh(){return SH2},set sh(v){SH2=v},how}})();
 
 /* ============ BEHIND THE COUNTERS ============
    Every place in the city: who is there, what they say, what you can buy or do, and what happens if you are in there
@@ -27233,24 +27587,42 @@ function staff(id){const K=k(),B=BACK[id],bdg=(K.badges||{})[B.b]>0,cov=bdg?.95:
 function backAgain(b){const id=BK&&BK.id;if(!BK){PLAY.hub();return true}const B=BACK[id],K=k();BK.n++;BK.susp+=.09+(CT.t-BK.t)*.006;BK.t=CT.t;if(BK.n>2&&R()<BK.susp*.45){BK=null;ST.sh=null;$('ov').classList.remove('ctrov');closeOv();PLAY.hub();ST.bark('Somebody','Sorry, who ARE you?');setTimeout(()=>{COP.crime('burglary',{host:id==='police'?'desk1':null,val:600,where:{x:P[id].dx,z:P[id].dz,n:P[id].n},eyes:2,title:`Somebody who does not work there was in the back of ${P[id].n}`});COP.heat(B.heat,id==='police'?'You are being chased out of a police station':'They have rung the police')},900);return true}
  ST.sheet({n:B.n,d:B.d,ic:P[id].icon,dark:1,out:'Walk out again',gone(){BK=null},draw:()=>({who:null,pay:0,line:BK&&BK.susp>.5?'People have started looking at you for slightly longer than people do.':one(B.line),sec:[{rows:B.rows()}]})});return true}
 /* what's in the evidence room is a shelf with your name on it */
-function evid(){const K=k(),L=COP.law(),op=Object.values(L.c).filter(c=>c.st==='open'),n=op.length;if(BK)BK.susp+=.14;return n||(K.took||[]).length?(ST.steady({t:'The evidence room has a man in it',s:'He is doing the crossword. Move when he writes.',n:3,w:.22,v:.9},ok=>{if(!ok){if(BK)BK.susp=2;BK&&(BK.n=9);backAgain();return true}for(const c of op.slice(0,2)){c.ev=[];c.rid=0;c.plate=null}for(const c of op.slice(0,2))E.q(COP.CAD,"DELETE FROM evidence WHERE kase = ? AND kind IN ('witness', 'camera', 'delivery', 'plate')",c.id);for(const x of K.took||[])K.inv[x]=(K.inv[x]||0)+1;const g=(K.took||[]).length;K.took=[];E.stat('evid');E.note(`${op.length?'Two bags with your name on them are in your coat':''}${g?', and so are your tools':''}`,'var(--mint)');ST.sh=null;backAgain();return true}),$('ov').classList.remove('ctrov'),closeOv(),1):'Shelves and shelves of bicycles. Nothing with your name on it, today.'}
+function evid(){const K=k(),L=COP.law(),op=Object.values(L.c).filter(c=>c.st==='open'),n=op.length,in3=INN.id==='police';if(BK)BK.susp+=.14;if(!n&&!(K.took||[]).length)return'Shelves and shelves of bicycles. Nothing with your name on it, today.';
+ const bk=()=>in3?PLAY.hub():backAgain();ST.steady(in3?{t:'A brown bag, among nine hundred brown bags',s:'They rustle. Move when the corridor is loud.',n:3,w:.24,v:.9}:{t:'The evidence room has a man in it',s:'He is doing the crossword. Move when he writes.',n:3,w:.22,v:.9},ok=>{if(!ok){if(in3){WD.noise=16;E.note('A shelf of bicycle bells. Of course it was','var(--coral)');for(const a of AG)if(a.inn){a.st='go';a.memo=[WD.x,WD.z];a.way=null;a.t=0;a.aw=Math.max(a.aw,.4)}bk();return true}if(BK){BK.susp=2;BK.n=9}backAgain();return true}for(const c of op.slice(0,2)){c.ev=[];c.rid=0;c.plate=null}for(const c of op.slice(0,2))E.q(COP.CAD,"DELETE FROM evidence WHERE kase = ? AND kind IN ('witness', 'camera', 'delivery', 'plate')",c.id);for(const x of K.took||[])K.inv[x]=(K.inv[x]||0)+1;const g=(K.took||[]).length;K.took=[];E.stat('evid');E.note(`${op.length?'Two bags with your name on them are in your coat':'It is all still there'}${g?', and so are your tools':''}`,'var(--mint)');ST.sh=null;bk();return true});if(!in3){$('ov').classList.remove('ctrov');closeOv()}return 1}
 /* the hut at the substation */
 function hut(){ST.sheet({n:'The hut',d:'Harbour Grid, substation 5',ic:'bolt',dark:1,out:'Back over the fence',gone(){if(R()<.35)COP.crime('burglary',{host:'lamps',val:120,where:{x:P.grid.dx,z:P.grid.dz,n:P.grid.n},eyes:0,title:'Somebody has been in the hut at the substation'})},draw:()=>({who:null,pay:0,line:'A grey box from 2004, a green screen, and a mug that says WORLD\'S OKAYEST ENGINEER.',sec:[{rows:[mach2('lamps','Sit down at the lamp controller','It wants a user name. It looks tired'),it('Read the manual on the shelf','',0,()=>{ST.jot('LampLogic manual: default login engineer / engineer. "lamps off docks" switches a zone off, "lamps on docks" puts it back','The hut at the substation');return'Page one is the default password. Page two is "change the default password". Page two has a coffee ring on it.'},{lab:'Read'}),it('Leave a crumb','On the lamp network',0,()=>{const c=E.plant('gridnet',P.grid.dx,P.grid.dz);return c?`${c.id}.dyn.qtr is behind the fuse box.`:'You do not have one.'},{lab:'Plug it in',off:E.inv('crumb')?'':'No crumb'})]}]})})}
 const mach2=(h,t,d)=>it(t,d,0,()=>{ST.closeSheet(1);LAP.sit(h,{skin:'plain',by:hut});return 1},{lab:'Sit'});
 /* ---------- inside when it's shut ---------- */
 /* till: how much is in it; pcs: computers to sit at; loot: things to carry; cam: the camera that would see you */
 const NIGHT={proof:{till:[40,130],pcs:[['orderproof','The tablet by the till']]},cafe:{till:[60,170]},pawn:{till:[90,260],loot:['longear','bluejay','usb']},volt:{till:[180,520],loot:['longear','fishbone','slate14','ember40','ember90'],cam:'cam-volt'},keystone:{till:[0,20],pcs:[['key-pc','Prudence\'s computer']]},guild:{till:[20,60],pcs:[['junctions','The traffic light console'],['argus','The camera recorder']]},gym:{till:[60,150],pcs:[['lockers','The locker controller']]},bright:{till:[0,30],pcs:[['console','The screen console']]},bank:{till:[900,2600],pcs:[['teller1','Till one']],cam:'cam-bank',val:3000},brindle:{till:[10,40],pcs:[['claims','The claims computer'],['staff','The payroll machine']]},uni:{till:[0,10],pcs:[['unip','The machine under the stairs']]},wheel:{till:[200,700]},museum:{till:[60,140],pcs:[['alarm','The alarm panel, close up']],cam:'cam-mus',gold:1},garage:{till:[80,240]},north:{till:[0,30],loot:['usb','longear','ember40'],pcs:[['northweb','The depot computer']]},breakers:{till:[100,400],goose:1},packet:{till:[150,380],pcs:[['jukebox','The jukebox']]},dc:{till:[0,0]},grid:{till:[0,0]}};
-function burgle(p,b){const K=k(),N=NIGHT[p.id]||{till:[10,60]};b.took=b.took||{};const mv=async m=>{await PLAY.skip(m);b.n=(b.n||0)+1;if(R()<.05*b.n&&!COP.w){COP.heat(b.rang?3:1,b.rang?'They are at the door':'Somebody saw a torch moving about')}};const carry=()=>Object.keys(b.took).filter(x=>x!=='till').length;
+/* what the police find in the morning */
+function burgleEnd(p,b){const K=k(),N=NIGHT[p.id]||{};const v=Math.round(b.val+(b.pcs?80:0)+60);let on=false;try{on=N.cam&&SITES.camOn(N.cam)&&(b.incam||!INN.has(p.id))}catch(e){}ST.bg=null;const c=COP.crime('burglary',{val:v,where:{x:p.dx,z:p.dz,n:p.n},eyes:0,host:b.host||null,title:b.gold?'The gold compass is gone from the Maritime Museum':`${p.n} was broken into${b.val>100?', and things are missing':''}`});if(c&&on)c.ev.push({kind:'camera',pts:K.hoodOn?8:42,what:`Camera inside ${p.n}, ${COP.stamp()}: ${K.hoodOn?'a hood, and a torch':'a face, looking straight at it. '+K.name}.`,key:'incam'});if(c&&b.badge)c.ev.push({kind:'records',pts:6,what:'The door says it was opened with a staff badge. That member of staff was in bed.',key:'badge'})}
+/* everything in a shut place that you could put in your bag, or sit down at. key says where in the room it is, go what
+   the hand does. Used by the sheet below, and by the rooms themselves (33e_inside.js) */
+function nightRows(p,b){const K=k(),N=NIGHT[p.id]||{till:[10,60]};b.took=b.took||{};const in3=INN.id===p.id,back=()=>in3?PLAY.hub():burgle(p,b),mv=async m=>{await PLAY.skip(m);b.n=(b.n||0)+1;if(!in3&&R()<.05*b.n&&!COP.w)COP.heat(b.rang?3:1,b.rang?'They are at the door':'Somebody saw a torch moving about');if(in3&&b.rang&&!COP.w)COP.heat(2,'They are at the door')},shut1=()=>{$('ov').classList.remove('ctrov');closeOv()};const carry=()=>Object.keys(b.took).filter(x=>x!=='till').length;
+ return[
+   N.gold&&!b.gold&&!K.f.compass?it('The compass','Gold, about so big, under glass',0,async()=>{const z=E.q(['alarm','/srv/web/alarm.db'],"SELECT armed FROM zones WHERE id = 'case'");if(z&&z[0]&&z[0].armed&&!b.rang&&(K.jamT|0)<CT.t){b.rang=1;COP.heat(3,'The case was on its own alarm')}shut1();ST.steady({t:'Lift the glass',s:'It weighs more than it looks, and it squeaks.',n:3,w:.17,v:1},ok=>{if(!ok){sfx('glass');if(in3)WD.noise=30;if(!b.rang){b.rang=1;COP.heat(3,'That was the loudest noise in the museum\'s history')}}b.gold=1;K.f.compass=1;b.val+=2e6;E.stat('compass');E.note('You have a gold compass. It points at the door','var(--butter)');back();return true});return 1},{key:'case',go:'Lift the glass off the compass',lab:'Lift the glass',big:1}):null,
+   N.till[1]>0&&!b.took.till?it('The till','It is only drawer-shaped',0,async()=>{const n=rq(...N.till);b.took.till=1;await mv(3);if(in3)WD.noise=9;if(!n)return'Empty. There is a note: "nice try".';b.val+=n;E.cash(n);sfx('coin');return`${gbp(n)}, in a drawer that did not want to open.`},{key:'till',go:'Empty the till',lab:'Empty it'}):null,
+   ...(N.loot||[]).map((x,i)=>b.took[x]?null:it(E.niceN(x),x==='slate14'?'On display, on a wire':'On the shelf',0,async()=>{if(carry()>=3)return'You have two hands and a bag.';b.took[x]=1;await mv(2);const g=E.ALL[x];b.val+=g?g.p:10;K.stol=K.stol||{};K.stol[x]=1;E.gain(x);if(in3)E.note(E.niceN(x)+', in the bag','var(--butter)');return'It is yours now, in the sense that you are holding it.'},{key:'loot:'+i,go:'Take the '+E.niceN(x),lab:'Take it'})),
+   ...(N.pcs||[]).map(([h,t],i)=>it(t,'Nobody is going to need it until the morning',0,()=>{let q;try{q=NET.H(h)}catch(e){}if(!q||q.down)return'It does not come on.';b.pcs=1;b.host=h;ST.closeSheet(1);LAP.sit(h,{skin:'plain',by:back});return 1},{key:'pc:'+i,go:t,lab:'Sit down'})),
+   LAN[p.id]&&NET.lans[LAN[p.id]]&&!b.crumb?it('Plug a crumb into the wall','It will still be here tomorrow, and so will you, in a way',0,()=>{const c=E.plant(LAN[p.id],p.dx,p.dz);if(c)b.crumb=1;return c?`${c.id}.dyn.qtr. A small green light, behind the bin.`:'You do not have one.'},{key:'crumb',go:'Plug a crumb into the wall',lab:'Plug it in',off:E.inv('crumb')?'':'No crumb'}):null,
+   LAN[p.id]&&NET.lans[LAN[p.id]]&&!b.lk?it('Look under things for passwords','Keyboards, drawers, the back of the calendar',0,async()=>{b.lk=1;await mv(6);const L=NET.lans[LAN[p.id]],a=NET.apPw&&Object.values(NET.aps||{}).find(a=>a.lan===L.id),f=FOLK.all.find(f=>f.org===p.id||f.org===LAN[p.id]);const t=f?`${f.n}: ${f.pw}`:a?`Wi-Fi ${a.ssid}: ${NET.apPw(a)}`:null;if(!t)return'A drawing of a horse, and a much older drawing of a horse.';ST.jot(t,'A drawer at '+p.n);return'Under the keyboard. It is always under the keyboard.'},{key:'look',go:'Look under things for passwords',lab:'Look'}):null].filter(Boolean)}
+function burgle(p,b){const N=NIGHT[p.id]||{till:[10,60]};
  if(b.gd===undefined&&(p.id==='museum'||N.goose))b.gd=1;
  const G1=()=>N.goose?ST.steady({t:'The goose is asleep',s:'Probably.',n:3,w:.2,v:.9},ok=>{b.gd=0;if(!ok){PLAY.hurt(22,'a goose');E.note('It was not asleep','var(--coral)');COP.heat(1,'Everybody in Foundry Road heard that goose')}burgle(p,b);return true}):ST.steady({t:'Augie walks his round',s:'Keep the big anchor between you and his torch.',n:3,w:CT.h>=2&&CT.h<2.4?.4:.21,v:.95},ok=>{b.gd=0;if(!ok){E.note('"Who is there? Is it about the crossword?"','var(--coral)');COP.heat(2,'The guard has rung it in');b.rang=1}burgle(p,b);return true});
- return ST.sheet({n:p.n,d:'Shut',ic:p.icon,dark:1,out:'Get out',gone(){const v=Math.round(b.val+(b.pcs?80:0)+60);let on=false;try{on=N.cam&&SITES.camOn(N.cam)}catch(e){}ST.bg=null;const c=COP.crime('burglary',{val:v,where:{x:p.dx,z:p.dz,n:p.n},eyes:0,host:b.host||null,title:b.gold?'The gold compass is gone from the Maritime Museum':`${p.n} was broken into${b.val>100?', and things are missing':''}`});if(c&&on)c.ev.push({kind:'camera',pts:K.hoodOn?8:42,what:`Camera inside ${p.n}, ${COP.stamp()}: ${K.hoodOn?'a hood, and a torch':'a face, looking straight at it. '+K.name}.`,key:'incam'});if(c&&b.badge)c.ev.push({kind:'records',pts:6,what:'The door says it was opened with a staff badge. That member of staff was in bed.',key:'badge'})},
-  draw:()=>({who:null,pay:0,line:b.rang?'The bell is very loud and it is not going to stop.':b.gd?N.goose?'Something breathes in the dark. It is about knee height.':'A torch goes past the end of the hall, whistling.':one(['A fridge hums. A chair is not where you thought it was.','Your own breathing is the loudest thing in here.','The street lamp comes in through the glass and lies on the floor.']),sec:[{rows:b.gd?[it(N.goose?'Go past the goose':'Wait for the guard to pass',N.goose?'Slowly':'He sits down with his crossword from two until twenty past',0,()=>{$('ov').classList.remove('ctrov');closeOv();G1();return 1},{lab:'Now',big:1})]:[
-   N.gold&&!b.gold&&!K.f.compass?it('The compass','Gold, about so big, under glass',0,async()=>{const z=E.q(['alarm','/srv/web/alarm.db'],"SELECT armed FROM zones WHERE id = 'case'");if(z&&z[0]&&z[0].armed&&!b.rang&&K.jamT<CT.t|0){b.rang=1;COP.heat(3,'The case was on its own alarm');}$('ov').classList.remove('ctrov');closeOv();ST.steady({t:'Lift the glass',s:'It weighs more than it looks, and it squeaks.',n:3,w:.17,v:1},ok=>{if(!ok){sfx('glass');if(!b.rang){b.rang=1;COP.heat(3,'That was the loudest noise in the museum\'s history')}}b.gold=1;K.f.compass=1;b.val+=2e6;E.stat('compass');E.note('You have a gold compass. It points at the door','var(--butter)');burgle(p,b);return true});return 1},{lab:'Lift the glass',big:1}):null,
-   N.till[1]>0&&!b.took.till?it('The till',b.p&&'It is only drawer-shaped',0,async()=>{const n=rq(...N.till);b.took.till=1;await mv(3);if(!n)return'Empty. There is a note: "nice try".';b.val+=n;E.cash(n);sfx('coin');return`${gbp(n)}, in a drawer that did not want to open.`},{lab:'Empty it'}):null,
-   ...(N.loot||[]).filter(x=>!b.took[x]).map(x=>it(E.niceN(x),x==='slate14'?'On display, on a wire':'On the shelf',0,async()=>{if(carry()>=3)return'You have two hands and a bag.';b.took[x]=1;await mv(2);const g=E.ALL[x];b.val+=g?g.p:10;K.stol=K.stol||{};K.stol[x]=1;E.gain(x);return'It is yours now, in the sense that you are holding it.'},{lab:'Take it'})),
-   ...(N.pcs||[]).map(([h,t])=>it(t,'Nobody is going to need it until the morning',0,()=>{let q;try{q=NET.H(h)}catch(e){}if(!q||q.down)return'It does not come on.';b.pcs=1;b.host=h;ST.closeSheet(1);LAP.sit(h,{skin:'plain',by:()=>burgle(p,b)});return 1},{lab:'Sit down'})),
-   LAN[p.id]&&NET.lans[LAN[p.id]]?it('Plug a crumb into the wall','It will still be here tomorrow, and so will you, in a way',0,()=>{const c=E.plant(LAN[p.id],p.dx,p.dz);return c?`${c.id}.dyn.qtr. A small green light, behind the bin.`:'You do not have one.'},{lab:'Plug it in',off:E.inv('crumb')?'':'No crumb'}):null,
-   LAN[p.id]&&NET.lans[LAN[p.id]]?it('Look under things for passwords','Keyboards, drawers, the back of the calendar',0,async()=>{if(b.lk)return'You have looked under everything there is an under of.';b.lk=1;await mv(6);const L=NET.lans[LAN[p.id]],a=NET.apPw&&Object.values(NET.aps||{}).find(a=>a.lan===L.id),f=FOLK.all.find(f=>f.org===p.id||f.org===LAN[p.id]);const t=f?`${f.n}: ${f.pw}`:a?`Wi-Fi ${a.ssid}: ${NET.apPw(a)}`:null;if(!t)return'A drawing of a horse, and a much older drawing of a horse.';ST.jot(t,'A drawer at '+p.n);return'Under the keyboard. It is always under the keyboard.'},{lab:'Look'}):null]}]})}),true}
+ return ST.sheet({n:p.n,d:'Shut',ic:p.icon,dark:1,out:'Get out',gone(){burgleEnd(p,b)},
+  draw:()=>({who:null,pay:0,line:b.rang?'The bell is very loud and it is not going to stop.':b.gd?N.goose?'Something breathes in the dark. It is about knee height.':'A torch goes past the end of the hall, whistling.':one(['A fridge hums. A chair is not where you thought it was.','Your own breathing is the loudest thing in here.','The street lamp comes in through the glass and lies on the floor.']),sec:[{rows:b.gd?[it(N.goose?'Go past the goose':'Wait for the guard to pass',N.goose?'Slowly':'He sits down with his crossword from two until twenty past',0,()=>{$('ov').classList.remove('ctrov');closeOv();G1();return 1},{lab:'Now',big:1})]:nightRows(p,b)}]})}),true}
+/* one part of a counter: you put your hand on the thing itself instead of asking for the list. f is a heading, or the
+   start of a row's name, or several of them. One row that costs nothing just happens */
+let ret=0;
+async function only(id,f){const F=Array.isArray(f)?f:[f],p=P[id];cur=id;const src=k().homes[id]?()=>home(id):X[id];if(!src)return PLAY.hub();
+ const cut=()=>{const v=src(),S2=[];for(const s of v.sec){if(!s)continue;const all=F.includes(s.h),r=s.rows.filter(r=>r&&(all||F.some(x=>r.t.startsWith(x))));if(r.length)S2.push({h:all||r.length>2?s.h:'',rows:r})}return{...v,who:null,line:null,sec:S2}};
+ const v=cut(),R1=v.sec.flatMap(s=>s.rows);ret=1;if(!R1.length){ret=0;return PLAY.hub()}
+ if(R1.length===1&&!R1[0].p&&!v.html){const r=R1[0];if(r.off){ret=0;ST.bark(null,r.off+'.');return PLAY.hub()}let x;ST.sh=null;try{x=await r.f()}catch(e){console.error('spot',e)}if(x===1)return;ret=0;if(x)ST.bark(null,x);return PLAY.hub()}
+ return ST.sheet({n:p.k==='home'||k().homes[id]?E.HOME[id].n:p.n,d:p.d,ic:p.icon||'home',draw:cut,out:'Step away',gone(){ret=0}})}
+/* the person behind the counter, all of it */
+const counter=id=>{ret=0;return open(id)};
+const name=w=>!w?'':CH[w]?CH[w].name:FOLK.by[w]?FOLK.by[w].first:w;
 /* ---------- home ---------- */
 function home(id){const K=k(),H=E.HOME[id],h=K.homes[id];const D=K.dev.filter(d=>d.at===id),B=K.dev.filter(d=>d.at==='bag'&&d.id!=='ph'),late=CT.h>=20||CT.h<6;return{who:null,pay:0,line:h.out?'The lock has been changed.':pickL('home',['It is quiet, apart from the fridge, and the fridge is not a talker.','Home. There is a mug where you left it.','Everything is where you left it, which is a good sign.']),sec:[{h:'Bed',rows:[it(late?'Sleep until eight':'Go to bed until tomorrow at eight','',0,()=>{ST.closeSheet(1);const c0=K.cal;PLAY.pass(untilH(8),{rest:1},ok=>{K.hp=100;K.cal=Math.max(8,c0-22);if(ok!==false)PLAY.hub()});return 1},{lab:'Sleep',big:1}),it('Lie down for three hours','',0,()=>{ST.closeSheet(1);PLAY.pass(180,{rest:1});return 1},{lab:'Nap'}),it('Wait until it gets dark','',0,()=>{ST.closeSheet(1);PLAY.pass(untilH(21.6),{rest:1});return 1},{lab:'Wait',off:CT.h>21.5||CT.h<4?'It is dark':''})]},
  {h:'Kitchen',rows:[it('Eat something',K.larder?`${K.larder} dinner${K.larder===1?'':'s'} in the cupboard`:'There is a tin. It has no label',0,()=>{if(K.larder){K.larder--;return eat(46,'You cooked. In a pan. Like a person.')}if(used('tin'))return'You have eaten the tin.';used('tin',1);return eat(12,'Peaches. It was peaches.')},{lab:'Eat'})]},
@@ -27258,8 +27630,8 @@ function home(id){const K=k(),H=E.HOME[id],h=K.homes[id];const D=K.dev.filter(d=
  {h:'Computers here',rows:[...D.map(d=>it(d.n,(E.ALL[d.k]?E.ALL[d.k].n:'Slate 7')+', plugged in',0,()=>{ST.closeSheet(1);LAP.sit(d.id,{user:d.raw?undefined:K.user,dev:'desk',by:()=>open(id)});return 1},{lab:'Sit down',big:1})),...D.filter(d=>/slate|forge/.test(d.k)).map(d=>it('Take '+d.n+' with you','',0,()=>{E.moveDev(d,'bag');return'In the bag it goes.'},{lab:'Take'})),...B.map(d=>it('Leave '+d.n+' here','On the cable, answering all day. The police can find it here as well',0,()=>{if(B.length<2&&!D.length)return'Then you would not have one with you.';E.moveDev(d,id);return'It is on the desk, plugged into the wall.'},{lab:'Leave it'})),it('Use your laptop on the sofa',`Wi-Fi: ${NET.lans['hq-'+id]?NET.lans['hq-'+id].name:'yours'}`,0,()=>{ST.closeSheet(1);LAP.open(null,null,null,()=>open(id));return DESK.on?1:''},{lab:'Sit',off:B.length?'':'None with you'})]},
  {h:'Wardrobe',rows:[E.inv('hood')?it(K.hoodOn?'Take the hoodie off':'Put the hoodie on','',0,()=>{K.hoodOn=K.hoodOn?0:1;return K.hoodOn?'You disappear slightly.':'Your ears again.'},{lab:K.hoodOn?'Off':'On'}):null,E.inv('vest')?it(K.vestOn?'Take the vest off':'Put the vest on','',0,()=>{K.vestOn=K.vestOn?0:1;return K.vestOn?'You feel an urge to stand near a hole.':'Off duty.'},{lab:K.vestOn?'Off':'On'}):null]}]}}
 /* ---------- opening one ---------- */
-function open(id){cur=id;const p=P[id];if(k().homes[id])return ST.sheet({n:E.HOME[id].n,d:E.HOME[id].ad,ic:'home',draw:()=>home(id),out:PLAY.inn?'Get up':'Go out'});if(!X[id]){E.note('There is nobody here','var(--coral)');PLAY.hub();return true}sd=rq(0,99);sfx('door');return ST.sheet({n:p.n,d:p.d,ic:p.icon,draw:X[id],out:PLAY.inn?'Step away':'Leave'})}
-return{open,X,LAN,NIGHT,burgle,staff,has:id=>!!X[id]||!!k().homes[id],home,LINES,slip,BACK,untilH,get cur(){return cur}}})();
+function open(id){if(ret&&PLAY.inn===id){ret=0;ST.sh=null;$('ov').classList.remove('ctrov');closeOv();PLAY.hub();return true}ret=0;cur=id;const p=P[id];if(k().homes[id])return ST.sheet({n:E.HOME[id].n,d:E.HOME[id].ad,ic:'home',draw:()=>home(id),out:PLAY.inn?'Get up':'Go out'});if(!X[id]){E.note('There is nobody here','var(--coral)');PLAY.hub();return true}sd=rq(0,99);sfx('door');return ST.sheet({n:p.n,d:p.d,ic:p.icon,draw:X[id],out:PLAY.inn?'Step away':'Leave'})}
+return{evid,open,only,counter,name,nightRows,burgleEnd,X,LAN,NIGHT,burgle,staff,has:id=>!!X[id]||!!k().homes[id],home,LINES,slip,BACK,untilH,get cur(){return cur}}})();
 
 /* ============ THE OTHER SIDE OF THE DESK ============
    Being caught, being asked, and being mended. The Constabulary works out what it knows in 31_cops.js; this is what
@@ -27269,25 +27641,30 @@ const E=ECO,gbp=E.gbp,k=()=>S.city,one=E.one,D='DI Doyle',Q='DC Pike';
 /* the hand on your arm. Once per chase you can try to be somewhere else */
 function wriggle(cb){const f=(k().fit||0);sfx('thud');return STREET.steady({t:'They have your sleeve',s:'Twist. Now.',n:3,w:.13+f*.012,v:1.15},ok=>{if(ok){for(const p of COP.feet)if(Math.hypot(p.x-WD.x,p.z-WD.z)<3.5)LIFE.knock(p,(p.x-WD.x)*2,(p.z-WD.z)*2);E.stat('loose')}cb(ok);return!ok})}
 const stopAll=()=>{if(STREET.q)STREET.q.close();if(STREET.sw)STREET.sw.end(false);if(DESK.on)DESK.leave(1);k().at=null;if(WG.on)wgEnd(()=>{});STREET.sh=null;$('ov').classList.remove('ctrov','phoneov','mapov');closeOv();PLACES&&(STREET.bg=null)};
+/* fade, be somewhere else, and carry on from there */
+const cutTo=(sp,L,low,then)=>{const f=$('fade');f.classList.add('on');WD.active=false;setTimeout(()=>{INN.put('police',sp,L,low);setTimeout(()=>f.classList.remove('on'),420);then()},480)};
+const ROOM=[-8.5,16.45,0,0,-.05],THEM=[['mags',-8.75,14.35,0],['ollie',-7.55,14.5,-.35]];
 /* b: {how, ch: [{t,n}], st: what you did in the street, total, nights, tools, done(o)} */
 function busted(b){const K=k();stopAll();const from={street:'Somebody has your arm, and somebody else has your other arm. The road is cold and has chewing gum on it.',held:'They put you in the back of the car with a hand on your head, so you do not bump it. It is oddly kind.',home:'It is a very polite knock. By the time you have found your other shoe there are four of them in your kitchen.',desk:'You say it to the man at the desk. He puts his biscuit down.'}[b.how]||'It is over quite quickly.';
  const list=[...b.ch.map(c=>c.t),...b.st.map(s=>s.k)].slice(0,6),o={};const go=x=>()=>{Object.assign(o,x);return[]};
- const end=()=>{const r=b.done(o);const nights=r.days;const f=$('fade');f.classList.add('on');K.took=(K.took||[]).concat(b.tools);for(const id in PLAY.mine){}
-  setTimeout(async()=>{await PLAY.skip(r.mins,{rest:1});K.cal=60;const p=P0();PLAY.drop(p.x,p.z,p.yaw);PLAY.save(1);setTimeout(()=>f.classList.remove('on'),300);
-   run([N(nights?`${nights===1?'One night':nights+' nights'}. The mattress is blue and has a number on it. The person next door sings, and they are not bad.`:'Four hours in a room with a clock that is wrong.'),N(`They give you back your shoelaces, your phone and a receipt. ${r.fine?`The court took ${gbp(r.paid)}${r.paid<r.fine?`, which was all there was, and the rest in days`:''}.`:''}${b.tools.length?` They kept ${b.tools.map(E.niceN).join(', ').toLowerCase()}. It is all in the evidence room, with your name on.`:''}`),N(`${CT.wd()}, ${CT.hm()}. The High Street. Nobody looks at you twice.`)],()=>PLAY.hub())},500)};
- run([N(from),{w:b.how==='desk'?'Solomon Adeyemi':D,np:1,t:b.how==='desk'?'"You want to tell me about something you did? Is it a big something? I will get somebody who is paid more than me."':one(['"Good evening. We have not met. I feel as if we have."','"I was going to write to you. This is quicker."','"You do not have to say anything. I would like it if you did."'])},
+ const end=()=>{const r=b.done(o);const nights=r.days;const f=$('fade');K.took=(K.took||[]).concat(b.tools);
+  const cell=then=>nights?cutTo([9.25,15.5,PI/2,0,-.12],[],.55,()=>run([N(`${nights===1?'One night':nights+' nights'}. The mattress is blue and has a number on it. The person next door sings, and they are not bad.`),N(one(['Somebody has scratched a moth into the paint. You count the bricks. You lose count. You count them again, for something to do.','A tray comes at seven: toast, tea, and an egg that has given up.','At four in the morning a drunk man explains the offside rule to nobody at all, and he gets it right.']))],then)):then();
+  cell(()=>{f.classList.add('on');setTimeout(async()=>{await PLAY.skip(r.mins,{rest:1});K.cal=60;const p=P0();PLAY.drop(p.x,p.z,p.yaw);PLAY.save(1);setTimeout(()=>f.classList.remove('on'),300);
+   run([...(nights?[]:[N('Four hours in a room with a clock that is wrong.')]),N(`They give you back your shoelaces, your phone and a receipt. ${r.fine?`The court took ${gbp(r.paid)}${r.paid<r.fine?`, which was all there was, and the rest in days`:''}.`:''}${b.tools.length?` They kept ${b.tools.map(E.niceN).join(', ').toLowerCase()}. It is all in the evidence room, with your name on.`:''}`),N(`${CT.wd()}, ${CT.hm()}. The High Street. Nobody looks at you twice.`)],()=>PLAY.hub())},500)})};
+ const talk=()=>run([{w:b.how==='desk'?'Solomon Adeyemi':D,np:1,t:b.how==='desk'?'"You want to tell me about something you did? Is it a big something? I will get somebody who is paid more than me."':one(['"Good evening. We have not met. I feel as if we have."','"I was going to write to you. This is quicker."','"You do not have to say anything. I would like it if you did."'])},
   N(list.length?`She has a folder. She reads from it without looking up.\n\n${list.join('.\n')}.`:'She has a folder. It is thin. She looks at it the way you look at a menu when you are not hungry.'),
   {w:Q,np:1,t:one(['"Tea? It is from a machine. I am working on that."','"I log this in as well, do I? With my new password?"','"It says here you were seen. That is good. I mean, for us."'])},
   C({t:'Ask for a solicitor',hint:(E.bal()||0)>=150?'£150. Says very little, very well':'You cannot afford one, so you get the one who is late',then:()=>{if((E.bal()||0)<150){return[N('The duty solicitor arrives two hours later with somebody else\'s file. He is good, though.'),...go({lawyer:R1()<.6})()]}o.lawyer=1;return[N('She is called Mrs Achterberg. She puts one hand flat on the table and says "no comment" eleven times. The twelfth time, DI Doyle says it with her.')]}},
    {t:'Tell them about it',hint:'It goes easier. They remember what else you say',then:()=>{o.talk=1;return[N('It takes an hour. Somewhere in the middle you hear yourself mention something they had not asked about.'),{w:D,np:1,t:'"Thank you. Go back a bit. What was that about a router?"'}]}},
    {t:'Say nothing at all',hint:'It costs what it costs',then:()=>[N('You look at the clock. The clock is wrong. You think about that for a very long time.')]}),
-  N(`${gbp(b.total)}, before anybody argues about it${b.nights?`, and ${b.nights===1?'a night':b.nights+' nights'}`:''}.`)],end)}
-const R1=Math.random,P0=()=>{const d=TOWN.door('police',2.4);return{x:d.x,z:d.z,yaw:d.yaw+Math.PI}};
+  N(b.total||b.nights?`${gbp(b.total)}, before anybody argues about it${b.nights?`, and ${b.nights===1?'a night':b.nights+' nights'}`:''}.`:'There is nothing they can make stick. It takes them most of a morning to be sure of that.')],end);
+ run([N(from)],()=>cutTo(ROOM,THEM,.42,talk))}
+const PI=Math.PI,R1=Math.random,P0=()=>{const d=TOWN.door('police',2.4);return{x:d.x,z:d.z,yaw:d.yaw+Math.PI}};
 /* "I would like a word" */
 function interview(){const K=k(),c=COP.talkCase();if(!c){E.note('They have nobody to talk to you','var(--lilac)');return PLAY.hub()}const n=COP.sure(c.id);const out=how=>()=>{const r=COP.spoke(how),w=r?r.d:0;setTimeout(()=>{},0);return[{w:D,np:1,t:w<=-20?'"Well. That is on a camera." She closes the folder. "I do not like it when that happens, but I like it when it is quick."':w<0?'"I see." She writes something short.':w<15?'"At home. On your own. I see." She writes something longer than what you said.':'"That is interesting." She does not write anything at all, which is worse.'}]};
- run([N('Upstairs. A small room, a jug of water, two chairs that match and one that does not. You get the one that does not.'),{w:D,np:1,t:`"Thank you for coming. This is about ${c.title.charAt(0).toLowerCase()+c.title.slice(1)}. Your name came up."`},N(n>=50?'The folder in front of her is quite thick. She lets you look at how thick it is.':n>=30?'There are three sheets of paper in front of her. One of them has a photograph on it, face down.':'There is one sheet of paper in front of her. She has been drawing a dog on it.'),{w:D,np:1,t:'"Where were you?"'},
+ cutTo(ROOM,THEM,.42,()=>run([N('A small room off a long corridor. A jug of water, two chairs that match and one that does not. You get the one that does not.'),{w:D,np:1,t:`"Thank you for coming. This is about ${c.title.charAt(0).toLowerCase()+c.title.slice(1)}. Your name came up."`},N(n>=50?'The folder in front of her is quite thick. She lets you look at how thick it is.':n>=30?'There are three sheets of paper in front of her. One of them has a photograph on it, face down.':'There is one sheet of paper in front of her. She has been drawing a dog on it.'),{w:D,np:1,t:'"Where were you?"'},
   C({t:'"I would like my solicitor to answer that."',hint:'£150',if:()=>(E.bal()||0)>=150,then:()=>{E.pay(150,'10000013','Solicitor');return out('lawyer')()}},{t:'"Somewhere else. Check your own cameras."',hint:'Works if a camera really did see you somewhere else that night',then:out('alibi')},{t:'"At home."',hint:'Anybody can say that',then:out('alibi')},{t:'Make up something clever',hint:'She has been doing this for twenty years',then:out('lie')}),
-  N('She walks you down herself. At the door she looks at your shoes, and then at the sky, and says it might rain.')],async()=>{await PLAY.skip(75);PLAY.hub()})}
+  N('She walks you down herself. At the door she looks at your shoes, and then at the sky, and says it might rain.')],async()=>{const f=$('fade');f.classList.add('on');await PLAY.skip(75);const p=P0();PLAY.drop(p.x,p.z,p.yaw);setTimeout(()=>{f.classList.remove('on');PLAY.hub()},420)}))}
 /* it went badly */
 let ho=0;function hospital(why){if(ho)return;ho=1;const K=k();stopAll();WD.active=false;E.stat('hosp');const c=Math.floor((S.money||0)*.15);const f=$('fade');f.classList.add('on');sfx('tapestop');COP.calm(0);
  setTimeout(async()=>{await PLAY.skip(E.rq(300,520),{rest:1});K.hp=70;K.cal=50;if(c>0)E.cash(-c);const d=TOWN.door('hosp',2.4);PLAY.drop(d.x,d.z,d.yaw+Math.PI);PLAY.save(1);setTimeout(()=>f.classList.remove('on'),300);ho=0;

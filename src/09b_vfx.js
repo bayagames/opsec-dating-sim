@@ -6,6 +6,8 @@
      birds  a flock wheeling in a slow loop overhead */
 const VFXU={t:{value:0}};
 function vfx(type,o){(G.vfxDef=G.vfxDef||{});(G.vfxDef[BR]=G.vfxDef[BR]||[]).push(Object.assign({type},o))}
+/* the same for one place, built later */
+function vfxLate(reg){if(!G.vfxRoot||!G.vfxDef||!G.vfxDef[reg])return;const root=new G.T.Group();root.visible=false;G.scene.add(root);G.vfxRoot[reg]=root;for(const e of G.vfxDef[reg]){const o=vfxMake(e);if(o){o.userData.noAO=1;o.frustumCulled=false;root.add(o)}}}
 function vfxBuild(){
  const T=G.T;G.vfxRoot={};if(!G.vfxDef)return;
  for(const reg in G.vfxDef){const root=new T.Group();root.visible=false;G.scene.add(root);G.vfxRoot[reg]=root;

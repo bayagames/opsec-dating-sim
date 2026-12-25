@@ -598,8 +598,15 @@ function packLM(Q,reg){
 function sliceGeo(g,start,count){const T=G.T,a=g.attributes.position.array,ix=g.index.array;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=start;i<start+count;i++){const k=ix[i]*3,x=a[k],y=a[k+1],z=a[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
  const B=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));g.setDrawRange(start,count);g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new T.Sphere())}
 function finishRegions(){
- const T=G.T;buildAtlases();
- for(const k in G.regions){const R=G.regions[k];const root=new T.Group();root.visible=false;
+ buildAtlases();for(const k in G.regions)finishRegion(k);
+ for(const k in G.tx)if(G.tx[k].c&&G.tx[k].atlas!==undefined)G.tx[k].c=null;
+ setQuality(G.q);
+}
+/* one place's quads into meshes. Also called on its own, for a place built after the game has started (33e_inside.js):
+   its new pictures are too late for the shared sheets and stand on their own */
+function finishRegion(k){
+ const T=G.T;
+  const R=G.regions[k];const root=new T.Group();root.visible=false;
   // merge groups that now share an atlas texture
   const merged={},LM=R.lm=packLM(G.qd[k]||[],k),QD=G.qd[k]||[];
   for(const gk in R.groups){const g=R.groups[gk],X=G.tx[g.t];let tk=g.t;
@@ -637,9 +644,7 @@ function finishRegions(){
   const put=(Tb,b,x0,z0,x1,z1)=>{for(let x=Math.floor(x0/4);x<=Math.floor(x1/4);x++)for(let z=Math.floor(z0/4);z<=Math.floor(z1/4);z++)(Tb[x+','+z]=Tb[x+','+z]||[]).push(b)};
   for(const b of G.boxes[k])put(H,b,b[0],b[1],b[2],b[3]);
   for(const s of G.surf[k])put(SH,s,s.x0,s.z0,s.x1,s.z1);
-  R.hash=H;R.shash=SH;}
- for(const k in G.tx)if(G.tx[k].c&&G.tx[k].atlas!==undefined)G.tx[k].c=null;
- setQuality(G.q);
+  R.hash=H;R.shash=SH;
 }
 /* show only the zones visible from where the camera is (and anything outside every zone) */
 function zoneCull(reg,x,y,z){const R=G.regions[reg],Z=G.zones[reg];if(!R||!R.obj||!Z||!Z.length)return;

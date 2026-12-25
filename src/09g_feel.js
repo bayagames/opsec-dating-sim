@@ -11,7 +11,7 @@ function focusStep(dt){const B=document.body.classList,lens=!!G.dof;B.toggle('le
  else if(WD.near&&WD.near.kind==='talk'&&worldLive()&&!(S&&S.hz)){const d=Math.hypot(WD.near.x-WD.x,WD.near.z-WD.z);if(d<3.2)F={d:Math.max(1,d),far:.15,near:0}}
  G.focus=F;WD.talkK=(WD.talkK||0)+((talk?1:0)-(WD.talkK||0))*Math.min(1,dt*3.2)}
 /* leaning in to talk: a little closer, and never quite still */
-function talkCam(cam){const k=WD.talkK||0;if(k<.004)return;const t=performance.now()/1000;cam.fov*=1-.085*k;cam.rotation.x+=(Math.sin(t*.43)*.0042+Math.sin(t*.91+1)*.0016)*k;cam.rotation.y+=(Math.sin(t*.31+2)*.0055)*k;cam.updateProjectionMatrix()}
+function talkCam(cam){if(S&&S.city&&INN.low)cam.position.y-=INN.low;const k=WD.talkK||0;if(k<.004)return;const t=performance.now()/1000;cam.fov*=1-.085*k;cam.rotation.x+=(Math.sin(t*.43)*.0042+Math.sin(t*.91+1)*.0016)*k;cam.rotation.y+=(Math.sin(t*.31+2)*.0055)*k;cam.updateProjectionMatrix()}
 /* ============ ON YOUR FEET ============
    Jump (Space), crouch (C or Ctrl: hold), slide (crouch while running), and climb onto anything up to chest height by
    jumping at it. Crouched you're 1.1 m tall and nearly silent: WD.noise is how far your last sound carried, in metres. */

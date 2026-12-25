@@ -192,7 +192,9 @@ function lockedAt(reg,x,z,y){const a=areaAt(reg,x,z,y);if(!a||a===WD.area)return
  // already somewhere that's closed (a lift, a scene, a gap): every way out is open, so nobody gets stuck
  if(WD.area&&areaLock(WD.area))return false;
  if(performance.now()-(WD.lockT||0)>2500){WD.lockT=performance.now();toast(m,'var(--coral)')}return true}
-function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&c.when())}
+/* in the city, only the people the rooms themselves put there (33e_inside.js) */
+const mine3=c=>!(S&&S.city)||c.inn;
+function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&mine3(c)&&c.when())}
 function candidates(){if(cityOn())return PLAY.cands();
  if(typeof hzOn==='function'&&hzOn())return hzCandidates();
  const L=[];
@@ -263,7 +265,7 @@ const TODP=[
  {hz:[.98,.42,.22],zn:[.1,.1,.32],st:.2,fog:[.46,.3,.32],amb:[.46,.34,.36],sun:1.8,inside:1.1,day:.42,sky:[.86,.62,.66],sc:[1,.45,.2],sun1:.5,cv:.66,el:.16},
  {hz:[.075,.08,.15],zn:[.008,.012,.045],st:1,fog:[.085,.085,.15],amb:[.28,.3,.38],sun:1,inside:1,day:0,sky:[.036,.042,.07],sc:[.3,.34,.5],sun1:0,cv:.5},
  {hz:[.045,.05,.1],zn:[.005,.007,.028],st:1,fog:[.05,.05,.095],amb:[.22,.24,.32],sun:.85,inside:.95,day:0,sky:[.028,.034,.06],sc:[.3,.34,.5],sun1:0,cv:.38}];
-function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='city')return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
+function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='city'||S&&S.city)return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
 function render(dt){
  wxTick(dt);
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
@@ -294,7 +296,7 @@ function render(dt){
   {u.wb.value=u.wb.value||new T.Vector3(1,1,1);const Q=R.rooms,am=A&&A.wb!==undefined?A.wb:A&&A.out?.2:.66;let il=null,ar=1e9;if(Q)for(const q of Q)if(q.ill&&WD.x>q.x0&&WD.x<q.x1&&WD.z>q.z0&&WD.z<q.z1&&WD.y+1>q.y0&&WD.y+1<q.y1+.5){const a=(q.x1-q.x0)*(q.z1-q.z0);if(a<ar){ar=a;il=q.ill}}
    const v=[0,1,2].map(k=>il?Math.pow(il[k],am):1),l=v[0]*.3+v[1]*.59+v[2]*.11,f=Math.min(1,ease*1.6);u.wb.value.x+=(v[0]/l-u.wb.value.x)*f;u.wb.value.y+=(v[1]/l-u.wb.value.y)*f;u.wb.value.z+=(v[2]/l-u.wb.value.z)*f}
   u.sh.value=u.sh.value||new T.Vector3(.3,.34,.46);u.hi.value=u.hi.value||new T.Vector3(1.03,1.,.96)}
- if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();
+ if(S&&S.hz&&typeof hzAtmo==='function')hzAtmo();else if(S&&S.city)INN.atmo();
  G.scene.background=G.fog.color;
  // daylight on everything that sees the sky (baked per texel), whichever side of the glass the camera is on
  if(G.skyU){G.skyU.base.value=R.streetY||0;const SU=G.sun&&G.sun[WD.reg];if(SU)G.skyU.dir.value.set(...SU.d).normalize();G.sunT=G.sunT||new T.Color();
@@ -369,13 +371,14 @@ function faceDir(c){const k=c.reg+c.x+','+c.z;if(c.fk===k)return c.fw;c.fk=k;c.f
   let bs=-9;for(let i=0;i<N;i++){const t=i/N*Math.PI*2,q=(op[i]*2+op[(i+1)%N]+op[(i+N-1)%N])/4,s=Math.min(q,7)*.6+(ct[i]&&op[i]>2?2.200+.8*(ct[(i+1)%N]+ct[(i+N-1)%N]):0)+(sl>1.200?1.600*(Math.sin(t)*sx+Math.cos(t)*sz)/sl:0);if(s>bs){bs=s;c.fw=t}}}catch(e){}return c.fw}
 /* is the player round the back of someone facing fw? (bk: they were a moment ago, so it doesn't flicker on the line) */
 const behindOf=(x,z,fw,bk)=>{const dx=WD.x-x,dz=WD.z-z;return(dx*Math.sin(fw)+dz*Math.cos(fw))/(Math.hypot(dx,dz)||.01)<(bk?-.08:-.2)};
+const npcSVG=(n,b)=>n.role==='cop'?copSVG(n.sv,b):crowdSVG(n.sv,n.role,b);
 function updSprites(dt){
  const T=G.T,tt=performance.now()/1000,yaw=TT.on||WD.cut&&cutOn()?WD.cutYaw:WD.yaw;
  G.newsT=(G.newsT||0)-dt;if(G.newsT<=0||!G.news){G.newsT=.25;G.news=!TT.on&&S&&S.ch>0?new Set(newScenes().map(n=>n.id)):new Set()}
  const pid=document.body.classList.contains('talking')&&!(WD.cut&&cutOn())&&$('vn').classList.contains('haspor')&&$('por').dataset.id;
  for(const c of WCH){
   // whoever has stepped up to talk is in the portrait, not standing behind it as well
-  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&c.when();
+  const vis=TT.on?!!TT.cast[c.id]:c.reg===WD.reg&&!(S&&S.hz)&&!(pid&&pid===lookOf(c.id))&&mine3(c)&&c.when();
   if(!c.obj){if(!vis)continue;c.obj=cutout(null,SPW,SPM);G.scene.add(c.obj);c.mark=markObj();G.scene.add(c.mark)}
   c.obj.visible=vis;c.mark.visible=false;if(!vis)continue;
   const sk=charSVGKey(c),ex=!TT.on&&WD.cut&&WD.cut.x&&WD.cut.x[c.id]||'n',fr=TT.on||WD.cut||c.sit||artOf(sk),bs=c.bk=!fr&&behindOf(c.x,c.z,faceDir(c),c.bk),key=bs?sk+':back':artOf(sk)||ex==='n'?sk:sk+':'+ex,t=c.objKey===key?null:artOf(sk)?artTex('a:'+sk,artOf(sk)):spriteTex('c:'+key,()=>fullSVG(sk,ex,0,bs));
@@ -391,14 +394,14 @@ function updSprites(dt){
  }
  for(const n of WD.npcs){
   if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
-  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
-  if(!n.obj){if(!vis)continue;n.sv=n.role?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>crowdSVG(n.sv,n.role),340,960),SPW,SPM);G.scene.add(n.obj)}
+  const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep)&&(!(S&&S.city)||n.inn||!INN.night);
+  if(!n.obj){if(!vis)continue;n.sv=n.role&&n.role!=='cop'?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>npcSVG(n),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=n.ag?n.ag.sp>.1:!n.still&&n.wait<=0;if(n.ag&&n.ag.off){n.obj.visible=false;continue}
   // they face the way they're walking, and stay facing that way when they stop. (Except in the dark: then they all face you)
   if(n.ag)n.fw=n.ag.yaw;else if(n.still||n.fw===undefined)n.fw=faceDir(n);if(moving&&Math.hypot(n.tx-n.x,n.tz-n.z)>.25)n.fw=Math.atan2(n.tx-n.x,n.tz-n.z);
   const nb=!(S&&S.hz)&&!TT.on&&!(WD.cut&&cutOn())&&behindOf(n.x,n.z,n.fw,n.bk);
-  if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>crowdSVG(n.sv,n.role,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
+  if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>npcSVG(n,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
 const ph=tt*6.5+n.hx;
   n.obj.position.set(n.x,n.y,n.z);n.obj.rotation.y=yaw;litSprite(n.obj,WD.reg,n.x,n.y+1.2,n.z,tt);const b=n.obj.userData.body;b.material.color.setRGB(...(S&&S.hz?[.1,.08,.09]:[1,1,1]));
   b.position.y=moving?Math.abs(Math.sin(ph))*.035:0;b.rotation.z=moving?Math.sin(ph)*.025:Math.sin(tt*.8+n.hx)*.008;
@@ -406,7 +409,7 @@ const ph=tt*6.5+n.hx;
  for(const d of DYN){const vis=!TT.on&&d.reg===WD.reg&&d.when()&&d.spr;
   if(!d.obj){if(!vis)continue;d.obj=cutout(tapeTex(),1.3,2.4,{noShadow:1,glow:.3});G.scene.add(d.obj)}
   d.obj.visible=!!vis;if(vis){d.obj.position.set(d.spr[0],d.spr[2],d.spr[1]);d.obj.rotation.y=yaw}}
- for(const g of GATES){const vis=!TT.on&&g.reg===WD.reg&&!g.open();if(!g.obj){if(!vis)continue;g.obj=gateObj(g);G.scene.add(g.obj)}g.obj.visible=vis}
+ for(const g of GATES){const vis=!TT.on&&g.reg===WD.reg&&mine3(g)&&!g.open();if(!g.obj){if(!vis)continue;g.obj=gateObj(g);G.scene.add(g.obj)}g.obj.visible=vis}
 }
 /* with baked lighting there are no realtime lights: a cut-out's glow is set from the lights around it instead */
 const _pr={r:0,g:0,b:0};

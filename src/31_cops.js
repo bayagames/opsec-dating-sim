@@ -164,6 +164,8 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
 const need=()=>13+W()*8;
+/* somebody can see you right now, indoors */
+const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */
 let ptT=0;function patrol(dt){const L=law();if((ptT-=dt)>0)return;ptT=1.3;const want=L.arrest||L.jw;const y=you();for(const o of VEH.L){if(!o.S.cop||o===VEH.me||o.mode!=='rail')continue;if(want&&!hood()&&sees(o.x,o.z,24)){heat(2,'They know your face');return}if(VEH.me&&VEH.me.hot&&sees(o.x,o.z,26)&&R()<.35){heat(2,`${VEH.me.plate} is on their list`);return}}}
 /* a stolen car goes on the list when its owner looks out of the window */
@@ -198,5 +200,5 @@ const good=n=>{law().good=Math.min(40,law().good+n)};
 let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
 function reset(){units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
-return{crime,heat,calm,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
+return{crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();

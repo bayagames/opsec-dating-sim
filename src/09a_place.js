@@ -175,7 +175,7 @@ function placeGates(){
 /* a door that only keeps you in (g.out: the direction of outside) opens once you've stood just outside it, and stays
    open until you're clear of it on the way in: arrive by taxi or fast travel and you can always get back indoors,
    but walking up to it from inside doesn't let you out */
-function gateClosedAt(reg,x,z,y,r){if(!S)return false;const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||g.open())continue;
+function gateClosedAt(reg,x,z,y,r){if(!S)return false;const a=y+.4,b=y+1.75;for(const g of GATES){if(g.reg!==reg||!mine3(g)||g.open())continue;
   if(g.out){const cx=(g.x0+g.x1)/2,cz=(g.z0+g.z1)/2,s=(WD.x-cx)*g.out[0]+(WD.z-cz)*g.out[1],lat=Math.abs((WD.x-cx)*g.out[1]-(WD.z-cz)*g.out[0]),hl=Math.hypot(g.x1-g.x0,g.z1-g.z0)/2;
    if(s>0&&s<6&&lat<hl+2)g.pass=true;else if(s<-(r+.75)||Math.hypot(WD.x-cx,WD.z-cz)>9)g.pass=false;if(g.pass)continue}const q=gateBox(g);if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}return false}
 function gateAct(g){
