@@ -155,7 +155,7 @@ function fresh(o){const name=NAME(o.name)||'Sam',user=(o.user||name).toLowerCase
 /* build the internet, then you on top of it. saved is what computers changed last time */
 function build(){K=S.city;CT.t=K.t;HOST.setNow(now);SQL.setNow(now);NET.speed=typeof PLAY!=='undefined'&&PLAY.fast?0:1;SITES.build(K.net||undefined);
  for(const id in S1.WALL){const a=S1.waddr(S1.WALL[id][0]);if(K.coin[a]===undefined)K.coin[a]=S1.WALL[id][1]}
- if(!acct(K.acc)){q(CORE,'INSERT INTO accounts(num, name, mail, pass, balance) VALUES (?, ?, ?, ?, ?)',K.acc,K.name,K.mail,CR.H('sha256',K.acc+K.bpw),0);q(CORE,'INSERT INTO opening(num, balance) VALUES (?, ?)',K.acc,0);move('99999999',K.acc,186.4,'OK Opening balance');K.rec=0}
+ if(!acct(K.acc)){q(CORE,'INSERT INTO accounts(num, name, mail, pass, balance) VALUES (?, ?, ?, ?, ?)',K.acc,K.name,K.mail,CR.H('sha256',K.acc+K.bpw),0);q(CORE,'INSERT INTO opening(num, balance) VALUES (?, ?)',K.acc,0);K.rec=q(CORE,'SELECT MAX(id) AS n FROM tx')[0].n||0;move('99999999',K.acc,186.4,'OK Opening balance')}
  WEB.MB[K.mail]=K.box||{box:[]};WEB.MB[K.mail].pw=K.pw;K.box=WEB.MB[K.mail];for(const d of['postbox.qtr'])if(!NET.dns(d,'MX').length)NET.dset(d,'MX','mail.'+d);
  NET.who[K.sim.ip]={k:'cell',n:K.sim.burn?'a burner phone':'Quarter Mobile, contract of '+K.name,keeps:!K.sim.burn,you:K.sim.burn?0:1,burn:K.sim.burn};
  if(!K.dev[0].n)K.dev[0].n=K.host;for(const id in K.homes)homeNet(id);if(K.homes.home0&&!K.nets['HomeHub-1A'])K.nets['HomeHub-1A']=K.homes.home0.wifi;
