@@ -395,7 +395,7 @@ function updSprites(dt){
  for(const n of WD.npcs){
   if(n.hzKeep===undefined)n.hzKeep=(parseInt(String(n.id).replace(/\D/g,''))||0)%7===3;
   const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep)&&(!(S&&S.city)||n.inn||!INN.night);
-  if(!n.obj){if(!vis)continue;n.sv=n.role&&n.role!=='cop'?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>npcSVG(n),340,960),SPW,SPM);G.scene.add(n.obj)}
+  if(!n.obj){if(!vis)continue;n.sv=n.role&&n.role!=='cop'&&!n.ex?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>npcSVG(n),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
   const moving=n.ag?n.ag.sp>.1:!n.still&&n.wait<=0;if(n.ag&&n.ag.off){n.obj.visible=false;continue}
   // they face the way they're walking, and stay facing that way when they stop. (Except in the dark: then they all face you)

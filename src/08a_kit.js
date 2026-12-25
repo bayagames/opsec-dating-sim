@@ -22,7 +22,7 @@ function kBeam(p0,p1,w,h,m,sv){const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],L=M
  const c=[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
  for(let i=0;i<4;i++){const[a1,b1]=c[i],[a2,b2]=c[(i+1)%4];quad(P(0,a1,b1),P(0,a2,b2),P(L,a2,b2),P(L,a1,b1),m,L*(m.s||.5),.5)}}
 // a desk: top, two panel ends, a modesty panel on the side away from the sitter (facing f)
-function kDesk(x,z,w,d,f,m,y,h){y=y||0;h=h||.74;const hz=f==='n'||f==='s',W=hz?w:d,D=hz?d:w,leg=MT.plain('#d8dce4');
+function kDesk(x,z,w,d,f,m,y,h,lg){y=y||0;h=h||.74;const hz=f==='n'||f==='s',W=hz?w:d,D=hz?d:w,leg=lg||MT.plain('#d8dce4');
  box(x-W/2,y+h-.03,z-D/2,x+W/2,y+h,z+D/2,m,{col:false});
  if(hz){for(const k of[-1,1])box(x+k*(W/2-.03)-.025,y,z-D/2+.04,x+k*(W/2-.03)+.025,y+h-.03,z+D/2-.04,leg,{col:false});const mz=f==='n'?z-D/2+.08:z+D/2-.08;box(x-W/2+.06,y+.3,mz-.01,x+W/2-.06,y+h-.03,mz+.01,leg,{col:false})}
  else{for(const k of[-1,1])box(x-W/2+.04,y,z+k*(D/2-.03)-.025,x+W/2-.04,y+h-.03,z+k*(D/2-.03)+.025,leg,{col:false});const mx=f==='w'?x-W/2+.08:x+W/2-.08;box(mx-.01,y+.3,z-D/2+.06,mx+.01,y+h-.03,z+D/2-.06,leg,{col:false})}
