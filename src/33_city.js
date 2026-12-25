@@ -88,12 +88,16 @@ void main(){vec3 g=normalize(vN)*(gl_FrontFacing?1.:-1.),V=normalize(vP-cameraPo
 /* plain things: colour from the vertex, uv = roughness, metalness */
 pl:`void main(){vec3 g=normalize(vN)*(gl_FrontFacing?1.:-1.),V=normalize(vP-cameraPosition),al=vC.rgb;float mc=vm(vP*2.1)*.5+vm(vP*9.)*.5,ro=clamp(vU.x+(mc-.5)*.14*(1.-vU.y*.5),.1,1.);al*=.92+.16*mc;al*=mix(.78,1.,smoothstep(0.,.5,vP.y+(mc-.5)*.4));
  vec2 wt=wetAt(vP,g);if(wt.x>0.){al*=mix(1.,.62,wt.x*(1.-vU.y));ro=mix(ro,.2,wt.x*.8);}
- vec3 c=shade(vP,g,g,V,al,ro,vU.y,1.);gl_FragColor=vec4(haze(c,vP),1.);}`,
+ vec3 c=shade(vP,g,g,V,al,ro,vU.y,1.);
+ #ifdef CLOTH
+ c+=al*.3183*(sunCol*sunAll(vP,-g)*.42+skyC*max(0.,-g.y)*.5*lampS(vP,vec3(0.)).a);
+ #endif
+ gl_FragColor=vec4(haze(c,vP),1.);}`,
 /* paint on the road, worn where tyres run over it */
 mk:`void main(){float w=vm(vP*vec3(2.3,1.,2.3))*.55+vm(vP*vec3(11.,1.,11.))*.45,dn=length(vP-cameraPosition);if(w<vD.x*smoothstep(70.,20.,dn))discard;vec3 V=normalize(vP-cameraPosition),g=vec3(0.,1.,0.);float ro=.7;vec2 wt=wetAt(vP,g);vec3 al=vC.rgb*(.72+.28*w);if(wt.x>0.){al*=mix(1.,.7,wt.x);ro=mix(ro,.2,wt.x);if(wt.y>.6)discard;}
  vec3 c=shade(vP,g,g,V,al,ro,0.,1.);gl_FragColor=vec4(haze(c,vP),1.-glossK*smoothstep(.6,.12,ro));}`,
 /* things that shine. dat.x: 0 always, 1 after dark, 2 when the street lamps are on (group in dat.y); dat.z brightness; dat.w flicker */
-em:`uniform float lampOn[10];void main(){float k=1.,m=vD.x;if(m>1.5)k=lampOn[int(vD.y+.5)];else if(m>.5)k=1.-smoothstep(.12,.5,day);if(vD.w>0.)k*=step(.08+.1*vD.w,h21(vec2(floor(tm*11.),vD.w*91.)))*(.85+.15*sin(tm*50.));
+em:`uniform float lampOn[10];void main(){float k=1.,m=vD.x;if(m>1.5)k=lampOn[int(vD.y+.5)];else if(m>.5)k=max(1.-smoothstep(.2,.58,day),min(1.,lampK*.476));if(vD.w>0.)k*=step(.08+.1*vD.w,h21(vec2(floor(tm*11.),vD.w*91.)))*(.85+.15*sin(tm*50.));
  vec3 V=normalize(vP-cameraPosition),g=normalize(vN);vec3 c=shade(vP,g,g,V,mix(vec3(.55),vC.rgb,.5)*.8,.4,0.,1.)+vC.rgb*vD.z*k;gl_FragColor=vec4(haze(c,vP),1.);}`,
 /* leaves, railings, wire: a cut-out picture. dat.z 1 = leaves (light comes through them) */
 cut:`uniform sampler2D map;void main(){vec4 t=texture2D(map,vU);float dn=length(vP-cameraPosition);if(t.a<mix(.5,.32,smoothstep(20.,90.,dn)))discard;vec3 V=normalize(vP-cameraPosition),g=normalize(vN);float leaf=vD.z;if(leaf<.5&&dot(g,V)>0.)g=-g;vec3 al=t.rgb*vC.rgb;
@@ -273,7 +277,7 @@ const TX={};const setTex=(k,t)=>{TX[k]=t;for(const q in M)if(M[q].userData.tk===
 function mat(cls){if(M[cls]&&M[cls].userData.q===G.q)return M[cls];const old=M[cls],[k,s,x]=cls.split(':'),uni=Object.assign({},U),def={};
  if(k==='sf'){const t=surfTex(s);SURF[s].keep=1;uni.sfA={value:t.a};uni.sfB={value:t.n}}
  if(k==='fc'){const b=surfTex('brick'),c=surfTex('concrete');SURF.brick.keep=SURF.concrete.keep=1;uni.bA={value:b.a};uni.bB={value:b.n};uni.cA={value:c.a};uni.cB={value:c.n}}
- if(['cut','sg','scr'].includes(k))uni.map={value:TX[s||k]||null};if(k==='cut')def.SWAY=1;if(k==='car')def.CAR=1;
+ if(['cut','sg','scr'].includes(k))uni.map={value:TX[s||k]||null};if(k==='cut')def.SWAY=1;if(k==='car')def.CAR=1;if(s==='t')def.CLOTH=1;
  const m=new T.ShaderMaterial({uniforms:uni,defines:def,vertexShader:VS,fragmentShader:'precision highp float;\n'+HEAD+LIB()+FS[k],side:k==='cut'||k==='gl'||x==='2'?T.DoubleSide:T.FrontSide,transparent:k==='gl',depthWrite:k!=='gl',toneMapped:true});
  m.userData={q:G.q,tk:s||k};m.name=cls;if(k==='mk'||k==='sg'&&0){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1}
  M[cls]=m;if(old){for(const r of roots)r.traverse(o=>{if(o.isMesh&&o.material===old)o.material=m});old.dispose()}return m}
@@ -302,7 +306,7 @@ class Geo{constructor(){this.b={};this.ox=0;this.oz=0}
   if(F.includes('t'))this.q(cls,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],uv(x0,-z1,x1,-z0),o.top||col,d,UP);if(F.includes('b'))this.q(cls,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],uv(x0,z0,x1,z1),col,d,DOWN)}
  /* a post: round, or tapering, standing up */
  cyl(cls,x,y0,z,r0,y1,r1,n,col,o){o=o||{};const R=o.r===undefined?.5:o.r,E=o.m||0,B=this.buf(cls),d=o.d||D0,c=hex(col),pl=cls==='pl'||cls==='em'||cls==='car',k=pl?0:1/tileOf(cls);B.room((n+1)*2+n+2);const i0=B.n;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,s=Math.sin(a),q=Math.cos(a),u=a*r0*k;B.v(x+s*r0,y0,z+q*r0,s,0,q,pl?R:u,pl?E:y0*k,c,255,d);B.v(x+s*r1,y1,z+q*r1,s,0,q,pl?R:u,pl?E:y1*k,c,255,d)}for(let i=0;i<n;i++){const a=i0+i*2;B.i.push(a,a+2,a+3,a,a+3,a+1)}
-  if(!o.open){const t=B.n;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;B.v(x+Math.sin(a)*r1,y1,z+Math.cos(a)*r1,0,1,0,R,E,c,255,d)}for(let i=1;i<n-1;i++)B.i.push(t,t+i,t+i+1)}}
+  if(!o.open){const t=B.n;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,X=x+Math.sin(a)*r1,Z=z+Math.cos(a)*r1;B.v(X,y1,Z,0,1,0,pl?R:X*k,pl?E:-Z*k,c,255,d)}for(let i=1;i<n-1;i++)B.i.push(t,t+i,t+i+1)}}
  /* a rod between two points, square in section */
  rod(cls,a,b,r,col,o){o=o||{};const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],up=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];const cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],nm=p=>{const m=Math.hypot(...p)||1;return[p[0]/m,p[1]/m,p[2]/m]};const s=nm(cr(d,up)),t=cr(s,d),R=o.r===undefined?.5:o.r,E=o.m||0,at=(p,i,j)=>[p[0]+s[0]*i*r+t[0]*j*r,p[1]+s[1]*i*r+t[1]*j*r,p[2]+s[2]*i*r+t[2]*j*r];for(const[i0,j0,i1,j1]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])this.q(cls,at(a,i0,j0),at(b,i0,j0),at(b,i1,j1),at(a,i1,j1),[R,E,R,E],col,o.d)}
  get empty(){for(const k in this.b)return false;return true}
@@ -354,8 +358,8 @@ function frame(dt,D){const e=G.meterCut?1:Math.min(1,dt*3),L=(c,k)=>c.map(v=>lin
  const gl=(1-Math.min(1,D.day*2.5));set(U.skyC,[sk[0]+.085*gl,sk[1]+.075*gl,sk[2]+.11*gl]);set(U.hzC,D.hz);set(U.znC,D.zn);set(U.gndC,[sk[0]*.26+.03*gl,sk[1]*.24+.024*gl,sk[2]*.21+.025*gl]);
  const s1=mv?.05*(1-WX.cloud*.8):D.sun1*3.5,sc=mv?[.62,.72,1]:D.sc.map(lin);set(U.sunCol,sc.map(v=>v*s1));set(U.sunTn,D.sc);U.day.value+=(D.day-U.day.value)*e;U.tm.value=performance.now()/1000%3600;U.flashC.value=WX.flash*.9;U.windC.value.set(WX.wind[0],WX.wind[1]);
  const fg=.0011+.0052*WX.fog+.0006*gl;U.fogP.value.set(fg,0,.012,0);
- for(let i=0;i<10;i++)U.lampOn.value[i]=GRP[i]*(1-Math.min(1,Math.max(0,(D.day-.16)/.2)));
- const lit=1-Math.min(1,Math.max(0,(D.day-.16)/.2));LK=lit;U.lampK.value=lit*2.1;if(lampDirty)lampMap();
+ for(let i=0;i<10;i++)U.lampOn.value[i]=GRP[i]*LK;
+ const lit=1-Math.min(1,Math.max(0,(D.day*(1-.32*WX.cloud)-.26)/.22));LK=lit;U.lampK.value=lit*2.1;if(lampDirty)lampMap();
  DL.sort((a,b)=>(b.pri||0)-(a.pri||0));for(let i=0;i<6;i++){const q=DL[i],P=U.dlP.value[i];if(!q){P.w=0;continue}P.set(q.p[0],q.p[1],q.p[2],q.r);if(q.d)U.dlD.value[i].set(q.d[0],q.d[1],q.d[2],q.cos);else U.dlD.value[i].set(0,0,0,-2);U.dlC.value[i].set(q.c[0],q.c[1],q.c[2])}DL.length=0}
 let LK=1;
 return{init,mat,Geo,U,LAMPS,GRP,DL,tod,lampMap,skyMap,farShadow,farScene,dyn,dynMat,dynShadow,frame,setTex,tex2,requal,hex,LIB,VS,roots,TX,relamp(){lampDirty=true},get lit(){return LK},Buf}})();

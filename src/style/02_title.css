@@ -137,6 +137,7 @@
  .pfile.empty .pfplus{font-size:44px}.pfile.empty .pfb{border-color:#ffffff30}
  .tfdel{align-self:flex-end;margin:0;opacity:1;pointer-events:auto;padding:4px 8px;min-height:32px;background:none;font-size:13px}
 }
+@media(max-height:720px) and (min-aspect-ratio:1/1){#title[data-stage=menu] .tfoot{opacity:0;transition-delay:0s}#title[data-stage=menu]:not(:has(.tdesc.on)) .tfoot{opacity:1}}
 @media(max-height:560px) and (orientation:landscape){
  #title[data-stage=menu] .tlogo{--lw:190px;top:14px}
  .tlogo{--lw:54vw;top:40%}.tpress,.tboot{bottom:8vh}

@@ -94,7 +94,7 @@ function spawn(first){const c=G.cam.position;for(let q=0;q<(first?want()*3:4);q+
 /* ---------- each frame ---------- */
 const DRIVING=()=>VEH.me;
 const FREE={th:0,br:0,st:0,hb:0};
-function tick(dt,D){if(!on)return;const c=G.cam.position;if((sT-=dt)<0){sT=.5;spawn(false)}const lit=D.day<.32||CGL.U.rainC&&CGL.U.rainC.value>.35?1:0;
+function tick(dt,D){if(!on)return;const c=G.cam.position;if((sT-=dt)<0){sT=.5;spawn(false)}const lit=D.day*(1-.32*WX.cloud)<.42||CGL.U.rainC&&CGL.U.rainC.value>.35?1:0;
  for(let i=L.length-1;i>=0;i--){const o=L[i];if(o!==VEH.me&&!o.keep&&Math.hypot(o.x-c.x,o.z-c.z)>(o.mode==='rail'?265:330)){L.splice(i,1);continue}
   if(o.mode==='rail'){if(o.think&&o.think(o,dt)===true)continue;drive(o,dt);o.y+=((CTY.ground(o.x,o.z)||0)-o.y)*Math.min(1,dt*12);o.lit=lit?1:0;o.pit+=(o.dpit-o.pit)*Math.min(1,dt*5);o.rol+=(cl(-(o.st||0)*o.v*.006,-.04,.04)-o.rol)*Math.min(1,dt*4);o.spin=(o.spin+o.v/o.S.wr*dt)%6283}
   else if(o!==VEH.me){const u=o.ai?o.ai(o,dt):FREE;step(o,u||FREE,dt);if(!o.ai){o.lit=lit&&o.driver?1:0;

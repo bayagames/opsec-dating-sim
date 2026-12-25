@@ -74,7 +74,7 @@ function peopleMesh(){const T=G.T;crowdAtlas();const g=new T.InstancedBufferGeom
   vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vP=w;vX=position.x;vY=position.y;vR=r;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
  own.sdir=CGL.U.sunDir;U.sdir=CGL.U.sunDir;
  const m=new T.ShaderMaterial({uniforms:U,vertexShader:vs(0),fragmentShader:`precision highp float;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform sampler2D map;${CGL.LIB()}void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;vec4 L=lampS(vP,vec3(0.));vec3 V=normalize(cameraPosition-vP);vec3 n=normalize(vec3(V.x,.55,V.z)+vR*vX*1.3);
-  float s=sunCol.r>.002?sunLive(vP,sunDir,farSun(vP,sunDir,1.)):0.;float nl=clamp(dot(n,sunDir)*.75+.35,0.,1.);vec3 E=skyC*(.62+.2*vY)*L.a*L.a+gndC*.16+L.rgb*.62+dynE(vP,n)*.8+sunCol*s*nl*.62+flashC*.5;
+  float s=sunCol.r>.002?sunLive(vP,sunDir,farSun(vP,sunDir,1.)):0.;float nl=clamp(dot(n,sunDir)*.75+.35,0.,1.);vec3 E=(skyC*(.66+.2*vY)+hzC*.4)*mix(L.a*L.a,L.a,.7)+gndC*.3+L.rgb*.62+dynE(vP,n)*.8+sunCol*s*nl*.62+flashC*.5;
   gl_FragColor=vec4(haze(c.rgb*E*.3183,vP),1.);}`,side:T.DoubleSide});
  PM=new T.Mesh(g,m);PM.at=at;PM.own=own;PM.frustumCulled=false;PM.userData.noAO=1;PM.matrixAutoUpdate=false;CTY.R.obj.add(PM);
  // their shadows
@@ -86,6 +86,8 @@ function seed(first){const c=G.cam.position,W=CB.WALK,near=[];for(let i=0;i<W.le
  let want=0;const wt=near.map(i=>{const w=W[i],L=Math.hypot(w.a[0]-w.b[0],w.a[1]-w.b[1]),k=busy(w.k)*L/100*(1-.55*rain());want+=k;return k});want=Math.min(want*(G.q==='low'?.45:G.q==='med'?.75:1),MAX-40);if(!first&&PP.length>=want)return want;
  for(let n=first?Math.ceil(want):Math.min(3,Math.ceil(want-PP.length));n>0;n--){let q=R()*wt.reduce((a,b)=>a+b,0),i=0;while(i<wt.length-1&&(q-=wt[i])>0)i++;const w=W[near[i]],u=R(),x=w.a[0]+(w.b[0]-w.a[0])*u,z=w.a[1]+(w.b[1]-w.a[1])*u,d=Math.hypot(x-c.x,z-c.z);if(d>120||(!first&&(d<30||inView(x,z,24)&&d<82))||(first&&d<5))continue;
   const e=R()<.5?0:1,p=person({x,z});walkTo(p,near[i],e);p.x+=(p.ox||0);p.z+=(p.oz||0);if(R()<.24){const o=person({x:p.x,z:p.z,v:p.v,with:p,side:R()<.5?-.75:.75});o.st='pair'}else if(R()<.16){p.st='idle';p.t=4+R()*20;p.a=R()*6.28}}return want}
+/* somebody behind every stall, and usually somebody in front of it who can't decide */
+function keepers(){const c=G.cam.position,h=CT.h,open=h>7&&h<20;for(const q of CB.PROPS){if(q.k!=='stall'||q.free)continue;if(q.who&&!open&&!inView(q.x,q.z,14)){for(const p of q.who){const i=PP.indexOf(p);if(i>=0)PP.splice(i,1)}q.who=null}if(q.who||!open||!q.bx||Math.hypot(q.x-c.x,q.z-c.z)>85||inView(q.x,q.z,20)&&t>2)continue;const a={n:Math.PI,s:0,e:Math.PI/2,w:-Math.PI/2}[q.d]||0,dx=Math.sin(a),dz=Math.cos(a);q.who=[person({st:'stand',seat:q,x:q.bx[0],z:q.bx[2],a,up:q.up||0})];if(rain()<.4)for(const e of[-1,1])if(R()<(h>10&&h<16?.42:.24))q.who.push(person({st:'stand',seat:q,x:q.x+dz*e*(.35+R()*.5)+dx*.15,z:q.z-dx*e*(.35+R()*.5)+dz*.15,a:a+Math.PI+(R()-.5)*.7,t:15+R()*40}))}}
 /* somebody on every other bench */
 function seats(){const c=G.cam.position,k=busy('square')/10*(1-.9*rain());for(const q of CB.PROPS){if(q.k!=='bench'&&q.k!=='table'||q.who||Math.hypot(q.x-c.x,q.z-c.z)>85||inView(q.x,q.z,20)&&t>2)continue;if(((q.x*7.3+q.z*3.1)%1+1)%1>k*.75){continue}const d=q.k==='table'?.62:0,s=q.k==='table'?[-1,1]:[R()<.5?-.4:.4];q.who=[];for(const e of s){if(q.k==='table'&&R()<.3)continue;const f=q.d||'s',ax=f==='n'||f==='s';const p=person({st:'sit',seat:q,x:q.x+(q.k==='table'?e*d:ax?e:0),z:q.z+(q.k==='table'?0:ax?0:e),y:GY-.47,a:q.k==='table'?(e>0?-Math.PI/2:Math.PI/2):{n:Math.PI,s:0,e:Math.PI/2,w:-Math.PI/2}[f]||0});q.who.push(p)}}}
 function walkTo(p,i,e){if(!CB.WALK[i]){let b=0,bd=1e9;LIFE.ends.forEach((q,k)=>{const d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=k}});i=b>>1;e=b&1}const w=CB.WALK[i],a=e?w.b:w.a,b=e?w.a:w.b,L=Math.hypot(a[0]-b[0],a[1]-b[1])||1,o=(p.off===undefined?(p.off=(R()*2-1)):p.off)*(w.w||1);const dx=(a[0]-b[0])/L,dz=(a[1]-b[1])/L;p.wi=i;p.we=e;p.ox=dz*o;p.oz=-dx*o;p.tx=a[0]+p.ox;p.tz=a[1]+p.oz;p.st='walk'}
@@ -105,6 +107,7 @@ function step(dt){const c=G.cam.position,W=WD;for(let i=PP.length-1;i>=0;i--){co
   else if(p.st==='idle'){if((p.t-=dt)<0){p.st='walk'}}
   else if(p.st==='pair'){const w=p.with;if(!w||!PP.includes(w)){p.st='idle';p.t=1;p.with=null;walkTo(p,0,0);let b=0,bd=1e9;LIFE.ends.forEach((e,k)=>{const d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd){bd=d;b=k}});p.link=[b,-1];p.tx=LIFE.ends[b][0];p.tz=LIFE.ends[b][1];p.st='walk'}else{const sx=Math.cos(w.a)*p.side,sz=-Math.sin(w.a)*p.side,dx=w.x+sx-p.x,dz=w.z+sz-p.z,d=Math.hypot(dx,dz);v=Math.min(w.vn*1.2+d*.8,2.6);if(d>.05){p.x+=dx/d*Math.min(d,v*dt);p.z+=dz/d*Math.min(d,v*dt)}p.a=w.vn>.1?w.a:Math.atan2(-sx,-sz);v=w.vn}}
   else if(p.st==='talk'){p.a=Math.atan2(W.x-p.x,W.z-p.z);if((p.t-=dt)<0){p.st='walk'}}
+  else if(p.st==='stand'){if(p.up)p.y=GY+p.up;if(p.t&&(p.t-=dt)<=0){const w=p.seat&&p.seat.who,k=w?w.indexOf(p):-1;if(k>=0)w.splice(k,1);p.seat=null;p.t=0;let b=0,bd=1e9;LIFE.ends.forEach((e,i)=>{const d=Math.hypot(e[0]-p.x,e[1]-p.z);if(d<bd){bd=d;b=i}});p.link=[b,-1];p.tx=LIFE.ends[b][0];p.tz=LIFE.ends[b][1];p.st='walk'}}
   else if(p.st==='sit'){if(rain()>.4&&R()<dt*.1)flee(p,p.x-1,p.z,1)}
   // running after somebody: straight at them, and round whatever is in the way. Whichever side it tries first, it sticks to for a moment
   else if(p.st==='chase'){const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz)||1;p.sdt=(p.sdt||0)-dt;if(d>.55&&!p.hold){v=p.v*(d<3?.86:1);const a0=Math.atan2(dx,dz);let ok=false;if(p.sdt<=0)p.sd=0;const T=p.sd?[p.sd*.7,p.sd*1.2,p.sd*1.7,p.sd*2.3]:[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1];for(const o of T){const ax=Math.sin(a0+o),az=Math.cos(a0+o),L=.35+v*dt;if(boxAt(p.x+ax*L,p.z+az*L,.24)||CTY.ground(p.x+ax*L,p.z+az*L)===null)continue;p.x+=ax*v*dt;p.z+=az*v*dt;p.a=a0+o;ok=true;if(Math.abs(o)>.9){p.sd=Math.sign(o);p.sdt=.9}break}if(!ok){p.sd=-(p.sd||1);p.sdt=.5;v=0}}else p.a=Math.atan2(W.x-p.x,W.z-p.z)}
@@ -112,7 +115,7 @@ function step(dt){const c=G.cam.position,W=WD;for(let i=PP.length-1;i>=0;i--){co
     // step round you, and don't step in front of a car
     const qx=p.x-W.x,qz=p.z-W.z,qd=Math.hypot(qx,qz);if(qd<1.3&&Math.abs(p.y-W.y)<1.5&&!WG.on){const s=(ux*qz-uz*qx)>0?1:-1;ux+=-uz*s*.9;uz+=ux*s*.9}if(p.link&&p.link[1]>=0&&LIFE.carNear&&LIFE.carNear(p.x+ux*1.6,p.z+uz*1.6,p))v=0;
     p.x+=ux*v*dt;p.z+=uz*v*dt;const ta=Math.atan2(ux,uz);let da=ta-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));p.a+=da*Math.min(1,dt*7)}}
-  p.vn=v;if(p.st!=='down'&&p.st!=='sit'){const g=CTY.ground(p.x,p.z);p.y+=((g===null?GY:g)-p.y)*Math.min(1,dt*10)}}}
+  p.vn=v;if(p.st!=='down'&&p.st!=='sit'&&!(p.st==='stand'&&p.up)){const g=CTY.ground(p.x,p.z);p.y+=((g===null?GY:g)-p.y)*Math.min(1,dt*10)}}}
 function drawPeople(){const A=PM.at.a0.array,B=PM.at.a1.array;let n=0;const c=G.cam.position;for(const p of PP){if(n>=MAX||p.hid)continue;const i=n*4;A[i]=p.x;A[i+1]=p.y;A[i+2]=p.z;A[i+3]=p.a;B[i]=p.s+.1;B[i+1]=p.f;B[i+2]=p.fall;B[i+3]=Math.min(99,Math.floor((p.vn||0)*60))+p.ph;n++}PM.at.a0.needsUpdate=PM.at.a1.needsUpdate=true;PM.geometry.instanceCount=n;PM.own.ttp.value=t%1000;PM.own.eyeP.value.copy(c);PM.visible=n>0;PM.sh.visible=n>0;LIFE.n=n}
 /* who can see this spot */
 const eyes=(x,z,r)=>PP.filter(p=>p.st!=='down'&&Math.hypot(p.x-x,p.z-z)<r&&sight(p.x,1.6,p.z,x,1.2,z));
@@ -121,6 +124,6 @@ function sight(ax,ay,az,bx,by,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/
 let hT=0,rT=0,sT=0;
 function start(){if(on)return;on=true;lensMesh();trainMesh();peopleMesh();links();readHosts();hands();CTY.TK.push(tick)}
 /* you've just arrived somewhere: fill the streets straight away */
-function arriveAt(){PP.length=0;for(const q of CB.PROPS)q.who=null;seed(1);seats()}
-function tick(dt){t+=dt;if((rT-=dt)<0){rT=2;readHosts()}if((hT-=dt)<0){hT=1;hands()}lenses(dt);trains(dt);if((sT-=dt)<0){sT=.35;seed(0);seats()}step(dt);drawPeople()}
+function arriveAt(){PP.length=0;for(const q of CB.PROPS)q.who=null;seed(1);seats();keepers()}
+function tick(dt){t+=dt;if((rT-=dt)<0){rT=2;readHosts()}if((hT-=dt)<0){hT=1;hands()}lenses(dt);trains(dt);if((sT-=dt)<0){sT=.35;seed(0);seats();keepers()}step(dt);drawPeople()}
 return{start,tick,phase,readHosts,JM,ST,PP,person,scare,knock,flee,eyes,sight,arriveAt,boxAt,TRN,inView,walkTo,busy,ends:null,n:0,get on(){return on},get t(){return t},set t(v){t=v}}})();
