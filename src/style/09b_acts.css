@@ -29,3 +29,8 @@
 .runhud b{font:900 46px/1 var(--df);font-stretch:72%;color:var(--butter)}
 .runhud span{font:600 16px/1.2 var(--bf);color:#eee7fb}
 #app:has(#newplace) #areaName{opacity:0!important}
+.actv.song .sg{position:absolute;left:50%;bottom:0;height:min(100%,76vw);aspect-ratio:1000/760;translate:-50% 0}
+.actv.song .agc{display:none}
+.actv.song .amsg{top:22%}
+@media(max-width:760px){.actv.song .sg{width:132vw;height:auto}}
+.actv .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
