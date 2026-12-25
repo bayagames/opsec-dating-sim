@@ -42,7 +42,7 @@ const hintOK=h=>!h.after||h.after();
 /* what you remember about each week: recorded at the ending card */
 function recordEnding(k){META.endv=META.endv||{};const L=META.endv[k]=META.endv[k]||[];
  const lv=ROM.filter(g=>loved(g));
- const v={at:Date.now(),h:S.h,loved:lv,partner:S.partner||null,plan:S.plan||null,day:S.day,solved:Object.keys(S.solved).length,
+ const v={at:Date.now(),h:S.h,loved:lv,partner:S.partner||null,plan:S.plan||null,day:S.day,sc:Object.fromEntries(ROM.filter(g=>scn(g)>0).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,
   f:['path_police','path_marge','path_wren','path_alone','mira_yes','mira_hart','mira_no','tilly_guarded','tilly_conops','nyx_knows','wanted','cleared','sold','inside','marge_turned','marge_owen','owen_taken','owen_fell','confessed','openmic'].filter(x=>S.f[x]),keys:typeof myKeys==='function'?myKeys():0};
  L.unshift(v);if(L.length>8)L.length=8;
  // the chapters this run went through, and the one the ending came out of

@@ -59,7 +59,7 @@ const E=ECO,gbp=E.gbp,k=()=>S.city;
 const N={laptop:'Laptop',messages:'Messages',map:'Map',work:'To do',bank:'Bank',bag:'Bag',notes:'Notebook',places:'Yours',news:'The Ledger',guides:'Guides',record:'Record',camera:'Camera',settings:'Settings',quit:'Quit'};
 const C2={laptop:'#7a4bd0',messages:'var(--mint)',map:'var(--sky)',work:'var(--butter)',bank:'#4fae8c',bag:'#ff9f5c',notes:'#7be0c3',places:'#ff9fc6',news:'#cfc4ae',guides:'var(--coral)',record:'var(--lilac)',camera:'var(--sky)',settings:'var(--lilac)',quit:'var(--coral)'};
 const IC={laptop:'laptop',work:'jobs',bank:'bank',notes:'notes',places:'home',news:'zine',guides:'book',record:'stats'};
-const list=()=>Object.keys(N);
+const list=()=>S.city.night?['map','bag','camera','settings','quit']:Object.keys(N);
 /* a face for whoever wrote: somebody from the story, or the first letter of their name on a colour of their own */
 const HUE=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const pin=w=>{const id=Object.keys(CH).find(i=>CH[i].name===w);if(id&&typeof facePin==='function')return facePin(id);const pc=STREET.folkPic(w==='DI Doyle'?'mags':w);if(pc)return`<span class="face crw">${pc}</span>`;return`<span class="face lt" style="--c:hsl(${HUE(w)} 70% 72%)"><b>${esc(w[0].toUpperCase())}</b></span>`};
@@ -97,7 +97,7 @@ const A={
  guides(){const G2=DESK.GUIDES,id=PH.gd,g=G2.find(g=>g.id===id);if(g)return`<div class="abody cguide"><button class="btn" data-do="gd:">All guides</button><h2>${esc(g.t)}</h2>${DESK.md(g.b)}</div>`;const S2=new Map();for(const g of G2){if(!S2.has(g.k))S2.set(g.k,[]);S2.get(g.k).push(g)}return`<div class="abody cguide"><p class="lead">The same guides are on your laptop, where a button types the commands in for you.</p>${[...S2].map(([t,L])=>`<h3>${esc(t)}</h3><div class="cgl">${L.map(g=>`<button data-do="gd:${g.id}" class="${k().read[g.id]?'rd':''}">${esc(g.t)}</button>`).join('')}</div>`).join('')||'<p>There are no guides yet.</p>'}</div>`},
  record(){const K=k(),s=K.st,L=COP.law(),d=CT.day;const x=[['Days in the city',d],['Money in',gbp(s.made||0)],['Money out',gbp(s.spent||0)],['Jobs done',s.gigs||0],['Bounties',s.bounties||0],['Contracts',s.contracts||0],['Commands typed',s.cmds||0],['Guides read',`${Object.keys(K.read).length} of ${DESK.GUIDES.length}`],['Wi-Fi networks heard',s.heard||0],['Badges read',s.badges||0],['Locks picked',s.locks||0],['Cars you did not buy',s.stolen||0],['Miles driven',Math.round((s.miles||0)*10)/10],['Chases',s.chases||0],['Times arrested',s.arrests||0],['Convictions',L.conv||0]];return`<div class="abody crec"><h2>${esc(K.name)}</h2><p class="lead">${esc(rank())}</p><dl>${x.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`},
  settings:()=>APPS.settings(),
- quit(){return`<div class="abody">${EMPTY('quit','Leave the city?','Everything is saved. It will be the same time when you come back.')}<div class="bs" style="justify-content:center">${B('Save and go to the title','quit','pri')}</div></div>`}};
+ quit(){if(S.city.night)return`<div class="abody">${EMPTY('quit','Go back to the con?','The next train is in four minutes. It will be the same evening when you get there, only later.')}<div class="bs" style="justify-content:center">${B('Catch the train','quit','pri')}</div></div>`;return`<div class="abody">${EMPTY('quit','Leave the city?','Everything is saved. It will be the same time when you come back.')}<div class="bs" style="justify-content:center">${B('Save and go to the title','quit','pri')}</div></div>`}};
 /* what people would call you */
 const rank=()=>{const K=k(),s=K.st,w=(s.gigs||0)+(s.bounties||0)*2,b=(s.contracts||0)*2+(s.stolen||0)*.4+(COP.law().conv||0);if(w+b<2)return'New around here.';if(b>w*1.5)return b>14?'Somebody the Constabulary has a drawer for.':b>6?'People lower their voice when they say your name.':'A bit of a one.';if(w>b*1.5)return w>18?'The person companies ring before they ring anybody.':w>8?'Gets paid to break things, and says sorry afterwards.':'Good with computers.';return'It depends who you ask.'};
 const AF={
@@ -122,7 +122,7 @@ function act(a){const i=a.indexOf(':'),c=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1
  if(c==='gpu'){const d=K.dev.find(d=>(d.gpu||[]).length<E.slots(d));if(!d)E.note('None of your computers has room for it','var(--coral)');else{const e=E.fit(d,v);E.note(e||`It is in ${d.n} now`,e?'var(--coral)':'var(--mint)')}return redraw()}
  if(c==='main'){K.home=v;return redraw()}
  if(c==='gd'){PH.gd=v||null;if(v&&DESK.HOOK.guide)DESK.HOOK.guide(v);redraw();const m=$('ov').querySelector('.abody');if(m)m.scrollTop=0;return}
- if(c==='quit')return PLAY.quit()}
+ if(c==='quit'){if(S.city.night)closePhone();return PLAY.quit()}}
 /* follow something: it takes over the line at the top left and the green road on the map */
 function track(o){const K=k();if(o.pl){const p=TOWN.P[o.pl];S.wp={reg:'city',x:p.dx+p.nx,z:p.dz+p.nz,pl:o.pl}}else S.wp={reg:'city',x:o.x,z:o.z};K.trk=null;S.wp.t=o.t;PLAY.say('trk','The green line goes there. Cars and buses get you there faster than your feet do.')}
 /* what sits beside the phone */
