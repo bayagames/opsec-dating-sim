@@ -34,13 +34,19 @@ function kTube(pts,rs,m,n){const rm=Array.isArray(rs)?Math.max(...rs):rs;n=Math.
 /* a hoop, lying flat */
 function kRing(x,y,z,r,t,m,n,s){n=n||20;const pts=[];for(let i=0;i<=n;i++){const a=i/n*6.28318;pts.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r])}kTube(pts,t,m,s||4)}
 /* a box with rounded edges: r is the radius; o.b gives it an underside as well */
-function kSoft(x0,y0,z0,x1,y1,z1,r,m,o){o=o||{};r=Math.min(r,(x1-x0)/2.01,(y1-y0)/2.01,(z1-z0)/2.01);const X=[x0,x0+r,x1-r,x1],Y=[y0,y0+r,y1-r,y1],Z=[z0,z0+r,z1-r,z1],nx=[[-1,0,0],[1,0,0]],ny=[[0,-1,0],[0,1,0]],nz=[[0,0,-1],[0,0,1]],lo=o.b?1:0;
+/* a cushion: a box whose edges and corners really are round, each side one smooth sheet with one patch of light */
+function kPlump(x0,y0,z0,x1,y1,z1,r,m,o){const C=[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],H=[(x1-x0)/2,(y1-y0)/2,(z1-z0)/2],I=H.map(v=>v-r);
+ const at=(q)=>{const d=[0,0,0],c=[0,0,0];for(let k=0;k<3;k++){const lo=k===1&&!o.b?-1e9:-I[k];c[k]=clamp(q[k],lo,I[k]);d[k]=q[k]-c[k]}const n=nrm(d);return[[C[0]+c[0]+n[0]*r,C[1]+c[1]+n[1]*r,C[2]+c[2]+n[2]*r],n]};
+ for(let a=0;a<3;a++)for(const s of[-1,1]){if(a===1&&s<0&&!o.b)continue;const u=(a+1)%3,v=(a+2)%3,sm=k=>{const L=[-H[k],-I[k],I[k],H[k]];if(k===1&&!o.b)L.splice(1,1);return L},U=sm(u),V=sm(v),LU=H[u]*2,LV=H[v]*2,ch={w:LU,h:LV,mw:Math.min(6,2+Math.ceil(LU*3)),mh:Math.min(6,2+Math.ceil(LV*3))};
+  const P=U.map(p=>V.map(q=>{const w=[0,0,0];w[a]=s*H[a];w[u]=p;w[v]=q;return at(w)}));for(let i=0;i<U.length-1;i++)for(let j=0;j<V.length-1;j++){const A=P[i][j],B=P[i+1][j],D=P[i+1][j+1],E=P[i][j+1],q=(p,w)=>[(p+H[u])/LU,(w+H[v])/LV];pq(A[0],B[0],D[0],E[0],m,[A[1],B[1],D[1],E[1]],null,ch,[q(U[i],V[j]),q(U[i+1],V[j]),q(U[i+1],V[j+1]),q(U[i],V[j+1])])}}
+ if(o.col)colBox(x0,z0,x1,z1,y0,y1)}
+function kSoft(x0,y0,z0,x1,y1,z1,r,m,o){o=o||{};r=Math.min(r,(x1-x0)/2.01,(y1-y0)/2.01,(z1-z0)/2.01);if(r>=.034)return kPlump(x0,y0,z0,x1,y1,z1,r,m,o);const X=[x0,x0+r,x1-r,x1],Y=[y0,y0+r,y1-r,y1],Z=[z0,z0+r,z1-r,z1],nx=[[-1,0,0],[1,0,0]],ny=[[0,-1,0],[0,1,0]],nz=[[0,0,-1],[0,0,1]],lo=o.b?1:0;
  const ya=lo?Y[1]:Y[0],p=(a,b,c)=>[a,b,c],F=(a,b,c,d,n)=>pq(a,b,c,d,m,[n,n,n,n]);
  F(p(X[1],Y[3],Z[2]),p(X[2],Y[3],Z[2]),p(X[2],Y[3],Z[1]),p(X[1],Y[3],Z[1]),ny[1]);if(o.b)F(p(X[1],Y[0],Z[1]),p(X[2],Y[0],Z[1]),p(X[2],Y[0],Z[2]),p(X[1],Y[0],Z[2]),ny[0]);
  for(const s of[0,1]){const zo=s?Z[3]:Z[0],zi=s?Z[2]:Z[1],xo=s?X[3]:X[0],xi=s?X[2]:X[1];
   F(p(X[1],ya,zo),p(X[2],ya,zo),p(X[2],Y[2],zo),p(X[1],Y[2],zo),nz[s]);F(p(xo,ya,Z[2]),p(xo,ya,Z[1]),p(xo,Y[2],Z[1]),p(xo,Y[2],Z[2]),nx[s]);
   for(const t of o.b?[0,1]:[1]){const yo=t?Y[3]:Y[0],yi=t?Y[2]:Y[1];pq(p(X[1],yi,zo),p(X[2],yi,zo),p(X[2],yo,zi),p(X[1],yo,zi),m,[nz[s],nz[s],ny[t],ny[t]]);pq(p(xo,yi,Z[1]),p(xo,yi,Z[2]),p(xi,yo,Z[2]),p(xi,yo,Z[1]),m,[nx[s],nx[s],ny[t],ny[t]])}
-  for(const q of[0,1]){const zz=q?Z[3]:Z[0],zj=q?Z[2]:Z[1];pq(p(xo,ya,zj),p(xi,ya,zz),p(xi,Y[2],zz),p(xo,Y[2],zj),m,[nx[s],nz[q],nz[q],nx[s]]);for(const t of o.b?[0,1]:[1]){const yo=t?Y[3]:Y[0],yi=t?Y[2]:Y[1];pt(p(xo,yi,zj),p(xi,yi,zz),p(xi,yo,zj),m,[nx[s],nz[q],ny[t]])}}}
+  for(const q of[0,1]){const zz=q?Z[3]:Z[0],zj=q?Z[2]:Z[1];pq(p(xo,ya,zj),p(xi,ya,zz),p(xi,Y[2],zz),p(xo,Y[2],zj),m,[nx[s],nz[q],nz[q],nx[s]]);for(const t of o.b?[0,1]:[1]){const yo=t?Y[3]:Y[0],yi=t?Y[2]:Y[1];pt(p(xo,yi,zj),p(xi,yi,zz),p(xi,yo,zj),m,[nx[s],nz[q],ny[t]],null,{w:r*2,h:r*2,mw:2,mh:2},[[0,0],[1,0],[.5,1]])}}}
  if(o.col)colBox(x0,z0,x1,z1,y0,y1)}
 /* a tapering leg from a to b */
 const kLeg=(a,b,r0,r1,m)=>kTube([a,b],[r0,r1],m,6);
