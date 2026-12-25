@@ -224,7 +224,7 @@ INN.def('hosp',{w:18,d:17,h:3.1,n:"St Brannock's",door:{x:-3,z:17},sp:[-3,15.3,0
   {x:-8.4,z:14.6,l:'Look at the goldfish',h:1.2,f:()=>E.one(['It is called Consultant. It has seen everything.','It looks at you with the eye of somebody who has been waiting longer.'])},
   {x:.8,z:7.3,l:'Read the board',h:1.7,f:()=>'"Waiting time: 1 hour 30. Reason: people."'},
   {x:-8.2,z:9.8,l:'A coffee from the machine',h:1.3,f:()=>{if(!E.pay(1.2,'99999999',"St Brannock's"))return'It wants £1.20 and you want £1.20.';k().cal=Math.min(100,(k().cal||0)+9);return'£1.20. It is hot, and that is the last nice thing anyone will say about it.'}}],
- build(I){const H=3.1,K=I.K,mint=PT('#cfe8dc',.8),co='#ff8a7a',lino=mt('vinyl','#d4e6de',.5,0,{r:.32}),wh=PT('#f4f2ec',.6),tile=mt('ceilTile','#ffffff',1,0,{r:.95}),ok=mt('oak','#e0bc8c',.6,0,{r:.45});
+ build(I){const H=3.1,K=I.K,mint=PT('#cfe8dc',.8),co='#ff8a7a',lino=mt('terrazzo','#d8ece2',.5,0,{r:.2}),wh=PT('#f4f2ec',.6),tile=PT('#fbfdf9',.9),ok=mt('oak','#e0bc8c',.6,0,{r:.45});
   door('h',7,-6.6,1.8,2.3);room({x0:-9,z0:7,x1:9,z1:17,h:H,fl:lino,wa:mint,ce:tile,sides:'we',n:'Waiting room',mc:'#4a8a7a'});wallLine('h',7,-9,2.8,0,H,mint,1);wallLine('h',7,2.8,9,2.4,H-2.4,mint,1);I.front({m:wh,sill:.5,top:2.7,door:[-3,1.9,2.3],wall:mint,sm:mint,leaf:{bar:1,hm:MT.chrome},back:[]});
   floorQ(-9,9.4,9,9.55,.003,PT(co,.5));floorQ(-3.8,9.55,-3.65,16.8,.003,PT(co,.5));for(const[o,f,s,a,b]of[['v',-8.8,1,7.2,16.8],['v',8.8,-1,7.2,16.8],['h',7.2,1,-8.8,-7.6],['h',7.2,1,-5.6,2.8]])kWall(o,f,s,a,b,.86,1.02,0,.05,PT('#5aa890',.4));
   // the sea, by the children of Eastgate Primary

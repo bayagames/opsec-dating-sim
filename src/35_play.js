@@ -143,9 +143,9 @@ async function skip(min,o){o=o||{};stop=0;const K=k(),end=CT.t+min;const sp=NET.
 /* fade, let the time go, come back */
 function pass(min,o,then){o=o||{};const f=$('fade');WD.active=false;sfx('whoosh');f.classList.add('on');setTimeout(async()=>{const ok=await skip(min,o);if(WD.reg==='city'){LIFE.arriveAt();VEH.arriveAt()}save(1);G.meterCut=true;G.forceFrame=true;setTimeout(()=>f.classList.remove('on'),260);if(then)then(ok);else if(ok)hub()},460)}
 /* ---------- in and out of buildings ---------- */
-function goIn(id,o){if(typeof INN==='undefined'||!INN.has(id))return STREET.panel(id);WD.active=false;sfx('door');fadeTp(()=>{K0();inn=id;INN.enter(id,o&&o.pos);save();setTimeout(hub,60)})}
+function goIn(id,o){if(typeof INN==='undefined'||!(o&&o.side?INN.side(id):INN.has(id)))return STREET.panel(id);WD.active=false;sfx('door');fadeTp(()=>{K0();inn=id;INN.enter(id,o&&o.pos);save();setTimeout(hub,60)})}
 const K0=()=>{S.wp=S.wp&&inn===null&&S.wp.pl&&Math.hypot(S.wp.x-WD.x,S.wp.z-WD.z)<12?null:S.wp};
-function goOut(id,o){id=id||inn;WD.active=false;sfx('door');fadeTp(()=>{INN.leave();inn=null;const b=o&&o.back&&behind(P[id]),d=b||TOWN.door(id,1.7);CTY.put(d.x,d.z,d.yaw+Math.PI);WD.yaw=b?b.yaw:Math.atan2(-P[id].nx,-P[id].nz);aim();LIFE.arriveAt();VEH.arriveAt();street2();save();setTimeout(hub,60)})}
+function goOut(id,o){id=id||inn;WD.active=false;sfx('door');fadeTp(()=>{const f=INN.D[id]&&INN.D[id].bye;INN.leave();inn=null;if(f)f();const b=o&&o.back&&behind(P[id]),d=b||TOWN.door(id,1.7);CTY.put(d.x,d.z,d.yaw+Math.PI);WD.yaw=b?b.yaw:Math.atan2(-P[id].nx,-P[id].nz);aim();LIFE.arriveAt();VEH.arriveAt();street2();save();setTimeout(hub,60)})}
 /* the far side of a building: the first bit of ground back there that you could stand on */
 function behind(p){const w=(p.x1-p.x0)/2,l=(p.z1-p.z0)/2;for(let r=2;r<22;r+=2)for(const s of[0,.5,-.5,1,-1]){const x=p.x-p.nx*(w+r)+p.nz*s*w,z=p.z-p.nz*(l+r)+p.nx*s*l,g=CTY.ground(x,z);if(g===null||blockedAt('city',x,z,g,.5)||CTY.topAt(x,z)>1.5)continue;return{x,z,yaw:Math.atan2(p.nx,p.nz)}}return null}
 /* put you somewhere in the street */

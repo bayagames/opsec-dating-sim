@@ -443,7 +443,9 @@ function gateObj(g){
   grp.add(leaf)}
  else{const f=fitGate(g);let w=L,h=g.kind==='card'||g.label==='The bar'?2.6:2.4,cx=(g.x0+g.x1)/2,cz=(g.z0+g.z1)/2,y=g.y,a=-ang;
   if(f){w=f.w-.02;h=f.h-.01;cx=f.cx;cz=f.cz;y=f.y;a=f.o==='h'?0:-Math.PI/2}
-  const d=new T.Mesh(new T.BoxGeometry(w,h,.07),G.gm.door);d.position.set(cx,y+h/2,cz);d.rotation.y=a;grp.add(d);
+  const q=g.g||{};if(q.glass){G.gm.glass=G.gm.glass||new T.MeshStandardMaterial({color:0x9fb8c8,transparent:true,opacity:.28,roughness:.05,metalness:.2,depthWrite:false})}
+  const pm=q.glass?G.gm.glass:q.col?(G.gm['c'+q.col]=G.gm['c'+q.col]||new T.MeshStandardMaterial({color:q.col,roughness:.42})):G.gm.door,d=new T.Mesh(new T.BoxGeometry(w,h,q.glass?.03:.06),pm);d.position.set(cx,y+h/2,cz);d.rotation.y=a;grp.add(d);
+  if(q.col||q.glass){const add=(bw,bh,bd,px,py,m)=>{const b=new T.Mesh(new T.BoxGeometry(bw,bh,bd),m);b.position.set(cx,y+py,cz);b.rotation.y=a;b.translateX(px);grp.add(b)};if(q.glass)for(const[bw,bh,px,py]of[[.07,h,-w/2+.035,h/2],[.07,h,w/2-.035,h/2],[w,.07,0,h-.035],[w,.16,0,.08]])add(bw,bh,.06,px,py,G.gm.post);else{add(.26,.62,.075,0,h*.68,G.gm.glass||(G.gm.glass=new T.MeshStandardMaterial({color:0x9fb8c8,transparent:true,opacity:.28,roughness:.05,metalness:.2,depthWrite:false})));add(w-.04,.24,.068,0,.14,G.gm.post)}add(.16,.03,.16,w/2-.14,1.02,G.gm.post)}
   if(g.kind==='card'){const r=new T.Mesh(new T.BoxGeometry(.12,.18,.14),G.gm.red);r.position.set(cx,y+1.25,cz);r.rotation.y=a;r.translateX(w/2+.22);grp.add(r)}}
  return grp}
 /* find the doorway a gate stands in (from the level's door list) so the door fills it exactly, centred in the wall */
