@@ -26,6 +26,8 @@ const M=[
 ['win','cal',20,9,'Re: ONE MARK','It does depend, Mr Strand. The mark was for saying on what.\nW.A.',1],
 ['cal','win',20,9,'Re: ONE MARK','It does depend, Mr Strand. The mark was for saying on what.\nW.A.'],
 ['cal','quin',15,13,'thursday','You are on at nine. Not before nine. Last time you started at eight and a man cried.\nQuin'],
+['cal','Hush Support <rota@hush.qtr>',6,9,'Your first shift','Welcome to the team! You are on Tuesdays and Sundays.\n\nYou answer the tickets on the web server itself (we are between systems):\n    ssh support@hush.qtr\n    password: invisible4life\nEverybody uses the same one, so please do not change it.\n\nAnything in there that is not a ticket is not for you.'],
+['cal','Hush Support <rota@hush.qtr>',18,9,'Re: Re: ticket 884','Callum, you are paid to close tickets, not to read them.\nYour shifts have been given to somebody quieter. Please forget the password.'],
 ['nadia','Northgate Systems <it@northgate.qtr>',10,11,'Handheld scanners','All depot scanners now share one login so nobody has to remember one. It is depot / northgate. Please do not write this in emails.'],
 ['nadia','hal',13,12,'the crate','Was it the lobsters? Please tell me it was the lobsters.'],
 ['gil','sav',2,17,'third one','All done. Same as March and April. You are a very generous insurer.\nWipe this.\nS.'],

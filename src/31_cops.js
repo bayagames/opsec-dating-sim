@@ -110,13 +110,13 @@ const SNAP={};
 /* read everything once a few seconds. What the game itself changes goes through mine() so nobody calls the police about it */
 function watch(){const L=law();for(const w of WATCH){const s=read(w);if(s===null)continue;if(SNAP[w.id]===undefined)SNAP[w.id]=L.snap[w.id]||(L.snap[w.id]=s);if(s!==SNAP[w.id]){SNAP[w.id]=s;if(!E.K.q.some(e=>e.k==='notice'&&e.w===w.id))E.at(CT.t+rq(...w.in),'notice',{w:w.id,t:CT.t})}}
  /* a computer that has gone quiet */
- for(const[id,h]of NET.live){if(h.own==='you'||id==='judge'||!NET.defs.get(id))continue;if(h.down&&!E.K.q.some(e=>e.k==='wake'&&e.h===id))E.at(CT.t+rq(80,240),'wake',{h:id})}
+ for(const[id,h]of NET.live){if(h.own==='you'||id==='judge'||!NET.defs.get(id))continue;if(h.down&&!(E.K.z&&(E.K.z.end&&/^(hush|cold)$/.test(id)||E.K.z.disk&&id==='cold'))&&!E.K.q.some(e=>e.k==='wake'&&e.h===id))E.at(CT.t+rq(80,240),'wake',{h:id})}
  /* strangers on a network that keeps a list */
  for(const d of E.K.dev){const h=NET.live.get(d.id);if(!h||!h.ap||!h.lan)continue;const a=NET.lans[h.lan];if(a&&a.arpwatch&&!L.book['arp'+h.lan+Math.floor(CT.t/1440)]){L.book['arp'+h.lan+Math.floor(CT.t/1440)]=1;crime('computer',{host:a.gw,val:350,title:`A computer nobody recognises joined ${a.name}`})}}}
 const remember=()=>{const L=law();for(const w of WATCH){const s=read(w);if(s!==null)SNAP[w.id]=L.snap[w.id]=s}};
 E.ON.notice=e=>{const w=WATCH.find(w=>w.id===e.w),L=law();if(!w)return;const s=read(w);if(s===null||s===L.snap[w.id])return;const base=L.snap[w.id];if(w.fix)q(w.at,w.fix);if(w.back){try{const t=/FROM (\w+)/.exec(w.s)[1],c=/SELECT (.*?) FROM/.exec(w.s)[1].split(', ');for(const r of JSON.parse(base))q(w.at,`UPDATE ${t} SET ${c.slice(1).map(x=>x+' = ?').join(', ')} WHERE ${c[0]} = ?`,...r.slice(1),r[0])}catch(x){}}
  SNAP[w.id]=L.snap[w.id]=read(w);const c=crime('computer',{host:w.host,val:w.val,title:w.t});if(c)c.t=e.t||c.t};
-E.ON.wake=e=>{let h;try{h=NET.H(e.h)}catch(x){return}if(!h||!h.down)return;try{h.boot()}catch(x){}h.log('syslog','systemd[1]: Started. Somebody pressed the button.');crime('computer',{host:e.h,val:500,title:`${hostName(e.h)} was switched off by somebody who does not work there`})};
+E.ON.wake=e=>{let h;try{h=NET.H(e.h)}catch(x){return}if(!h||!h.down)return;try{h.boot()}catch(x){}h.log('syslog','systemd[1]: Started. Somebody pressed the button.');if(e.h!=='cold')crime('computer',{host:e.h,val:500,title:`${hostName(e.h)} was switched off by somebody who does not work there`})};
 /* ---------- in the street ---------- */
 const MAXW=5;let seenT=0,lostT=0,grab=0,units=[],feet=[],dispT=0,lookAt=null,area=null,say0=0;
 const W=()=>law().w;

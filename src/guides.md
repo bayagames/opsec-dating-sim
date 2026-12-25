@@ -269,6 +269,79 @@ except ValueError as e:
     print("that is not a number:", e)
 ```
 
+=== letters | Writing code | One letter each
+A mail merge is the dullest program there is. It takes a list of people, a list of things about them, and writes each person a letter with only their own things in it. Offices do it for gas bills.
+
+It is also the only way I know to undo a certain kind of harm.
+
+## Something to practise on
+
+Two tables: who the people are, and what was written down about them. The second one says **whose** each line is by number.
+
+```sh
+rm -f book.db
+sqlite3 book.db "CREATE TABLE customers(id INTEGER, name TEXT, mail TEXT)"
+sqlite3 book.db "CREATE TABLE seen(customer INTEGER, at TEXT, what TEXT)"
+sqlite3 book.db "INSERT INTO customers VALUES (1,'Me','{user}@postbox.qtr'),(2,'Also me','{user}@postbox.qtr')"
+sqlite3 book.db "INSERT INTO seen VALUES (1,'Monday','the price of a bicycle'),(2,'Monday','is it going to rain'),(1,'Tuesday','bicycle, second-hand')"
+sqlite3 book.db "SELECT name, what FROM customers JOIN seen ON seen.customer = customers.id"
+```
+
+## The program
+
+Save it as `letters.py`. Read it before you run it: the important line is the one with the question mark.
+
+```py
+import sqlite3, smtplib
+from email.mime.text import MIMEText
+
+ME = '{user}@postbox.qtr'
+con = sqlite3.connect('book.db')
+post = smtplib.SMTP('mail.postbox.qtr', 25)
+
+for who, name, mail in con.execute('SELECT id, name, mail FROM customers').fetchall():
+    lines = con.execute('SELECT at, what FROM seen WHERE customer = ? ORDER BY at', (who,)).fetchall()
+    if not lines:
+        continue
+    text = 'Dear ' + name + ',\n\nSomebody was keeping this about you. It is yours.\n\n'
+    for at, what in lines:
+        text += '  ' + at + '  ' + what + '\n'
+    letter = MIMEText(text)
+    letter['Subject'] = 'This belongs to you'
+    letter['From'] = ME
+    letter['To'] = mail
+    post.sendmail(ME, [mail], letter.as_string())
+    print('sent', len(lines), 'lines to', name)
+
+post.quit()
+```
+
+Two letters in your mail, and neither one has the other's bicycle in it.
+
+## Before you press enter on a real one
+
+Do it in this order. Everybody who has ever sent the wrong thing to four thousand people skipped one of these.
+
+- **Print first.** Put a `#` in front of the `sendmail` line and print `text` instead. Read three of them.
+- **Send them all to yourself.** Change the address to your own and look at what arrives.
+- **Then send.** You cannot fetch a letter back.
+- `WHERE customer = ?` is the whole program. Leave it out and everybody gets everybody.
+
+## If the list is on a computer that cannot send mail
+
+Some machines are only connected to one other machine. You can go through the one in the middle, and bring a file home the same way.
+
+```sh skip
+ssh -J you@middle.qtr them@inside
+scp -J you@middle.qtr them@inside:/srv/book.db .
+```
+
+If you are let into the one in the middle and find a key on it, `ssh` will not use a key that everybody can read. Copy it somewhere of your own and shut it: `cp key ~/k; chmod 600 ~/k; ssh -i ~/k them@inside`.
+
+## Put your name on it, or do not
+
+If the letters come from your own address, people can answer you. If they do not, they cannot. Both are kind. Only one of them gets you a cake.
+
 === gigs | Writing code | Doing a code job
 1. Go to [gigwell.qtr](https://gigwell.qtr/), pick a job marked **Code** and take it.
 2. Read what it asks for. The name of the function matters: they will call it by that name.

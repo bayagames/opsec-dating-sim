@@ -17,9 +17,9 @@ function open(app,arg,id,by){const K=E.K,bag=K.dev.filter(d=>d.k!=='pebble0'&&(d
 const inPlug=()=>!!PLAY.inn||!!PLACES.cur;
 /* ---------- things on a screen the rest of the game cares about ---------- */
 function listen(h){if(h.$ears)return;h.$ears=1;const was=h.oncmd;h.oncmd=(src,sh)=>{if(was)was(src,sh);heard(h,src,sh)}}
-function heard(h,src,sh){const K=E.K;if(!K)return;if(/(^|[|;&\s])whoami\b/.test(src))K.f.cmd=1;E.stat('cmds');if(h.id==='range1'&&(sh&&sh.u&&sh.u.uid===0))K.f.range1=1;if(/moth\{and_now_you_are_everyone\}/.test(src))K.f.range1=1}
+function heard(h,src,sh){const K=E.K;if(!K)return;if(/(^|[|;&\s])whoami\b/.test(src))K.f.cmd=1;E.stat('cmds');if(typeof ZERO!=='undefined')ZERO.heard(h,src);if(h.id==='range1'&&(sh&&sh.u&&sh.u.uid===0))K.f.range1=1;if(/moth\{and_now_you_are_everyone\}/.test(src))K.f.range1=1}
 const H=DESK.HOOK;
-H.desk=s=>{const K=E.K;if(!K)return;if(s.h.own==='you')K.f.login=1;listen(s.h);for(const id of['range1'])try{listen(NET.H(id))}catch(e){}if(s.$then){const f=s.$then;s.$then=null;setTimeout(f,120)}};
+H.desk=s=>{const K=E.K;if(!K)return;if(s.h.own==='you')K.f.login=1;listen(s.h);if(s.h.id==='cold')ZERO.inside();for(const id of['range1'])try{listen(NET.H(id))}catch(e){}if(s.$then){const f=s.$then;s.$then=null;setTimeout(f,120)}};
 H.login=s=>{const K=E.K;if(K&&s.h.own==='you')K.f.login=1};
 H.read=(a,m)=>{const K=E.K;if(!K)return;if(a===K.mail)K.f.mail=1;E.stat('mails')};
 H.guided=id=>!!(E.K&&E.K.read[id]);H.guide=id=>{if(E.K){if(!E.K.read[id]){E.K.read[id]=1;E.stat('guides')}}};

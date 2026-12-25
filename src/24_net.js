@@ -14,7 +14,7 @@ const pubip=s=>{const h=CR.sha256('ip'+s);return`${240+h[0]%12}.${h[1]}.${h[2]}.
 /* ---- defining things ---- */
 function add(d){defs.set(d.id,d);if(!d.lan){d.ip=d.ip||pubip(d.id);ipm[d.ip]={host:d.id}}else{const L=lans[d.lan];L.hosts[d.oct]=d.id}for(const n of d.names||[])dset(n,'A',d.lan?lans[d.lan].pub:d.ip);if(live.has(d.id))live.delete(d.id);return d}
 function lan(o){o.hosts=o.hosts||{};o.pub=o.pub||pubip('lan'+o.id);o.cidr=o.cidr||'192.168.1';o.dom=o.dom||'lan';lans[o.id]=o;ipm[o.pub]={lan:o.id};who[o.pub]=who[o.pub]||{k:o.kind||'office',n:o.name,isp:o.isp||'Quarterline Fibre',keeps:true};return o}
-function H(id){let h=live.get(id);if(h)return h;const d=defs.get(id);if(!d)return null;h=d.gen(d);h.id=id;h.def=d;h.lan=d.lan||null;h.pub=d.lan?null:d.ip;h.ip=d.lan?lans[d.lan].cidr+'.'+d.oct:d.ip;h.org=d.org;h.cert=d.cert;h.names=d.names||[];h.pos=d.pos;live.set(id,h);h.load(saved[id]);if(!(saved[id]&&saved[id].down)&&!h.down)h.boot();h.dirty=h.chg.size?1:0;return h}
+function H(id){let h=live.get(id);if(h)return h;const d=defs.get(id);if(!d)return null;h=d.gen(d);h.id=id;h.def=d;h.lan=d.lan||null;h.pub=d.lan?null:d.ip;h.ip=d.lan?lans[d.lan].cidr+'.'+d.oct:d.ip;h.org=d.org;h.cert=d.cert;h.names=d.names||[];h.pos=d.pos;live.set(id,h);h.load(saved[id]);if(!(saved[id]&&saved[id].down)&&!h.down)h.boot();else if(h.own!=='you')h.down=true;h.dirty=h.chg.size?1:0;return h}
 const drop=id=>{live.delete(id);delete saved[id]};
 function save(){for(const[id,h]of live)if(h.dirty||h.chg.size)saved[id]=h.save();return saved}
 function reset(s){defs=new Map();live=new Map();lans=Object.create(null);ipm=Object.create(null);rec=Object.create(null);who=Object.create(null);aps=[];bts=[];flows=[];saved=s||Object.create(null);tor.length=0}

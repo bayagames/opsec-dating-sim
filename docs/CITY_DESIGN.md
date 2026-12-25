@@ -23,6 +23,7 @@ All of it is simulated: every host, company, person and address is invented and 
 | `27_web.js` | `WEB`: HTTP between simulated hosts, server apps written in Python, templates, cookies, sessions |
 | `27b_post.js` | mail servers: SMTP, POP3 and IMAP you can speak by hand |
 | `28a_town.js`, `28b_people.js` | `TOWN` the map as plain facts; `FOLK` who lives here and the password that says too much about them |
+| `28g_cold.js`, `36_zero.js` | `ZERO` "Zero logs", the city's own story: what Hush keeps, and what you do about it. `28g` is the machine and everybody's rows; `36` is the letter, the meeting and the four ways out, each detected from the state of the simulation (`post()` reads mailboxes, `ink()` what was sent to the paper, `ash()` the two databases, `yes()` your reply) |
 | `28c_sites.js`, `28d_sites2.js`, `28e_targets.js`, `28f_letters.js` | `SITES`: the public sites, the hidden ones, offices, homes, the machinery of the city, everybody's mail |
 | `29_desk.js`, `29b`-`29e` | `DESK`: the screen of a computer. `29b` terminal, files, editor; `29c` the browser; `29d` mail, network, settings, guides; `29e` whose computer it looks like |
 | `30_eco.js`, `30b_work.js` | `ECO` money, things, homes, vehicles, time; `WORK` coding jobs, repairs, bounties, contracts, and the "what next" line |

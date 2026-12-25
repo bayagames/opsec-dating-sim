@@ -48,7 +48,7 @@ let fl=null;function flash(a){const e=$('areaName');let n;if(inn)n=P[inn]?P[inn]
 const slotOf=h=>h<5.5?5:h<10.5?0:h<16?1:h<19?2:h<21.5?3:h<23.5?4:5;
 function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on,drv=WG.on&&!WG.paused,go=live||drv||desk||STREET.open;
  S.slot=slotOf(CT.h);S.exp=0;document.body.classList.toggle('driving',!!VEH.me&&WG.on);
- if(go){CT.t+=dt*CT.rate*(desk?.25:1);E.clock();WORK.tick(dt);if(!desk||WD.reg==='city')COP.tick(dt);body(dt);
+ if(go){CT.t+=dt*CT.rate*(desk?.25:1);E.clock();WORK.tick(dt);ZERO.tick(dt);if(!desk||WD.reg==='city')COP.tick(dt);body(dt);
   if((wfT-=dt)<0){wfT=2;E.wifiTick();hear();if(!desk&&WD.reg==='city')street2()}
   svT+=dt;if(svT>45||dirty&&svT>9)save(1)}
  if((uiT-=dt)<0){uiT=.2;hudC();updObjective();if(COP.w||wOn)wanted()}

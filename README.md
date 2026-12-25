@@ -13,7 +13,9 @@ Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bun
 ## Off the Record
 The whole city runs on simulated computers: about a hundred and fifty of them, each with files, users, logs, services and a firewall, on networks with routers, DNS, Wi-Fi, VPNs and onion routes. A website is a program (in the game's own Python) with a database (in the game's own SQL). If the code is careless you can break it the way careless code is really broken, and if you fix the code it stays fixed. The street asks the same computers what to do: change the row and the traffic lights change.
 
-There are 42 guides in the game, from "Your first hour" to setting up a server, a VPN and a hidden site, and every command in them is run by a test. Everything is invented and sealed in. No host, company, person or address is real, and nothing you type can reach the real internet: commands only ever talk to the simulation, and pages are drawn in a frame that is cut off from the network.
+There is a story in it if you follow the line at the top of the screen: a boat that was never built, and then a letter from somebody who knows too much about you. The game never asks which ending you want. It looks at the machines, the mail and the newspaper, and works out what you did.
+
+There are 43 guides in the game, from "Your first hour" to setting up a server, a VPN and a hidden site, and every command in them is run by a test. Everything is invented and sealed in. No host, company, person or address is real, and nothing you type can reach the real internet: commands only ever talk to the simulation, and pages are drawn in a frame that is cut off from the network.
 
 How it is put together is in `docs/CITY_DESIGN.md`.
 
@@ -156,12 +158,12 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
 - `20`-`22`        the languages: `20_crypto` (real hashes and ciphers), `21_sql` (a database), `22`-`22d` (Python)
 - `23`-`27b`       the computers: `23_host` (one machine), `24_net` (addresses, Wi-Fi, VPNs, who sees which address), `25_shell`, `26`-`26c` (the commands), `27_web` (websites), `27b_post` (mail)
-- `28a`-`28f`      what is on them: the map, the people, the sites, the targets, the letters
+- `28a`-`28g`      what is on them: the map, the people, the sites, the targets, the letters, the machine Hush never mentions
 - `29`-`29e`       the desktop: windows, terminal, files, editor, browser, mail, tools, and whose wallpaper it is
 - `30`-`32`        money, work, the police, the guides
 - `33`-`33l`       the city itself: light, building parts, blocks, and the rooms behind the doors
 - `34`-`34d`       vehicles, people on the pavement, traffic, driving
-- `35`-`35e`       playing it: the save and the clock, phone and map, the street, the counters, arrest and court
+- `35`-`35e`, `36` playing it: the save and the clock, phone and map, the street, the counters, arrest and court, and "Zero logs"
 - `99_boot.js`     startup
 
 ## Map

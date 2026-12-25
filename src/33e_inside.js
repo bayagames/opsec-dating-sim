@@ -75,7 +75,7 @@ function cands(){const L=[],d=def;if(!d)return L;const K=k(),Y=WD.y,put=(x,z,lab
  // things
  for(const t of d.things){if(nt?!t.n:t.no)continue;if(t.w&&!t.w(nt))continue;const l=typeof t.l==='function'?t.l():t.l;if(!l)continue;put(t.x,t.z,l,t.o?()=>PLACES.only(cur,t.o,t.e):act(()=>t.f(nt)),t)}
  // doors that need a card
- for(const g of d.gates){if(OPEN[g.id]||g.free&&g.free())continue;const X0=Math.min(g.x0,g.x1),X1=Math.max(g.x0,g.x1),Z0=Math.min(g.z0,g.z1),Z1=Math.max(g.z0,g.z1);put(Math.max(X0,Math.min(X1,WD.x)),Math.max(Z0,Math.min(Z1,WD.z)),g.l||'Staff only',()=>gateAsk(g),{h:1.3,r:1.9,col:'#ff5d73',y:g.y})}
+ for(const g of d.gates){if(OPEN[g.id]||g.free&&g.free()||g.hid&&g.hid())continue;const X0=Math.min(g.x0,g.x1),X1=Math.max(g.x0,g.x1),Z0=Math.min(g.z0,g.z1),Z1=Math.max(g.z0,g.z1);put(Math.max(X0,Math.min(X1,WD.x)),Math.max(Z0,Math.min(Z1,WD.z)),g.l||'Staff only',()=>gateAsk(g),{h:1.3,r:1.9,col:'#ff5d73',y:g.y})}
  // what's left lying about for you, in the dark
  if(nt){for(const r of PLACES.nightRows(nt.b.p,nt.b)){if(!r||r.off)continue;const q=at(r.key);if(q)put(q[0],q[1],r.go||r.t,act(r.f),{y:q[2]||0,h:q[3]||1.05,r:2,col:'#ffd166'})}}
  for(const c of K.parcels)if(c.at==='home'&&c.home===cur&&!nt)put(d.door.x+.9,d.door.z-.7,'Open the parcel from '+c.from,()=>{const n=E.collect(c);E.note(n.join(', '),'var(--mint)');sfx('paper');PLAY.hub()},{h:.4});
