@@ -25,3 +25,7 @@
 #acard .ap{margin:9px -8px 4px}#acard .ap canvas{display:block;width:100%;height:auto;border-radius:12px}
 @media(max-width:760px){#acard{right:14px;top:64px}.actv .atop{left:16px;top:14px}.actv .atop b{font-size:26px}.actv .amsg{font-size:30px}.actv .akeys{right:12px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){#acard{animation:none}}
+.runhud{position:absolute;left:50%;top:18px;translate:-50% 0;display:grid;justify-items:center;gap:2px;pointer-events:none;z-index:12;text-shadow:0 1px 5px #120828e6}
+.runhud b{font:900 46px/1 var(--df);font-stretch:72%;color:var(--butter)}
+.runhud span{font:600 16px/1.2 var(--bf);color:#eee7fb}
+#app:has(#newplace) #areaName{opacity:0!important}
