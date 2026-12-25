@@ -138,7 +138,7 @@ function cutLight(g,w,h){const T=G.T,b=g.userData.body,m=b.material,U=g.userData
 /* the lamps' share of that, once every time a person's light is worked out */
 function cutRim(o,reg,x,y,z,r,g,b){const u=o.userData;if(!u.lu)return;const d=lampDir(o,reg,x,y,z),k=1.5*d[3];u.lu.rimD.value.set(d[0],d[1],d[2]);u.lu.rimC.value.setRGB(r*k,g*k,b*k)}
 /* before the scene is drawn: the shadow map the sun's light needs, if there's any sun */
-function sunStep(){const Q=QUALITY[G.q],SU=G.sun&&G.sun[WD.reg],R=G.regions[WD.reg],TOD=todNow(),U=G.sunU;AIR.sun=null;
+function sunStep(){const Q=QUALITY[G.q],SU=G.sun&&G.sun[WD.reg],R=G.regions[WD.reg],TOD=todNow(),U=G.sunU;AIR.sun=null;if(WD.reg==='city'&&!TT.on)return CTY.sun();
  if(!G.post||!SU||!TOD||TOD.sun1<.02||!R.lmTex||!R.sunSep||S&&S.hz){U.sunOn.value=0;U.sunS.value=0;return}
  const m=AIR.sun=depthFrom('sun',SU.d,WD.reg==='con'?56:42,Q.air>12?2048:1024);U.sunSM.value=m.rt.texture;U.sunSMm.value.copy(m.m);U.sunSMp.value.copy(m.p);U.sunSMf.value=m.f;U.sunOn.value=1;U.sunS.value=Math.min(1,TOD.sun1*1.15);U.sunFr.value=G.post.n||0}
 function airOf(A){return Object.assign({},AIRK[WD.reg]||AIRK.def,A&&A.air||null)}
@@ -176,10 +176,10 @@ function moodStep(dt){const u=G.moodU;if(!u)return;const t=todNow(),A=WD.areaA,k
 /* what the air pass needs to know this frame */
 function airSet(u,n,Q){const T=G.T,A=WD.areaA,K=airOf(A),R=G.regions[WD.reg],TOD=todNow(),dt=G.dtL||.016,WX=typeof wxNow==='function'?wxNow():null,out=!!(A&&A.out);
  u.fr.value=n;u.t.value=performance.now()/1000%3600;
- const L=airLamps(dt),nt=out&&TOD?1-TOD.day*.92:1;let i=0;for(const q of L){const l=q.l,c=lcol(l),k=l[7]*q.k;u.lp.value[i].set(l[0],l[1],l[2],l[6]);u.lc.value[i].set(c[0]*k,c[1]*k,c[2]*k,l[8]?1:0);i++}
+ const L=airLamps(dt),nt=R.hAt?CGL.lit:out&&TOD?1-TOD.day*.92:1;let i=0;for(const q of L){const l=q.l,c=lcol(l),k=l[7]*q.k;u.lp.value[i].set(l[0],l[1],l[2],l[6]);u.lc.value[i].set(c[0]*k,c[1]*k,c[2]*k,l[8]?1:0);i++}
  u.nl.value=i;const hz=S&&S.hz?.35:1,fogy=WX?1+WX.fog*1.2:1;AIR.d=AIR.d===undefined||G.meterCut?K.dens*nt*fogy:AIR.d+(K.dens*nt*fogy-AIR.d)*Math.min(1,dt*1.5);u.dens.value=AIR.d*hz;
  // sun
- const SU=G.sun&&G.sun[WD.reg],sun=SU&&TOD&&R.lmTex?TOD.sun1*(WX?1-WX.cloud:1):0;
+ const SU=G.sun&&G.sun[WD.reg],sun=SU&&TOD&&(R.lmTex||R.hAt)?TOD.sun1*(WX?1-WX.cloud:1):0;
  const m=AIR.sun;if(sun>.02&&m){u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(lin(TOD.sc[0]),lin(TOD.sc[1]),lin(TOD.sc[2])).multiplyScalar(SU.k);u.sunK.value=K.sun*sun;u.sunS.value=Math.min(1,sun*1.2)}else u.sunK.value=u.sunS.value=0;
  u.maxD.value=out?60:46;if(out)u.sunK.value*=.32;
  // mist

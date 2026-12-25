@@ -36,9 +36,10 @@ function wxTick(dt){const k=wxKey(),W=WXK[k],e=WX.k===null||WX.k!==k&&(G.meterCu
 /* the hour's light under this sky */
 const TODC=new Map();
 function wxTod(P){const c=Math.round(WX.cloud*40)/40;if(c<=0&&WX.fog<.02)return P;const key=TODP.indexOf(P)+':'+c+':'+Math.round(WX.fog*20);let q=TODC.get(key);if(q)return q;if(TODC.size>80)TODC.clear();
+ TODC.set(key,q=wxApply(P,c));return q}
+function wxApply(P,c){if(c===undefined)c=WX.cloud;
  const g=(a,k,m)=>{const l=(a[0]*.3+a[1]*.59+a[2]*.11)*(m||1);return[a[0]+(l*.96-a[0])*k,a[1]+(l-a[1])*k,a[2]+(l*1.06-a[2])*k]},d=P.day,n=1-d;
- q=Object.assign({},P,{hz:g(P.hz,c*.9,1-.28*c*d+.35*c*n),zn:g(P.zn,c*.92,1+.9*c*d+1.6*c*n),fog:g(P.fog,c*.85,1-.2*c*d+.3*c*n),amb:g(P.amb,c*.7,1-.16*c),sky:g(P.sky,c*.7,1-.34*c).map((v,i)=>v+c*n*[.03,.026,.026][i]),sc:g(P.sc,c*.6,1),sun1:P.sun1*Math.pow(1-c,1.4),sun:P.sun*(1-.3*c),inside:1+(P.inside-1)*(1-c*.6),day:P.day*(1-.18*c),cv:P.cv+c*.9,ov:c*c});
- TODC.set(key,q);return q}
+ return Object.assign({},P,{hz:g(P.hz,c*.9,1-.28*c*d+.35*c*n),zn:g(P.zn,c*.92,1+.9*c*d+1.6*c*n),fog:g(P.fog,c*.85,1-.2*c*d+.3*c*n),amb:g(P.amb,c*.7,1-.16*c),sky:g(P.sky,c*.7,1-.34*c).map((v,i)=>v+c*n*[.03,.026,.026][i]),sc:g(P.sc,c*.6,1),sun1:P.sun1*Math.pow(1-c,1.4),sun:P.sun*(1-.3*c),inside:1+(P.inside-1)*(1-c*.6),day:P.day*(1-.18*c),cv:P.cv+c*.9,ov:c*c})}
 /* ---- wet surfaces: added to every material that knows how much sky it sees ---- */
 G.wetU={wetK:{value:0},rainK:{value:0},wetT:{value:0},wetFar:{value:0},rnSM:{value:null},rnM:{value:null},rnP:{value:null},rnD:{value:null},rnF:{value:1},rnOn:{value:0}};
 const RAINPT=`uniform sampler2D rnSM;uniform mat4 rnM;uniform vec3 rnP,rnD;uniform float rnF,rnOn;
