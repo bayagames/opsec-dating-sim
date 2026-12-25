@@ -50,8 +50,9 @@ let CT32=null;function crc32(b){if(!CT32)CT32=Int32Array.from({length:256},(_,n)
 const H=(alg,s)=>hex(ALG[alg](s));
 /* the line in /etc/shadow. $5$ is salted sha256 here with one round, not the real five thousand (so a wordlist finishes
    while you watch); the guide says so. md5 is bare, the way old sites really stored it */
-const shadow=(pw,salt)=>'$5$'+salt+'$'+b64(sha256(salt+pw)).replace(/=+$/,'').replace(/\+/g,'.');
-const check=(pw,h)=>{if(!h||h==='*'||h==='!')return false;const m=/^\$5\$([^$]*)\$/.exec(h);if(m)return shadow(pw,m[1])===h;if(/^[0-9a-f]{32}$/i.test(h))return H('md5',pw)===h.toLowerCase();if(/^[0-9a-f]{40}$/i.test(h))return H('sha1',pw)===h.toLowerCase();if(/^[0-9a-f]{64}$/i.test(h))return H('sha256',pw)===h.toLowerCase();return pw===h};
+const CRY={1:md5,5:sha256,6:sha512,apr1:md5};
+const shadow=(pw,salt,k)=>{k=k||5;return'$'+k+'$'+salt+'$'+b64(CRY[k]((k==='apr1'?'apr':'')+salt+pw)).replace(/=+$/,'').replace(/\+/g,'.')};
+const check=(pw,h)=>{if(!h||h==='*'||h==='!')return false;const m=/^\$(1|5|6|apr1)\$([^$]*)\$/.exec(h);if(m)return shadow(pw,m[2],m[1])===h;if(/^[0-9a-f]{32}$/i.test(h))return H('md5',pw)===h.toLowerCase();if(/^[0-9a-f]{40}$/i.test(h))return H('sha1',pw)===h.toLowerCase();if(/^[0-9a-f]{64}$/i.test(h))return H('sha256',pw)===h.toLowerCase();return pw===h};
 /* WPA2 for real: the pairwise master key is 4096 rounds, which is what makes it slow. Here 2 */
 const wpa=(essid,pw)=>hex(pbkdf2('sha1',pw,essid,2,32));
 return{B,T,hex,unhex,md5,sha1,sha256,sha384,sha512,HLEN,ALG,hmac,pbkdf2,aesCtr,b64,unb64,crc32,H,shadow,check,wpa,cat}})();

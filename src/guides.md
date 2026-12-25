@@ -615,6 +615,77 @@ The colon is what makes it another computer. Without it you have made a file wit
 
 `-L 8080:10.40.2.10:80` makes port 8080 here come out at port 80 over there, seen from the computer in the middle. It is how you reach something that only its neighbours can see.
 
+=== mail | Networks | How post works, and how it lies
+Mail is older than the web and trusts everybody. Learn it once by hand and you will never quite trust a letter again.
+
+## Who takes the letters
+
+Every name has a post office. The name system says where.
+
+```sh
+dig +short MX brindle.qtr
+nc -zv mail.brindle.qtr 25
+```
+
+Port 25 takes letters in. Ports 110 and 143 let the owner read them.
+
+## Posting one by hand
+
+A mail program does nothing clever. It says these lines, one at a time. You can type them after `nc mail.postbox.qtr 25`, or send them all together:
+
+```sh
+printf 'EHLO me\nMAIL FROM:<{user}@postbox.qtr>\nRCPT TO:<{user}@postbox.qtr>\nDATA\nSubject: Hello me\nFrom: The King <king@palace.qtr>\n\nI am not the king.\n.\nQUIT\n' | nc mail.postbox.qtr 25
+```
+
+Look in your mail. It says it is from the king. The `From:` line is part of the letter, like the address you write at the top of a page, and nobody checks it.
+
+There is an easier way to hand over a whole letter:
+
+```sh
+printf 'Subject: Hello again\nFrom: king@palace.qtr\n\nStill not him.\n' | sendmail {user}@postbox.qtr
+```
+
+## The line that catches it
+
+A name can publish a list of the addresses allowed to post for it. It is called SPF, and it is one line of text.
+
+```sh
+dig +short TXT brindle.qtr
+dig +short TXT volt.qtr
+```
+
+`-all` at the end means anybody else is lying, so throw it away. The insurers have one. The shop has none, so anyone can be the shop.
+
+When you open a letter, press **Where it came from**. It shows the address it really came from, and whether that address was on the list. `pass` is good. `fail` is a liar. `none` means nobody ever wrote a list.
+
+## Reading a mailbox without a mail program
+
+Yours, for instance. Put your own password where it says so.
+
+```sh skip
+printf 'USER {user}\nPASS yourpassword\nLIST\nRETR 1\nQUIT\n' | nc mail.postbox.qtr 110
+```
+
+Everything there travelled as plain text, the password too. Anybody [listening on the same Wi-Fi](guide:sniff) has it now. Use the mail program, or a [VPN](guide:vpn).
+
+## Your own post office
+
+On [your own server](guide:server), once it is up:
+
+```sh vps
+sudo apt install -y postfix dovecot-imapd
+sudo postconf -e "mydestination = $(hostname -f)"
+sudo systemctl restart postfix
+printf 'Subject: First\n\nIt works.\n' | sendmail root@$(hostname -f)
+tail -1 /var/log/mail.log
+```
+
+Everybody with an account on that computer now has a mailbox there. So has everybody who guesses their password, so [stop the guessing](guide:harden).
+
+## The rules
+
+Pretending to be somebody else's bank is fraud, even if the bank made it easy. The mail server writes down the address you came from, and the police know how to read.
+
 === wifi | Networks | Wi-Fi
 ```sh
 nmcli dev wifi list
