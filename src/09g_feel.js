@@ -22,7 +22,7 @@ function moveStep(dt,running){WD.noise=Math.max(0,(WD.noise||0)-dt*22);WD.slideC
  // up again only where there's room to stand
  let low=!!(WD.cro||PAD.cro)||WD.slide>0;if(!low&&WD.hgt&&WD.hgt<1.7&&blockedAt(reg,WD.x,WD.z,WD.y,.28,1.75))low=true;WD.hgt=low?1.1:1.75;
  // a jump you asked for a moment early, or a moment after leaving the edge, still counts
- if(WD.jumpQ&&performance.now()-WD.jumpQ<140&&(WD.ground||WD.airT<.11)&&WD.vy<=0){WD.jumpQ=0;if(tryClimb())return low;if(low&&WD.slide<=0&&!WD.cro&&!PAD.cro)return low;WD.vy=5.5;WD.y+=.03;WD.ground=false;WD.airT=1;if(WD.slide>0){WD.slide=0}stepSound(.5,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise,4)}
+ if(WD.jumpQ&&performance.now()-WD.jumpQ<140&&(WD.ground||WD.airT<.11)&&WD.vy<=0){WD.jumpQ=0;if(tryClimb())return low;if(low&&WD.slide<=0&&!WD.cro&&!PAD.cro)return low;WD.vy=5.5*(WD.spring||1);WD.y+=.03;WD.ground=false;WD.airT=1;if(WD.slide>0){WD.slide=0}stepSound(.5,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise,4)}
  else if(!WD.ground&&WD.vy<2&&WD.vy>-6&&(WD.keys[' ']||PAD.jump))tryClimb();
  return low&&!(WD.slide>0)}
 /* something solid just ahead, its top within reach, and space on top of it: haul yourself up */

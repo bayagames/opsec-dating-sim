@@ -46,7 +46,7 @@ function crime(kind,o){o=o||{};const K=k();if(!K)return;if(typeof LOVE!=='undefi
  const old=Object.values(L.c).find(x=>x.kind===kind&&(x.host===c.host&&c.host||kind==='cartheft'&&x.plate===c.plate)&&CT.t-x.t<900&&x.st==='open');if(old){old.val+=c.val;old.t1=CT.t;old.ev.push(...c.ev);if(c.rid)old.rid=c.rid;return old}
  c.id=L.n++;c.st='open';c.title=(o.title||kind).slice(0,120);L.c[c.id]=c;const off=c.val>2000||kind==='burglary'||kind==='ledger'||kind==='tamper'?'DI Doyle':'DC Pike';
  q(CAD,'INSERT INTO cases(id, title, kind, state, officer, suspect, sure, opened, place, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',c.id,c.title,WORD[kind]||kind,'open',off,'unknown',0,stamp(),c.pl||(c.host?hostName(c.host):''),'');c.off=off;
- if(c.val>400||BIG[kind]){E.at(CT.t+rq(100,420),'probe',{c:c.id});E.at(CT.t+rq(700,1300),'probe',{c:c.id,late:1})}else E.at(CT.t+rq(500,1100),'probe',{c:c.id});return c}
+ if(c.val>400||BIG[kind]){E.at(CT.t+rq(100,420)*slow(),'probe',{c:c.id});E.at(CT.t+rq(700,1300)*slow(),'probe',{c:c.id,late:1})}else E.at(CT.t+rq(500,1100)*slow(),'probe',{c:c.id});return c}
 const hostName=h=>{try{const d=NET.defs.get(h);return(d.names&&d.names[0])||d.host||h}catch(e){return h}};
 /* where the money went after it left */
 function money(c){const K=k();if(!c.to)return[];if(c.to===K.acc)return[{kind:'bank',pts:70,what:`Harbour Mutual: the money went into account ${K.acc}, ${K.name}.`,key:'bank'}];
@@ -64,7 +64,7 @@ E.ON.probe=e=>{const L=law(),c=L.c[e.c];if(!c||c.st!=='open')return;const row=q(
  review(c,e.late)};
 /* how sure they are is whatever the evidence in the folder adds up to. Take a page out and they are less sure */
 const sure=id=>{const r=q(CAD,'SELECT SUM(pts) AS n FROM evidence WHERE kase = ?',id);return r&&r[0]&&r[0].n?Math.min(100,Math.round(r[0].n)):0};
-function review(c,late){const K=k(),row=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(!row||row.state!=='open')return;const n=Math.max(0,sure(c.id)-Math.min(12,law().good));let sus=row.suspect;
+function review(c,late){const K=k(),row=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(!row||row.state!=='open')return;const n=Math.max(0,sure(c.id)-Math.min(12,law().good)-(typeof RISE!=='undefined'&&RISE.un(5)?9:0));let sus=row.suspect;
  if(sus==='unknown'&&n>=30){sus=K.name}q(CAD,'UPDATE cases SET sure = ?, suspect = ? WHERE id = ?',n,sus,c.id);
  if(sus!=='unknown'&&!isK(sus)&&n>=60){/* you put somebody else's name on it */q(CAD,"UPDATE cases SET state = 'closed', notes = ? WHERE id = ?",`${sus} arrested. Says it was not them. They all say that.`,c.id);c.st='closed';q(['ledger','/srv/ledger/news.db'],'INSERT INTO stories(sect, head, stand, body, author, at) VALUES (?, ?, ?, ?, ?, ?)','City',`${sus} questioned over ${WORD[c.kind]||'crime'}`,'"I was at home with the cat."',`The Constabulary has arrested ${sus} in connection with: ${c.title}.\nNeighbours described them as quiet. The cat could not be reached.`,'Staff',E.secs());K.st.framed=(K.st.framed||0)+1;return}
  if(n>=66){if(!L0(c)){const kind=c.val>1500||BIG[c.kind]&&c.val>300?'search':'arrest';q(CAD,'INSERT INTO warrants(kase, who, kind, at, state) VALUES (?, ?, ?, ?, ?)',c.id,sus,kind,stamp(),'open');q(PUB,'INSERT INTO wanted(name, why) VALUES (?, ?)',K.name,c.title);c.war=1;E.at(CT.t+rq(90,300),'raid',{c:c.id,kind})}}
@@ -108,7 +108,7 @@ const WATCH=[
 const read=w=>{const r=q(w.at,w.s);return r?JSON.stringify(r.map(o=>Object.values(o))):null};
 const SNAP={};
 /* read everything once a few seconds. What the game itself changes goes through mine() so nobody calls the police about it */
-function watch(){const L=law();for(const w of WATCH){const s=read(w);if(s===null)continue;if(SNAP[w.id]===undefined)SNAP[w.id]=L.snap[w.id]||(L.snap[w.id]=s);if(s!==SNAP[w.id]){SNAP[w.id]=s;if(!E.K.q.some(e=>e.k==='notice'&&e.w===w.id))E.at(CT.t+rq(...w.in),'notice',{w:w.id,t:CT.t})}}
+function watch(){const L=law();for(const w of WATCH){const s=read(w);if(s===null)continue;if(SNAP[w.id]===undefined)SNAP[w.id]=L.snap[w.id]||(L.snap[w.id]=s);if(s!==SNAP[w.id]){SNAP[w.id]=s;if(!E.K.q.some(e=>e.k==='notice'&&e.w===w.id))E.at(CT.t+rq(...w.in)*(typeof RISE!=='undefined'&&RISE.has('cousin')&&RISE.OUT.has(w.at[0])?3:1),'notice',{w:w.id,t:CT.t})}}
  /* a computer that has gone quiet */
  for(const[id,h]of NET.live){if(h.own==='you'||id==='judge'||!NET.defs.get(id))continue;if(h.down&&!(E.K.z&&(E.K.z.end&&/^(hush|cold)$/.test(id)||E.K.z.disk&&id==='cold'))&&!E.K.q.some(e=>e.k==='wake'&&e.h===id))E.at(CT.t+rq(80,240),'wake',{h:id})}
  /* strangers on a network that keeps a list */
@@ -121,7 +121,7 @@ E.ON.wake=e=>{let h;try{h=NET.H(e.h)}catch(x){return}if(!h||!h.down)return;try{h
 const MAXW=5;let seenT=0,lostT=0,grab=0,units=[],feet=[],dispT=0,lookAt=null,area=null,say0=0;
 const W=()=>law().w;
 /* n: how much trouble. They have to have seen it, or been told */
-function heat(n,why,x,z){const K=k(),L=law();if(!K||L.jail)return;const w=L.w;L.w=cl(Math.max(L.w+(n>=1?1:0),n),0,MAXW);const me=E.here();lookAt={x:x===undefined?me.x:x,z:z===undefined?me.z:z,t:0};lostT=0;area=null;if(L.w>w){if(typeof sfx==='function')sfx(w?'bad':'alert');E.stat('chases',w?0:1);dispT=Math.min(dispT,w?1.5:3.5);if(why)E.note(why,'var(--coral)')}if(why)L.st.push({k:why,t:Math.round(CT.t),n});if(L.st.length>14)L.st.shift();if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
+function heat(n,why,x,z){const K=k(),L=law();if(!K||L.jail)return;const w=L.w;if(!w&&n<=1&&typeof RISE!=='undefined'&&RISE.has('face')&&R()<.34){E.note('An officer looks at you, decides you are somebody\'s cousin, and looks away','var(--mint)');return}L.w=cl(Math.max(L.w+(n>=1?1:0),n),0,MAXW);const me=E.here();lookAt={x:x===undefined?me.x:x,z:z===undefined?me.z:z,t:0};lostT=0;area=null;if(L.w>w){if(typeof sfx==='function')sfx(w?'bad':'alert');E.stat('chases',w?0:1);dispT=Math.min(dispT,w?1.5:3.5);if(why)E.note(why,'var(--coral)')}if(why)L.st.push({k:why,t:Math.round(CT.t),n});if(L.st.length>14)L.st.shift();if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
 function calm(say){const L=law();L.loose=0;if(!L.w)return;L.w=0;L.st=[];area=null;lookAt=null;for(const u of units)if(u.c){u.home=1}for(const p of feet){p.cop=0;p.keep=0;p.v=1.3;p.st='idle';p.t=2}feet=[];grab=0;if(say!==0)E.note('You lost them','var(--mint)');if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
 const you=()=>VEH.me?{x:VEH.me.x,z:VEH.me.z,vx:VEH.me.vx,vz:VEH.me.vz,car:VEH.me}:{x:WD.x,z:WD.z,vx:WD.vx||0,vz:WD.vz||0,car:null};
 const outside=()=>WD.reg==='city';
@@ -163,7 +163,7 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  // caught?
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
-const need=()=>13+W()*8;
+const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1;
 /* somebody can see you right now, indoors */
 const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */
@@ -206,5 +206,5 @@ let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
 function reset(){for(const u of units)if(u.c){u.c.keep=0;VEH.remove(u.c)}units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;L.knock=0;L.loose=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
 const snap=id=>{const w=WATCH.find(w=>w.id===id);if(w){const s=read(w);if(s!==null)SNAP[id]=law().snap[id]=s}};
-return{WATCH,snap,crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
+return{ease,WATCH,snap,crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();

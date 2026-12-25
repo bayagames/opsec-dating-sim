@@ -146,7 +146,7 @@ const msg=e=>typeof e==='string'?e:MSG[e.code]||e.message||String(e);
 /* what a running command is given */
 function mkio(sh,o){const io={sh,h:sh.h,u:sh.eu,in:o.in,out:o.out,err:o.err,tty:o.tty,ctl:o.ctl||{},tt:o.tt,te:o.te,noe:o.noe,pr:o.pr};
  io.race=p=>{const c=io.ctl;if(c.kill)return Promise.reject(new Kill());if(c.int)return Promise.reject(new Int());return new Promise((r,no)=>{const s=()=>no(c.kill?new Kill():new Int());const old=c.stop;c.stop=s;p.then(v=>{if(c.stop===s)c.stop=old;r(v)},e=>{if(c.stop===s)c.stop=old;no(e)})})};
- io.sleep=ms=>io.race(new Promise(r=>setTimeout(r,ms)));io.chk=async()=>{if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int();if(performance.now()-(io.t0||0)>12){await tick();io.t0=performance.now();if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int()}};
+ io.sleep=ms=>io.race(new Promise(r=>setTimeout(r,ms*(typeof RISE!=='undefined'&&RISE.has('typist')?.5:1))));io.chk=async()=>{if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int();if(performance.now()-(io.t0||0)>12){await tick();io.t0=performance.now();if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int()}};
  io.line=async()=>{if(io.in)return io.in.line(io);if(!io.tty)return null;const l=await io.race(io.tty.read({prompt:'',raw:1}));if(l===undefined)throw new Int();return l};
  io.all=async()=>{if(io.in)return io.in.all(io);const o=[];for(let l;(l=await io.line())!==null;)o.push(l+'\n');return o.join('')};
  io.ask=async(p,hid)=>{if(io.tty){const l=await io.race(io.tty.read({prompt:p,hidden:hid,raw:1}));if(l===undefined)throw new Int();return l??''}if(io.in){if(p)io.out(p);return(await io.in.line(io))??''}throw E('ENOTTY')};

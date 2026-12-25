@@ -67,11 +67,11 @@ function drive(c,dt){const sp=c.s0||(c.s0=.82+R()*.3),hx=-Math.sin(c.yaw),hz=-Ma
 /* ---------- a body with weight ---------- */
 const solid=(q,y)=>q[5]>y+.32&&q[4]<y+1.1;
 /* th 0..1, br 0..1 (reverse once you've stopped), st -1..1 (left is +), hb handbrake */
-function step(c,u,dt){const s=c.S,out=TOWN.out(c.x,c.z);if(out){tilt(c);/* loose ground: less grip, more drag */const q=LAND.road(c.x,c.z);c.soft=q&&q[0]<q[2].w/2+.6||COUNTRY.isPaved(c.x,c.z)||CTY.ground(c.x,c.z)>LAND.soil(c.x,c.z)+.05?0:s.dirt?.25:1}else{c.gp=c.gr=0;c.soft=0}if(c.air){fly(c,dt);return}const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const wet=1-.22*(CGL.U.wetC?CGL.U.wetC.value:0);for(let q=0;q<n;q++){const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),fx=-sn,fz=-cs,rx=cs,rz=-sn;let f=c.vx*fx+c.vz*fz,l=c.vx*rx+c.vz*rz;const sp=Math.abs(f),dead=c.hp<=0;
-  let a=0;if(!dead){if(u.th>0)a=f<-.5?10*u.th:s.acc*u.th*Math.max(0,1-Math.pow(sp/s.top,2.1))*(f<4?1.12:1);if(u.br>0)a-=f>.6?11.5*s.grip*u.br*wet:u.br*Math.max(0,1-sp/9)*s.acc*.75}
+function step(c,u,dt){const s=c.S,mn=c===VEH.me&&typeof RISE!=='undefined',pq=mn&&RISE.has('quick'),pA=pq?1.18:1,pT=pq?1.08:1,pG=mn&&RISE.has('grip')?1.12:1,out=TOWN.out(c.x,c.z);if(out){tilt(c);/* loose ground: less grip, more drag */const q=LAND.road(c.x,c.z);c.soft=q&&q[0]<q[2].w/2+.6||COUNTRY.isPaved(c.x,c.z)||CTY.ground(c.x,c.z)>LAND.soil(c.x,c.z)+.05?0:s.dirt?.25:1}else{c.gp=c.gr=0;c.soft=0}if(c.air){fly(c,dt);return}const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const wet=1-.22*(CGL.U.wetC?CGL.U.wetC.value:0);for(let q=0;q<n;q++){const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),fx=-sn,fz=-cs,rx=cs,rz=-sn;let f=c.vx*fx+c.vz*fz,l=c.vx*rx+c.vz*rz;const sp=Math.abs(f),dead=c.hp<=0;
+  let a=0;if(!dead){if(u.th>0)a=f<-.5?10*u.th:s.acc*pA*u.th*Math.max(0,1-Math.pow(sp/(s.top*pT),2.1))*(f<4?1.12:1);if(u.br>0)a-=f>.6?11.5*s.grip*u.br*wet:u.br*Math.max(0,1-sp/9)*s.acc*.75}
   if(out){a-=9.81*Math.sin(c.gp||0)*(sp<.4&&!u.th?0:1);if(c.soft)a-=Math.sign(f)*Math.min(sp/h,(.7+sp*.13)*c.soft)}
   a-=Math.sign(f)*Math.min(sp/h,.32+f*f*.00042*6+(u.th||u.br?0:.9)+(dead?4:0));if(u.hb)a-=Math.sign(f)*Math.min(sp/h,6.2*wet);
-  f+=a*h;const G0=(u.hb?4.6:13.5*(u.br>.6&&sp>9?.86:1))*s.grip*wet*(1-.34*c.soft),mx=(s.moped?.6:.58)/(1+sp*sp*.0042)+.045;const tgt=cl(u.st,-1,1)*mx;c.steer+=(tgt-c.steer)*(1-Math.exp(-h*(Math.abs(tgt)<Math.abs(c.steer)?11:7)));
+  f+=a*h;const G0=(u.hb?4.6:13.5*(u.br>.6&&sp>9?.86:1))*s.grip*pG*wet*(1-.34*c.soft),mx=(s.moped?.6:.58)/(1+sp*sp*.0042)+.045;const tgt=cl(u.st,-1,1)*mx;c.steer+=(tgt-c.steer)*(1-Math.exp(-h*(Math.abs(tgt)<Math.abs(c.steer)?11:7)));
   let yr=f*Math.tan(c.steer)/(s.ax?s.ax[s.ax.length-1]-s.ax[0]:2.6);const lim=G0/Math.max(3,sp)*1.02;if(!u.hb)yr=cl(yr,-lim,lim);else yr*=1.5;c.w+=(yr-c.w)*(1-Math.exp(-h*(u.hb?4:9)));
   // sideways: the tyres pull it back into line, as hard as they can and no harder
   const want=-l,maxd=G0*h;l+=cl(want,-maxd,maxd);c.slip=Math.abs(want)>maxd*1.2&&sp>4?Math.min(1,Math.abs(want)/5):Math.max(0,(c.slip||0)-h*3);
@@ -98,7 +98,7 @@ function bump(c){const C=circ(c),r=C.r,h=CTY.R.hash;for(const p of C){let x=p[0]
     const v=kick(c,nx,nz,cx,cz,.18),o=r-d+.002;c.x+=nx*o;c.z+=nz*o;x+=nx*o;z+=nz*o;if(v>1.4)smash(c,v,cx,cz,null)}}
    if(CTY.ground(x,z)===null){// the parapet, or the edge of the city
     let nx=0,nz=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(CTY.ground(x+a*2.2,z+b*2.2)!==null){nx=a;nz=b;break}const v=kick(c,nx,nz,x,z,.2);c.x+=nx*.12;c.z+=nz*.12;if(v>1.4)smash(c,v,x,z,null)}}}
-function smash(c,v,x,z,o){c.hp-=Math.max(0,v-2.2)*(c.S.van||c.S.bus?1.6:2.6);c.hitT=.35;emit('crash',c,v,x,z,o)}
+function smash(c,v,x,z,o){c.hp-=(c===VEH.me&&typeof RISE!=='undefined'&&RISE.has('bumper')?.45:1)*Math.max(0,v-2.2)*(c.S.van||c.S.bus?1.6:2.6);c.hitT=.35;emit('crash',c,v,x,z,o)}
 function pair(a,b){const A=circ(a),B=circ(b),rr=A.r+B.r;let best=null;for(const p of A)for(const q of B){const dx=q[0]-p[0],dz=q[1]-p[1],d=Math.hypot(dx,dz);if(d<rr&&(!best||d<best[0]))best=[d,dx,dz,p,q]}if(!best)return false;const d=best[0]||.01,nx=best[1]/d,nz=best[2]/d,ma=a.S.ma||1,mb=b.S.ma||1,o=rr-d;const px=best[3][0]+nx*A.r,pz=best[3][1]+nz*A.r;
  const wake=c=>{if(c.mode==='rail'){c.mode='free';c.loose=c.loose||4;c.was=1;c.steer=0;c.ind=2}else if(c.mode==='park'){unpark(c);c.loose=5}};
  const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<-1.1||b.mode!=='rail'){wake(b);if(a.mode==='rail'&&rv<-1.1)wake(a)}

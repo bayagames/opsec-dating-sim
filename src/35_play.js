@@ -67,8 +67,8 @@ function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on
  // with a laptop open the street isn't drawn, but it doesn't stop: somebody can still walk up to you
  if(WD.reg==='city'&&(desk||window.__nr)&&CTY.ok){const D=CGL.tod(CT.t);for(const f of CTY.TK)f(dt,D)}}
 /* what a day does to you, and what a car does to you */
-function body(dt){const K=k();if(K.hp<100&&performance.now()-hurtT>6000)K.hp=Math.min(100,K.hp+dt*(K.cal>50?1.1:.5));K.cal=Math.max(0,K.cal-dt/60*4);const v=$('hurt');if(v)v.style.opacity=K.hp<60?String(cl((60-K.hp)/70,0,.8)):performance.now()-hurtT<700?'.55':'0'}
-function hurt(n,why){const K=k();if(!K||n<=0)return;K.hp=Math.max(0,K.hp-n);hurtT=performance.now();sfx('thud');if(typeof buzz==='function')try{buzz(Math.min(1,n/40))}catch(e){}if(K.hp<=0&&!busy)LAW.hospital(why)}
+function body(dt){const K=k();if(K.hp<100&&performance.now()-hurtT>6000)K.hp=Math.min(100,K.hp+dt*(K.cal>50?1.1:.5)*(!inn&&typeof RISE!=='undefined'&&RISE.has('mend')?3:1));K.cal=Math.max(0,K.cal-dt/60*(typeof RISE!=='undefined'&&RISE.has('engine')?2:4));const v=$('hurt');if(v)v.style.opacity=K.hp<60?String(cl((60-K.hp)/70,0,.8)):performance.now()-hurtT<700?'.55':'0'}
+function hurt(n,why){const K=k();if(!K||n<=0)return;if(typeof RISE!=='undefined'&&RISE.has('roll'))n*=.67;K.hp=Math.max(0,K.hp-n);hurtT=performance.now();sfx('thud');if(typeof buzz==='function')try{buzz(Math.min(1,n/40))}catch(e){}if(K.hp<=0&&!busy)LAW.hospital(why)}
 /* Wi-Fi names you have walked past: the start of a map of them */
 function hear(){const K=k();if(!K.heard)K.heard={};let n=0;for(const{a,s}of NET.wifi(at())){if(s<-84)continue;const h=K.heard[a.ssid];if(!h){K.heard[a.ssid]={x:Math.round(a.pos.x),z:Math.round(a.pos.z),s:Math.round(s),o:a.pw0===undefined&&!a.pw?1:a.open?1:0};n++}else if(s>h.s){h.s=Math.round(s)}}if(n){E.stat('heard',n)}}
 /* ---------- on the screen ---------- */
@@ -90,7 +90,7 @@ const spot=id=>{const p=P[id];return p?{reg:'city',x:p.dx+p.nx*.8,z:p.dz+p.nz*.8
 function goal(){const K=k();if(!K)return null;if(COP.w)return{t:COP.area?'Stay out of the ring until they give up':'Get out of their sight',s:COP.area?'Doorways, alleys, a change of car':'Corners are better than speed'};
  const T=K.trk;if(T){if(T.done&&T.done())K.trk=null;else return{t:T.t,s:T.s||'',...to(T)}}
  const a=WORK.arcNow();if(a&&a.id!=='done'&&!K.f.noarc)return{t:a.t,s:a.id==='login'&&WD.touch?'It is on your phone, under Laptop.':a.s,...(a.pl?to({pl:a.pl}):{})};
- return null}
+ return typeof RISE!=='undefined'?RISE.goal():null}
 /* where that is from here: the door first, if you're indoors somewhere else */
 function to(T){const g=T.pl?spot(T.pl):T.x!==undefined?{reg:'city',x:T.x,z:T.z,y:.12}:null;if(!g)return{};if(inn){if(T.pl===inn)return{};const e=typeof INN!=='undefined'&&INN.exit(inn);return e?{...e,far:0}:{}}return g}
 /* ---------- the way there ---------- */

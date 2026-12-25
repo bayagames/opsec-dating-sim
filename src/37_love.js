@@ -46,7 +46,7 @@ const lit=id=>me(id).st>=4&&!me(id).pal;
 let who_=null; // whoever the scene is about
 /* ---------- closer, and further ---------- */
 const CAP=15;
-function up(id,n,o){o=o||{};if(!id)id=who_;if(!id)return 0;const p=me(id);if(n>0&&!o.free){if(!p.cd||p.cd[0]!==CT.day)p.cd=[CT.day,0];n=Math.min(n,Math.max(0,CAP-p.cd[1]));p.cd[1]+=n}if(n>0&&typeof RISE!=='undefined'){RISE.xp('charm',Math.round(n*1.5));if(RISE.has('warm'))n*=1.2}const a=p.a;p.a=cl(p.a+n,0,100);if(!o.mute&&Math.abs(n)>=.5)pip(id,n);
+function up(id,n,o){o=o||{};if(!id)id=who_;if(!id)return 0;const p=me(id);if(n>0&&!o.free){if(!p.cd||p.cd[0]!==CT.day)p.cd=[CT.day,0];n=Math.min(n,Math.max(0,(typeof RISE!=='undefined'&&RISE.has('dear')?24:CAP)-p.cd[1]));p.cd[1]+=n}if(n>0&&typeof RISE!=='undefined'){RISE.xp('charm',Math.round(n*1.5));if(RISE.has('warm'))n*=1.2}const a=p.a;p.a=cl(p.a+n,0,100);if(!o.mute&&Math.abs(n)>=.5)pip(id,n);
  if(p.st===1&&p.a>=20){p.st=2;if(!o.mute)news(id,`${CH[id].name} counts you as a friend now`)}return p.a-a}
 function pip(id,n){let e=$('lpip');if(e)e.remove();e=document.createElement('div');e.id='lpip';e.className=n>0?'up':'dn';e.innerHTML=`${head(lookOf(id),n>0?'h':'d')}<b>${esc(CH[id].name)}</b><i>${n>0?'+':'\u2212'}${Math.max(1,Math.round(Math.abs(n)))}</i>`;e.style.setProperty('--c',CH[id].col);$('app').appendChild(e);clearTimeout(pip.t);pip.t=setTimeout(()=>e.remove(),2600)}
 const news=(id,t)=>{E.note(t,CH[id].col);sfx('discover')};
@@ -172,7 +172,7 @@ const slots=(id,i)=>{const I=IDEA[i],c=[];for(const hh of[I[3]+1,I[3]+.25,11,14,
 /* keep an eye on the clock: remind you, wait for you, give up on you */
 function plans(){const D=st().date;if(!D||D.on)return;const n=CH[D.who].name;if(!D.w1&&CT.t>D.t-75&&CT.t<D.t){D.w1=1;send(D.who,line(D.who,'soon')||'Still on for later?')}
  if(CT.t>D.t+50){const id=D.who;st().date=null;if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;up(id,-9,{free:1});send(id,line(id,'stood')||'I waited. I have gone home.');me(id).cold=CT.t+900}}
-function begin(){const D=st().date;if(!D)return;D.on=1;D.t0=CT.t;const id=D.who,p=me(id);if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;const I=IDEA[D.i],f=taste(id,I[2]);D.sp=14+f*12+Math.min(10,p.a/10)+(CT.t<=D.t+4?6:CT.t<=D.t+20?0:-8)+(A.rain()>.5?-3:0)+(p.been&&p.been[D.i]?-4:4);p.been=p.been||{};p.been[D.i]=(p.been[D.i]||0)+1;join(id,{mute:1});mom=CT.t+34;who_=id;
+function begin(){const D=st().date;if(!D)return;D.on=1;D.t0=CT.t;const id=D.who,p=me(id);if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;const I=IDEA[D.i],f=taste(id,I[2]);D.sp=14+f*12+Math.min(10,p.a/10)+(CT.t<=D.t+4?6:CT.t<=D.t+20?0:-8)+(A.rain()>.5?-3:0)+(typeof RISE!=='undefined'&&RISE.has('second')?6:0)+(p.been&&p.been[D.i]?-4:4);p.been=p.been||{};p.been[D.i]=(p.been[D.i]||0)+1;join(id,{mute:1});mom=CT.t+34;who_=id;
  const late=CT.t>D.t+20;return[{w:id,x:late?'a':f>0?'h':f<0?'b':'s',t:tx(late?line(id,'late0','hi'):f>0?TASTE[id][2]:f<0?TASTE[id][3]:line(id,'here','hi'),id)},{t:tx(`You have the evening, or as much of it as you want. Do what is here, wander off and find something else, and talk to {n} when you want to call it a night.`,id)}]}
 /* the end of it: what it was like, and what comes next */
 function endDate(){const D=st().date;if(!D||!D.on)return PLAY.hub();const id=D.who,p=me(id),s=D.sp,n=D.list.length;st().date=null;p.dates++;p.lastD=CT.t;st().n.dates=(st().n.dates||0)+1;E.stat('dates');const q=s>=68?3:s>=42?2:s>=20?1:0,g=[-2,4,8,13][q];p.best=Math.max(p.best||0,Math.round(s));
@@ -187,7 +187,7 @@ function scene(id,n,then){who_=id;WD.active=false;WD.vx=WD.vz=0;$('prompt').styl
 const kissed=()=>{me(who_).kiss=(me(who_).kiss||0)+1},pal=()=>{me(who_).pal=1};
 /* ---------- talking ---------- */
 let after=null;
-const mood=id=>{const p=me(id);return p.cold&&CT.t<p.cold?'cold':null};
+const mood=id=>{const p=me(id);return p.cold&&CT.t<p.cold-(typeof RISE!=='undefined'&&RISE.has('second')?450:0)?'cold':null};
 function hello(id){const p=me(id),q=at(id),h=CT.h;let t=null,x='h';if(p.jeal){return null}if(mood(id)){t=line(id,'cold');x='a'}else if(COP.w){t=line(id,'wanted');x='o'}else if(p.st>=4&&CT.t-p.last>2600){t=line(id,'missed');x='d'}else if(p.live&&PLAY.inn===p.live){t=line(id,h<11?'morning':'homely','hi')}else if(A.rain()>.4&&!PLAY.inn&&R()<.4)t=line(id,'rain');else if(withId===id)t=line(id,'yes','hi');else t=line(id,p.st>=4?'hi4':p.st>=2?'hi2':'hi','hi');return{w:id,x,t:tx(t||'Hello, you.',id)}}
 function face(id,o){o=o||{};after=null;who_=id;const p=me(id),D=st().date;WD.active=false;$('prompt').style.display='none';
  if(!p.st&&!p.seen.again)return scene(id,'again',()=>o.shop?face(id,o):PLAY.hub());

@@ -1233,6 +1233,30 @@ body.talking #mate,body.hz #mate{opacity:0}body.driving #mate{left:240px;bottom:
 .lrep{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}.lrep .btn{background:var(--mint);color:var(--plum)}.ctn .lgo{margin-left:auto;font-size:15px;min-height:36px;padding:5px 13px 6px}
 @media(max-width:760px){#mate{left:12px;bottom:150px}#mate .mf{width:46px;height:46px}#mate b{font-size:17px}body.driving #mate{left:12px;bottom:236px}}
 
+/* getting better: the ribbon, the season, the skills, the last page */
+#rup{position:absolute;left:50%;top:104px;translate:-50% 0;display:flex;align-items:center;gap:14px;max-width:min(620px,84vw);padding:10px 26px 12px 16px;border-radius:12px 34px 34px 12px;background:var(--plum);color:var(--paper);z-index:31;pointer-events:none;box-shadow:inset 7px 0 0 var(--c),0 8px 26px #0a041a66;animation:rupin .42s cubic-bezier(.2,1.3,.4,1) both}
+#rup .stk{width:46px;height:46px;flex:none;margin-left:4px}#rup b{display:block;font:900 25px/1.05 var(--df);font-stretch:76%;color:var(--c)}#rup span{display:block;margin-top:3px;font:500 16px/1.3 var(--bf);text-wrap:balance}
+#rup.big b{font-size:31px}#rup.go{opacity:0;translate:-50% -14px;transition:opacity .35s,translate .35s}@keyframes rupin{from{opacity:0;translate:-50% -26px}}
+.rsc{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin:4px 0 20px;padding:22px 30px;border-radius:10px 46px 46px 10px;background:color-mix(in srgb,var(--c) 30%,var(--plum));box-shadow:inset 9px 0 0 var(--c)}
+.rsf .face{width:118px;height:118px}.rsh h2{margin:0;font:900 42px/1 var(--df);font-stretch:74%;text-wrap:balance}.rsh p{margin:8px 0 0;font:500 18px/1.35 var(--bf);max-width:60ch}.rsh .rsn{color:#e9dcff}
+.rsd{display:flex;gap:7px;margin-top:14px}.rsd button{width:34px;height:34px;border:0;border-radius:50%;background:#ffffff1c;color:var(--paper);font:800 16px/1 var(--df);cursor:pointer}.rsd button.y{background:var(--butter);color:var(--plum)}.rsd button.on{box-shadow:0 0 0 3px var(--paper)}.rsd button:disabled{opacity:.42;cursor:default}
+.rsh>.btn.pri{margin-top:14px}
+.rsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(370px,1fr));gap:2px 34px}.rsl article{display:flex;align-items:center;gap:14px;min-height:64px;padding:9px 0;border-bottom:2px dotted #ffffff26}.rsl article>i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 3px #a896d6}
+.rsl article.ok>i{background:var(--mint);box-shadow:none;-webkit-mask:none;position:relative}.rsl article.ok>i:after{content:"";position:absolute;left:8.500px;top:4px;width:6px;height:11px;border:solid var(--plum);border-width:0 3px 3px 0;rotate:42deg}
+.rsl article>div{flex:1;min-width:0}.rsl h3{margin:0;font:600 18px/1.25 var(--bf)}.rsl article.ok h3{color:#bcaee0}.rsl small{display:block;margin-top:2px;font:500 14px/1.2 var(--bf);color:#cfc1f0}
+.rb{display:block;height:6px;margin-top:6px;border-radius:4px;background:#ffffff1f;overflow:hidden}.rb:after{content:"";display:block;height:100%;width:calc(var(--v)*100%);border-radius:4px;background:var(--butter)}
+.rsl .btn{flex:none;padding:7px 15px 8px;font-size:15px}.rst{margin:34px 0 0;font:900 27px/1.1 var(--df);font-stretch:78%}.rs .lead{margin:6px 0 8px}
+.rk section{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:4px 34px;padding:20px 0 22px;border-bottom:2px dotted #ffffff26}.rk section:last-child{border:0}.rk header{display:flex;gap:14px;align-items:flex-start}.rk header .stk{width:54px;height:54px;flex:none}.rk h2{display:flex;align-items:baseline;gap:12px;margin:0;font:900 30px/1 var(--df);font-stretch:76%;color:var(--c)}.rk h2 b{font-size:40px;color:var(--paper);font-variant-numeric:tabular-nums}.rk header p{margin:6px 0 0;font:500 15.5px/1.35 var(--bf);color:#dccff7}
+.rsu{margin:14px 0 0;font:500 16px/1.4 var(--bf);color:#e9dcff;max-width:80ch}
+.rk section{grid-template-rows:auto 1fr}.rkb{grid-column:1;display:flex;gap:4px;align-self:start;margin-top:12px}.rkb i{flex:1;height:13px;border-radius:3px;background:linear-gradient(90deg,var(--c) calc(var(--v)*100%),#ffffff1f 0)}.rkb i:nth-child(even){height:17px;margin-top:-2px}
+.rkp{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:12px 20px;align-content:start}.rkp article{opacity:.74}.rkp article.y{opacity:1}.rkp h3{margin:0;font:800 17px/1.2 var(--df);font-stretch:86%}.rkp .y h3{color:var(--c)}.rkp p{margin:4px 0 0;font:500 14.5px/1.35 var(--bf)}.rkp small{display:block;margin-top:4px;font:600 13px/1 var(--bf);color:#cbbcf0}
+#rfin{position:absolute;inset:0;z-index:60;overflow:auto;background:linear-gradient(180deg,#1b1040f2,#3b1f57f0 60%,#8a3d5cee);color:var(--paper);display:grid;place-items:center;padding:36px 24px;animation:rfin .8s both}.rfw{width:min(1020px,100%)}.rfw h1{margin:0 0 10px;font:900 clamp(46px,7vw,86px)/.95 var(--df);font-stretch:70%;text-wrap:balance}.rfw .l{margin:0 0 8px;font:500 20px/1.4 var(--bf);max-width:62ch}
+.rff{display:flex;flex-wrap:wrap;gap:14px 16px;margin:24px 0}.rff figure{margin:0;width:78px;text-align:center}.rff .face{width:66px;height:66px;margin:0 auto}.rff figcaption{margin-top:5px;font:700 14px/1.15 var(--bf)}.rff small{display:block;font:500 12.5px/1.2 var(--bf);color:#dccff7}
+.rfw dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 30px;margin:0 0 22px}.rfw dl div{display:flex;justify-content:space-between;gap:14px;padding-bottom:6px;border-bottom:2px dotted #ffffff40}.rfw dt{font:500 16px/1.3 var(--bf)}.rfw dd{margin:0;font:800 18px/1.2 var(--df)}
+@keyframes rfin{from{opacity:0}}
+@media(max-width:860px){.rsc{grid-template-columns:1fr;gap:12px;padding:16px 20px;border-radius:8px 28px 28px 8px}.rsf{display:none}.rsh h2{font-size:32px}.rsl{grid-template-columns:1fr}.rk section{grid-template-columns:1fr}.rkp{grid-column:1;grid-row:auto;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#rup{top:74px}#rup b{font-size:20px}#rup span{font-size:14.500px}}
+@media(prefers-reduced-motion:reduce){#rup,#rfin{animation:none}}
+
 /* ============ SCENE BACKGROUNDS (used when there is no 3D world to look at) ============ */
 .bg{position:absolute;inset:0;transition:background .6s}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#150c2a00 45%,#150c2ab3);pointer-events:none}
@@ -3049,7 +3073,7 @@ function scCmd(n,ctx){const a=n.a;
   case'hide':return[{hide:1}];
   case'chapter':return[{chapter:+a}];
   case'hold':{const p=a.split(/\s+/);return[()=>{S.hold=S.hold||{};if(p[1]==='off')delete S.hold[p[0]];else if(p[1]==='none')S.hold[p[0]]=null;else S.hold[p[0]]=p.length>2?[p[1],+p[2],+p[3],+(p[4]||0)]:[p[1],+(p[2]||0)];placeChars()}]}
-  case'love':return[()=>{LOVE.up(null,+a||1,{free:+a<0})}];
+  case'love':{const m=/^([a-z]+)\s+(\d+)/.exec(a);return[()=>{if(m){const w=m[1]==='mine'?RISE.mine():m[1];if(w){LOVE.meet&&LOVE.meet(w);LOVE.up(w,+m[2],{free:1})}}else LOVE.up(null,+a||1,{free:+a<0})}]}
   case'kiss':return[()=>{LOVE.kissed()}];
   case'pal':return[()=>{LOVE.pal()}];
   case'gives':return[()=>{const p=a.split(/\s+/);ACTS.bag(p[0],+(p[1]||1))}];
@@ -17181,7 +17205,7 @@ function update(dt){
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
  if(m<.05&&SETTINGS.togrun)WD.runT=false;
- const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6:5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
+ const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6*(WD.fast||1):5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
  const fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),rx=Math.cos(WD.yaw),rz=-Math.sin(WD.yaw);
  const tvx=(fx*f+rx*r)*spd,tvz=(fz*f+rz*r)*spd;
  // quick to get going, quicker to stop: responsive, but with enough weight that turns feel smooth
@@ -18898,7 +18922,7 @@ function moveStep(dt,running){WD.noise=Math.max(0,(WD.noise||0)-dt*22);WD.slideC
  // up again only where there's room to stand
  let low=!!(WD.cro||PAD.cro)||WD.slide>0;if(!low&&WD.hgt&&WD.hgt<1.7&&blockedAt(reg,WD.x,WD.z,WD.y,.28,1.75))low=true;WD.hgt=low?1.1:1.75;
  // a jump you asked for a moment early, or a moment after leaving the edge, still counts
- if(WD.jumpQ&&performance.now()-WD.jumpQ<140&&(WD.ground||WD.airT<.11)&&WD.vy<=0){WD.jumpQ=0;if(tryClimb())return low;if(low&&WD.slide<=0&&!WD.cro&&!PAD.cro)return low;WD.vy=5.5;WD.y+=.03;WD.ground=false;WD.airT=1;if(WD.slide>0){WD.slide=0}stepSound(.5,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise,4)}
+ if(WD.jumpQ&&performance.now()-WD.jumpQ<140&&(WD.ground||WD.airT<.11)&&WD.vy<=0){WD.jumpQ=0;if(tryClimb())return low;if(low&&WD.slide<=0&&!WD.cro&&!PAD.cro)return low;WD.vy=5.5*(WD.spring||1);WD.y+=.03;WD.ground=false;WD.airT=1;if(WD.slide>0){WD.slide=0}stepSound(.5,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise,4)}
  else if(!WD.ground&&WD.vy<2&&WD.vy>-6&&(WD.keys[' ']||PAD.jump))tryClimb();
  return low&&!(WD.slide>0)}
 /* something solid just ahead, its top within reach, and space on top of it: haul yourself up */
@@ -22407,7 +22431,7 @@ const msg=e=>typeof e==='string'?e:MSG[e.code]||e.message||String(e);
 /* what a running command is given */
 function mkio(sh,o){const io={sh,h:sh.h,u:sh.eu,in:o.in,out:o.out,err:o.err,tty:o.tty,ctl:o.ctl||{},tt:o.tt,te:o.te,noe:o.noe,pr:o.pr};
  io.race=p=>{const c=io.ctl;if(c.kill)return Promise.reject(new Kill());if(c.int)return Promise.reject(new Int());return new Promise((r,no)=>{const s=()=>no(c.kill?new Kill():new Int());const old=c.stop;c.stop=s;p.then(v=>{if(c.stop===s)c.stop=old;r(v)},e=>{if(c.stop===s)c.stop=old;no(e)})})};
- io.sleep=ms=>io.race(new Promise(r=>setTimeout(r,ms)));io.chk=async()=>{if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int();if(performance.now()-(io.t0||0)>12){await tick();io.t0=performance.now();if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int()}};
+ io.sleep=ms=>io.race(new Promise(r=>setTimeout(r,ms*(typeof RISE!=='undefined'&&RISE.has('typist')?.5:1))));io.chk=async()=>{if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int();if(performance.now()-(io.t0||0)>12){await tick();io.t0=performance.now();if(io.ctl.kill)throw new Kill();if(io.ctl.int)throw new Int()}};
  io.line=async()=>{if(io.in)return io.in.line(io);if(!io.tty)return null;const l=await io.race(io.tty.read({prompt:'',raw:1}));if(l===undefined)throw new Int();return l};
  io.all=async()=>{if(io.in)return io.in.all(io);const o=[];for(let l;(l=await io.line())!==null;)o.push(l+'\n');return o.join('')};
  io.ask=async(p,hid)=>{if(io.tty){const l=await io.race(io.tty.read({prompt:p,hidden:hid,raw:1}));if(l===undefined)throw new Int();return l??''}if(io.in){if(p)io.out(p);return(await io.in.line(io))??''}throw E('ENOTTY')};
@@ -22807,7 +22831,7 @@ const SUBS='www mail smtp imap pop ns1 ns2 dns ftp sftp ssh vpn remote gateway p
 const USERS='root admin administrator user test guest oracle mysql postgres ubuntu pi www-data ftp backup support service operator info webmaster git jenkins deploy dev staff manager office reception security camera hr payroll finance sales it helpdesk james mary john patricia robert jennifer michael linda david elizabeth william barbara richard susan joseph jessica thomas sarah charles karen daniel lisa matthew nancy anthony sandra mark ashley donald emily steven kimberly andrew margaret paul donna joshua michelle kenneth carol kevin amanda brian melissa george deborah oliver harry jack amelia isla ava sophie grace'.split(' ');
 SH.words={get 'passwords.txt'(){return pwl()},'top-200.txt':[...new Set(W0)].concat(W1.slice(0,60)).join('\n')+'\n','directories.txt':DIRS.join('\n')+'\n','subdomains.txt':SUBS.join('\n')+'\n','usernames.txt':USERS.join('\n')+'\n'};SH.pwl=pwl;SH.W1=W1;
 /* guesses per second; a wait stands in for the ones this page can compute instantly */
-const rate=(h,k)=>{const c=h.hw.cpu*h.hw.ghz*110,g=(h.hw.gpu||0)*900;return Math.max(20,(c+(k.gpu?g:0))*(k.x||1))};SH.rate=rate;
+const rate=(h,k)=>{const c=h.hw.cpu*h.hw.ghz*110,g=(h.hw.gpu||0)*900;return Math.max(20,(c+(k.gpu?g:0))*(k.x||1)*(h.own==='you'&&typeof RISE!=='undefined'&&RISE.has('clock')?1.6:1))};SH.rate=rate;
 const KIND={nt:{f:(w,h)=>0},'raw-md5':{re:/^[0-9a-f]{32}$/i,t:(w,h)=>CR.H('md5',w)===h.toLowerCase(),x:40,m:0,n:'Raw-MD5'},'raw-sha1':{re:/^[0-9a-f]{40}$/i,t:(w,h)=>CR.H('sha1',w)===h.toLowerCase(),x:26,m:100,n:'Raw-SHA1'},'raw-sha256':{re:/^[0-9a-f]{64}$/i,t:(w,h)=>CR.H('sha256',w)===h.toLowerCase(),x:14,m:1400,n:'Raw-SHA256'},sha256crypt:{re:/^\$5\$/,t:(w,h)=>CR.check(w,h),x:1,m:7400,n:'sha256crypt, crypt(3) $5$'},sha512crypt:{re:/^\$6\$/,t:(w,h)=>CR.check(w,h),x:.8,m:1800,n:'sha512crypt, crypt(3) $6$'},md5crypt:{re:/^\$1\$/,t:(w,h)=>CR.check(w,h),x:9,m:500,n:'md5crypt, crypt(3) $1$'},md5apr1:{re:/^\$apr1\$/,t:(w,h)=>CR.check(w,h),x:9,m:1600,n:'Apache $apr1$ MD5'},'salted-md5':{re:/^[0-9a-f]{32}:.+$/i,t:(w,h)=>{const[a,s]=h.split(/:(.*)/s);return CR.H('md5',s+w)===a||CR.H('md5',w+s)===a},x:36,m:10,n:'salted MD5'},'salted-sha256':{re:/^[0-9a-f]{64}:.+$/i,t:(w,h)=>{const[a,s]=h.split(/:(.*)/s);return CR.H('sha256',s+w)===a||CR.H('sha256',w+s)===a},x:12,m:1410,n:'salted SHA-256'},pbkdf2:{re:/^pbkdf2:sha256:\d+\$[^$]+\$[0-9a-f]+$/,t:(w,h)=>{const m=/^pbkdf2:sha256:(\d+)\$([^$]+)\$([0-9a-f]+)$/.exec(h);return CR.hex(CR.pbkdf2('sha256',CR.B(w),CR.B(m[2]),Math.min(+m[1],50),32))===m[3]},x:.02,m:10900,n:'PBKDF2-HMAC-SHA256'},zip:{re:/^\$zip\$/,t:(w,h)=>CR.H('md5','chk'+w).slice(0,8)===h.slice(5),x:3,m:13600,n:'ZIP'},ssh:{re:/^\$sshng\$/,t:(w,h)=>!!SH.unkey(CR.T(CR.unb64(h.slice(7))),w),x:.6,m:22921,n:'SSH private key'},wpa:{re:/^WPA\*/,t:(w,h)=>{const[,mic,ess,nonce]=h.split('*');return w.length>=8&&CR.H('md5',CR.hex(CR.wpa(CR.T(CR.unhex(ess)),w))+nonce)===mic},x:.35,m:22000,n:'WPA-PBKDF2-PMKID+EAPOL'}};delete KIND.nt;SH.HK=KIND;
 const RULES=w=>[w,cap(w),w.toUpperCase(),w+'1',cap(w)+'1',w+'123',cap(w)+'!',w.replace(/a/g,'@').replace(/o/g,'0').replace(/i/g,'1').replace(/e/g,'3'),cap(w).replace(/a/g,'@').replace(/o/g,'0'),w+w,[...w].reverse().join(''),w+'2025',w+'2026',cap(w)+'2025',cap(w)+'2026',cap(w)+'2026!'];
 /* try words against hashes; found(hash,word) as they fall */
@@ -26132,14 +26156,14 @@ async function gigTick(){const K=k();if(busy||!q(GG,'SELECT id FROM gigs LIMIT 1
   if(kind==='code'){const c=CODE[id],m=await runTests(g.answer,c.fn,c.gen());if(m){q(GG,'UPDATE gigs SET note = ? WHERE id = ?',m,g.id);E.text(g.who.split(' ')[0],'Not quite: '+m)}else finish(g,'All the checks pass. Paid.')}
   if(kind==='fix'){const H=HOLE[id];if(await H.bad()){q(GG,'UPDATE gigs SET note = ? WHERE id = ?','We tried the odd thing again and it still works. For the person doing it, that is.',g.id);E.text(g.who.split(' ')[0],'It still lets us in with the odd thing.')}else if(!await H.good()){q(GG,'UPDATE gigs SET note = ? WHERE id = ?','The hole is gone, but so is the ordinary way in. Is the service running?',g.id);E.text(g.who.split(' ')[0],'Now nobody can get in, including us.')}else{finish(g,'We tried everything we could think of. It holds. Thank you.');(K.fixed=K.fixed||{})[id]=1}}}
  if(q(GG,"SELECT COUNT(*) AS n FROM gigs WHERE state = 'open'")[0].n<3&&!E.due('gig'))E.at(CT.t+rq(90,260),'gig',{})}finally{busy=0}}
-function finish(g,say){const K=k(),kk=g.ref.split(':').slice(0,2).join(':');q(GG,'UPDATE gigs SET state = ?, note = ? WHERE id = ?','done',say,g.id);seenK()[kk]=(seenK()[kk]||0)+1;E.stat('gigs');E.earn(g.pay,'10000009','OK Gigwell '+g.title,g.title+': '+E.gbp(g.pay)+' paid');E.text(g.who.split(' ')[0],say);if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(30,120),'gig',{})}
+function finish(g,say){const K=k(),kk=g.ref.split(':').slice(0,2).join(':');q(GG,'UPDATE gigs SET state = ?, note = ? WHERE id = ?','done',say,g.id);seenK()[kk]=(seenK()[kk]||0)+1;E.stat('gigs');const gp=Math.round(g.pay*(typeof RISE!=='undefined'&&RISE.has('rate')?1.17:1));E.earn(gp,'10000009','OK Gigwell '+g.title,g.title+': '+E.gbp(gp)+' paid');E.text(g.who.split(' ')[0],say);if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(30,120),'gig',{})}
 E.ON.gig=()=>{const n=q(GG,"SELECT COUNT(*) AS n FROM gigs WHERE state = 'open'");if(n&&n[0].n<6)newGig()};
 /* ---------- Fairplay ---------- */
 const KIND0={proof:'the login box believes whatever you type',ironworks:'anyone can ask for any member\'s page',uni:'the download page hands over any file it can read',northgate:'the drivers\' password is the name of the depot',guildhall:'the status page runs what you type',lobster:'the slot machine rolls its dice from the clock',brindle:'the secret question is on her Perch page',starlight:'the poster page hands over any file it can reach, the PIN included',halcyon:'anyone can turn the pages of the members\' cards, and the sprinklers ask for nothing at all',longfield:'the crew login believes whatever you type',grand:'the booking search will read out the staff list if you ask it in its own language'};
 function fairTick(){const K=k(),L=q(FF,"SELECT * FROM reports WHERE state = 'new'");if(!L)return;for(const r of L){const due0=K.rep0=K.rep0||{};if(!due0[r.id]){due0[r.id]=CT.t+rq(20,60);continue}if(CT.t<due0[r.id])continue;const p=q(FF,'SELECT * FROM programs WHERE slug = ?',r.slug)[0],B=K.bty=K.bty||{};let st='closed',say;
   if(String(r.proof).trim()!==SITES.FP(r.slug))say=/FP-/.test(r.proof)?'That proof line belongs to somebody else, or to nobody. Look again.':'We could not make it happen. Each company has a line starting with FP- somewhere it should not be readable. Send us that line and how you got to it.';
   else if(B[r.slug])say='You have already told us about this one. Still true, still thank you.';
-  else{B[r.slug]=1;st='paid';const n=p.top,good=String(r.how||'').trim().length>=40;const pay=Math.round(n*(good?1:.7));say=`Confirmed: ${KIND0[r.slug]}. ${E.gbp(pay)} is on its way.${good?'':' (Thirty per cent less, because "how" was a bit thin. Write it so that somebody tired can follow it.)'}`;E.earn(pay,'10000008','OK Fairplay '+p.name,`Bounty from ${p.name}: ${E.gbp(pay)}`);E.stat('bounties');K.rep=(K.rep||0)+1;if(typeof sfx==='function')sfx('win')}
+  else{B[r.slug]=1;st='paid';const n=p.top,good=String(r.how||'').trim().length>=40;const pay=Math.round(n*(good?1:.7)*(typeof RISE!=='undefined'&&RISE.has('fair')?1.25:1));say=`Confirmed: ${KIND0[r.slug]}. ${E.gbp(pay)} is on its way.${good?'':' (Thirty per cent less, because "how" was a bit thin. Write it so that somebody tired can follow it.)'}`;E.earn(pay,'10000008','OK Fairplay '+p.name,`Bounty from ${p.name}: ${E.gbp(pay)}`);E.stat('bounties');K.rep=(K.rep||0)+1;if(typeof sfx==='function')sfx('win')}
   q(FF,'UPDATE reports SET state = ?, said = ? WHERE id = ?',st,say,r.id);E.mail({from:'Fairplay <referee@fairplay.qtr>',subj:`${p.name}: ${st==='paid'?'confirmed':'not this time'}`,body:say})}}
 /* ---------- the other board ---------- */
 const db=(h,p,s,...v)=>q([h,p],s,...v)||[];
@@ -26174,7 +26198,7 @@ function jarTick(){const K=k(),L=jr();for(const j of L){if(j.state!=='taken')con
   if(!y){held[c.id]=0;if(j.proof&&j.proof!==(K.jsent||{})[c.id]&&!c.hold){(K.jsent=K.jsent||{})[c.id]=j.proof;q(JJ,'UPDATE jobs SET note = ? WHERE id = ?','that is not it.',j.id)}continue}
   if(c.hold){if(!held[c.id])held[c.id]=CT.t;if(CT.t-held[c.id]<c.hold){const n='i can see it. keep it like that.';if(j.note!==n)q(JJ,'UPDATE jobs SET note = ? WHERE id = ?',n,j.id);continue}}
   const wal=K.wal;if(!wal){const n='done. now make yourself a wallet so i have somewhere to send it.';if(j.note!==n){q(JJ,'UPDATE jobs SET note = ? WHERE id = ?',n,j.id);E.text('Nyx','You did a job for quarks and you do not have a wallet. The Wallet program on your laptop. Write the twelve words down somewhere that is not a computer.',{k:'needwal'})}continue}
-  q(JJ,"UPDATE jobs SET state = 'done', note = ? WHERE id = ?",'seen. sent.',j.id);K.jar[c.id]='done';K.coin[wal]=E.coin(wal)+c.pay;K.ch=(K.ch||[]).concat([[E.secs(),'(nightjar)',wal,c.pay]]).slice(-160);K.rep=rep()+1;E.stat('contracts');E.note(`${E.qrk(c.pay)} arrived`,'var(--mint)');E.text('unknown',one(['seen it. sent.','lovely. sent.','that will do nicely. sent.','sent. we never spoke.']));if(c.after)c.after();if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(120,420),'jar',{})}
+  q(JJ,"UPDATE jobs SET state = 'done', note = ? WHERE id = ?",'seen. sent.',j.id);K.jar[c.id]='done';const pq=Math.round(c.pay*(typeof RISE!=='undefined'&&RISE.has('name')?1.3:1)*1e4)/1e4;K.coin[wal]=E.coin(wal)+pq;K.ch=(K.ch||[]).concat([[E.secs(),'(nightjar)',wal,pq]]).slice(-160);K.rep=rep()+1;E.stat('contracts');E.note(`${E.qrk(pq)} arrived`,'var(--mint)');E.text('unknown',one(['seen it. sent.','lovely. sent.','that will do nicely. sent.','sent. we never spoke.']));if(c.after)c.after();if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(120,420),'jar',{})}
  if(!L.some(j=>j.state==='open')&&!E.due('jar'))E.at(CT.t+rq(60,300),'jar',{})}
 E.ON.crime=e=>{if(typeof COP!=='undefined')COP.crime(e.kind,e)};
 /* ---------- things people leave with the Ledger ---------- */
@@ -26261,7 +26285,7 @@ function crime(kind,o){o=o||{};const K=k();if(!K)return;if(typeof LOVE!=='undefi
  const old=Object.values(L.c).find(x=>x.kind===kind&&(x.host===c.host&&c.host||kind==='cartheft'&&x.plate===c.plate)&&CT.t-x.t<900&&x.st==='open');if(old){old.val+=c.val;old.t1=CT.t;old.ev.push(...c.ev);if(c.rid)old.rid=c.rid;return old}
  c.id=L.n++;c.st='open';c.title=(o.title||kind).slice(0,120);L.c[c.id]=c;const off=c.val>2000||kind==='burglary'||kind==='ledger'||kind==='tamper'?'DI Doyle':'DC Pike';
  q(CAD,'INSERT INTO cases(id, title, kind, state, officer, suspect, sure, opened, place, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',c.id,c.title,WORD[kind]||kind,'open',off,'unknown',0,stamp(),c.pl||(c.host?hostName(c.host):''),'');c.off=off;
- if(c.val>400||BIG[kind]){E.at(CT.t+rq(100,420),'probe',{c:c.id});E.at(CT.t+rq(700,1300),'probe',{c:c.id,late:1})}else E.at(CT.t+rq(500,1100),'probe',{c:c.id});return c}
+ if(c.val>400||BIG[kind]){E.at(CT.t+rq(100,420)*slow(),'probe',{c:c.id});E.at(CT.t+rq(700,1300)*slow(),'probe',{c:c.id,late:1})}else E.at(CT.t+rq(500,1100)*slow(),'probe',{c:c.id});return c}
 const hostName=h=>{try{const d=NET.defs.get(h);return(d.names&&d.names[0])||d.host||h}catch(e){return h}};
 /* where the money went after it left */
 function money(c){const K=k();if(!c.to)return[];if(c.to===K.acc)return[{kind:'bank',pts:70,what:`Harbour Mutual: the money went into account ${K.acc}, ${K.name}.`,key:'bank'}];
@@ -26279,7 +26303,7 @@ E.ON.probe=e=>{const L=law(),c=L.c[e.c];if(!c||c.st!=='open')return;const row=q(
  review(c,e.late)};
 /* how sure they are is whatever the evidence in the folder adds up to. Take a page out and they are less sure */
 const sure=id=>{const r=q(CAD,'SELECT SUM(pts) AS n FROM evidence WHERE kase = ?',id);return r&&r[0]&&r[0].n?Math.min(100,Math.round(r[0].n)):0};
-function review(c,late){const K=k(),row=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(!row||row.state!=='open')return;const n=Math.max(0,sure(c.id)-Math.min(12,law().good));let sus=row.suspect;
+function review(c,late){const K=k(),row=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(!row||row.state!=='open')return;const n=Math.max(0,sure(c.id)-Math.min(12,law().good)-(typeof RISE!=='undefined'&&RISE.un(5)?9:0));let sus=row.suspect;
  if(sus==='unknown'&&n>=30){sus=K.name}q(CAD,'UPDATE cases SET sure = ?, suspect = ? WHERE id = ?',n,sus,c.id);
  if(sus!=='unknown'&&!isK(sus)&&n>=60){/* you put somebody else's name on it */q(CAD,"UPDATE cases SET state = 'closed', notes = ? WHERE id = ?",`${sus} arrested. Says it was not them. They all say that.`,c.id);c.st='closed';q(['ledger','/srv/ledger/news.db'],'INSERT INTO stories(sect, head, stand, body, author, at) VALUES (?, ?, ?, ?, ?, ?)','City',`${sus} questioned over ${WORD[c.kind]||'crime'}`,'"I was at home with the cat."',`The Constabulary has arrested ${sus} in connection with: ${c.title}.\nNeighbours described them as quiet. The cat could not be reached.`,'Staff',E.secs());K.st.framed=(K.st.framed||0)+1;return}
  if(n>=66){if(!L0(c)){const kind=c.val>1500||BIG[c.kind]&&c.val>300?'search':'arrest';q(CAD,'INSERT INTO warrants(kase, who, kind, at, state) VALUES (?, ?, ?, ?, ?)',c.id,sus,kind,stamp(),'open');q(PUB,'INSERT INTO wanted(name, why) VALUES (?, ?)',K.name,c.title);c.war=1;E.at(CT.t+rq(90,300),'raid',{c:c.id,kind})}}
@@ -26323,7 +26347,7 @@ const WATCH=[
 const read=w=>{const r=q(w.at,w.s);return r?JSON.stringify(r.map(o=>Object.values(o))):null};
 const SNAP={};
 /* read everything once a few seconds. What the game itself changes goes through mine() so nobody calls the police about it */
-function watch(){const L=law();for(const w of WATCH){const s=read(w);if(s===null)continue;if(SNAP[w.id]===undefined)SNAP[w.id]=L.snap[w.id]||(L.snap[w.id]=s);if(s!==SNAP[w.id]){SNAP[w.id]=s;if(!E.K.q.some(e=>e.k==='notice'&&e.w===w.id))E.at(CT.t+rq(...w.in),'notice',{w:w.id,t:CT.t})}}
+function watch(){const L=law();for(const w of WATCH){const s=read(w);if(s===null)continue;if(SNAP[w.id]===undefined)SNAP[w.id]=L.snap[w.id]||(L.snap[w.id]=s);if(s!==SNAP[w.id]){SNAP[w.id]=s;if(!E.K.q.some(e=>e.k==='notice'&&e.w===w.id))E.at(CT.t+rq(...w.in)*(typeof RISE!=='undefined'&&RISE.has('cousin')&&RISE.OUT.has(w.at[0])?3:1),'notice',{w:w.id,t:CT.t})}}
  /* a computer that has gone quiet */
  for(const[id,h]of NET.live){if(h.own==='you'||id==='judge'||!NET.defs.get(id))continue;if(h.down&&!(E.K.z&&(E.K.z.end&&/^(hush|cold)$/.test(id)||E.K.z.disk&&id==='cold'))&&!E.K.q.some(e=>e.k==='wake'&&e.h===id))E.at(CT.t+rq(80,240),'wake',{h:id})}
  /* strangers on a network that keeps a list */
@@ -26336,7 +26360,7 @@ E.ON.wake=e=>{let h;try{h=NET.H(e.h)}catch(x){return}if(!h||!h.down)return;try{h
 const MAXW=5;let seenT=0,lostT=0,grab=0,units=[],feet=[],dispT=0,lookAt=null,area=null,say0=0;
 const W=()=>law().w;
 /* n: how much trouble. They have to have seen it, or been told */
-function heat(n,why,x,z){const K=k(),L=law();if(!K||L.jail)return;const w=L.w;L.w=cl(Math.max(L.w+(n>=1?1:0),n),0,MAXW);const me=E.here();lookAt={x:x===undefined?me.x:x,z:z===undefined?me.z:z,t:0};lostT=0;area=null;if(L.w>w){if(typeof sfx==='function')sfx(w?'bad':'alert');E.stat('chases',w?0:1);dispT=Math.min(dispT,w?1.5:3.5);if(why)E.note(why,'var(--coral)')}if(why)L.st.push({k:why,t:Math.round(CT.t),n});if(L.st.length>14)L.st.shift();if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
+function heat(n,why,x,z){const K=k(),L=law();if(!K||L.jail)return;const w=L.w;if(!w&&n<=1&&typeof RISE!=='undefined'&&RISE.has('face')&&R()<.34){E.note('An officer looks at you, decides you are somebody\'s cousin, and looks away','var(--mint)');return}L.w=cl(Math.max(L.w+(n>=1?1:0),n),0,MAXW);const me=E.here();lookAt={x:x===undefined?me.x:x,z:z===undefined?me.z:z,t:0};lostT=0;area=null;if(L.w>w){if(typeof sfx==='function')sfx(w?'bad':'alert');E.stat('chases',w?0:1);dispT=Math.min(dispT,w?1.5:3.5);if(why)E.note(why,'var(--coral)')}if(why)L.st.push({k:why,t:Math.round(CT.t),n});if(L.st.length>14)L.st.shift();if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
 function calm(say){const L=law();L.loose=0;if(!L.w)return;L.w=0;L.st=[];area=null;lookAt=null;for(const u of units)if(u.c){u.home=1}for(const p of feet){p.cop=0;p.keep=0;p.v=1.3;p.st='idle';p.t=2}feet=[];grab=0;if(say!==0)E.note('You lost them','var(--mint)');if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
 const you=()=>VEH.me?{x:VEH.me.x,z:VEH.me.z,vx:VEH.me.vx,vz:VEH.me.vz,car:VEH.me}:{x:WD.x,z:WD.z,vx:WD.vx||0,vz:WD.vz||0,car:null};
 const outside=()=>WD.reg==='city';
@@ -26378,7 +26402,7 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  // caught?
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
-const need=()=>13+W()*8;
+const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1;
 /* somebody can see you right now, indoors */
 const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */
@@ -26421,7 +26445,7 @@ let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
 function reset(){for(const u of units)if(u.c){u.c.keep=0;VEH.remove(u.c)}units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;L.knock=0;L.loose=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
 const snap=id=>{const w=WATCH.find(w=>w.id===id);if(w){const s=read(w);if(s!==null)SNAP[id]=law().snap[id]=s}};
-return{WATCH,snap,crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
+return{ease,WATCH,snap,crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();
 
 /* ============ THE GUIDES ============
@@ -29798,7 +29822,7 @@ function apart(dt){const c=G.cam.position,n=Math.min(PP.length,900),D=Math.min(.
   const F=Math.hypot(fx,fz);if(F<.004){if(p.jam)p.jam=Math.max(0,p.jam-dt);continue}const s=Math.min(mv?2:.9,F*13)*D/F,nx=p.x+fx*s,nz=p.z+fz*s,g0=CTY.ground(p.x,p.z),g1=CTY.ground(nx,nz);if(g1===null||g0>0&&g1===0&&p.st!=='chase'||boxAt(nx,nz,.24)){p.jam=(p.jam||0)+dt;continue}p.x=nx;p.z=nz;if(F>.15)p.jam=(p.jam||0)+dt}}
 function drawPeople(){const tk=typeof talkClear==='function'&&talkClear();const A=PM.at.a0.array,B=PM.at.a1.array;let n=0;const c=G.cam.position;for(const p of PP){if(n>=MAX||p.hid||tk&&inFront(p.x,p.z,p.y))continue;const i=n*4;A[i]=p.x;A[i+1]=p.y;A[i+2]=p.z;A[i+3]=p.a;B[i]=p.s+.1;B[i+1]=p.f;B[i+2]=p.fall;B[i+3]=Math.min(99,Math.floor((p.vn||0)*60))+p.ph;n++}PM.at.a0.needsUpdate=PM.at.a1.needsUpdate=true;PM.geometry.instanceCount=n;PM.own.ttp.value=t%1000;PM.own.eyeP.value.copy(c);PM.visible=n>0;PM.sh.visible=n>0;LIFE.n=n}
 /* who can see this spot */
-const eyes=(x,z,r)=>PP.filter(p=>p.st!=='down'&&Math.hypot(p.x-x,p.z-z)<r&&sight(p.x,1.6,p.z,x,1.2,z));
+const eyes=(x,z,r0)=>{const r=typeof RISE!=='undefined'&&RISE.has('soft')?r0*.67:r0;return PP.filter(p=>p.st!=='down'&&Math.hypot(p.x-x,p.z-z)<r&&sight(p.x,1.6,p.z,x,1.2,z))};
 /* the heights are above whatever ground is there */
 function sight(ax,ay,az,bx,by,bz){const oa=TOWN.out(ax,az),ob=TOWN.out(bx,bz);if(oa&&!(ay>40))ay+=CTY.ground(ax,az)||0;if(ob)by+=CTY.ground(bx,bz)||0;const hill=oa||ob;const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/1.1);for(let i=1;i<n;i++){const f=i/n,x=ax+(bx-ax)*f,y=ay+(by-ay)*f,z=az+(bz-az)*f,sl=hill&&TOWN.out(x,z)?LAND.soil(x,z):null;if(sl!==null&&y<sl)return false;const L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]&&y<q[5]&&y>q[4]&&!q[6])return false}return true}
 /* ---------- each frame ---------- */
@@ -29878,11 +29902,11 @@ function drive(c,dt){const sp=c.s0||(c.s0=.82+R()*.3),hx=-Math.sin(c.yaw),hz=-Ma
 /* ---------- a body with weight ---------- */
 const solid=(q,y)=>q[5]>y+.32&&q[4]<y+1.1;
 /* th 0..1, br 0..1 (reverse once you've stopped), st -1..1 (left is +), hb handbrake */
-function step(c,u,dt){const s=c.S,out=TOWN.out(c.x,c.z);if(out){tilt(c);/* loose ground: less grip, more drag */const q=LAND.road(c.x,c.z);c.soft=q&&q[0]<q[2].w/2+.6||COUNTRY.isPaved(c.x,c.z)||CTY.ground(c.x,c.z)>LAND.soil(c.x,c.z)+.05?0:s.dirt?.25:1}else{c.gp=c.gr=0;c.soft=0}if(c.air){fly(c,dt);return}const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const wet=1-.22*(CGL.U.wetC?CGL.U.wetC.value:0);for(let q=0;q<n;q++){const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),fx=-sn,fz=-cs,rx=cs,rz=-sn;let f=c.vx*fx+c.vz*fz,l=c.vx*rx+c.vz*rz;const sp=Math.abs(f),dead=c.hp<=0;
-  let a=0;if(!dead){if(u.th>0)a=f<-.5?10*u.th:s.acc*u.th*Math.max(0,1-Math.pow(sp/s.top,2.1))*(f<4?1.12:1);if(u.br>0)a-=f>.6?11.5*s.grip*u.br*wet:u.br*Math.max(0,1-sp/9)*s.acc*.75}
+function step(c,u,dt){const s=c.S,mn=c===VEH.me&&typeof RISE!=='undefined',pq=mn&&RISE.has('quick'),pA=pq?1.18:1,pT=pq?1.08:1,pG=mn&&RISE.has('grip')?1.12:1,out=TOWN.out(c.x,c.z);if(out){tilt(c);/* loose ground: less grip, more drag */const q=LAND.road(c.x,c.z);c.soft=q&&q[0]<q[2].w/2+.6||COUNTRY.isPaved(c.x,c.z)||CTY.ground(c.x,c.z)>LAND.soil(c.x,c.z)+.05?0:s.dirt?.25:1}else{c.gp=c.gr=0;c.soft=0}if(c.air){fly(c,dt);return}const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;const wet=1-.22*(CGL.U.wetC?CGL.U.wetC.value:0);for(let q=0;q<n;q++){const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),fx=-sn,fz=-cs,rx=cs,rz=-sn;let f=c.vx*fx+c.vz*fz,l=c.vx*rx+c.vz*rz;const sp=Math.abs(f),dead=c.hp<=0;
+  let a=0;if(!dead){if(u.th>0)a=f<-.5?10*u.th:s.acc*pA*u.th*Math.max(0,1-Math.pow(sp/(s.top*pT),2.1))*(f<4?1.12:1);if(u.br>0)a-=f>.6?11.5*s.grip*u.br*wet:u.br*Math.max(0,1-sp/9)*s.acc*.75}
   if(out){a-=9.81*Math.sin(c.gp||0)*(sp<.4&&!u.th?0:1);if(c.soft)a-=Math.sign(f)*Math.min(sp/h,(.7+sp*.13)*c.soft)}
   a-=Math.sign(f)*Math.min(sp/h,.32+f*f*.00042*6+(u.th||u.br?0:.9)+(dead?4:0));if(u.hb)a-=Math.sign(f)*Math.min(sp/h,6.2*wet);
-  f+=a*h;const G0=(u.hb?4.6:13.5*(u.br>.6&&sp>9?.86:1))*s.grip*wet*(1-.34*c.soft),mx=(s.moped?.6:.58)/(1+sp*sp*.0042)+.045;const tgt=cl(u.st,-1,1)*mx;c.steer+=(tgt-c.steer)*(1-Math.exp(-h*(Math.abs(tgt)<Math.abs(c.steer)?11:7)));
+  f+=a*h;const G0=(u.hb?4.6:13.5*(u.br>.6&&sp>9?.86:1))*s.grip*pG*wet*(1-.34*c.soft),mx=(s.moped?.6:.58)/(1+sp*sp*.0042)+.045;const tgt=cl(u.st,-1,1)*mx;c.steer+=(tgt-c.steer)*(1-Math.exp(-h*(Math.abs(tgt)<Math.abs(c.steer)?11:7)));
   let yr=f*Math.tan(c.steer)/(s.ax?s.ax[s.ax.length-1]-s.ax[0]:2.6);const lim=G0/Math.max(3,sp)*1.02;if(!u.hb)yr=cl(yr,-lim,lim);else yr*=1.5;c.w+=(yr-c.w)*(1-Math.exp(-h*(u.hb?4:9)));
   // sideways: the tyres pull it back into line, as hard as they can and no harder
   const want=-l,maxd=G0*h;l+=cl(want,-maxd,maxd);c.slip=Math.abs(want)>maxd*1.2&&sp>4?Math.min(1,Math.abs(want)/5):Math.max(0,(c.slip||0)-h*3);
@@ -29909,7 +29933,7 @@ function bump(c){const C=circ(c),r=C.r,h=CTY.R.hash;for(const p of C){let x=p[0]
     const v=kick(c,nx,nz,cx,cz,.18),o=r-d+.002;c.x+=nx*o;c.z+=nz*o;x+=nx*o;z+=nz*o;if(v>1.4)smash(c,v,cx,cz,null)}}
    if(CTY.ground(x,z)===null){// the parapet, or the edge of the city
     let nx=0,nz=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(CTY.ground(x+a*2.2,z+b*2.2)!==null){nx=a;nz=b;break}const v=kick(c,nx,nz,x,z,.2);c.x+=nx*.12;c.z+=nz*.12;if(v>1.4)smash(c,v,x,z,null)}}}
-function smash(c,v,x,z,o){c.hp-=Math.max(0,v-2.2)*(c.S.van||c.S.bus?1.6:2.6);c.hitT=.35;emit('crash',c,v,x,z,o)}
+function smash(c,v,x,z,o){c.hp-=(c===VEH.me&&typeof RISE!=='undefined'&&RISE.has('bumper')?.45:1)*Math.max(0,v-2.2)*(c.S.van||c.S.bus?1.6:2.6);c.hitT=.35;emit('crash',c,v,x,z,o)}
 function pair(a,b){const A=circ(a),B=circ(b),rr=A.r+B.r;let best=null;for(const p of A)for(const q of B){const dx=q[0]-p[0],dz=q[1]-p[1],d=Math.hypot(dx,dz);if(d<rr&&(!best||d<best[0]))best=[d,dx,dz,p,q]}if(!best)return false;const d=best[0]||.01,nx=best[1]/d,nz=best[2]/d,ma=a.S.ma||1,mb=b.S.ma||1,o=rr-d;const px=best[3][0]+nx*A.r,pz=best[3][1]+nz*A.r;
  const wake=c=>{if(c.mode==='rail'){c.mode='free';c.loose=c.loose||4;c.was=1;c.steer=0;c.ind=2}else if(c.mode==='park'){unpark(c);c.loose=5}};
  const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<-1.1||b.mode!=='rail'){wake(b);if(a.mode==='rail'&&rv<-1.1)wake(a)}
@@ -30090,8 +30114,8 @@ function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on
  // with a laptop open the street isn't drawn, but it doesn't stop: somebody can still walk up to you
  if(WD.reg==='city'&&(desk||window.__nr)&&CTY.ok){const D=CGL.tod(CT.t);for(const f of CTY.TK)f(dt,D)}}
 /* what a day does to you, and what a car does to you */
-function body(dt){const K=k();if(K.hp<100&&performance.now()-hurtT>6000)K.hp=Math.min(100,K.hp+dt*(K.cal>50?1.1:.5));K.cal=Math.max(0,K.cal-dt/60*4);const v=$('hurt');if(v)v.style.opacity=K.hp<60?String(cl((60-K.hp)/70,0,.8)):performance.now()-hurtT<700?'.55':'0'}
-function hurt(n,why){const K=k();if(!K||n<=0)return;K.hp=Math.max(0,K.hp-n);hurtT=performance.now();sfx('thud');if(typeof buzz==='function')try{buzz(Math.min(1,n/40))}catch(e){}if(K.hp<=0&&!busy)LAW.hospital(why)}
+function body(dt){const K=k();if(K.hp<100&&performance.now()-hurtT>6000)K.hp=Math.min(100,K.hp+dt*(K.cal>50?1.1:.5)*(!inn&&typeof RISE!=='undefined'&&RISE.has('mend')?3:1));K.cal=Math.max(0,K.cal-dt/60*(typeof RISE!=='undefined'&&RISE.has('engine')?2:4));const v=$('hurt');if(v)v.style.opacity=K.hp<60?String(cl((60-K.hp)/70,0,.8)):performance.now()-hurtT<700?'.55':'0'}
+function hurt(n,why){const K=k();if(!K||n<=0)return;if(typeof RISE!=='undefined'&&RISE.has('roll'))n*=.67;K.hp=Math.max(0,K.hp-n);hurtT=performance.now();sfx('thud');if(typeof buzz==='function')try{buzz(Math.min(1,n/40))}catch(e){}if(K.hp<=0&&!busy)LAW.hospital(why)}
 /* Wi-Fi names you have walked past: the start of a map of them */
 function hear(){const K=k();if(!K.heard)K.heard={};let n=0;for(const{a,s}of NET.wifi(at())){if(s<-84)continue;const h=K.heard[a.ssid];if(!h){K.heard[a.ssid]={x:Math.round(a.pos.x),z:Math.round(a.pos.z),s:Math.round(s),o:a.pw0===undefined&&!a.pw?1:a.open?1:0};n++}else if(s>h.s){h.s=Math.round(s)}}if(n){E.stat('heard',n)}}
 /* ---------- on the screen ---------- */
@@ -30113,7 +30137,7 @@ const spot=id=>{const p=P[id];return p?{reg:'city',x:p.dx+p.nx*.8,z:p.dz+p.nz*.8
 function goal(){const K=k();if(!K)return null;if(COP.w)return{t:COP.area?'Stay out of the ring until they give up':'Get out of their sight',s:COP.area?'Doorways, alleys, a change of car':'Corners are better than speed'};
  const T=K.trk;if(T){if(T.done&&T.done())K.trk=null;else return{t:T.t,s:T.s||'',...to(T)}}
  const a=WORK.arcNow();if(a&&a.id!=='done'&&!K.f.noarc)return{t:a.t,s:a.id==='login'&&WD.touch?'It is on your phone, under Laptop.':a.s,...(a.pl?to({pl:a.pl}):{})};
- return null}
+ return typeof RISE!=='undefined'?RISE.goal():null}
 /* where that is from here: the door first, if you're indoors somewhere else */
 function to(T){const g=T.pl?spot(T.pl):T.x!==undefined?{reg:'city',x:T.x,z:T.z,y:.12}:null;if(!g)return{};if(inn){if(T.pl===inn)return{};const e=typeof INN!=='undefined'&&INN.exit(inn);return e?{...e,far:0}:{}}return g}
 /* ---------- the way there ---------- */
@@ -30307,7 +30331,7 @@ const A={
   return`<div class="abody jobs"><div class="jbl">${dv}${o.join('')}</div>${o.length?'':'<p class="lead">Nothing else. Volt on the High Street sells most things, and Second Chance sells the rest.</p>'}</div>`},
  notes(){const L=(k().notes||[]).slice().reverse();return`<div class="abody cnote">${L.length?`<p class="lead">Things you have seen, heard and found lying about. Your laptop keeps a copy in Documents/found.txt.</p>${L.map(n=>`<p><b>${esc(n.t)}</b><small>${esc(n.w)}, ${CT.wd(n.at)} ${CT.hm(n.at)}</small></p>`).join('')}`:EMPTY('notes','Nothing written down yet','People leave things on desks, in bins and in conversations. When you see something useful it goes in here.')}</div>`},
  places(){const K=k(),o=[];for(const id in K.homes){const h=K.homes[id],H=E.HOME[id];o.push(row(stk('home'),esc(H.n),`${esc(H.ad)}. ${h.own?'Yours.':h.rent?`${gbp(h.rent)} a week.`:'Nobody has asked for rent.'}${h.late?` ${h.late} week${h.late>1?'s':''} behind.`:''}${h.out?' The lock has been changed.':''}<br>Wi-Fi <b>${esc(h.wifi||'')}</b>, router ${id==='home0'?'admin, admin':'admin, '+esc(h.adm||'')}.${K.home===id?' Parcels come here.':''}`,B('Show me','go:'+id)+(K.home!==id&&Object.keys(K.homes).length>1?B('Parcels here','main:'+id):'')))}
-  for(const v of K.veh){const c=CARS.SPEC[v.k],o2=PLAY.mine[v.id];o.push(row(stk('garage'),`${esc(c.n)}${c.bike||c.kick?'':` <i class="cn">${esc(v.plate)}</i>`}`,`${esc(TOWN.addr(v.x,v.z))}. ${c.bike?'No petrol required, ':(c.ev?'Charge':'Petrol')+` ${Math.round((o2?o2.fuel:v.fuel)*100)}%, `}${v.hp>80?'in good shape':v.hp>40?'been in the wars':'mostly held together by hope'}.${v.hot?' <b>On the stolen list.</b>':''}`,B('Show me','car:'+v.id)))}
+  for(const v of K.veh){const c=CARS.SPEC[v.k],o2=PLAY.mine[v.id];o.push(row(stk('garage'),`${esc(c.n)}${c.bike||c.kick?'':` <i class="cn">${esc(v.plate)}</i>`}`,`${esc(TOWN.addr(v.x,v.z))}. ${c.bike?'No petrol required, ':(c.ev?'Charge':'Petrol')+` ${Math.round((o2?o2.fuel:v.fuel)*100)}%, `}${v.hp>80?'in good shape':v.hp>40?'been in the wars':'mostly held together by hope'}.${v.hot?' <b>On the stolen list.</b>':''}`,B('Show me','car:'+v.id)+(typeof RISE!=='undefined'&&RISE.un(1)&&!PLAY.inn&&!COP.w?B('Bring it here','fetch:'+v.id):'')))}
   for(const b in K.biz){const z=E.BIZ[b];o.push(row(stk('cash'),esc(z.n),`${gbp(K.biz[b].total||0)} so far, about ${gbp(z.day)} a day.${K.biz[b].trouble?' <b>Something is wrong there today.</b>':''}`,z.pl?B('Show me','go:'+z.pl):''))}
   for(const v of K.vps)o.push(row(stk('log'),esc(v.n)+'.ternbox.qtr',`${E.VPS[v.k].n} at Tern Hosting, ${gbp(E.VPS[v.k].rent)} a week. Next on ${CT.wd(v.due)}.`));for(const c of K.crumbs)o.push(row(stk('gadget'),c.id,`Left on ${esc((NET.lans[c.lan]||{}).name||c.lan)}, ${esc(c.on)}. Reach it at <b>${c.id}.dyn.qtr</b>.`,B('Show me',`at:${c.x},${c.z}`)));return`<div class="abody jobs"><div class="jbl">${o.join('')}</div><p class="lead">Keystone rents and sells places, Wheelhouse sells things with wheels, and Tern rents out servers. All three have a website.</p></div>`},
  news(){const L=E.q(['ledger','/srv/ledger/news.db'],'SELECT * FROM stories ORDER BY id DESC LIMIT 14');if(!L||!L.length)return'<div class="abody">'+EMPTY('zine','Nothing to read','Their server is not answering.')+'</div>';return`<div class="abody cnews">${L.map((s,i)=>`<article class="${i?'':'top'}"><small>${esc(s.sect)}</small><h3>${esc(s.head)}</h3><p>${esc(i?s.stand:s.body||s.stand).replace(/\n/g,'<br>')}</p><i>${esc(s.author)}</i></article>`).join('')}</div>`},
@@ -30323,6 +30347,7 @@ const AF={
  settings:()=>APPS_AFTER.settings()};
 function wire(){$('ov').querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>act(b.dataset.do));}
 function act(a){const i=a.indexOf(':'),c=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1),K=k();
+ if(CPH.ACT&&CPH.ACT[c])return CPH.ACT[c](v);
  if(c==='go'){track({t:'Go to '+TOWN.P[v].n,pl:v});return closePhone()}
  if(c==='vis'){const x=WORK.visits().find(x=>String(x.g.id)===v);if(x)track({t:x.p.first+"'s laptop",s:TOWN.addr(x.x,x.z),x:x.x,z:x.z});return closePhone()}
  if(c==='at'){const[x,z]=v.split(',').map(Number);track({t:'The crumb you left',x,z});return closePhone()}
@@ -30369,9 +30394,9 @@ function wire(){const P2=new Map();let mv=0,d0=0;cv.onpointerdown=e=>{P2.set(e.p
  cv.onpointerup=cv.onpointercancel=e=>{const had=P2.delete(e.pointerId);if(had&&!P2.size&&mv<7&&e.type==='pointerup')click(e.clientX,e.clientY)};cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0014),e.clientX,e.clientY)};addEventListener('resize',function f(){if(!cv||!cv.isConnected)return removeEventListener('resize',f);paint()})}
 function click(cx,cy){const r=cv.getBoundingClientRect(),x=V.x+(cx-r.left-r.width/2)/V.s,z=V.z+(cy-r.top-r.height/2)/V.s;let b=null,bd=17/V.s;for(const m of PLAY.marks(1)){if(!inF(m))continue;const d=Math.hypot(m.x-x,m.z-z);if(d<bd){bd=d;b=m}}if(!b){const p=TOWN.place(x,z,0);if(p&&p.id!=='safe')b={id:p.id,x:p.x,z:p.z}}pick2(b||{x:clamp(x,LAND.B.W+6,LAND.B.E-6),z:clamp(z,LAND.B.N+6,LAND.B.S-6)});paint()}
 /* the card for whatever you tapped */
-function pick2(m){V.sel=m;const el=$('msel'),p=m.id&&TOWN.P[m.id],K=S.city,si=m.site&&LAND.SITE[m.site],sn=si&&K.seen[m.site],to=p?{x:p.dx+p.nx,z:p.dz+p.nz}:si?{x:(si.gate||[si.x,si.z])[0],z:(si.gate||[si.x,si.z])[1]}:{x:m.x,z:m.z},me=PLAY.at(),d=Math.hypot(to.x-me.x,to.z-me.z)*1.25,fare=Math.round(4+d/62),on=S.wp&&Math.hypot(S.wp.x-to.x,S.wp.z-to.z)<4;
- const t=p?p.n:si?sn?si.n:'Somewhere you have not been':m.car?'Your '+CARS.SPEC[m.car.k].n:m.par?'A parcel for you':m.crumb?m.crumb.id:TOWN.addr(m.x,m.z),s=p?p.d:si?sn?LAND.WORDS[m.site]:LAND.at(si.x+si.a+40,si.z+si.b+40).n:m.car?`${CARS.SPEC[m.car.k].bike||CARS.SPEC[m.car.k].kick?'':m.car.plate+', '}${TOWN.addr(m.x,m.z)}`:m.par?m.par.at==='locker'?`Locker ${m.par.no}, code ${m.par.code}`:'':m.crumb?'Something small you left behind':TOWN.at(m.x,m.z).n;const cab=!WG.on&&!PLAY.inn&&!COP.w&&d>90;
- el.innerHTML=`<div class="msel"><b>${esc(t)}</b><small>${esc(s||'')}</small><small>${PLAY.far(d)} from here${p&&p.open?CT.open(p)?', open now':`, shut until ${p.open[0]}:00`:''}</small><button class="btn pri" id="ms1">${on?'Forget it':'Set course'}</button>${cab?`<button class="btn" id="ms2">Take a cab, ${E.gbp(fare)}</button>`:''}</div>`;
+function pick2(m){V.sel=m;const el=$('msel'),p=m.id&&TOWN.P[m.id],K=S.city,si=m.site&&LAND.SITE[m.site],sn=si&&K.seen[m.site],to=p?{x:p.dx+p.nx,z:p.dz+p.nz}:si?{x:(si.gate||[si.x,si.z])[0],z:(si.gate||[si.x,si.z])[1]}:{x:m.x,z:m.z},me=PLAY.at(),d=Math.hypot(to.x-me.x,to.z-me.z)*1.25,fare=Math.max(2,Math.round((4+d/62)*(typeof RISE!=='undefined'&&RISE.has('lift')?.5:1))),on=S.wp&&Math.hypot(S.wp.x-to.x,S.wp.z-to.z)<4;
+ const t=p?p.n:si?sn?si.n:'Somewhere you have not been':m.car?'Your '+CARS.SPEC[m.car.k].n:m.par?'A parcel for you':m.crumb?m.crumb.id:TOWN.addr(m.x,m.z),s=p?p.d:si?sn?LAND.WORDS[m.site]:LAND.at(si.x+si.a+40,si.z+si.b+40).n:m.car?`${CARS.SPEC[m.car.k].bike||CARS.SPEC[m.car.k].kick?'':m.car.plate+', '}${TOWN.addr(m.x,m.z)}`:m.par?m.par.at==='locker'?`Locker ${m.par.no}, code ${m.par.code}`:'':m.crumb?'Something small you left behind':TOWN.at(m.x,m.z).n;const cab=!WG.on&&!PLAY.inn&&!COP.w&&d>90,van=cab&&typeof RISE!=='undefined'&&RISE.un(2)&&RISE.st().van!==CT.day&&(p||sn);
+ el.innerHTML=`<div class="msel"><b>${esc(t)}</b><small>${esc(s||'')}</small><small>${PLAY.far(d)} from here${p&&p.open?CT.open(p)?', open now':`, shut until ${p.open[0]}:00`:''}</small><button class="btn pri" id="ms1">${on?'Forget it':'Set course'}</button>${cab?`<button class="btn" id="ms2">Take a cab, ${E.gbp(fare)}</button>`:''}${van?`<button class="btn" id="ms3">Ask Petra for a lift</button>`:''}</div>`;if(van)$('ms3').onclick=()=>{RISE.st().van=CT.day;cancelAnimationFrame(raf);cv=null;closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;S.wp=null;STREET.ride(to.x,to.z,p,Math.max(3,d/30));LOVE.up('petra',1,{mute:1})};
  $('ms1').onclick=()=>{if(on)S.wp=null;else{S.wp={reg:'city',...to,t:'Go to '+t,...(p?{pl:p.id}:{})};sfx('select')}pick2(m);paint();updObjective()};if($('ms2'))$('ms2').onclick=()=>{const e=E.has(fare)?E.till(fare,'99999999','Cab','cash'):E.pay(fare,'99999999','OK Cab');if(e){E.note(e,'var(--coral)');return}cancelAnimationFrame(raf);cv=null;closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;S.wp=null;STREET.ride(to.x,to.z,p,Math.max(3,d/34))}}
 function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(paint2)}
 function paint2(){if(!cv||!cv.isConnected)return;const r=cv.getBoundingClientRect(),D=Math.min(2,devicePixelRatio||1),W=cv.width=Math.max(200,r.width*D|0),H=cv.height=Math.max(160,r.height*D|0),x=cv.getContext('2d'),L=PLAY.layer(),s=V.s*D,X=q=>W/2+(q-V.x)*s,Z=q=>H/2+(q-V.z)*s;V.x=clamp(V.x,LAND.B.W,LAND.B.E);V.z=clamp(V.z,LAND.B.N,LAND.B.S);x.fillStyle='#241748';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';{const G=PLAY.landMap();x.drawImage(G.c,X(G.X0),Z(G.Z0),G.W*s,G.H*s)}x.drawImage(L.c,X(L.X0),Z(L.Z0),L.W*s,L.H*s);
@@ -30416,10 +30441,10 @@ function bark(who,t,then){let e=$('bark');if(!e){e=document.createElement('div')
 /* ---------- a steady hand: stop the needle in the bright part ---------- */
 /* o: {t, s, n how many times, w how wide 0..1, v speed}. cb(ok) */
 let sw=null;
-function steady(o,cb){if(sw)return true;WD.active=false;const e=document.createElement('div');e.id='swp';e.innerHTML=`<h4>${esc(o.t)}</h4><p>${esc(o.s||(WD.touch?'Tap in the bright part.':'Press E in the bright part.'))}</p><div class="sb"><i class="z"></i><i class="n"></i></div><div class="sd">${'<u></u>'.repeat(o.n||1)}</div>`;$('app').appendChild(e);const N=o.n||1;let i=0,a=0,z=0,w=0,dead=false,t0=performance.now(),last=t0,ph=R()*2;
- const set=()=>{w=(o.w||.2)*(1-.12*i);z=.08+R()*(.84-w);e.querySelector('.z').style.cssText=`left:${z*100}%;width:${w*100}%`};set();
+function steady(o,cb){if(sw)return true;const pk=k=>typeof RISE!=='undefined'&&RISE.has(k),W0=pk('light')?1.25:1,V0=pk('slow')?.8:1;let mis=pk('retry')?1:0;if(pk('master')&&(o.n||1)>1)o={...o,n:o.n-1};WD.active=false;const e=document.createElement('div');e.id='swp';e.innerHTML=`<h4>${esc(o.t)}</h4><p>${esc(o.s||(WD.touch?'Tap in the bright part.':'Press E in the bright part.'))}</p><div class="sb"><i class="z"></i><i class="n"></i></div><div class="sd">${'<u></u>'.repeat(o.n||1)}</div>`;$('app').appendChild(e);const N=o.n||1;let i=0,a=0,z=0,w=0,dead=false,t0=performance.now(),last=t0,ph=R()*2;
+ const set=()=>{w=Math.min(.6,(o.w||.2)*W0*(1-.12*i));z=.08+R()*(.84-w);e.querySelector('.z').style.cssText=`left:${z*100}%;width:${w*100}%`};set();
  const end=ok=>{if(dead)return;dead=true;sw=null;removeEventListener('keydown',kd,true);removeEventListener('mousedown',md,true);removeEventListener('touchstart',md,true);e.classList.add(ok?'ok':'no');sfx(ok?'unlock':'error');setTimeout(()=>e.remove(),320);setTimeout(()=>{if(cb(ok)!==true)live()},180)};
- const hit=()=>{if(dead||performance.now()-t0<260)return;if(a>=z-.012&&a<=z+w+.012){e.querySelectorAll('u')[i].className='on';i++;sfx('pin');if(i>=N)return end(true);set();ph=R()*2}else end(false)};
+ const hit=()=>{if(dead||performance.now()-t0<260)return;if(a>=z-.012&&a<=z+w+.012){e.querySelectorAll('u')[i].className='on';i++;sfx('pin');if(i>=N)return end(true);set();ph=R()*2}else if(mis){mis=0;sfx('error');E.note('Again. That one did not count','var(--butter)');set()}else end(false)};
  const kd=ev=>{const q=ev.key.toLowerCase();if(q==='escape'){ev.preventDefault();ev.stopImmediatePropagation();return end(false)}if(/^(e|enter|f| )$/.test(q)){ev.preventDefault();ev.stopImmediatePropagation();if(!ev.repeat)hit()}},md=ev=>{ev.preventDefault();ev.stopImmediatePropagation();hit()};
  addEventListener('keydown',kd,true);addEventListener('mousedown',md,true);addEventListener('touchstart',md,{capture:true,passive:false});
  const f=now=>{if(dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;ph+=dt*(o.v||.9)*(1+i*.12);const q=ph%2;a=q<1?q:2-q;a=a*a*(3-2*a);e.querySelector('.n').style.left=a*100+'%';requestAnimationFrame(f)};requestAnimationFrame(f);sw={hit,end};return true}
@@ -30495,13 +30520,14 @@ function ride(x,z,p,min){const to=p?TOWN.door(p.id,2.1):{x,z,yaw:0};return PLAY.
 const STOPS=()=>CB.PROPS.filter(p=>p.k==='bus');
 function stopName(s){let b=null,bd=70;for(const id in P){const p=P[id];if(p.k==='home')continue;const d=Math.hypot(p.dx-s.x,p.dz-s.z);if(d<bd){bd=d;b=p}}return b?`${b.n}`:s.n||TOWN.near(s.x,s.z).st.n}
 function bus(at){const K=k(),seen={},L=STOPS().filter(s=>Math.hypot(s.x-at.x,s.z-at.z)>70).map(s=>({s,n:stopName(s),d:Math.hypot(s.x-at.x,s.z-at.z)})).sort((a,b)=>a.d-b.d).filter(x=>!seen[x.n]&&(seen[x.n]=1));const run=CT.h>=5.5&&CT.h<24;
- sheet({n:'The bus',d:run?'One every nine minutes, in theory.':'The next one is at half past five.',ic:'bus',draw:()=>({line:run?one(['The driver looks at you the way you look at a printer.','Seat at the back. Somebody has written "MOTH" on it.','It smells of rain and chips.']):'The timetable has been set on fire at some point, and put out.',sec:[{h:'Where to',rows:L.map(x=>it(x.n,TOWN.near(x.s.x,x.s.z).st.n+', '+PLAY.far(x.d),2.2,()=>{const e=till(2.2,'99999999','Bus');if(e)return e;closeSheet(1);ride(x.s.x+(x.s.d==='e'?1:x.s.d==='w'?-1:0),x.s.z+(x.s.d==='s'?1:-1),null,4+x.d/42);return 1},{off:run?'':'Not running',lab:'Get on'}))}]})});return true}
+ sheet({n:'The bus',d:run?'One every nine minutes, in theory.':'The next one is at half past five.',ic:'bus',draw:()=>({line:run?one(['The driver looks at you the way you look at a printer.','Seat at the back. Somebody has written "MOTH" on it.','It smells of rain and chips.']):'The timetable has been set on fire at some point, and put out.',sec:[{h:'Where to',rows:L.map(x=>it(x.n,TOWN.near(x.s.x,x.s.z).st.n+', '+PLAY.far(x.d),2.2,()=>{const e=typeof RISE!=='undefined'&&RISE.has('lift')?'':till(2.2,'99999999','Bus');if(e)return e;closeSheet(1);ride(x.s.x+(x.s.d==='e'?1:x.s.d==='w'?-1:0),x.s.z+(x.s.d==='s'?1:-1),null,4+x.d/42);return 1},{off:run?'':'Not running',lab:'Get on'}))}]})});return true}
 /* ---------- the sheet: any counter, any machine with buttons ---------- */
 let SH2=null;
 /* a row: name, line, price, what happens. what happens gives back '' or a line to show; 1 means it has gone elsewhere */
+const cut=n=>typeof RISE!=='undefined'&&n>0&&RISE.has('haggle')?Math.max(1,E.r2?E.r2(n*.9):Math.round(n*90)/100):n;
 const it=(t,d,p,f,o)=>({t,d,p,f,...(o||{})});
 const how=()=>k().how||'card';
-const till=(n,to,ref)=>{const e=E.till(n,to||'99999999',ref,how());if(!e){sfx('coin');E.stat('spent',n)}return e};
+const till=(n,to,ref)=>{n=cut(n);const e=E.till(n,to||'99999999',ref,how());if(!e){sfx('coin');E.stat('spent',n)}return e};
 /* v: {n, d, ic, who, draw: () => ({line, sec: [{h, rows}], pay})} */
 function sheet(v,line){SH2={v,line:line||null};draw2();return true}
 /* people who aren't in the story have the face they have on the street */
@@ -30509,7 +30535,7 @@ const AKA={'DI Doyle':'mags','DC Pike':'ollie','A nurse':'jo'};
 const folkPic=w=>{w=AKA[w]||w;const f=FOLK.by[w]||FOLK.all.find(f=>f.n===w);if(w==='sol'||f&&f.id==='sol')return copSVG(5);const s=f?f.s:w==='Marguerite'?0:null;return s===null||s===undefined?null:crowdSVG(s)};
 const face=w=>!w?'':CH[w]?`<div class="cface por">${por(lookOf(w),SH2.x||'n')}</div>`:folkPic(w)?`<div class="cface por crw">${folkPic(w)}</div>`:`<div class="cface lt" style="--h:${[...w].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7)}"><b>${esc((FOLK.by[w]?FOLK.by[w].first:w)[0].toUpperCase())}</b></div>`;
 function draw2(){const{v}=SH2,V=v.draw();SH2.V=V;const K=k(),rows=[];const w=V.who!==undefined?V.who:v.who,wn=w?CH[w]?CH[w].name:FOLK.by[w]?FOLK.by[w].n:w:'';const sc=$('ov').querySelector('.csec'),top=sc?sc.scrollTop:0;
- const html=V.sec.filter(s=>s&&s.rows.filter(Boolean).length).map(s=>`<section>${s.h?`<h4>${esc(s.h)}</h4>`:''}${s.rows.filter(Boolean).map(r=>{const i=rows.push(r)-1;return`<button class="crow ${r.big?'big':''}" data-i="${i}" ${r.off?'disabled':''}><span><b>${esc(r.t)}</b>${r.d?`<small>${esc(r.d)}</small>`:''}</span><em>${r.off?esc(r.off):r.p?`${r.lab?esc(r.lab)+', ':''}${r.q?E.qrk(r.p):gbp(r.p,r.p%1?2:0)}`:esc(r.lab||'')}</em></button>`}).join('')}</section>`).join('');
+ const html=V.sec.filter(s=>s&&s.rows.filter(Boolean).length).map(s=>`<section>${s.h?`<h4>${esc(s.h)}</h4>`:''}${s.rows.filter(Boolean).map(r=>{const i=rows.push(r)-1;return`<button class="crow ${r.big?'big':''}" data-i="${i}" ${r.off?'disabled':''}><span><b>${esc(r.t)}</b>${r.d?`<small>${esc(r.d)}</small>`:''}</span><em>${r.off?esc(r.off):r.p?`${r.lab?esc(r.lab)+', ':''}${r.q?E.qrk(r.p):gbp(cut(r.p),cut(r.p)%1?2:0)}`:esc(r.lab||'')}</em></button>`}).join('')}</section>`).join('');
  const pay=V.pay!==0&&rows.some(r=>r.p&&!r.q);
  ov(`<div class="ctr ${w?'':'noface'} ${v.dark?'dark':''}">${face(w)}<header>${PLAY.mis(v.ic||'tag')}<div><h2>${esc(v.n)}</h2><p>${esc(v.d||'')}</p></div></header>${V.html?`<div class="cex">${V.html}</div>`:''}${SH2.line||V.line?`<blockquote>${wn?`<b>${esc(wn)}</b>`:''}<span>${esc(SH2.line||V.line)}</span></blockquote>`:''}<div class="csec">${html}</div><footer>${pay?`<div class="cpm" role="group" aria-label="How to pay"><button data-h="cash" class="${how()==='cash'?'on':''}">Cash <b>${gbp(S.money||0)}</b></button><button data-h="card" class="${how()==='card'?'on':''}">Card <b>${E.bal()===null?'off':gbp(E.bal())}</b></button></div>`:'<span></span>'}<button class="btn pri" id="cx">${esc(V.out||v.out||'Leave')}</button></footer></div>`);
  const o=$('ov');o.classList.add('ctrov');document.body.classList.add('ctron');{const q=SH2.line||V.line;if(q&&q!==SH2.said){SH2.said=q;mouthFor(o.querySelector('.cface.por'),q)}}const s2=o.querySelector('.csec');if(s2)s2.scrollTop=top;
@@ -30713,7 +30739,7 @@ sol:['If it is about a bicycle: I know. We all know. We are so sorry.','Reports 
 noor:['I am only here about the paperwork. The paperwork is about you, sometimes.']};
 const T=(id,d)=>talk(id,d,LINES[id]);
 const X={
-proof:()=>({who:'ellie',line:pickL('proof',['Hello, you! What are you having?','The buns are from an hour ago. The bread is from five minutes ago. Choose with your heart.','You have flour on you already. How do you have flour on you already?']),sec:[{h:'On the counter',rows:[it('Cinnamon bun','Still warm',2.8,()=>till(2.8,'99999999','Proof')||eat(22,'It is unfair, how good it is.')),it('Sourdough, half a loaf','Lasts two dinners',2.6,()=>till(2.6,'99999999','Proof')||(k().larder=(k().larder||0)+2,'It goes in your bag and your bag smells wonderful for a week.')),it('Coffee and a croissant','',5.2,()=>till(5.2,'99999999','Proof')||eat(34,'There is a reason people queue.'))]},{rows:[T('ellie','She always has something to say'),CT.h>=4&&CT.h<9?it('Help with the morning bake','Three hours, flour everywhere',0,()=>shift('proof',180,33,'You carry forty trays and drop one. Tom pretends not to have seen. A bag of rolls comes home with you.',()=>{k().larder=(k().larder||0)+3}),{lab:'£33'}):null,sitL('Sit in the window with your laptop','Proof Guest. No password, nobody watching it')]},...cas('proof')]}),
+proof:()=>({who:'ellie',line:pickL('proof',['Hello, you! What are you having?','The buns are from an hour ago. The bread is from five minutes ago. Choose with your heart.','You have flour on you already. How do you have flour on you already?']),sec:[{h:'On the counter',rows:[typeof RISE!=='undefined'&&RISE.un(3)&&k().bun!==CT.day?it('Your usual','She has already put it in a bag',0,()=>{k().bun=CT.day;return eat(40,'It has your name on the bag, and a drawing. Today you are a small astronaut.')},{lab:'Take it'}):it('Cinnamon bun','Still warm',2.8,()=>till(2.8,'99999999','Proof')||eat(22,'It is unfair, how good it is.')),it('Sourdough, half a loaf','Lasts two dinners',2.6,()=>till(2.6,'99999999','Proof')||(k().larder=(k().larder||0)+2,'It goes in your bag and your bag smells wonderful for a week.')),it('Coffee and a croissant','',5.2,()=>till(5.2,'99999999','Proof')||eat(34,'There is a reason people queue.'))]},{rows:[T('ellie','She always has something to say'),CT.h>=4&&CT.h<9?it('Help with the morning bake','Three hours, flour everywhere',0,()=>shift('proof',180,33,'You carry forty trays and drop one. Tom pretends not to have seen. A bag of rolls comes home with you.',()=>{k().larder=(k().larder||0)+3}),{lab:'£33'}):null,sitL('Sit in the window with your laptop','Proof Guest. No password, nobody watching it')]},...cas('proof')]}),
 cafe:()=>({who:CT.h<14?'ines':'saoirse',line:pickL('cafe',['What can I get you?','There is one socket and three people looking at it.','The Wi-Fi is open. I mean open, open.']),sec:[{h:'The board',rows:[it('Flat white','',3.4,()=>till(3.4,'99999999','Tern Coffee')||eat(8,'Exactly the right size.')),it('Toastie','Three cheeses, one of them illegal in France',6.2,()=>till(6.2,'99999999','Tern Coffee')||eat(38,'You burn your mouth. Everyone burns their mouth.')),it('Slice of lemon cake','',3.6,()=>till(3.6,'99999999','Tern Coffee')||eat(20,'Good cake.'))]},{rows:[T('ines','She sees everyone who sits here'),sitL('Sit in the corner with your laptop','Tern Coffee. Open Wi-Fi, busy, and everything on it goes through the air')]}]}),
 pawn:()=>{const K=k(),sell=K.dev.filter(d=>d.id!=='me'&&d.id!=='ph'&&d.at==='bag');return{who:'kit',line:pickL('pawn',['Buying, selling, or hiding from the rain?','Everything has a story. Do not tell me the story.','That is not a mask, that is a character.']),sec:[{h:'In the cabinet',rows:[it('A set of lock picks','Twelve picks in a leather roll. "For practice", it says on the card',34,()=>till(34,'10000016','Second Chance')||(E.inv('picks',1),'"There is a padlock in the box to practise on. The rest of the city is not to practise on."'),{off:E.inv('picks')?'You have some':''}),it('A grey hoodie','The greyest thing you have ever seen',18,()=>till(18,'10000016','Second Chance')||(E.inv('hood',1),'You put it on and Kit immediately looks past you.')),it('Work vest and clipboard','Yellow. There is a real form on the clipboard',22,()=>till(22,'10000016','Second Chance')||(E.inv('vest',1),'"Look annoyed. Nobody stops somebody who is annoyed."')),it('Second-hand Longear','A Wi-Fi radio that can listen. No box',30,()=>till(30,'10000016','Second Chance')||(E.gain('longear'),'It works. One of the clips is a hairgrip.')),it('A shoebox of old phones','',14,()=>till(14,'10000016','Second Chance')||(ST.jot(slip(),'A phone from Second Chance'),'Most of them are dead. One of them still has somebody\'s notes on it.'))]},{h:'Selling',rows:[...sell.map(d=>{const g=E.ALL[d.k],n=Math.round(g.p*.38);return it('Your '+g.n,d.n,0,()=>{E.moveDev(d,'bag');K.dev.splice(K.dev.indexOf(d),1);NET.live.delete(d.id);NET.defs.delete(d.id);E.cash(n);return`"I will not ask whether you wiped it." You think about whether you wiped it.`},{lab:gbp(n)})}),...['usb','longear','fishbone','bluejay','ember40','ember90'].filter(x=>E.inv(x)>0&&(K.stol||{})[x]).map(x=>{const n=Math.round((E.ALL[x]?E.ALL[x].p:6)*.4);return it(E.niceN(x),'Kit looks at it, then at you',0,()=>{E.inv(x,-1);E.cash(n);return'It goes under the counter. Nothing happened.'},{lab:gbp(n)})})]},{rows:[T('kit'),it('Mend a box of radios','They all have one bad joint. Kit pays by the radio',0,()=>ST.game({game:'solder',n:3,title:'A box of radios'},(ok)=>{const n=ok*9;if(n)E.cash(n);E.stat('made',n);PLAY.skip(50);return ok?`${ok} of them talk again. ${gbp(n)}.`:'You have made three very quiet radios.'}),{lab:'£9 each',off:used('radio')?'None left today':''})]}]}},
 volt:()=>{const G2=goods('volt');const cat=(n,f)=>({h:n,rows:G2.filter(([id,g])=>f(g.k)).map(([id,g])=>buyG(id,g,'10000001','Volt'))});return{who:'dev',line:pickL('volt',['If it has a fuse, I have an opinion.','Everything is on the website as well. The website is... it is there.','Extended warranty? No. Nobody ever says yes.']),sec:[{rows:[...pcl('volt'),T('dev')]},cat('Laptops and computers',x=>/laptop|desk|server/.test(x)),cat('Cards, radios and gadgets',x=>/gpu|dongle|tool|badge|crumb/.test(x)),cat('Everything else',x=>!/laptop|desk|server|gpu|dongle|tool|badge|crumb|veh|home|biz/.test(x))]}},
@@ -31378,7 +31404,7 @@ function karts(o){o=o||{};const T=line(),cup=o.cup||0,laps=o.laps||3,nR=o.solo?0
  function where(q){let b=q.i,bd=1e9;for(let j=-4;j<=9;j++){const i=(q.i+j+T.n)%T.n,p=T.P[i],d=(p[0]-q.x)**2+(p[1]-q.z)**2;if(d<bd){bd=d;b=i}}if(b!==q.i){const f=(b-q.i+T.n)%T.n;if(f<T.n/2&&b<q.i){q.lap++;if(q.lap>0||q.lap===0)cross(q)}else if(f>T.n/2&&b>q.i)q.lap--;q.i=b}const p=T.P[b],d=T.D[b];q.off=(q.x-p[0])*-d[1]+(q.z-p[1])*d[0];q.fr=cl(((q.x-p[0])*d[0]+(q.z-p[1])*d[1])/2,-.5,.5)}
  function cross(q){if(!q.me){if(q.lap===laps&&!q.fin)q.fin=race;return}if(q.lap>0){const t=race-lapT;best=best?Math.min(best,t):t;if(q.lap<laps)msg(q.lap===laps-1?'Last lap':`Lap ${tm(t)}`,1500,q.lap===laps-1?'gold':'');sfx('beacon')}lapT=race;if(q.lap===laps&&!q.fin){q.fin=race;fini()}}
  const place=q=>1+Q.filter(a=>a!==q&&(a.fin&&!q.fin||(a.fin&&q.fin&&a.fin<q.fin)||!a.fin&&!q.fin&&prog(a)>prog(q))).length;
- function drive(q,dt,th,br,stv,hb){const top=GV*(q.me?16.4+lvl('wheels')*.12:16.2*q.sk)*(1+(q.bo>0?.32:0)),grass=abs(q.off)>W2+.35;let v=q.v;v+=th*(q.bo>0?22:7.6*(1-Math.max(0,v)/(top*1.06)))*dt;v-=br*(v>0?17:6)*dt;v-=v*(.12+(grass?1.5:0))*dt;if(!th&&!br)v-=Math.sign(v)*Math.min(abs(v),1.6*dt);v=cl(v,-4,top*1.02);
+ function drive(q,dt,th,br,stv,hb){const top=GV*(q.me?16.4+lvl('wheels')*.12+(RF()?.35:0):16.2*q.sk)*(1+(q.bo>0?.32:0)),grass=abs(q.off)>W2+.35;let v=q.v;v+=th*(q.bo>0?22:7.6*(1-Math.max(0,v)/(top*1.06)))*dt;v-=br*(v>0?17:6)*dt;v-=v*(.12+(grass?1.5:0))*dt;if(!th&&!br)v-=Math.sign(v)*Math.min(abs(v),1.6*dt);v=cl(v,-4,top*1.02);
   if(hb&&!q.dr&&abs(stv)>.25&&v>7)q.dr=Math.sign(stv),q.ch=0,q.hop=.16;if(q.dr&&(!hb||v<5)){if(q.ch>.55){q.bo=q.ch>2.1?1.5:q.ch>1.25?.95:.5;if(q.me){sfx('whoosh');msg(q.ch>2.1?'Big one':q.ch>1.25?'Nice slide':'',700,'gold');padRumble(.7,120)}}q.dr=0;q.ch=0}
   if(q.dr)q.ch+=dt*(.75+.5*Math.max(0,stv*q.dr));q.bo=Math.max(0,q.bo-dt);const sp=cl(v/7,-1,1)*(v>11?1-(v-11)*.03:1);const yr=q.dr?q.dr*(1.12+.78*stv*q.dr)*sp:stv*1.95*sp;q.yr=ez(q.yr||0,yr,q.me?11:9,dt);q.yaw+=q.yr*dt;if(q.spin>0){q.spin-=dt;v*=1-dt*2.4}
   if(abs(q.yr)>1.3&&!q.dr)v-=v*(abs(q.yr)-1.3)*.35*dt;q.sl=ez(q.sl,q.dr?q.dr*.42:q.yr*.07,8,dt);q.v=v;const a=q.yaw-q.sl*.3;q.x-=sin(a)*v*dt;q.z-=cos(a)*v*dt;q.hop=Math.max(0,(q.hop||0)-dt);
@@ -31402,7 +31428,8 @@ function karts(o){o=o||{};const T=line(),cup=o.cup||0,laps=o.laps||3,nR=o.solo?0
   if(mine.dr||mine.bo>0){const v=mine.bo>0?mine.bo/1.5:cl(mine.ch/2.1,0,1),c=mine.bo>0?'#ffd166':mine.ch>2.1?'#ff6fae':mine.ch>1.25?'#ffa04a':mine.ch>.55?'#6cc0ff':'#d8d0ea';bar(x,250,256,300,16,v,c)}})}}
 const CUP=['Saturday Heat','Club Night','Works Do','Ashdown Trophy'];
 ACTS.karts=karts;
-def('kart',{when:()=>open(9,22),shut:()=>'Apex Karting opens at nine',do:()=>{const c=Math.min(3,K().rec.kart||0),pay=(n,f)=>()=>{const e=buy(n,'Apex Karting');if(e){E.note(e,'var(--coral)');return}return f()};return STREET.quick({t:'Apex Karting',s:c>2?'The man with the clipboard calls you by your first name now.':'A man with a clipboard points at a helmet. The helmet has been worn.',o:[[CUP[c],pay(12,()=>karts({cup:c})),`Three laps, five rivals, £12 a go. Winner takes £${[30,55,90,150][c]}`],...(c?[[CUP[c-1],pay(12,()=>karts({cup:c-1})),'Easier company']]:[]),['Five laps on your own',pay(9,()=>karts({solo:1,laps:5})),`Against the clock, £9${K().best.kartlap?', your best is '+tm(K().best.kartlap):''}`]]})}});
+const RF=()=>typeof RISE!=='undefined'&&RISE.un(4);
+def('kart',{when:()=>open(9,22)||RF(),shut:()=>'Apex Karting opens at nine',do:()=>{const c=Math.min(3,K().rec.kart||0),pay=(n,f)=>()=>{const e=RF()?null:buy(n,'Apex Karting');if(e){E.note(e,'var(--coral)');return}return f()};return STREET.quick({t:'Apex Karting',s:RF()?'The keys are where Petra said. Kart four has a bow on it. Nobody is asking for any money.':c>2?'The man with the clipboard calls you by your first name now.':'A man with a clipboard points at a helmet. The helmet has been worn.',o:[[CUP[c],pay(12,()=>karts({cup:c})),`Three laps, five rivals, £12 a go. Winner takes £${[30,55,90,150][c]}`],...(c?[[CUP[c-1],pay(12,()=>karts({cup:c-1})),'Easier company']]:[]),['Five laps on your own',pay(9,()=>karts({solo:1,laps:5})),`Against the clock, £9${K().best.kartlap?', your best is '+tm(K().best.kartlap):''}`]]})}});
 /* ================= THE COASTER ================= */
 let CP=null;function coaster(){if(CP)return CP;const A=N.COASTER.slice(0,-1),n=A.length,P=[],cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);for(let i=0;i<n;i++)for(let k=0;k<4;k++){const q=[A[(i+n-1)%n],A[i],A[(i+1)%n],A[(i+2)%n]];P.push([0,1,2].map(j=>cr(q[0][j],q[1][j],q[2][j],q[3][j],k/4)))}/* evenly spaced, a metre apart */const O=[];let c=0;const M=P.length;let acc=0;O.push(P[0]);for(let i=0;i<M;i++){const a=P[i],b=P[(i+1)%M],l=hy(b[0]-a[0],b[1]-a[1],b[2]-a[2]);let t=1-acc;while(t<=l){O.push([0,1,2].map(j=>a[j]+(b[j]-a[j])*t/l));t+=1}acc=l-(t-1)}O.pop();/* and smooth, twice */let S=O;for(let r=0;r<3;r++)S=S.map((p,i)=>[0,1,2].map(j=>(S[(i+S.length-1)%S.length][j]+p[j]*2+S[(i+1)%S.length][j])/4));let hi=0;S.forEach((p,i)=>{if(p[1]>S[hi][1])hi=i});return CP={P:S,n:S.length,hi}}
 const at3=(C,u)=>{const n=C.n,i=Math.floor(u),f=u-i,a=C.P[(i%n+n)%n],b=C.P[((i+1)%n+n)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
@@ -32650,7 +32677,7 @@ A.armGame=arm;
 def('anchor',{when:()=>open(12,2),shut:()=>'The Wet Anchor opens at noon, or when somebody finds the key',do:()=>shop('The Wet Anchor','Sailors, dockers, and a parrot who has been barred','⚓',()=>{const k=min(3,K().best.arm||0),[n,,b]=ARM[k];return{who:null,line:one(['The floor is wet. It is not clear with what, or since when.','"No phones, no ties, no poetry," says the board. Under it somebody is quietly reciting poetry.','The parrot looks at you as if you owed it money.']),sec:[{rows:[row(`Arm wrestling, ${n}`,`£${b} on the table`,b,()=>{STREET.closeSheet();arm(k);return''},{lab:'Sit down'}),food('A pint of Anchor','It has a skin on it',5,6,'It is like being hugged by somebody who has been fishing.'),food('Fish stew','What is in it? "Fish."',8,34),row('Listen to the corner table','They talk quietly, but not that quietly',0,()=>{done('eaves',{xp:{charm:4}});const L=['"The rust red one, in the north corner. Nobody signs for it."','"There is numbers on the wall in the cave. My grandad put them there. My grandad could not count."','"Tide goes right out about seven. You can walk in. You cannot always walk out."','"There is ten of them stones after dark. Do not laugh. You count them."','"That bunker? My aunt worked there. She said it was mostly peaches."'];return L[(CT.day+K().n.eaves)%L.length]},{lab:'Listen'})]}]}})});
 
 /* ---------- counters ---------- */
-const FISHV=()=>{const w=A.fishWorth?A.fishWorth():[];return[w.reduce((a,q)=>a+q.v,0),w.length]};
+const FISHV=()=>{const w=A.fishWorth?A.fishWorth():[];return[Math.round(w.reduce((a,q)=>a+q.v,0)*(typeof RISE!=='undefined'&&RISE.has('monger')?1.25:1)),w.length]};
 def('fishmkt',{when:()=>open(4,14),shut:()=>'The fish market is four in the morning till two',do:()=>shop('The fish market','Ice, shouting, and a great many eyes','🐟',()=>{const[v,n]=FISHV(),e=K().got.eels||0,cr=0;return{who:null,line:one(['"What have you got? Not much? Let us see it then."','A crate of crabs goes past, by itself.','Somebody is selling one enormous fish to somebody who is on the phone about it.']),sec:[{h:'Sell',rows:[STREET.it('Everything in your bag',n?`${n} fish`:'Nothing in it',0,()=>{K().creel=[];E.cash(v);done('sellfish',{xp:{wild:4}});return`£${v}, in notes that smell of it.`},{lab:n?`Take £${v}`:'Empty',off:n?'':'Catch something'}),STREET.it('Eels',e?`${e} of them, awake`:'None',0,()=>{E.cash(e*11);K().got.eels=0;return'They pay by weight and by how much you want to be rid of them.'},{lab:e?`Take £${e*11}`:'None',off:e?'':'Set the traps on the marsh'})]},{h:'Buy',rows:[food('A pot of cockles','With a pin to get them out',3,9),food('Half a dozen oysters','Alive, briefly',9,16,'It is like being kissed by the sea, somebody once said, who had not been kissed much.')]}]}})});
 def('chandler',{when:()=>open(8,18),shut:()=>'The chandlery is shut. There is a light on upstairs',do:()=>shop('The chandlery','Rope by the metre, and somebody who knows what for','🪢',()=>{const a=K(),r=min(2,a.rod||0),N=A.RODS[r+1];return{who:null,line:one(['The person behind the counter does not look up. "Rod, rope or regret?"','It smells of tar and good intentions.','A cat is asleep in a coil of rope. It costs four pounds a metre, including the cat.']),sec:[{h:'Fishing',rows:[N?row(N[0],N[1],r?420:120,()=>{a.rod=r+1;return'They wrap it in brown paper, like a secret.'}):STREET.it('The Chandler\'s Own','You have it. There is nothing better.',0,()=>'',{off:'Yours'}),row('A tin of bait','They bite sooner, and the odd ones notice',12,()=>{a.bait=(a.bait||0)+1;return'Do not open it indoors.'},{off:a.bait?'You have some':''}),row('A bigger bag','Room for twenty-four fish',60,()=>{a.box=24;return'It is a fish-shaped bag. It is just a bag.'},{off:(a.box||12)>=24?'You have it':''})]},{h:'For somebody else',rows:[gift('knife'),gift('compass'),gift('knots')]}]}})});
 def('shop',{when:p=>p.s==='express'||open(7,20),shut:p=>p.s==='farm'?'The farm shop opens at seven':'Marrow Stores opens at seven',do:p=>p.s==='farm'?shop('Pippin Farm shop','Everything in it was outside this morning','🍎',()=>({who:null,line:one(['A goose is standing by the till. It appears to be the manager.','"The eggs are still arguing about whose they are."','An honesty box, and a person sitting next to it, to be sure.']),sec:[{h:'To eat',rows:[food('A pasty, still hot','Crimped by somebody with feelings',4,24),food('Six eggs, boiled for you','"Eat them out there, please"',3,16)]},{h:'To give',rows:[gift('honey'),gift('jam'),gift('cheese'),gift('marram',4)]},{h:'They will buy',rows:[STREET.it('Your honey',own('honey')?`${own('honey')} jars`:'None',0,()=>{const n=own('honey');E.cash(n*9);bag('honey',-n);return'"Lovely colour. What were they eating?"'},{lab:own('honey')?`Take £${own('honey')*9}`:'None',off:own('honey')?'':'Ask the bees'}),STREET.it('Your apples',own('apples')?`${own('apples')} of them`:'None',0,()=>{const n=own('apples');E.cash(n);bag('apples',-n);return'They count them twice. Farmers.'},{lab:own('apples')?`Take £${own('apples')}`:'None',off:own('apples')?'':'Go and pick some'})]}]})):p.s==='marrow'?shop('Marrow Stores','Stamps, string, sherbet, and the news','🛒',()=>({who:null,line:one([`"You will be ${one(['the one from the city','the one with the shoes','looking for the lav'])}."`,'"We heard about you," says the person at the till, and does not say what.','There is one of everything, and it has been there a while.']),sec:[{h:'Today',rows:[row('The parish gossip','It comes free with a stamp',1,()=>{const L=A.mothsLeft?A.mothsLeft():[];rise('charm',2);if(L.length&&R()<.4){const q=one(L);return`"There is one of them wire moths at ${LAND.SITE[q.m].n}. My sister saw it. She has not been the same."`}return one(['"The vicar has forgotten the word for the crypt. It is five letters. He told me that much."','"Never feed Gerald."','"There is somebody in the bunker, you know. Or something. It says good evening."','"The keeper at Gannet Head, her that was first, she could not write. She drew instead."'])}),food('A quarter of sherbet lemons','In a paper bag, twisted',2,5),food('A cheese and pickle roll','Made by Maureen',3,18)]},{h:'To give',rows:[gift('card'),gift('choc'),gift('scarf'),gift('puzzle')]}]})):shop('Southway Express','Open all the hours there are','🥤',()=>({who:null,line:one(['Strip lights. A song you hate and know all of.','"Any fuel?" says the person at the till, to a person who has walked.','Everything is nine pence more than it should be, and lit like an operation.']),sec:[{rows:[food('A sausage roll','It has been turning since Tuesday',3,18),food('Coffee, large','It is mostly heat',3,8),food('A sandwich in a triangle','Egg, probably',4,20),gift('choc',16),gift('torch',17),...(typeof LOVE!=='undefined'&&(LOVE.st().p.rin||{}).fav===1?[row('Sour Lorry','A lorry. It is sour. There are four left in the country and they are all here',1,()=>{done('sour',{mute:0,xp:{charm:6}});return'The person at the till holds it up to the light. "Nobody has bought one of these since the man who used to come in for his kid."'})]:[])]}]}))});
@@ -32690,7 +32717,7 @@ const get=(id,db,sql,...v)=>{try{const h=NET.H(id);if(!h||h.down)return null;con
 const DEV=new Set(['gannet','kiln','needle','gantry','terndam','amuse','palmhouse']),kv=r=>r&&Object.fromEntries(r.map(q=>[q.k,q.v]));
 const T1={gannet:()=>{const r=get('gannet','lamp.db','SELECT * FROM lamp');return r&&r[0]||{mode:'off'}},starlight:()=>(get('starlight','star.db','SELECT * FROM reel')||[])[0]||null,longfield:()=>(get('longfield','field.db','SELECT * FROM wall')||[])[0]||null,kiln:()=>(get('kiln','score.db','SELECT * FROM board')||[])[0]||null,halcyon:()=>get('halcyon','golf.db','SELECT * FROM zones'),needle:()=>(get('needle','air.db','SELECT * FROM air')||[])[0]||null,gantry:()=>kv(get('gantry','sun.db','SELECT * FROM feed')),terndam:()=>get('terndam','dam.db','SELECT * FROM gates'),apex:()=>({l:get('apex','apex.db','SELECT name,secs FROM laps ORDER BY secs LIMIT 6'),g:(get('apex','apex.db','SELECT * FROM rules')||[{v:62}])[0].v}),amuse:()=>get('amuse','amuse.db','SELECT * FROM machines'),palmhouse:()=>kv(get('palmhouse','palm.db','SELECT * FROM climate')),scour:()=>get('scour','scour.db','SELECT * FROM times'),signs:()=>get('signs','signs.db','SELECT * FROM signs')};
 const IDS=Object.keys(T1);let ri=0,rt=0,seen={};
-function read(dt){if((rt-=dt)>0)return;rt=.2;const id=IDS[ri++%IDS.length];const v=T1[id]();const s=JSON.stringify(v);if(seen[id]===s)return;const o=X[id];X[id]=v;const first=seen[id]===undefined;seen[id]=s;if(['starlight','longfield','kiln','apex','signs'].includes(id))dirty=1;if(!first)changed(id,o,v)}
+function read(dt){if((rt-=dt)>0)return;rt=.2;const id=IDS[ri++%IDS.length];const v=T1[id]();const s=JSON.stringify(v);if(seen[id]===s)return;const o=X[id];X[id]=v;const first=seen[id]===undefined;seen[id]=s;if(['starlight','longfield','kiln','apex','signs'].includes(id))dirty=1;if(!first){if(typeof RISE!=='undefined'&&(DESK.on||STREET.open))RISE.st().out[id]=1;changed(id,o,v)}}
 const siteD=id=>{const s=LAND.SITE[id];return s?hypot(WD.x-s.x,WD.z-s.z):1e9};
 function changed(id,o,v){if(id==='halcyon'&&v){const n=v.filter(z=>z.on_).length;if(n&&siteD('golf')<260){sfx('whoosh');E.note(one(['Somebody in a visor is shouting "WHO is DOING this?"','A buggy goes past at speed with nobody\'s hand on the wheel','"It is COLD, Gerald," says the sixth green']),'var(--mint)')}}
  if(id==='terndam'&&v){const w=v.filter(g=>g.pct>30).length;if(w>1&&!(o&&o.filter(g=>g.pct>30).length>1)){X.siren=9;if(siteD('dam')>700)E.note('Far away, in the west, a siren','var(--butter)')}}}
@@ -32868,7 +32895,7 @@ const lit=id=>me(id).st>=4&&!me(id).pal;
 let who_=null; // whoever the scene is about
 /* ---------- closer, and further ---------- */
 const CAP=15;
-function up(id,n,o){o=o||{};if(!id)id=who_;if(!id)return 0;const p=me(id);if(n>0&&!o.free){if(!p.cd||p.cd[0]!==CT.day)p.cd=[CT.day,0];n=Math.min(n,Math.max(0,CAP-p.cd[1]));p.cd[1]+=n}if(n>0&&typeof RISE!=='undefined'){RISE.xp('charm',Math.round(n*1.5));if(RISE.has('warm'))n*=1.2}const a=p.a;p.a=cl(p.a+n,0,100);if(!o.mute&&Math.abs(n)>=.5)pip(id,n);
+function up(id,n,o){o=o||{};if(!id)id=who_;if(!id)return 0;const p=me(id);if(n>0&&!o.free){if(!p.cd||p.cd[0]!==CT.day)p.cd=[CT.day,0];n=Math.min(n,Math.max(0,(typeof RISE!=='undefined'&&RISE.has('dear')?24:CAP)-p.cd[1]));p.cd[1]+=n}if(n>0&&typeof RISE!=='undefined'){RISE.xp('charm',Math.round(n*1.5));if(RISE.has('warm'))n*=1.2}const a=p.a;p.a=cl(p.a+n,0,100);if(!o.mute&&Math.abs(n)>=.5)pip(id,n);
  if(p.st===1&&p.a>=20){p.st=2;if(!o.mute)news(id,`${CH[id].name} counts you as a friend now`)}return p.a-a}
 function pip(id,n){let e=$('lpip');if(e)e.remove();e=document.createElement('div');e.id='lpip';e.className=n>0?'up':'dn';e.innerHTML=`${head(lookOf(id),n>0?'h':'d')}<b>${esc(CH[id].name)}</b><i>${n>0?'+':'\u2212'}${Math.max(1,Math.round(Math.abs(n)))}</i>`;e.style.setProperty('--c',CH[id].col);$('app').appendChild(e);clearTimeout(pip.t);pip.t=setTimeout(()=>e.remove(),2600)}
 const news=(id,t)=>{E.note(t,CH[id].col);sfx('discover')};
@@ -32994,7 +33021,7 @@ const slots=(id,i)=>{const I=IDEA[i],c=[];for(const hh of[I[3]+1,I[3]+.25,11,14,
 /* keep an eye on the clock: remind you, wait for you, give up on you */
 function plans(){const D=st().date;if(!D||D.on)return;const n=CH[D.who].name;if(!D.w1&&CT.t>D.t-75&&CT.t<D.t){D.w1=1;send(D.who,line(D.who,'soon')||'Still on for later?')}
  if(CT.t>D.t+50){const id=D.who;st().date=null;if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;up(id,-9,{free:1});send(id,line(id,'stood')||'I waited. I have gone home.');me(id).cold=CT.t+900}}
-function begin(){const D=st().date;if(!D)return;D.on=1;D.t0=CT.t;const id=D.who,p=me(id);if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;const I=IDEA[D.i],f=taste(id,I[2]);D.sp=14+f*12+Math.min(10,p.a/10)+(CT.t<=D.t+4?6:CT.t<=D.t+20?0:-8)+(A.rain()>.5?-3:0)+(p.been&&p.been[D.i]?-4:4);p.been=p.been||{};p.been[D.i]=(p.been[D.i]||0)+1;join(id,{mute:1});mom=CT.t+34;who_=id;
+function begin(){const D=st().date;if(!D)return;D.on=1;D.t0=CT.t;const id=D.who,p=me(id);if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;const I=IDEA[D.i],f=taste(id,I[2]);D.sp=14+f*12+Math.min(10,p.a/10)+(CT.t<=D.t+4?6:CT.t<=D.t+20?0:-8)+(A.rain()>.5?-3:0)+(typeof RISE!=='undefined'&&RISE.has('second')?6:0)+(p.been&&p.been[D.i]?-4:4);p.been=p.been||{};p.been[D.i]=(p.been[D.i]||0)+1;join(id,{mute:1});mom=CT.t+34;who_=id;
  const late=CT.t>D.t+20;return[{w:id,x:late?'a':f>0?'h':f<0?'b':'s',t:tx(late?line(id,'late0','hi'):f>0?TASTE[id][2]:f<0?TASTE[id][3]:line(id,'here','hi'),id)},{t:tx(`You have the evening, or as much of it as you want. Do what is here, wander off and find something else, and talk to {n} when you want to call it a night.`,id)}]}
 /* the end of it: what it was like, and what comes next */
 function endDate(){const D=st().date;if(!D||!D.on)return PLAY.hub();const id=D.who,p=me(id),s=D.sp,n=D.list.length;st().date=null;p.dates++;p.lastD=CT.t;st().n.dates=(st().n.dates||0)+1;E.stat('dates');const q=s>=68?3:s>=42?2:s>=20?1:0,g=[-2,4,8,13][q];p.best=Math.max(p.best||0,Math.round(s));
@@ -33009,7 +33036,7 @@ function scene(id,n,then){who_=id;WD.active=false;WD.vx=WD.vz=0;$('prompt').styl
 const kissed=()=>{me(who_).kiss=(me(who_).kiss||0)+1},pal=()=>{me(who_).pal=1};
 /* ---------- talking ---------- */
 let after=null;
-const mood=id=>{const p=me(id);return p.cold&&CT.t<p.cold?'cold':null};
+const mood=id=>{const p=me(id);return p.cold&&CT.t<p.cold-(typeof RISE!=='undefined'&&RISE.has('second')?450:0)?'cold':null};
 function hello(id){const p=me(id),q=at(id),h=CT.h;let t=null,x='h';if(p.jeal){return null}if(mood(id)){t=line(id,'cold');x='a'}else if(COP.w){t=line(id,'wanted');x='o'}else if(p.st>=4&&CT.t-p.last>2600){t=line(id,'missed');x='d'}else if(p.live&&PLAY.inn===p.live){t=line(id,h<11?'morning':'homely','hi')}else if(A.rain()>.4&&!PLAY.inn&&R()<.4)t=line(id,'rain');else if(withId===id)t=line(id,'yes','hi');else t=line(id,p.st>=4?'hi4':p.st>=2?'hi2':'hi','hi');return{w:id,x,t:tx(t||'Hello, you.',id)}}
 function face(id,o){o=o||{};after=null;who_=id;const p=me(id),D=st().date;WD.active=false;$('prompt').style.display='none';
  if(!p.st&&!p.seen.again)return scene(id,'again',()=>o.shop?face(id,o):PLAY.hub());
@@ -37652,6 +37679,300 @@ at_golf: That sign says "Forward planning". I aim for the "P".
 at_magnus: That's my bench. That's my bench, and that's the corner. There. Did you see their FACES?
 at_marina: That one's called "Deferred Income". That one's "Bonus Time". It's a very sad harbour, if you can read.
 at_beach: I had a picture of this beach on my computer. For eleven years. I used to minimise things to look at it.`);
+
+/* ============ GETTING BETTER AT IT ============
+   Seven skills that grow by doing the thing, five perks in each that change how the game plays; a season of eight chapters
+   you finish in whatever way you like; and three small things a day. Everything here is read from what you have done. */
+const RISE=(()=>{const E=ECO,R=Math.random,{min,max,floor,round,hypot}=Math,k=()=>S&&S.city,cl=(x,a,b)=>max(a,min(b,x));
+const st=()=>{const K=k();if(!K)return{x:{},ch:1,did:{},day:{},snap:null,out:{}};const r=K.rise=K.rise||{x:{},ch:1,did:{},day:{},out:{}};return r};
+/* [name, sticker, colour, how it grows, perks: [id, name, what it does] at levels 2, 4, 6, 8 and 10] */
+const SK={
+hands:['Hands','tools','#ffb35c','Locks, claws, golf, bread, anything with fingers',[['light','Light touch','The bright part is a quarter wider when you pick, lift or wire something.'],['caddie','Reads the green','You see the whole line of a putt, breaks and all.'],['slow','No hurry','The needle moves a fifth slower.'],['retry','Try that again','The first miss does not count.'],['master','Barely touched it','Every lock needs one press fewer.']]],
+wheels:['Wheels','keys','#ff7a6b','Driving, racing, jumping, boats and one aeroplane',[['bumper','It will buff out','Crashes do little more than half the damage.'],['skipper','Knows the boatman','Rowing boats cost nothing. She waves you through.'],['wings','Second solo','The aeroplane costs £20 instead of £45.'],['grip','Holds the road','Every car corners harder.'],['quick','Heavy foot','Every car pulls harder and tops out higher.']]],
+legs:['Legs','stats','#7be0c3','Running, climbing, swimming, skating, being late',[['stride','Longer stride','You run faster.'],['spring','Good knees','You jump higher.'],['roll','Lands like a cat','Whatever hurts you hurts a third less.'],['soft','Soft shoes','Only people quite close to you see what you did.'],['engine','Never stops','Faster again, and you get hungry half as fast.']]],
+wild:['Outdoors','plant','#9ad06a','Fish, birds, moths, mud, weather, getting up early',[['float','Patient','You get longer to strike, and the float tells you when.'],['monger','Fishmonger\'s friend','Fish fetch a quarter more.'],['mend','Fresh air','You mend three times as fast out of doors.'],['nose','Good nose','You notice when something is hidden close by.'],['lift','They stop for you','Buses cost nothing, and cabs charge you half.']]],
+nerve:['Nerve','eye','#c79bff','Heights, trespass, trouble, saying it out loud',[['face','Straight face','One time in three, the first officer to look at you looks away again.'],['cool','Walks, does not run','They give up looking for you sooner.'],['alibi','Was at the pictures','Detectives take half as long again to get anywhere.'],['swan','Somebody rang about a swan','Once every three days, a phone call takes a star off you.'],['name','A name, of a sort','Contracts pay nearly a third more.']]],
+charm:['Charm','hearts','#ff8fb8','People. Dates, songs, jokes, remembering',[['warm','Easy company','Everybody warms to you a little faster.'],['member','On the list','Halcyon lets you play for nothing, and nobody asks why.'],['haggle','Go on, then','A tenth off, nearly everywhere.'],['second','Forgiven','People stay cross with you for half as long, and evenings start better.'],['dear','Good to have around','You can get much closer to somebody in one day.']]],
+tech:['Machines','laptop','#6fc3ff','Code, commands, holes and how you found them',[['typist','Ten fingers','Everything a computer makes you wait for takes half as long.'],['rate','Knows what it is worth','Code jobs pay a sixth more.'],['fair','Writes a good report','Bounties pay a quarter more.'],['clock','Warm graphics card','Cracking goes more than half as fast again.'],['cousin','Everybody\'s cousin','Out in the country it takes them three times as long to notice.']]]};
+const IDS=Object.keys(SK),AT=[2,4,6,8,10],need=l=>round(40+45*Math.pow(l-1,1.05)),CUM=[0,0];for(let l=1;l<10;l++)CUM[l+1]=CUM[l]+need(l);
+const lvOf=x=>{let l=1;while(l<10&&x>=CUM[l+1])l++;return l},lv=s=>k()?lvOf(st().x[s]||0):1;
+const WHO={};for(const s of IDS)SK[s][4].forEach((p,i)=>WHO[p[0]]=[s,AT[i]]);
+const has=p=>{const w=WHO[p];return!!(w&&k()&&lv(w[0])>=w[1])};
+let q=[],qT=0;
+function xp(s,n){if(!k()||!SK[s]||!(n>0))return;const x=st().x,a=lvOf(x[s]||0);x[s]=min(CUM[10]+1,(x[s]||0)+n);const b=lvOf(x[s]);if(b>a){const i=AT.indexOf(b),p=i>=0?SK[s][4][i]:null;q.push({ic:SK[s][1],c:SK[s][2],t:`${SK[s][0]} ${b}`,s:p?`${p[1]}. ${p[2]}`:'',p:!!p});if(p)onPerk(p[0])}}
+const onPerk=()=>speed(),speed=()=>{const on=!!k();WD.fast=on?1+(has('stride')?.1:0)+(has('engine')?.1:0):1;WD.spring=on&&has('spring')?1.14:1};
+const OUT=new Set('gannet starlight longfield kiln halcyon needle gantry terndam apex amuse palmhouse scour signs'.split(' '));
+/* a ribbon for good news. One at a time, and never over somebody talking */
+function ribbon(dt){if(qT>0){qT-=dt;return}if(!q.length||!k()||!S.inWorld||!WD.active||document.body.classList.contains('talking')||document.getElementById('acard'))return;const o=q.shift();qT=o.p||o.big?5.4:3.2;let e=document.getElementById('rup');if(e)e.remove();e=document.createElement('div');e.id='rup';e.style.setProperty('--c',o.c);if(o.big)e.className='big';e.setAttribute('aria-live','polite');e.innerHTML=`${stk(o.ic)}<div><b>${esc(o.t)}</b>${o.s?`<span>${esc(o.s)}</span>`:''}</div>`;$('app').appendChild(e);sfx(o.p||o.big?'win':'discover');const T=(o.p||o.big?5.2:3)*1000;setTimeout(()=>e.classList.add('go'),T-400);setTimeout(()=>e.remove(),T)}
+/* ---------- the counters the goals look at ---------- */
+const act=()=>ACTS.K(),n=(...a)=>a.reduce((s,q)=>s+(act().n[q]||0),0),T=q=>k().st[q]||0,kinds=()=>Object.keys(act().n).length,places=()=>Object.keys(k().seen||{}).length;
+const ppl=(f)=>{const p=k().love&&k().love.p||{};let c=0;for(const i in p)if(f(p[i]))c++;return c},stg=s=>ppl(p=>p.st>=s),top=()=>max(...IDS.map(lv)),rec=q=>act().rec[q]||0;
+const cars=()=>k().veh.filter(v=>{const c=CARS.SPEC[v.k];return c&&!c.bike&&!c.kick}).length,homes=()=>Object.keys(k().homes||{}).filter(h=>!k().homes[h].out).length,guides=()=>Object.keys(k().read||{}).length,runs=()=>ACTS.runs().filter(r=>act().best['run_'+r.id]!==undefined).length;
+const SECR=['crypt','cave','book','eel','bunksleep','orchid','ship','wmoth','fortune','hatch','eaves','cabinet'];
+const G=(t,nd,f,a,w)=>({t,n:nd,f,a,w});/* text, how many, a function that counts, where (an activity kind, 'pl:shop' or 'app:name') */
+const CH_=[null,
+{n:'The room over the bakery',by:'ellie',l:'Find out what the street you live on is for.',need:5,g:[G('Do one small job for money',1,()=>T('gigs'),'app:laptop'),G('Know four people by name',4,()=>stg(1),'app:people'),G('Read three of the guides',3,guides,'app:guides'),G('Try three different things to do',3,kinds,'arcade'),G('Find two places outside the city',2,places,'wheel'),G('Have £200 come your way',200,()=>T('made'),'app:work',1),G('Spend £60 on things that are not rent',60,()=>T('spent'),'pl:cafe',1),G('Get something out of a machine at the arcade',1,()=>n('claw','falls'),'arcade')]},
+{n:'Past the last bus stop',by:'petra',l:'The map does not stop where the buses do.',need:6,g:[G('Find eight places outside the city',8,places,'app:map'),G('Catch three sorts of fish',3,()=>Object.keys(act().fish).length,'fish'),G('Finish a timed run on the open road',1,runs,'kart'),G('Spend a night under the sky',1,()=>n('sleepout','camp'),'sleepout'),G('Make a friend',1,()=>stg(2),'app:people'),G('Get any skill to level three',3,top,'app:skills'),G('Get paid for a hole, by either side',1,()=>T('bounties')+T('contracts'),'app:laptop'),G('Take three photographs worth keeping',3,()=>n('photo'),'photo'),G('Try nine different things',9,kinds,'mgolf'),G('See the sun come up on purpose',1,()=>n('sunrise'),'sunrise')]},
+{n:'Somebody worth knowing',by:'kit',l:'Nobody has ever moved here for the weather.',need:6,g:[G('Go on two dates',2,()=>T('dates'),'app:people'),G('Have four friends',4,()=>stg(2),'app:people'),G('Do somebody a favour',2,()=>ppl(p=>p.fav>=3),'app:people'),G('Give three presents that go down very well',3,()=>ppl(p=>p.pf&&Object.values(p.pf).some(v=>v>1)),'pl:pawn'),G('Get close to somebody',1,()=>stg(3),'app:people'),G('Sing, play or dance where people can see',3,()=>n('karaoke','busk','dance','rhythm','silent','bells'),'karaoke'),G('Try sixteen different things',16,kinds,'skate'),G('Get any skill to level four',4,top,'app:skills'),G('Make a room full of strangers laugh',1,()=>n('comedy'),'comedy')]},
+{n:'Things with engines',by:'petra',l:'Own something. Race something. Do not sell the first to pay for the second.',need:6,g:[G('Own a car',1,cars,'pl:garage'),G('Win a cup at Apex Karting',1,()=>rec('kart'),'kart'),G('Set a time on four of the road runs',4,runs,'meet'),G('Land the aeroplane',1,()=>n('fly'),'flight'),G('Win money at a car meet',1,()=>n('wager','meetshow','rev'),'meet'),G('Jump something you should not',2,()=>n('stunt')+T('jumps'),'stunt'),G('Have £2,500 come your way',2500,()=>T('made'),'app:work',1),G('Have a second front door',2,homes,'pl:keystone'),G('Fly the drone round the masts',1,()=>n('drone'),'drone'),G('Plough a straight line',1,()=>n('tractor'),'tractor')]},
+{n:'The country is computers',by:'nyx',l:'Fourteen machines nobody is watching. Well. Nobody was.',need:6,g:[G('Change what three country machines say',3,()=>Object.keys(st().out||{}).length,'app:guides'),G('Three paid reports to Fairplay',3,()=>T('bounties'),'app:laptop'),G('Three contracts for people with no names',3,()=>T('contracts'),'app:laptop'),G('Open six locks',6,()=>T('locks'),'dam'),G('Read the green book at the dam',1,()=>act().got.damlog?1:0,'dam'),G('Know twenty places',20,places,'app:map'),G('Read twelve guides',12,guides,'app:guides'),G('Shake off a chase with two stars',1,()=>st().shook||0,'app:bag'),G('Leave something listening on somebody\'s network',1,()=>T('crumbs')||(k().crumbs||[]).length,'app:places'),G('Get Machines to level five',5,()=>lv('tech'),'app:skills')]},
+{n:'Everybody has a version of you',by:'mira',l:'Decide which of them is nearest.',need:7,g:[G('Read the letter from a friend',1,()=>(k().z||{}).read?1:0,'app:laptop'),G('Be with somebody, and say so',1,()=>stg(5),'app:people'),G('Have ten friends',10,()=>stg(2),'app:people'),G('Do six favours',6,()=>ppl(p=>p.fav>=3),'app:people'),G('Try twenty-six different things',26,kinds,'radio'),G('Find four things nobody told you about',4,()=>SECR.reduce((s,q)=>s+(act().n[q]?1:0),0)+Object.keys(act().dug||{}).length*.5|0,'cave'),G('Photograph ten sorts of bird',10,()=>Object.keys(act().birds).length,'birds'),G('Get any skill to level seven',7,top,'app:skills'),G('Climb the Needle to the top',1,()=>act().got.masttop?1:n('chute')?1:0,'climb'),G('Get on board The Second Mortgage',1,()=>n('yacht','jetty','writ'),'yacht')]},
+{n:'The long weekend',by:'pia',l:'Everything at once, and most of it outdoors.',need:7,g:[G('Play the big stage at the Long Field',1,()=>n('rhythm'),'rhythm'),G('Win the third cup at Apex',3,()=>rec('kart'),'kart'),G('Have £12,000 come your way',12000,()=>T('made'),'app:work',1),G('Know thirty-two places',32,places,'app:map'),G('Catch twelve sorts of fish',12,()=>Object.keys(act().fish).length,'fish'),G('Take ten sorts of thing home from the fair',6,()=>Object.keys(act().cards||{}).length+n('claw','duck','goal')*.25|0,'arcade'),G('Go round Halcyon',1,()=>n('golf'),'golf'),G('Eight dates',8,()=>T('dates'),'app:people'),G('Make the sprinklers, the lamp and the scoreboard yours',3,()=>['halcyon','gannet','kiln'].filter(q=>(st().out||{})[q]).length,'app:guides'),G('Do all three small things on five days',5,()=>st().full||0,'app:season')]},
+{n:'All of it',by:'ellie',l:'There is a party. You are not supposed to know.',need:6,g:[G('Know every place on the map',41,places,'app:map'),G('Get a skill to level ten',10,top,'app:skills'),G('Know all twenty-two of them',22,()=>stg(1),'app:people'),G('Be close to eight people',8,()=>stg(3),'app:people'),G('Live with somebody',1,()=>ppl(p=>p.live),'app:people'),G('Try forty different things',40,kinds,'swing'),G('Finish what the letter started',1,()=>(k().z||{}).end?1:0,'app:laptop'),G('Change what ten country machines say',10,()=>Object.keys(st().out||{}).length,'app:guides'),G('Have £30,000 come your way',30000,()=>T('made'),'app:work',1),G('Write in the top line of every road run',6,runs,'meet')]}];
+const have=g=>{try{return min(g.n,floor(g.f()||0))}catch(e){return 0}},ok=g=>have(g)>=g.n,cur=()=>CH_[st().ch],doneN=c=>c.g.filter(ok).length;
+/* what you get for finishing one, beyond the evening itself */
+const UN={1:'Petra will bring your car to wherever you are standing. It is on the Yours page.',2:'A lift in Petra\'s van, once a day, to anywhere you have been. Pick the place on the map.',3:'Breakfast at Proof is on the house.',4:'Kart four is yours, the track is free, and it never shuts.',5:'The Undercroft tidies up after you. Detectives find less than they used to.',6:'The Ledger pays you £60 every morning to keep your ears open.',7:'Your own car, with your name on the key.',8:'The lanterns stay up on the pier, and the small things pay double.'};
+const un=i=>!!k()&&(st().ch>i||!!st().fin);
+const GOT={1:['£80 in a paper bag, and a mug',()=>{E.cash(80);ACTS.bag('mug',1)}],2:['£150, and a rope that has been places',()=>{E.cash(150);ACTS.bag('knots',1)}],3:['£220, and a scarf with one mistake in it',()=>{E.cash(220);ACTS.bag('scarf',1)}],4:['£500, and a good torch',()=>{E.cash(500);ACTS.bag('torch',1)}],5:['£650, two clean phones and three blank cards',()=>{E.cash(650);E.inv('burner',2);E.inv('blank',3)}],6:['£900, and a lamp for the window',()=>{E.cash(900);ACTS.bag('lamp',1)}],7:['A Mallard 1100, mended by Petra, outside your door',()=>gave()],8:['The keys to all of it',()=>{E.cash(2500)}]};
+function gave(){try{const K=k(),P=TOWN.P[K.home]||TOWN.P.home0,s=TOWN.near(P.dx,P.dz),v={id:'v'+(K.nv=(K.nv||0)+1),k:'mallard',x:P.dx+P.nx*7,z:P.dz+P.nz*7,yaw:Math.atan2(P.nz,-P.nx),paint:'#7fb8a4',plate:'P3TRA',hp:100,fuel:1,reg:1};void s;K.veh.push(v);PLAY.spawnCar(v);PLAY.noteCars()}catch(e){console.error('gift car',e);E.cash(4000)}}
+let chT=3,ask=null,going=0;
+const busy=()=>!S.inWorld||!WD.active||COP.w||WG.on||VEH.me||PLAY.busy||PLAY.inn||LOVE.st().date||document.body.classList.contains('talking')||STREET.open||going;
+const ready=()=>{const c=cur(),r=st();return!!(c&&!r.fin&&doneN(c)>=c.need&&!(k().f&&!k().done.a_mail&&r.ch===1))};
+/* somebody writes. You go when you like; the evening waits for you */
+function chapter(){const r=st();if(!ready())return;if(r.asked!==r.ch){r.asked=r.ch;const V=RISE.EVE[r.ch];E.text(CH[V.by].name,V.ask);r.nag=CT.t+6;return}if(r.nag&&CT.t>r.nag&&!busy()){r.nag=0;invite()}}
+function invite(){const V=RISE.EVE[st().ch];if(!V||!ready()||busy())return;STREET.quick({t:cur().n,s:`${CH[V.by].name}: "${V.ask}"`,o:[['Go along',()=>{evening()}]],no:'Another night'})}
+function evening(){const r=st(),i=r.ch,V=RISE.EVE[i],c=cur();if(!ready()||going)return;going=1;const m=Math.max(12,round(((V.h-CT.h+24)%24)*60));PLAY.pass(m>1380?12:m,{},()=>{const p=V.at[0],s=LAND.SITE[p];let x,z,y=0;if(s){const g=s.gate||[s.x,s.z];x=g[0];z=g[1];const L=Math.hypot(s.x-x,s.z-z)||1;y=Math.atan2(-(s.x-x),-(s.z-z));void L}else{const d=TOWN.door(p,5);x=d.x;z=d.z;y=d.yaw||0}PLAY.drop(x,z,y);
+  setTimeout(()=>{WD.active=false;run(scr('sn_'+i),()=>{r.ch=i+1;r.did[i]=Math.round(CT.t);const g=GOT[i];g[1]();if(i===8){r.fin=1;r.ch=8}const nx=CH_[i+1];q.unshift({big:1,ic:'star',c:'#ffd166',t:c.n+', done',s:g[0]+'. '+UN[i]});E.stat('chapters');going=0;PLAY.hub();if(i===8)setTimeout(finale,900)})},700)})}
+/* ---------- three small things a day ---------- */
+const P=(t,kd,a,nn,ql)=>({t,k:kd,a:a||kd,n:nn||1,q:ql||0}),PS=(t,s,nn,a)=>({t,s,n:nn||1,a});
+const POOL=[P('Win something from the claw','claw','arcade',1,.4),P('Play the penny falls until they fall','falls','arcade'),P('Get round the crazy golf','mgolf'),P('Catch something','fish'),P('Catch three fish','fish','fish',3),P('Do three laps at Apex Karting','kart'),P('Go up on the big wheel','wheel'),P('Ride the coaster with your hands up','coaster'),P('Sing at the end of the pier','karaoke'),P('Dance where people can see','dance'),P('Busk on the front','busk'),P('Ring the bells at St Osyth\'s','bells'),P('Hit a bucket of balls at Halcyon','range'),P('Fly the small aeroplane','fly','flight'),P('Fly the drone round the hoops','drone'),P('Plough something','tractor'),P('Fly a kite','kite'),P('Skate at the Bowl','skate'),P('Score past the keeper at the Kiln','goal'),P('Beat somebody at volleyball','volley'),P('Get the sheep where they are going','herd','sheep'),P('Feed the ducks','ducks'),P('Find your way out of the maze','maze'),P('Photograph something worth keeping','photo'),P('Look through the big telescope','scope'),P('Be awake when the sun comes up','sunrise'),P('Say good morning to the bees','bees'),P('Look in the rock pools','rockpool'),P('Build a castle before the sea gets it','castle'),P('Ask the pig what it knows','pig'),P('Make the big lamp go round','lighthouse'),P('Win at the village quiz','quiz'),P('Play the bingo','bingo'),P('Go through the haunted hotel','haunt'),P('Tell a joke to strangers','comedy'),P('See a film from a car','film'),P('Find something that was hidden','cache'),P('Listen to the numbers','radio'),P('Taste wine with a straight face','taste','wine'),P('Bake a loaf','bread'),P('Press some cider','press'),P('Dig on the marsh','dig'),P('Water the beans','allot'),P('Throw darts at the Anchor','darts','anchor'),P('Slide down the helter-skelter','helter'),P('Go for a swim somewhere it is allowed','lido','swim'),P('Jump something in a car','stunt'),P('Turn up at a car meet','rev','meet'),PS('Do a job from Gigwell','gigs',1,'app:laptop'),PS('Take somebody out','dates',1,'app:people'),PS('Read a guide you have not read','guides',1,'app:guides'),PS('Open a lock that is not yours','locks',1,'dam'),PS('Earn £120','made',120,'app:work'),PS('Type fifty commands','cmds',50,'app:laptop')];
+function today(){const r=st(),d=CT.day;if(r.day.d!==d){const s=seedR('small'+d+'/'+(k().user||'')),L=[],bad=new Set((r.day.l||[]).map(q=>q[0]));let g=0;while(L.length<3&&g++<200){const i=floor(s()*POOL.length),p=POOL[i];if(bad.has(i)||L.some(q=>q[0]===i)||p.k&&!spotOf(p.a)||r.ch<2&&/fly|drone|stunt|rev|locks/.test(p.k||p.s))continue;L.push([i,0,p.s?T(p.s):0,0])}r.day={d,l:L}}return r.day.l}
+const pays=()=>(20+st().ch*10)*(st().fin?2:1);
+function small(i,kd,qq){for(const l of today()){const p=POOL[l[0]];if(l[3])continue;if(p.k){if(p.k!==kd||(qq===undefined?1:qq)<p.q)continue;l[1]++}else{const v=T(p.s)-l[2];if(v<=l[1])continue;l[1]=v}if(l[1]>=p.n){l[3]=1;const m=pays();E.cash(m);xp(IDS[(l[0]+CT.day)%7],14);q.push({ic:'star',c:'#ffd166',t:p.t,s:`One of today's small things. £${m}.`});if(today().every(q=>q[3])){const r=st();r.full=(r.full||0)+1;const b=(50+r.ch*25)*(r.fin?2:1);E.cash(b);q.push({big:1,ic:'star',c:'#ffd166',t:'A whole day of it',s:`All three small things. £${b}, and three more tomorrow.`})}}}}
+/* ---------- things the rest of the game says ---------- */
+const GROW={gigs:[['tech',36]],bounties:[['tech',70]],contracts:[['tech',50],['nerve',34]],locks:[['hands',14],['nerve',5]],badges:[['tech',8],['hands',6]],dips:[['hands',14],['nerve',7]],jacked:[['nerve',12],['hands',6]],chases:[['wheels',10],['nerve',16]],guides:[['tech',8]],breakins:[['nerve',20]],burgled:[['nerve',18],['hands',8]],dates:[['charm',30]],shifts:[['charm',10],['hands',10]],parcels:[['wheels',8],['legs',8]],told:[['charm',5]],treasure:[['wild',40]],quiz:[['charm',6]],mails:[['charm',2]],drainpipe:[['legs',12],['nerve',8]],bins:[['wild',1]],crumbs:[['tech',12],['nerve',8]],museum:[['charm',5]],cuts:[['hands',10]],kind:[['charm',8]],cmds:[['tech',.35]]};
+let snapT=1,lx=null,lz=0,gone=0,road=0,wMax=0,nT=0;
+function poll(){const K=k(),r=st(),o=r.snap||{};for(const s in GROW){const v=T(s);if(o[s]!==undefined&&v>o[s]){const d=min(v-o[s],40);for(const[a,b]of GROW[s])xp(a,b*d)}o[s]=v}r.snap=o;small()}
+function did(kd,qq,o){if(!k())return;if(kd==='found'){xp('wild',8);xp('legs',6);return}if(kd==='jump'){xp('wheels',min(20,4+((o&&o.d)||0)*.5));return}if(kd==='fish'){small(0,'fish',1);return}small(0,kd,qq)}
+function beat(a,id,s){if(a==='love')xp('charm',10+s*6)}
+function tick(dt){if(!k())return;ribbon(dt);if((chT-=dt)<0){chT=2;chapter()}
+ if((snapT-=dt)<0){snapT=1.2;poll();speed();if(RISE.LAN){const h=un(8)?0:1;for(const o of RISE.LAN)o.hide=h}const w=COP.w;if(w>wMax)wMax=w;if(!w&&wMax){if(wMax>=2)st().shook=(st().shook||0)+1;xp('nerve',10*wMax);wMax=0}if(w>=2&&has('swan')&&CT.t-(st().swan||-1e9)>4320&&!COP.jail){st().swan=CT.t;setTimeout(()=>{if(COP.w>1&&k()){COP.ease&&COP.ease();E.note('Somebody has rung the desk about a swan. One of the cars turns round','var(--mint)')}},9000)}
+  if(has('nose')&&(nT-=1.2)<0&&ACTS.hidden){const h=ACTS.hidden(WD.x,WD.z,55);if(h){nT=80;STREET.bark(null,`Something about this spot. ${h.d<18?'It is right here somewhere.':'Over to the '+dir(h.x-WD.x,h.z-WD.z)+', perhaps.'}`)}}}
+ if(lx!==null&&WD.reg==='city'){const d=hypot(WD.x-lx,WD.z-lz);if(d<30){if(VEH.me){road+=d;if(road>700){road-=700;xp('wheels',3)}}else if(WD.active&&!WG.on){gone+=d;if(gone>260){gone-=260;xp('legs',2)}}}}lx=WD.x;lz=WD.z}
+const dir=(dx,dz)=>['north','north-east','east','south-east','south','south-west','west','north-west'][(round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8];
+CTY.TK.push(tick);
+E.DAILY.push(()=>{if(un(6))E.at(CT.t+480+floor(R()*90),'ledgerpay',{})});E.ON.ledgerpay=()=>{E.earn(60,'99999999','THE LEDGER RETAINER','£60 from The Ledger, for keeping your ears open');if(CT.day%4===0)E.text('Saoirse',['heard anything? no? put "no" in an email and i can expense it','whoever did the golf club: i would like to buy them a drink. asking nobody in particular','three people have told me you are somebody else. good work'][CT.day%3])};
+/* ---------- where a goal is ---------- */
+function spotOf(a){if(!a)return null;const sp=ACTS.spots();let b=null,bd=1e18;for(const id in sp)for(const p of sp[id])if(p.a===a){const d=hypot(p.x-WD.x,p.z-WD.z);if(d<bd){bd=d;b={x:p.x,z:p.z,id}}}return b}
+function show(a,t){if(!a)return;if(a.startsWith('app:')){closePhone();const p=a.slice(4);setTimeout(()=>p==='map'?MAP.open(1):phone(p),120);return}if(a.startsWith('pl:')){CPH.track({t,pl:a.slice(3)});return closePhone()}let s=a==='meet'&&typeof COUNTY!=='undefined'?COUNTY.meets()[0]:null;s=s||spotOf(a);if(!s)return;CPH.track({t,x:s.x,z:s.z});closePhone()}
+/* ---------- the pages on the phone ---------- */
+const bar=(v,n)=>`<span class="rb" style="--v:${cl(v/n,0,1)}"></span>`,num=(v,g)=>g.w?`£${round(v).toLocaleString('en-GB')} of £${g.n.toLocaleString('en-GB')}`:g.n>1?`${v} of ${g.n}`:'';
+let peek=0;
+{const e=Object.entries(CPH.N),i=e.findIndex(x=>x[0]==='work');for(const q in CPH.N)delete CPH.N[q];for(const[a,b]of[...e.slice(0,i),['season','This season'],['skills','Skills'],...e.slice(i)])CPH.N[a]=b}CPH.C.season='#ffd166';CPH.C.skills='#7be0c3';CPH.IC.season='star';CPH.IC.skills='skill';
+CPH.A.season=()=>{const r=st(),i=peek||min(r.ch,8),c=CH_[i],d=doneN(c),past=i<r.ch||r.fin,L=today();return`<div class="abody rs"><section class="rsc" style="--c:${CH[c.by].col}"><div class="rsf">${facePin(c.by)}</div><div class="rsh"><h2>${esc(c.n)}</h2><p>${esc(c.l)}</p><p class="rsn">${past?`Finished. ${UN[i]}`:d>=c.need?`That is enough. ${CH[RISE.EVE[i].by].name} has asked you along to something.`:`Any ${c.need} of these will do. You have done ${d}.`}</p><nav class="rsd" aria-label="Chapters">${CH_.slice(1).map((x,j)=>`<button data-do="ssn:${j+1}" class="${j+1<r.ch||r.fin?'y':''}${j+1===i?' on':''}" ${j+1>r.ch?'disabled':''} aria-label="Chapter ${j+1}${j+1<=r.ch?', '+esc(x.n):''}">${j+1}</button>`).join('')}</nav>${!past&&d>=c.need?'<button class="btn pri" data-do="rev">Go along tonight</button>':''}</div></section><div class="rsl">${c.g.map((g,j)=>{const v=have(g),o=v>=g.n;return`<article class="${o?'ok':''}"><i></i><div><h3>${esc(g.t)}</h3>${o||!num(v,g)?'':`<small>${num(v,g)}</small>${bar(v,g.n)}`}</div>${o||!g.a?'':`<button class="btn" data-do="rgo:${i},${j}">${g.a.startsWith('app:')?'Open':'Show me'}</button>`}</article>`}).join('')}</div>${past?'':`<p class="rsu">Finish it for ${esc(GOT[i][0].replace(/^A Mallard/,'a Mallard').replace(/^The keys/,'the keys'))}. ${i===7?'':esc(UN[i])}</p>`}<h2 class="rst">Three small things for ${esc(CT.wd()==='Mon'?'Monday':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][(floor(CT.t/1440)%7+7)%7])}</h2><p class="lead">£${pays()} each, and £${(50+r.ch*25)*(r.fin?2:1)} more if you do all three. New ones at midnight.${r.full?` You have done ${r.full} full ${r.full===1?'day':'days'}.`:''}</p><div class="rsl sm">${L.map((l,j)=>{const p=POOL[l[0]];return`<article class="${l[3]?'ok':''}"><i></i><div><h3>${esc(p.t)}</h3>${l[3]||p.n<2?'':`<small>${floor(l[1])} of ${p.n}</small>${bar(l[1],p.n)}`}</div>${l[3]?'':`<button class="btn" data-do="rsm:${j}">${(p.a||'').startsWith('app:')?'Open':'Show me'}</button>`}</article>`}).join('')}</div></div>`};
+CPH.A.skills=()=>{const x=st().x;return`<div class="abody rk"><p class="lead">They grow when you do the thing. Every second level changes how something works.</p>${IDS.map(s=>{const[nm,ic,c,how,P5]=SK[s],l=lv(s),v=x[s]||0,f=l>=10?1:(v-CUM[l])/(CUM[l+1]-CUM[l]);return`<section style="--c:${c}"><header>${stk(ic)}<div><h2>${nm}<b>${l}</b></h2><p>${esc(how)}</p></div></header><div class="rkb" role="img" aria-label="${nm}, level ${l} of 10">${Array.from({length:10},(_,i)=>`<i style="--v:${i+1<l||l>=10?1:i+1===l?f:0}"></i>`).join('')}</div><div class="rkp">${P5.map((p,i)=>`<article class="${l>=AT[i]?'y':''}"><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p>${l>=AT[i]?'':`<small>At level ${AT[i]}</small>`}</article>`).join('')}</div></section>`}).join('')}</div>`};
+CPH.ACT=CPH.ACT||{};CPH.ACT.fetch=v=>{const K=k(),c=K.veh.find(x=>x.id===v),o=PLAY.mine[v];if(!c||VEH.me||PLAY.inn)return;const J=TOWN.out(WD.x,WD.z)?null:TOWN.jnear(WD.x,WD.z);let b=null;for(let r=5;r<34&&!b;r+=2)for(let a=0;a<14;a++){const x=WD.x+Math.sin(a*.45+WD.yaw)*r,z=WD.z+Math.cos(a*.45+WD.yaw)*r,g=CTY.ground(x,z);if(g===null||blockedAt('city',x,z,g,1.7)||blockedAt('city',x+1.6,z,g,1)||blockedAt('city',x,z+1.6,g,1)||Math.abs(g-WD.y)>2.5)continue;b=[x,z];break}void J;if(!b){E.note('There is no room for it here','var(--coral)');return}closePhone();PLAY.pass(8,{},()=>{if(o)VEH.remove(o);delete PLAY.mine[v];c.x=b[0];c.z=b[1];c.yaw=WD.yaw;c.fuel=max(c.fuel,.25);PLAY.spawnCar(c);PLAY.hub();STREET.bark('Petra',['She pulls a bit to the left. So do I.','I adjusted your seat. Sorry. I will never tell you what it was.','You had a sweet wrapper in the door. Not any more.'][floor(R()*3)])})};CPH.ACT.rev=()=>{closePhone();setTimeout(evening,250)};CPH.ACT.ssn=v=>{peek=+v;redraw()};CPH.ACT.rgo=v=>{const[i,j]=v.split(',').map(Number),g=CH_[i].g[j];show(g.a,g.t)};CPH.ACT.rsm=v=>{const p=POOL[today()[+v][0]];show(p.a,p.t)};
+const redraw=()=>{if(typeof phone==='function')phone('season')};
+/* the line at the top left, when nothing more urgent is going on */
+function goal(){if(!k()||WORK.arcNow()&&WORK.arcNow().id!=='done'&&!k().f.noarc)return null;const c=cur();if(!c||st().fin)return null;const d=doneN(c),g=c.g.filter(g=>!ok(g)).sort((a,b)=>have(b)/b.n-have(a)/a.n)[0];if(d>=c.need){const V=RISE.EVE[st().ch];return{t:c.n,s:`${CH[V.by].name} has asked you along. It is under This season, on your phone.`}};return g?{t:g.t,s:`${c.n}: ${d} of ${c.need}`}:null}
+/* ---------- the end of the season ---------- */
+function finale(){const K=k(),A_=act(),L=LOVE.IDS.filter(i=>LOVE.me(i).st>=2).sort((a,b)=>LOVE.me(b).a-LOVE.me(a).a),w=L.find(i=>LOVE.me(i).live)||L.find(i=>LOVE.lit(i));const hrs=round(CT.t/60);const e=document.createElement('div');e.id='rfin';const b=K.st.bounties||0,c=K.st.contracts||0;const say=b>c*1.5?'People ring you before something breaks. You have started charging for the phone call.':c>b*1.5?'Nobody can say what you do for a living. Several people have tried, in statements.':'Half the city thinks you are the locksmith and the other half thinks you are the draught.';
+ e.innerHTML=`<div class="rfw"><h1>${esc(K.name||'You')} of the Quarter</h1><p class="l">${esc(`${CT.day} days. ${say}`)}</p>${w?`<p class="l">${esc(`${CH[w].name} is on the pier, waiting for you to finish reading this.`)}</p>`:''}<div class="rff">${L.slice(0,22).map(i=>`<figure>${facePin(i)}<figcaption>${esc(CH[i].name)}<small>${esc(LOVE.stage(i))}</small></figcaption></figure>`).join('')}</div><dl>${[['Places found',`${places()} of 41`],['Different things tried',kinds()],['Sorts of fish',Object.keys(A_.fish).length],['Dates',T('dates')],['Commands typed',round(T('cmds')).toLocaleString('en-GB')],['Best skill',IDS.map(s=>[lv(s),SK[s][0]]).sort((a,b)=>b[0]-a[0])[0].slice().reverse().join(' ')],['Money that came and went','£'+round(T('made')).toLocaleString('en-GB')]].map(r=>`<div><dt>${r[0]}</dt><dd>${esc(String(r[1]))}</dd></div>`).join('')}</dl><p class="l">The season is over. The Quarter is not. Everything is still where you left it.</p><button class="btn pri">Back to the pier</button></div>`;$('app').appendChild(e);WD.active=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(x){}sfx('win');const bt=e.querySelector('button');bt.onclick=()=>{e.remove();PLAY.hub()};setTimeout(()=>bt.focus(),60)}
+return{un,UN,OUT,ready,evening,invite,chapter,SK,IDS,CH_,POOL,GOT,SECR,xp,lv,has,did,beat,tick,today,goal,cur,have,ok,doneN,show,spotOf,finale,small,poll,st,CUM,places,kinds,get q(){return q},set peek(v){peek=v}}})();
+
+/* ============ THE EVENINGS ============
+   One at the end of each chapter of the season (38_rise.js). They ask you along first; you can always say not yet. */
+RISE.EVE={
+1:{by:'ellie',at:['proof'],h:20.4,ask:'we are on the roof of the bakery with everything that did not sell. there is a chair with your name on it. it is written in flour so be quick'},
+2:{by:'petra',at:['light'],h:19.6,ask:'I am taking the van to the lighthouse. There is a flask and there are three people who will not stop singing. Come and be a fourth'},
+3:{by:'kit',at:['pier'],h:20.8,ask:'end of the pier, tonight, half eight? bea is drawing people for a pound and juno has PROMISED not to film it'},
+4:{by:'petra',at:['kart'],h:21.2,ask:'The man at Apex has gone home and he has left me the keys, because kart four was making a noise. It was not making a noise'},
+5:{by:'nyx',at:['dam'],h:21.8,ask:'tern dam. bring nothing with a radio in it'},
+6:{by:'mira',at:['obs'],h:22.2,ask:'Astrid has the big dome until midnight and there is a gap in the cloud. I would like it if you came. I am told that is how one says it.'},
+7:{by:'pia',at:['fest'],h:20.2,ask:'they have left the big stage UP. nobody is on it. nobody is even near it. are you thinking what I am thinking'},
+8:{by:'ellie',at:['pier'],h:21,ask:'ok so there is NOT a party on the pier. do not come to the pier at nine. definitely do not wear something nice'}};
+Object.assign(SC,{
+sn_1:`
+~ There's a ladder behind Proof that the fire service has written to Ellie about. At the top of it there's a flat roof, five chairs that don't match, and a crate of bread that nobody bought.
+ellie.h: You came! Sit in that one. Not that one, that one's a bucket.
+nyx.n: She's been up here since seven writing names on furniture.
+ellie.b: It's called hosting.
+~ The Quarter goes about its evening, three floors down. Somebody across the way is practising the trombone, or losing an argument with one.
+ada.n: I looked at your laptop's logs. Not in a bad way. You've typed "help" ninety times.
+> Is that a lot?
+ada.h: It's the right number. The ones who worry me type it twice and then stop.
+nyx.n: What do you think of it, then? The street.
+? "I know what the lamp posts are called."
+ nyx.h: They've got addresses. Good. Most people live on a road for thirty years and never ask it anything.
+ [love nyx 3]
+? "I like that everybody knows my order."
+ ellie.h: One roll and a look at the cakes! I've told everyone. It's on the BOARD.
+ [love ellie 3]
+? "It's louder than my old one."
+ ada.s: I sleep with a fan on. In winter as well. I'll send you the exact model.
+ [love ada 3]
+~ Ellie cuts the last loaf into five, and gives you the end, which is apparently an honour.
+ellie.s: You were so grey when you moved in. You were like a photograph of a bus stop. And now look! You've got flour on your knee.
+nyx.n: Season's only just started. There's a whole country past the ring road. You've not even been in the sea.
+~ When you get up to go there's a paper bag on your chair. Inside is eighty pounds, "for the shelf you put up", and a mug. You have never put up a shelf.`,
+sn_2:`
+~ Petra's van has one seat, a mattress and a dashboard that says it's 1997. She drives it as if it were made of eggs.
+petra.n: You hear that? Tick, tick. That's not a fault. That's her thinking.
+~ Gannet Head is all wind and grass. The lamp comes round every ten seconds and turns everybody white, one after another.
+yuki.h: Okay. I timed it. If you leave the door as the light passes, you can get to the edge and back before it sees you. Eleven seconds for me. Wren did fourteen.
+wren.b: I'm a lifeguard. I'm slow at running towards cliffs on PURPOSE.
+petra.n: Tea. It's got whisky in it. If you're driving it's got regret in it.
+> How far have you been?
+petra.d: Me? In a straight line? Four hundred miles, when I was fifteen, in somebody else's Mallard. I got to the sea and I didn't know what you did next. So I went back.
+? "You could keep going now."
+ petra.s: I could. Every morning I could. That's why I don't need to.
+ [love petra 4]
+? "What do you do, at the sea?"
+ wren.n: You swim parallel to the beach. That's all there is to know. Everybody drowns trying to go straight home.
+ [love wren 4]
+? Run for the edge as the light passes.
+ ~ You leave the door, the grass goes by in the dark, your hand slaps the rail, and you're back against the wall when the white comes round again.
+ yuki.s: ...Ten and a half. That's not. Hold on. Do it again.
+ [love yuki 4]
+~ The light goes round. Out on the water something with no lights on goes quietly past, and Petra watches it until it's gone.
+petra.n: There's a lot out here that nobody's looking at. I'd look, if I were you. You're good at it.
+~ She gives you a coil of rope. She doesn't say what it's for. She says it has never let her down, and then looks as if she wishes she'd put it another way.`,
+sn_3:`
+~ The end of the pier, half past eight. Bea has a stool, a lamp, and a card that says PORTRAITS £1, HONEST ONES £2.
+kit.h: I've had four done. In the first three I'm lovely, and in the honest one I'm checking whether anybody's looking.
+bea.n: Everybody checks. You do it like you're about to be told off.
+juno.h: I am not filming. I want that noted. My phone's in Kit's BOOT.
+~ Below the boards the sea is putting something down and picking it up again.
+bea.n: Sit. Don't do a face. That's a face.
+? Pay for the honest one.
+ ~ It takes her four minutes. You look like somebody listening to a noise in another room, and quite liking it.
+ bea.s: There. That's what you do. When people talk. You look like you're going to need it later.
+ [love bea 5]
+? Pay for the nice one.
+ ~ It's very nice. You have cheekbones. You look like your own cousin who did well.
+ kit.h: Oh, I hate it. I love it. Put it on a passport.
+ [love kit 4]
+? Take the pencil off her and draw the three of them.
+ ~ You're bad at it. You draw three potatoes on a pier, and each of the potatoes is unmistakably who it is.
+ juno.h: That's ME. How is that me? It's a potato and it's got my whole personality!
+ [love juno 5]
+kit.n: You know a lot of people now. I was counting. When we met you knew the man who reads the meter.
+juno.n: I had three hundred thousand people. I couldn't have got a lift to the hospital.
+~ Nobody says anything clever for a moment. It's one of the better moments.
+kit.s: Here. I made this and it's got a mistake in it, down by the end. I left it in. You can always tell it's yours.`,
+sn_4:`
+~ Apex Karting, with the floodlights off and a string of bulbs on instead. Eight karts are lined up on the grid with their noses on the paint. Kart four has a bow on it.
+petra.h: She was making a noise. A sort of "drive me" noise.
+priya.n: For the record, I asked whether we had permission, and I was told "a kind of permission".
+ada.n: I've done the gear ratios. You want to brake eleven metres after you want to.
+priya.b: That's not maths, that's a cry for help.
+? Take kart four.
+ petra.s: Good. Don't look at the wheel. Look where you wish you were.
+ ~ You win by the length of a shoe. Ada comes second and spends ten minutes explaining that she was cold.
+ [love petra 4]
+? Give kart four to Priya.
+ priya.o: Me? I drive a Pip. I indicate in car parks.
+ ~ She laps all three of you. She does it with both hands on the wheel at ten to two. She looks more frightened of herself than of anything on the track.
+ priya.h: Don't tell work.
+ [love priya 5]
+? Race Ada for her fan.
+ ada.h: Not the fan. Fine. THE FAN.
+ ~ You lose the fan by a nose. She pats it, back at the bench, where it turns out she brought it with her.
+ [love ada 5]
+~ Afterwards you sit on the tyres. The bulbs swing. The whole place smells of hot rubber and somebody else's chips.
+petra.d: When I stole them I was never in them, you know? I was already thinking about the next one. This, I'm in.
+priya.n: I think that's the first time I've gone fast without somebody chasing me.
+petra.n: Money comes and it goes. Keep something with an engine, that's all. Then when it's time to go you can decide whether to.`,
+sn_5:`
+~ Tern Dam at ten at night: two hundred thousand tons of water, a concrete wall, and Nyx, sitting on the wall with her legs over the side.
+nyx.n: Listen to that. That's one gate, open a hand's width.
+sunny.n: I've read their control system's manual. It's eleven pages. Four of them are about the kettle.
+rin.n: I found the password. I didn't use it. It was on a sticker, and the sticker said "do not put password on sticker".
+~ Down in the dark the river goes on carrying the reservoir to the sea, a bit at a time.
+sunny.d: I had a list, at my old job. Things I knew were broken. It was forty thousand people long. My boss said, does anyone else know? And I said no. As if that were the good news.
+rin.n: I was the other end of that. I was what it was for.
+nyx.n: And you've been round the whole county, haven't you? I've seen the scoreboard. I saw the lawn at the golf club. Forty men in visors, running.
+? "I put it all back."
+ sunny.s: That's the bit nobody ever sees. I see it. I look for it, actually.
+ [love sunny 5]
+? "I left them a note about the kettle."
+ rin.h: Did you tell them about the sticker? They'll have made a second sticker, about the first one.
+ [love rin 5]
+? "I didn't put all of it back."
+ nyx.n: No. You wouldn't be sitting like that.
+ nyx.s: You know how to open it, and you know who lives underneath. As long as you always know both.
+ [love nyx 5]
+~ She holds something out over the drop, thinks about it, and gives it to you instead. Two phones, still in their plastic, and three blank white cards.
+nyx.n: I was going to throw those in. I thought I'd stopped. It turns out I've only stopped by myself.`,
+sn_6:`
+~ The big dome at Brannock Hill turns with a noise like a very old lift. There's a slot of sky in the middle of it, and Astrid is standing under the slot with her arms folded, daring it to cloud over.
+astrid.n: Saturn. You have six minutes. Do not breathe on it.
+~ You look. It's small and complete, and exactly like the drawing.
+> It looks fake.
+astrid.h: Everybody says this! It's the only honest thing up there and everybody says this.
+saoirse.n: I've three sources who'll tell me what you did last month, and they don't agree on your height.
+mira.n: I've heard four of them. In one of them you're called Denise.
+saoirse.h: I liked Denise. Denise had a plan.
+? "Which one do you think is right?"
+ mira.s: I was given a great many people to listen to, once. The ones I liked weren't the ones with nothing to hide. They were the ones who sounded the same when they thought it was off.
+ mira.n: You sound the same.
+ [love mira 6]
+? "Don't print any of them."
+ saoirse.n: I'd need it confirmed by somebody who knows you. And look at this lot. They're a wall.
+ saoirse.s: I burned someone once, by being quick. I'm very slow now. You're safe with me, I've got terrible deadlines.
+ [love saoirse 6]
+? Go back to Saturn.
+ ~ You go back to Saturn. After a while Astrid stands next to you and says nothing, and it's extremely companionable.
+ astrid.s: Nobody talked to me for eight months, at the agency. So I got used to looking at things that take eighty minutes to answer. It's nice when somebody's here in the same room.
+ [love astrid 6]
+~ The slot goes dark. A bit of cloud, quite small, has found the only place it could be in the way.
+mira.n: Well. We had six minutes. I've known marriages do worse.
+~ She walks you down to the gate. At the bottom she gives you a lamp with a green glass shade. It was her mother's, she says, and it's no good to her: it only ever made her want to stay up.`,
+sn_7:`
+~ The Long Field, after everybody. A mile of flattened grass and one enormous stage with nothing on it but Pia, a violin and a traffic cone.
+pia.h: They left the POWER on. I touched a cable and the whole hill went "mmmm".
+tilly.n: I've found forty wristbands and somebody's teeth.
+vesper.n: Darling, that's not a festival, that's a christening.
+~ Vesper walks to the front of the stage and stands where the light would be. She doesn't do anything. It's suddenly a stage.
+pia.d: I can't do it if there's chairs.
+vesper.n: There are no chairs. There's a field. It's the most polite audience in the world: it's already lying down.
+? Sit down in the grass, in the middle, and face the front.
+ pia.o: You're SITTING.
+ ~ She looks at you for a while. Then she puts the violin up, shuts her eyes, and plays the whole thing to one person who's sitting down.
+ pia.s: ...I did it with a chair in it. You were a chair!
+ [love pia 7]
+? Ask Vesper to sing it with her.
+ ~ They've never played together. By the second verse you'd swear that somebody had written it for them, and that whoever it was had been very sad and very funny.
+ vesper.s: Six years I sang to one man eating his dinner. Do you know, he never once put down his fork.
+ [love vesper 7]
+? Get up there and do the lights.
+ ~ You find the desk, and the desk has a network socket, and Tilly finds the smoke. It's the best-lit concert ever given to nobody.
+ tilly.h: You've still got it on your face! That's the face! I made seven little badges for people with that face.
+ [love tilly 7]
+~ It goes on until the generator coughs. In the quiet you can hear the skylarks deciding whether to bother.
+tilly.n: That's a long weekend, that. I had one of those in 2006. I've been living off it ever since.
+~ When you get home there's a car outside. It's small and old and a very good colour. The note on the seat says: it was in bits, now it isn't, close the doors properly. P.`,
+sn_8:`
+~ There is not a party on the pier. There are paper lanterns, a cake the size of a door, a man asleep on the drums, and everybody you've met since you moved in, all of whom shout.
+ellie.h: SURPRISE! Did you know? You knew. You've got a nice shirt on.
+nyx.n: She sent the invitation to my server. It had "secret party" in the filename.
+~ They've strung the bulbs all the way to the end. From here you can see the lot. The Needle, blinking. The big wheel. The dark place that's the dam, and the light going round and round on Gannet Head as if it had lost something.
+petra.n: I can see four roads from here that I've driven too fast with you in the car.
+linda.n: I gave you a reference, when you left. They rang me. I said, "Conscientious, but wouldn't look up." I should like to withdraw that.
+mira.n: Somebody ought to say something.
+ellie.o: Not me. I'll cry in the icing.
+nyx.n: You do it. You're the one who came upstairs with a laptop and no idea.
+? "I only came for the cheap rent."
+ ~ It gets the biggest laugh of the night. It's also true, which is the other thing that's funny about it.
+ [love ellie 6]
+? "I don't know what any of you see in me. I looked. It wasn't in the logs."
+ nyx.s: No. It's all in RAM.
+ ada.h: That's the nicest thing she has ever said to anyone. I'm writing it down.
+ [love nyx 6]
+? Say nothing. Cut the cake.
+ ~ You cut the cake. Inside, in four layers, very wobbly, is a map of the Quarter. You've given Petra the ring road and Mira the station.
+ mira.s: That was a good speech.
+ [love mira 6]
+if RISE.mine()
+ ~ Later on, a warm shoulder arrives against yours at the rail. {=CH[RISE.mine()].name} doesn't say anything. You both look at the lights for a bit, and then you look at each other looking.
+ [love mine 6]
+~ Nobody goes home. Somebody finds a radio. Pia finds the tune that's on the radio. Some time after two, the man on the drums wakes up, looks about him, and comes in exactly on the beat.`});
+/* whoever it is for you, if there is somebody */
+RISE.mine=()=>{const L=LOVE.IDS.filter(i=>LOVE.me(i).live||LOVE.lit(i)).sort((a,b)=>(LOVE.me(b).live?100:0)+LOVE.me(b).a-(LOVE.me(a).live?100:0)-LOVE.me(a).a);return L[0]||null};
+/* paper lanterns down both sides of the pier, from the party on */
+COUNTRY.EXTRA.push(['the lanterns',()=>{const p=LAND.SITE.pier,g=(p.y||0)+.04;['#ff8a6b','#ffd166','#8fe3d0','#e7a6ff'].forEach((c,j)=>{const L=[];for(let i=j;i<34;i++)if(i%4===j)L.push({p:[p.x+42+i*3.85,g+3.55-Math.sin((i%4+.5)/4*Math.PI)*.35,p.z+(i%2?6:-6)],r:[0,i,0]});
+ const o=COUNTRY.thing(()=>{const M=CB.M,Y=[-.3,-.24,-.12,0,.12,.24,.3],R=[.1,.2,.29,.32,.29,.2,.1];for(let i=0;i<6;i++)M.cyl('em',0,Y[i],0,R[i],Y[i+1],R[i+1],12,c);M.cyl('pl',0,-.36,0,.1,-.3,.1,10,'#3a2a5c');M.cyl('pl',0,.3,0,.1,.36,.1,10,'#3a2a5c');M.rod('pl',[0,.36,0],[0,.9,0],.012,'#3a2a5c');M.rod('pl',[0,-.36,0],[0,-.62,0],.02,c)},{p:[p.x+105,g,p.z],L,far:620,hide:1,tick(o,t){L.forEach((l,i)=>{l.r[0]=Math.sin(t*1.3+i*1.7+j)*.12;l.r[2]=Math.cos(t*1.1+i*2.1+j)*.1})}});
+ RISE.LAN=(RISE.LAN||[]).concat([o])})}]);
 
 /* ?test: no 3D, instant text and fades, for the automated story check */
 if(/[?&]test\b/.test(location.search))window.__test=1;

@@ -145,7 +145,7 @@ function update(dt){
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
  if(m<.05&&SETTINGS.togrun)WD.runT=false;
- const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6:5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
+ const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6*(WD.fast||1):5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
  const fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),rx=Math.cos(WD.yaw),rz=-Math.sin(WD.yaw);
  const tvx=(fx*f+rx*r)*spd,tvz=(fz*f+rz*r)*spd;
  // quick to get going, quicker to stop: responsive, but with enough weight that turns feel smooth
