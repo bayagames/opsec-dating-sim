@@ -1,9 +1,21 @@
 # OPSEC Dating Simulator
 
-A first-person 3D visual novel about love, lies and leaving your Bluetooth on.
+A first-person 3D visual novel about love, lies and leaving your Bluetooth on, and an open city where every computer works.
+
+Two ways to play, both from the title screen:
+
+- **The story.** A week at the hacker convention CTRL+ALT+CON: twenty-two people to get to know, thirteen mysteries, fifteen endings.
+- **Off the Record.** Your own life in the same city. A small flat, an old laptop, £62 in your pocket and the rent due on Friday. Drive, work, shop, buy places, break into things, get caught, get a lawyer. It has its own save.
 
 ## Play
 Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music, ambience and sound are synthesised at runtime with Web Audio; there are no audio files apart from footsteps.
+
+## Off the Record
+The whole city runs on simulated computers: about a hundred and fifty of them, each with files, users, logs, services and a firewall, on networks with routers, DNS, Wi-Fi, VPNs and onion routes. A website is a program (in the game's own Python) with a database (in the game's own SQL). If the code is careless you can break it the way careless code is really broken, and if you fix the code it stays fixed. The street asks the same computers what to do: change the row and the traffic lights change.
+
+There are 42 guides in the game, from "Your first hour" to setting up a server, a VPN and a hidden site, and every command in them is run by a test. Everything is invented and sealed in. No host, company, person or address is real, and nothing you type can reach the real internet: commands only ever talk to the simulation, and pages are drawn in a frame that is cut off from the network.
+
+How it is put together is in `docs/CITY_DESIGN.md`.
 
 ## Character art
 Everyone is drawn in code (`por()` in `01a_figure.js`, `fullSVG()` in `07b_chars.js`), Ellie included: `DRAWN` in
@@ -27,6 +39,8 @@ Source lives in `src/`. To rebuild `index.html` after editing:
 
     python3 build.py
 
+`src/guides.md` holds the in-game guides; `build.py` puts them in `32_guides.js`. After a build, `node --check /tmp/all.js` catches two files using the same name.
+
 `build.py` joins `src/style/*.css` and `src/*.js` (each in filename order) and the two halves of the logo (`src/style/logo1.svg`, `logo2.svg`) into `src/template.html`, and writes `index.html`. The fonts are in `vendor/fonts` (all Open Font License), so nothing is fetched from anywhere else.
 
 `vendor/three.bundle.js` is three.js r170 plus the post-processing addons the game uses (bloom, GTAO ambient occlusion, FXAA, output), bundled from `tools/three-entry.js`:
@@ -44,12 +58,16 @@ Serve the folder (`python3 -m http.server 8123`), then with Playwright installed
 
 The first plays twelve whole runs with no 3D (`?test`) and reports endings, keys held, the plan, chapters, the three witnesses, how far each route got, texts received, errors and missing scenes. The second plays every ending with every possible partner to its ending card and lints every scene. The third plays the three story-heavy strategies twice each: gathering four keys, the true ending (Return to Sender), and the secret one (every phone message and all seven keys). `uitest.js` opens the title, a conversation, a chapter card, every phone app, postgame page, shop, minigame and ending card with an empty, a half-finished and a full save, on a wide screen, a laptop, and a phone held both ways, and reports errors, broken text and anything that runs off the side. To photograph a few screens: `node tools/uitest.js shots http://localhost:8123/index.html '^upright half app'`. In game, F9 or the backtick key opens the debug menu.
 
+    node tools/guidetest.js [-v] [guide ids]
+
+runs every command in every guide against the simulated city, with no browser, and lists any that fail or say something the guide doesn't expect. Run it after changing a command, a site or a guide.
+
 ## How the screens look
 Two materials. **Paper** (white, plum ink, a slight tilt, a crisp shadow) is anything the game hands you or asks you to press: choices, buttons, badges, letters, the map, clues on the case board. **Night** (dark, see-through plum, no outlines) is anything you just read: the dialogue box, panels, the page behind an app. Icons, items and achievements are die-cut stickers, `stk('name')` in `01d_stickers.js`, and every app has its own colour (`APPC`).
 
 Three fonts: Anybody (`--df`) for names, titles and buttons, narrow and heavy when it's big; Atkinson Hyperlegible Next (`--bf`) for everything you read; VT323 (`--tf`) only on things that really are terminals. The colours are at the top of `src/style/01_base.css`. Labels are plain sentences: no capitals for decoration, no dots between facts.
 
-The stylesheets, in order: `01_base` (colours, fonts, buttons, panels, faces), `02_title`, `03_play` (the world, dialogue, choices), `04_phone`, `05_maps`, `06_cards` (chapter cards, small games, shops, the plan, endings), `07_postgame`, `08_horror`, `20_scenes` (painted backdrops for when there's no 3D), `99_last` (reduced motion). Each one ends with its own rules for a phone held upright and sideways.
+The stylesheets, in order: `01_base` (colours, fonts, buttons, panels, faces), `02_title`, `03_play` (the world, dialogue, choices), `04_phone`, `05_maps`, `06_cards` (chapter cards, small games, shops, the plan, endings), `07_postgame`, `08_horror`, `09_city` (the city and its phone), `20_scenes` (painted backdrops for when there's no 3D), `21_games` (counters, jobs, small games in the city), `22_desk` (the simulated desktop), `99_last` (reduced motion). Each one ends with its own rules for a phone held upright and sideways.
 
 ## How the world looks
 Each place has its own few colours, a floor, a wall treatment and a kind of lamp, and nothing is a bare box: walls have skirting, panels and cornices, ceilings have beams, coffers or rafts, and lamps you can see are where the light comes from. Three layers do the work. **Surfaces** (`07d`) carry relief and gloss as well as colour, so grout, grain and pile catch the light. **Light** (`07c`) is worked out once per place and stored: soft shadows, light bounced off floors and walls, and daylight kept separate so it can follow the clock. **Reflections** (`07e`) put the room into polished floors, brass and glass.
@@ -136,6 +154,14 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `13c_space.js`   sound with a place: the echo of the room you're in, and things that make a noise from where they are (`EMIT`)
 - `13b_music.js`   the score and the ambience: instruments, the tune "Lacewing" (Pam's wrong bar and Nell's right one), every loop, and `SCORE`, which says what a scene plays. Loops are rendered in the background the first time they're needed
 - `14_horror.js`  secret (spoilers): what happens after every ending has been found, and the rare things scattered through the ordinary game. The debug menu's Give tab can start it
+- `20`-`22`        the languages: `20_crypto` (real hashes and ciphers), `21_sql` (a database), `22`-`22d` (Python)
+- `23`-`27b`       the computers: `23_host` (one machine), `24_net` (addresses, Wi-Fi, VPNs, who sees which address), `25_shell`, `26`-`26c` (the commands), `27_web` (websites), `27b_post` (mail)
+- `28a`-`28f`      what is on them: the map, the people, the sites, the targets, the letters
+- `29`-`29e`       the desktop: windows, terminal, files, editor, browser, mail, tools, and whose wallpaper it is
+- `30`-`32`        money, work, the police, the guides
+- `33`-`33l`       the city itself: light, building parts, blocks, and the rooms behind the doors
+- `34`-`34d`       vehicles, people on the pavement, traffic, driving
+- `35`-`35e`       playing it: the save and the clock, phone and map, the street, the counters, arrest and court
 - `99_boot.js`     startup
 
 ## Map
@@ -157,6 +183,8 @@ potting shed in the Halcyon Garden. The Confessional, the Moth's booth, stands o
 ## Controls
 Desktop: WASD/arrows to walk, Shift to run, mouse to look, E to interact, M for map. The mouse is captured from the moment you press Begin/Continue and stays captured in the 3D world, including during conversations (a drawn cursor appears for choices). Esc, P or Tab opens the phone and frees the mouse; any of the three closes it again (Esc steps back out of an app first). In the postgame, Esc goes back and then closes.
 Touch: left stick to walk, drag anywhere else to look, tap the prompt to interact.
+
+In the city: E uses what's in front of you (and gets you out of a vehicle), R opens your laptop, M is the map, and the phone holds your bank, work, bag and guides. In a vehicle: WASD or arrows, Space for the handbrake, C changes the view, L is the lights, H is the horn.
 
 ## Deploy to GitHub Pages
 Settings → Pages → Build and deployment → Source: "Deploy from a branch" → `main` / `(root)`.

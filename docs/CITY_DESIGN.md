@@ -15,20 +15,33 @@ All of it is simulated: every host, company, person and address is invented and 
 |---|---|
 | `20_crypto.js` | `CR`: md5, sha1, sha256, hmac, pbkdf2, aes-ctr, base64, crc32 (real ones, checked against Node) |
 | `21_sql.js` | `SQL`: a database that parses and runs SQL (joins, group by, union, subqueries, sqlite_master) |
-| `22_python.js` | `PY`: Python turned into JavaScript generators; own object model, so scripts can't touch the page |
+| `22_python.js`, `22b`-`22d` | `PY`: Python turned into JavaScript generators, with its own object model, so scripts can't touch the page. `22c` the runner and the built-ins, `22d` the standard library |
 | `23_host.js` | `HOST`: a computer. Files with owners and modes, users, services, processes, firewall, logs, packages |
 | `24_net.js` | `NET`: addresses, routers and NAT, DNS, Wi-Fi, Bluetooth, VPNs, onion routes, who sees which address |
 | `25_shell.js` | `SH`: a shell (pipes, redirects, variables, loops, functions, scripts, jobs) |
-| `26_cmds.js` | the commands |
-| `27_web.js` | `WEB`: HTTP between simulated hosts, server apps written in Python, cookies, sessions |
-| `28_sites.js` | the companies, their networks and sites, the people who work there, the hidden web |
-| `29_desk.js` | `DESK`: the screen of a computer: boot, login, windows, terminal, browser, editor, mail, settings |
-| `30_eco.js` | `ECO`: bank, crypto, shops, devices, vehicles, homes, businesses, jobs |
-| `31_cops.js` | `COP`: evidence, cases, warrants, wanted level, arrest, court |
-| `32_guides.js` | the guides |
-| `33_city.js` | the city: map, streaming, buildings, interiors, light |
-| `34_life.js` | traffic, driving, people, the clock |
-| `35_play.js` | things you can use in the street, and the contracts |
+| `26_cmds.js`, `26b`, `26c` | the commands: everyday ones, network ones, security tools. `D()` files the manual page too |
+| `27_web.js` | `WEB`: HTTP between simulated hosts, server apps written in Python, templates, cookies, sessions |
+| `27b_post.js` | mail servers: SMTP, POP3 and IMAP you can speak by hand |
+| `28a_town.js`, `28b_people.js` | `TOWN` the map as plain facts; `FOLK` who lives here and the password that says too much about them |
+| `28c_sites.js`, `28d_sites2.js`, `28e_targets.js`, `28f_letters.js` | `SITES`: the public sites, the hidden ones, offices, homes, the machinery of the city, everybody's mail |
+| `29_desk.js`, `29b`-`29e` | `DESK`: the screen of a computer. `29b` terminal, files, editor; `29c` the browser; `29d` mail, network, settings, guides; `29e` whose computer it looks like |
+| `30_eco.js`, `30b_work.js` | `ECO` money, things, homes, vehicles, time; `WORK` coding jobs, repairs, bounties, contracts, and the "what next" line |
+| `31_cops.js` | `COP`: being seen, the wanted level, cases, evidence, warrants |
+| `32_guides.js`, `guides.md` | the guides. `tools/guidetest.js` runs every command in them |
+| `33_city.js` | `CGL`: the city's own light and materials (windows you can see rooms through, shop interiors, vehicles, water, signs) |
+| `33b_build.js`, `33c_blocks.js`, `33d_city.js` | `CB` parts of buildings, `CITYPLAN` what goes where, `CTY` and `CT` loading it and the clock |
+| `33e_inside.js`, `33f_rooms.js`, `33g`-`33l` | `INN` what happens indoors, `RM` how a room is made, then the rooms: civic, known, grand, shops, trade, homes |
+| `34_cars.js`, `34b_life.js`, `34c_traffic.js`, `34d_drive.js` | `CARS` how vehicles look, `LIFE` lights, screens and pedestrians, `VEH` traffic and physics, `DRV` you at the wheel |
+| `35_play.js`, `35b_phone.js`, `35c_street.js`, `35d_places.js`, `35e_law.js` | `PLAY` the save and the day, `LAP`/`CPH`/`MAP` laptop, phone and map, `STREET` what you can do with what's in front of you, `PLACES` every counter, `LAW` arrest, questions, court, hospital |
+
+## Adding things
+- **A command:** `D('name','how to call it','what it does',async(a,io)=>…)` in one of the `26` files.
+- **A site:** `S1.name=()=>web('name',{names:['name.qtr'],title,desc,kw,app:head('x.db','secret')+'…python…',db})` in `28c` or `28d`.
+- **A machine:** `dev('id',{lan,oct,host,users,setup(h){…}})` in `28e`. A resident's laptop is `lt-<their id>`.
+- **A place with a door:** a rectangle in `TOWN.P`, a front in `33c_blocks.js`, a room in `33g`-`33l`, a counter in `35d_places.js`.
+- **A shop window:** `F.shop(…, kind, …)`. The kinds are listed above `shop()` in `33_city.js`.
+- **A vehicle:** numbers in `CARS.SPEC`; the body is worked out from them.
+- **A guide:** `=== id | shelf | title` in `guides.md`. Mark commands with ```` ```sh ```` so the test runs them.
 
 ## Time
 One game minute is one real second (a day is 24 minutes). `CT.t` counts game minutes from day 1, 00:00.
