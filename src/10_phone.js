@@ -9,7 +9,7 @@ const facePin=(id,x)=>`<span class="face" style="--c:${CH[id]?CH[id].col:'var(--
 const EMPTY=(ic,t,h)=>`<div class="empty">${stk(ic)}<b>${t}</b>${h?`<span>${h}</span>`:''}</div>`;
 const PH={case:null,pick:[],ans:null,heart:null,day:null,stab:'week',atab:'all',ctab:'board',sday:null};
 function phone(app){
- if(!S)return;
+ if(!S||DESK.on)return;if(S.city){if(PLAY.busy)return;if(WG.on)return MAP.open()}
  if(S.hz){toast(pick(['No service.','No service. Someone is breathing in the earpiece.','The screen shows your own face, lit from below.','03:12 · 03:12 · 03:12']),'#ff4d4d');return}
  const o=$('ov');if((o.classList.contains('on')&&!o.classList.contains('phoneov'))||$('card').classList.contains('on'))return;
  const opening=!o.classList.contains('phoneov');if(opening)PH.day=null;
@@ -19,42 +19,44 @@ function phone(app){
  phApp=null;drawPhone();
  if(opening){const ph=o.querySelector('.phone');if(ph)ph.classList.add('opening');if(typeof sfx==='function')sfx('phoneOpen')}
 }
-function closePhone(){if($('ov').classList.contains('phoneov')&&typeof sfx==='function')sfx('phoneClose');const o=$('ov');delete o.dataset.app;delete o.dataset.from;closeOv();o.classList.remove('phoneov','mapov','appov','wmapov');phApp=null;if(G.ok&&S&&S.inWorld)relock();if($('vn').classList.contains('on'))return;if(G.ok&&S.inWorld)hub();else if($('hub').classList.contains('on'))hub()}
+function closePhone(){if(cityOn()&&$('ov').dataset.app==='map')return MAP.close();if($('ov').classList.contains('phoneov')&&typeof sfx==='function')sfx('phoneClose');const o=$('ov');delete o.dataset.app;delete o.dataset.from;closeOv();o.classList.remove('phoneov','mapov','appov','wmapov');phApp=null;if(G.ok&&S&&S.inWorld)relock();if($('vn').classList.contains('on'))return;if(G.ok&&S.inWorld)hub();else if($('hub').classList.contains('on'))hub()}
 /* Esc / back: from an app you opened on the phone, back to the phone; otherwise close */
-function phoneBack(){const o=$('ov');
+function phoneBack(){const o=$('ov');if(cityOn()){if(o.dataset.app==='messages'&&CPH.thread&&innerWidth<=760){CPH.thread=null;return redraw()}if(o.dataset.app==='guides'&&PH.gd){PH.gd=null;return redraw()}if(o.dataset.app&&o.dataset.from==='phone'){o.classList.remove('mapov');phApp=null;drawPhone()}else closePhone();return}
  // a building's map backs out to the city; the city backs out to wherever you came from
  if(o.dataset.app==='map'){worldOpen('phone',MAPV.from==='phone'?'phone':'direct');return}
  if(o.dataset.app==='world'){if(WV.mode!=='phone'){worldClose();return}if(WV.from==='phone'){o.classList.remove('wmapov','mapov');phApp=null;phThread=null;drawPhone()}else closePhone();return}
  if(o.dataset.app&&o.dataset.from==='phone'){phApp=null;phThread=null;drawPhone()}else closePhone()}
-const appsOn=()=>Object.keys(APPN).filter(a=>a==='postgame'?pgOpen():!APPU[a]||S.unl[APPU[a]]);
-function appBadges(){return{messages:S.msgs.filter(m=>!m.r).length,hearts:S.day>0?ROM.filter(sceneReady).length:0,jobs:S.day>0&&S.day<8?jobsToday().filter(j=>!j.done&&!j.seen).length:0,cases:S.day>0?Object.keys(MYST).filter(m=>S.unl.clues&&canSolve(m)).length:0}}
+const appsOn=()=>cityOn()?CPH.list():Object.keys(APPN).filter(a=>a==='postgame'?pgOpen():!APPU[a]||S.unl[APPU[a]]);
+function appBadges(){if(cityOn())return CPH.badges();return{messages:S.msgs.filter(m=>!m.r).length,hearts:S.day>0?ROM.filter(sceneReady).length:0,jobs:S.day>0&&S.day<8?jobsToday().filter(j=>!j.done&&!j.seen).length:0,cases:S.day>0?Object.keys(MYST).filter(m=>S.unl.clues&&canSolve(m)).length:0}}
 const nbOf=n=>n?`<i class="nb">${n}</i>`:'';
-function drawPhone(){
+/* the city has its own apps on the same phone */
+const appN=a=>cityOn()?CPH.N[a]:APPN[a],appI=a=>stk(cityOn()&&CPH.IC[a]||a);
+function drawPhone(){const cty=cityOn();
  const nb=appBadges(),o0=objective();
  // beside the phone: the day, where you're meant to be, and your numbers
- const side=`<div class="pnow"><p class="pnt">${S.day?SLOTT[S.slot]:'07:12'}</p><h2>${esc(S.epilogue?'The week after':S.day?DAYN[S.day]:'Two weeks before')}</h2><p class="pns">${S.epilogue||!S.day?esc(SLOTN[S.slot]||''):`${SLOTN[S.slot]}, day ${S.day} of 7`}</p>
+ const side=cty?CPH.side():`<div class="pnow"><p class="pnt">${S.day?SLOTT[S.slot]:'07:12'}</p><h2>${esc(S.epilogue?'The week after':S.day?DAYN[S.day]:'Two weeks before')}</h2><p class="pns">${S.epilogue||!S.day?esc(SLOTN[S.slot]||''):`${SLOTN[S.slot]}, day ${S.day} of 7`}</p>
   ${o0&&o0.t?`<p class="pngoal">${esc(o0.t)}</p>`:''}
   <div class="pnst">${hudStats().map(m=>`<div class="pnm">${stk(m.k)}<div><small>${m.n}</small><b>${esc(m.t)}</b>${m.p!==undefined?bar(m.p,m.c):''}</div></div>`).join('')}</div></div>`;
- const body=`<div class="home"><div class="clock">${S.day?SLOTT[S.slot]:'07:12'}</div><div class="date">${esc(S.epilogue?'The week after':S.day?DAYN[S.day]+', day '+S.day:'Two weeks before')}</div><div class="grid">${appsOn().map(a=>`<button class="app" data-a="${a}">${stk(a)}${nbOf(nb[a])}<span class="nm">${APPN[a]}</span></button>`).join('')}</div></div>`;
- ov(`<div class="pwrap">${side}<div class="phone"><div class="pbar"><span>${S.day>0&&WD.reg!=='home'&&WD.reg!=='office'?'CTRL+ALT+NET':'HOME-WIFI'}</span><span class="bat"><b style="width:${Math.max(8,96-S.slot*15)}%"></b></span></div><div class="pbody">${body}</div><button class="phome" id="phome" aria-label="Close phone"></button></div></div>`);
+ const body=`<div class="home"><div class="clock">${cty?CT.hm():S.day?SLOTT[S.slot]:'07:12'}</div><div class="date">${esc(cty?CT.wd()+', '+PLAY.place():S.epilogue?'The week after':S.day?DAYN[S.day]+', day '+S.day:'Two weeks before')}</div><div class="grid">${appsOn().map(a=>`<button class="app" data-a="${a}">${appI(a)}${nbOf(nb[a])}<span class="nm">${appN(a)}</span></button>`).join('')}</div></div>`;
+ ov(`<div class="pwrap">${side}<div class="phone"><div class="pbar"><span>${cty?esc(CPH.net()):S.day>0&&WD.reg!=='home'&&WD.reg!=='office'?'CTRL+ALT+NET':'HOME-WIFI'}</span><span class="bat"><b style="width:${cty?Math.round(CPH.batt()):Math.max(8,96-S.slot*15)}%"></b></span></div><div class="pbody">${body}</div><button class="phome" id="phome" aria-label="Close phone"></button></div></div>`);
  const o=$('ov');delete o.dataset.app;delete o.dataset.from;o.classList.remove('mapov','appov');o.classList.add('phoneov');updBlur();
  o.onclick=e=>{if(e.target===o||e.target.classList.contains('pwrap'))closePhone()};
  $('phome').onclick=closePhone;
  o.querySelectorAll('.app').forEach(b=>b.onclick=()=>openApp(b.dataset.a,true));
 }
-function openApp(k,fromPhone){phApp=k;if(k==='map'){mapOpen(fromPhone);return}if(k==='postgame'){closeOv();$('ov').classList.remove('phoneov','mapov','appov');postgame('map','phone');return}drawApp(fromPhone===undefined?($('ov').dataset.from==='phone'):fromPhone)}
+function openApp(k,fromPhone){if(cityOn()&&CPH.special(k))return;phApp=k;if(k==='map'){mapOpen(fromPhone);return}if(k==='postgame'){closeOv();$('ov').classList.remove('phoneov','mapov','appov');postgame('map','phone');return}drawApp(fromPhone===undefined?($('ov').dataset.from==='phone'):fromPhone)}
 function drawApp(fromPhone){const k=phApp;
- const html=APPS[k](),nb=appBadges();
+ const cty=cityOn(),html=(cty?CPH.A:APPS)[k](),nb=appBadges();
  // every other app is one tap away, down the side
- const dock=`<nav class="dock" aria-label="Apps">${appsOn().filter(a=>a!=='quit').map(a=>`<button class="dk ${a===k?'on':''}" data-dock="${a}" title="${APPN[a]}" aria-label="${APPN[a]}">${stk(a)}${nbOf(nb[a])}</button>`).join('')}</nav>`;
+ const dock=`<nav class="dock" aria-label="Apps">${appsOn().filter(a=>a!=='quit').map(a=>`<button class="dk ${a===k?'on':''}" data-dock="${a}" title="${appN(a)}" aria-label="${appN(a)}">${appI(a)}${nbOf(nb[a])}</button>`).join('')}</nav>`;
  const still=$('ov').dataset.app===k&&$('ov').querySelector('.bigapp:not(.bigmap)');
  const ds=$('ov').querySelector('.dock'),dsx=ds?[ds.scrollLeft,ds.scrollTop]:null;
- ov(`<div class="bigapp app-${k} ${still?'still':''}" style="--ac:${APPC[k]}">${dock}<div class="bmain"><div class="mtop">${fromPhone?'<button class="pback" id="apb" aria-label="Back to the phone"></button>':'<span id="apb" hidden></span>'}${stk(k)}<b>${APPN[k]}</b><span class="mclk">${esc(clockLabel())}</span><button class="pback px" id="apx" aria-label="Close"></button></div>${html}</div></div>`);
+ ov(`<div class="bigapp app-${k} ${still?'still':''}" style="--ac:${(cty?CPH.C:APPC)[k]}">${dock}<div class="bmain"><div class="mtop">${fromPhone?'<button class="pback" id="apb" aria-label="Back to the phone"></button>':'<span id="apb" hidden></span>'}${appI(k)}<b>${appN(k)}</b><span class="mclk">${esc(clockLabel())}</span><button class="pback px" id="apx" aria-label="Close"></button></div>${html}</div></div>`);
  const o=$('ov');o.dataset.app=k;o.dataset.from=fromPhone?'phone':'direct';o.classList.add('phoneov','mapov','appov');updBlur();
  $('apb').onclick=phoneBack;$('apx').onclick=closePhone;
  const dn=o.querySelector('.dock');if(dsx){dn.scrollLeft=dsx[0];dn.scrollTop=dsx[1]}else{const c=dn.querySelector('.on');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',inline:'center'})}
  dn.querySelectorAll('.dk').forEach(b=>b.onclick=()=>{if(b.dataset.dock===phApp)return;phThread=null;openApp(b.dataset.dock,o.dataset.from==='phone')});
- if(APPS_AFTER[k])APPS_AFTER[k]();
+ if(cty){if(CPH.AF[k])CPH.AF[k]();CPH.wire()}else if(APPS_AFTER[k])APPS_AFTER[k]();
 }
 const redraw=()=>drawApp($('ov').dataset.from==='phone');
 const bar=(v,c)=>`<div class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;

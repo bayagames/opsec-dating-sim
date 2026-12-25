@@ -38,7 +38,7 @@
 .tkick{margin:0;font:900 clamp(22px,2vw,30px)/1 var(--df);font-stretch:70%;color:var(--butter)}
 .tfile{font-size:15px;color:#d9cff0}.tfile:not(.on){display:none}
 .tview{display:none}
-#title[data-view=main] #tmain,#title[data-view=files] #tprof,#title[data-view=name] #tname,#title[data-view=load] #tload{display:flex}
+#title[data-view=main] #tmain,#title[data-view=files] #tprof,#title[data-view=name] #tname,#title[data-view=load] #tload,#title[data-view=city] #tcity{display:flex}
 .tnav{flex-direction:column;align-items:flex-start;gap:0}
 .ti{--i:0;position:relative;background:none;border:0;margin-left:-18px;padding:.13em 20px .17em 18px;color:var(--paper);text-align:left;font:900 clamp(38px,min(4.9vw,8.6vh),74px)/1 var(--df);font-stretch:62%;opacity:0;transform:translateX(-46px);transition:opacity .4s ease,transform .5s var(--ez),color .12s}
 .ti::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:12px;background:var(--paper);box-shadow:0 5px 0 #12082880;transform:scaleX(0) rotate(-2deg);transform-origin:0 50%;transition:transform .26s var(--ez)}

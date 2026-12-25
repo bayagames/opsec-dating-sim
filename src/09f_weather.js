@@ -25,7 +25,7 @@ const WXDAYS=[
  ['cloudy','cloudy','rain','rain','drizzle','fresh'],
  ['clear','clear','fair','clear','clear','clear']];
 const WX={k:null,cloud:0,rain:0,wet:0,fog:0,mist:0,wind:[.4,.2],bolt:0,flash:0,next:9};
-function wxKey(){if(TT.on)return TITLESHOTS[TT.i].wx||'clear';if(!S)return'clear';if(S.hz)return'clear';if(S.epilogue)return'fair';const d=WXDAYS[clamp(S.day,0,8)]||WXDAYS[8];return d[clamp(S.slot,0,5)]}
+function wxKey(){if(TT.on)return TITLESHOTS[TT.i].wx||'clear';if(!S)return'clear';if(S.city)return PLAY.wx();if(S.hz)return'clear';if(S.epilogue)return'fair';const d=WXDAYS[clamp(S.day,0,8)]||WXDAYS[8];return d[clamp(S.slot,0,5)]}
 function wxNow(){return WX}
 function wxTick(dt){const k=wxKey(),W=WXK[k],e=WX.k===null||WX.k!==k&&(G.meterCut||WX.day!==(S&&S.day))||WX.tt!==(TT.on?TT.i:-1)?1:Math.min(1,dt*.35);WX.k=k;WX.day=S&&S.day;WX.tt=TT.on?TT.i:-1;
  for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]-WX[q])*e;for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;

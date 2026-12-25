@@ -57,7 +57,7 @@ const saveSettings=()=>{try{localStorage.setItem('opsec_settings',JSON.stringify
 let CURBG=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const save=()=>{if(PROF&&!(S&&S.hz))LS.set(slotKey('auto'),JSON.stringify(S))};
+const save=()=>{if(S&&S.city)return PLAY.save();if(PROF&&!(S&&S.hz))LS.set(slotKey('auto'),JSON.stringify(S))};
 const endsSeen=()=>{try{return JSON.parse(LS.get('opsec2_endings')||'[]')}catch(e){return[]}};
 const $=id=>document.getElementById(id);
 const sub=t=>String(t).replace(/\{=([^}]*)\}/g,(m,e)=>{const r=ev(e);return r===undefined||r===false?'':r}).replace(/\{h\}/g,S?S.h:'you').replace(/\{H\}/g,S?S.h.toUpperCase():'YOU');
@@ -69,7 +69,7 @@ function toast(t,c){const tb=$('toasts');while(tb.children.length>=4)tb.firstChi
 /* the HUD. Day and time stay up; your numbers only come out for a few seconds when they change
    (Exposure stays out once it's past 60). The phone's home screen always has all of them. */
 const HUDM={s:null,v:{},t:{}};
-function hudStats(){const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RANKXP[k][r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]},ms=[];
+function hudStats(){if(S.city)return PLAY.stats();const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RANKXP[k][r+1];return[r,b?Math.round((v-a)/(b-a)*100):100]},ms=[];
  if(S.unl.skill){const[r,p]=rk('skill');ms.push({k:'skill',n:'Skill',v:S.skill,t:RANKS.skill[r],p,c:'var(--mint)'})}
  if(S.unl.clout){const[r,p]=rk('clout');ms.push({k:'clout',n:'Clout',v:S.clout,t:RANKS.clout[r],p,c:'var(--butter)'})}
  if(S.unl.exp)ms.push({k:'exp',n:'Exposure',v:S.exp,t:S.exp+'/100',p:S.exp,c:'var(--coral)',hot:S.exp>=60});
@@ -78,7 +78,7 @@ function hudStats(){const rk=k=>{const v=S[k],r=rankOf(v,k),a=RANKXP[k][r],b=RAN
  return ms}
 function hud(){
  if(!S)return;
- $('when').innerHTML=S.epilogue?`The week after<span class="t">${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t">Two weeks earlier</span>':`${DAYN[S.day]}<span class="t">${SLOTN[S.slot]}, day ${S.day}</span>`;
+ $('when').innerHTML=S.city?PLAY.when():S.epilogue?`The week after<span class="t">${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t">Two weeks earlier</span>':`${DAYN[S.day]}<span class="t">${SLOTN[S.slot]}, day ${S.day}</span>`;
  const el=$('meters'),now=performance.now(),ms=hudStats();
  if(HUDM.s!==S){HUDM.s=S;HUDM.v={};HUDM.t={};el.innerHTML=''}
  for(const m of ms){let e=el.querySelector(`[data-m="${m.k}"]`);
@@ -134,13 +134,13 @@ function say(st){
  else if(who==='think'){$('who').textContent='';box.className='think'}
  else if(who==='me'){$('who').textContent=S.h;$('who').style.background='var(--butter)'}
  else if(who==='sms'){$('who').textContent=sub(st.from);$('who').style.background='var(--mint)';box.className='sms'}
- else if(who){if(st.np)clearPor();$('who').textContent=who;$('who').style.background='var(--lilac)'}
+ else if(who){const pc=st.np&&typeof cityOn==='function'&&cityOn()&&STREET.folkPic(who);if(pc)folkPor(who,pc);else if(st.np)clearPor();$('who').textContent=who;$('who').style.background='var(--lilac)'}
  else{$('who').textContent='';box.className='narr'}
  // the box takes a little of the speaker's colour
  $('vn').style.setProperty('--sp',who&&CH[who]?CH[who].col:who==='whisper'||who==='wh1sper'?'#c0102a':who==='moth'?'#6f9a62':'#43307f');
  if(who!=='moth')$('por').classList.remove('rec');
  if(typeof tapeHiss==='function')tapeHiss(who==='moth');
- $('por').classList.toggle('dim',!(who&&CH[who])&&who!=='think'&&who!=='me'&&who!=='moth');
+ $('por').classList.toggle('dim',!(who&&(CH[who]||$('por').dataset.id===who))&&who!=='think'&&who!=='me'&&who!=='moth');
  if($('who').textContent!==pw){const w=$('who');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}
  const bx=$('box');if(!bx.classList.contains('up')){bx.classList.add('up')}
  full=sub(st.t!==undefined?st.t:st.n);box.textContent='';waiting=true;$('nexti').style.visibility='hidden';
@@ -173,6 +173,8 @@ function tapBox(){
 /* portraits: a new speaker slides in, an expression change just swaps */
 function setPor(id,x){const P=$('por'),html=por(id,x);$('vn').classList.add('haspor');if(P.dataset.id===id&&P.firstElementChild){const was=P.dataset.x||'n',now=x||'n';P.firstElementChild.outerHTML=html;P.dataset.x=now;if(now!==was&&P.firstElementChild&&!window.__test)P.firstElementChild.classList.add('re','re-'+now);return}
  P.dataset.id=id;P.dataset.x=x||'n';P.innerHTML=html;const el=P.firstElementChild;if(el){el.classList.add('enter')}}
+/* somebody from the city, who has a figure rather than a set of faces */
+function folkPor(id,svg){const P=$('por');$('vn').classList.add('haspor');if(P.dataset.id===id)return;P.dataset.id=id;P.dataset.x='n';P.innerHTML=svg;const e=P.firstElementChild;e.classList.add('folk');if(!window.__test)e.classList.add('enter')}
 function clearPor(){const P=$('por');P.dataset.id='';$('vn').classList.remove('haspor');const el=P.firstElementChild;if(!el){return}P.innerHTML=''}
 $('box').addEventListener('click',tapBox);
 $('box').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapBox()}});
@@ -198,7 +200,7 @@ const CHAT=t=>({w:'Chat',t});
 /* NB: the overlay is shared by minigames, tutorials and the phone. Any click handler the phone puts on the
    backdrop must not survive into a minigame, or clicking beside the card closes the game mid-story. */
 function ov(html){const o=$('ov');o.onclick=null;o.innerHTML=html;o.classList.add('on');o.scrollTop=0;updBlur();return o}
-function closeOv(){const o=$('ov');o.onclick=null;o.classList.remove('on','endov');o.innerHTML='';updBlur()}
+function closeOv(){const o=$('ov');o.onclick=null;o.classList.remove('on','endov','ctrov');document.body.classList.remove('ctron');o.innerHTML='';updBlur()}
 const TUT={
  aff:['Affection','Your choices change how people feel about you. Hearts float up when they do. Spending time together moves you closer: Met, Acquaintance, Friend, Close, Dating, and finally In love. Each person has a story of their own, and it ends with a scene that is only for the two of you.'],
  skill:['Skill','Real knowledge, earned by learning, answering honestly and doing the work. It builds in ranks, from Script Kiddie to Elite. Some people, and some doors, only open to a high enough rank.'],

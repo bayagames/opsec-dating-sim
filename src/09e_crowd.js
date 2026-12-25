@@ -18,12 +18,16 @@ const CRW_WEEK=[1,1,.85,.95,.9,.8,.6,.75,.35];
 const HALLFULL={'1:2':.85,'1:3':.6,'3:0':.4,'3:1':.92,'6:1':.7,'7:2':.96,'7:3':.9};
 const wxRain=()=>WXK[wxKey()].rain>.3?1:0;
 const CRL=new Map(),CRD={ready:false,n:0,key:''};
+/* people in uniform, for the city: three constables and a guard. Cells 72 to 75, their backs 76 to 79 */
+const CROWDX=[[0,'cop'],[7,'cop'],[13,'cop'],[5,'Guard']];
+const crowdX=(i,back)=>{const[v,r]=CROWDX[i];return r==='cop'?copSVG(v,back):crowdSVG(v,r,back)};
 /* ---- the atlas: every person, front then back ---- */
-function crowdAtlas(){if(CRD.tex)return;const T=G.T,hq=G.q==='high'&&G.r.capabilities.maxTextureSize>=8192,W=hq?4096:2048,H=2048,ch=hq?512:384,cw=Math.round(ch*SPUW/SPU),cols=Math.floor(W/cw),rows=Math.floor(H/ch);
+function crowdAtlas(){if(CRD.tex)return;const T=G.T,hq=G.q==='high'&&G.r.capabilities.maxTextureSize>=8192,W=hq?4096:2048,H=hq?2048:2304,ch=hq?512:384,cw=Math.round(ch*SPUW/SPU),cols=Math.floor(W/cw),rows=Math.floor(H/ch);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,G.aniso||1);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
- Object.assign(CRD,{tex:t,cols,rows,cw:cw/W,ch:ch/H,n36:CROWDN});let i=0;const N=CROWDN*2;
- const next=()=>{if(i>=N){t.needsUpdate=true;CRD.ready=true;return}const k=i++,img=new Image();img.onload=()=>{x.drawImage(img,(k%cols)*cw+1,Math.floor(k/cols)*ch+1,cw-2,ch-2);if(k%12===11)t.needsUpdate=true;setTimeout(next,4)};img.onerror=()=>setTimeout(next,4);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(crowdSVG(k%CROWDN,null,k>=CROWDN))};
- next();next()}
+ Object.assign(CRD,{tex:t,cols,rows,cw:cw/W,ch:ch/H,n36:CROWDN});const N=CROWDN*2+CROWDX.length*2;
+ // drawn once, and again when the city wants the same people without their con badges
+ CRD.paint=()=>{let i=0;const next=()=>{if(i>=N){t.needsUpdate=true;CRD.ready=true;return}const k=i++,img=new Image();img.onload=()=>{x.clearRect((k%cols)*cw,Math.floor(k/cols)*ch,cw,ch);x.drawImage(img,(k%cols)*cw+1,Math.floor(k/cols)*ch+1,cw-2,ch-2);if(k%12===11)t.needsUpdate=true;setTimeout(next,4)};img.onerror=()=>setTimeout(next,4);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(k<CROWDN*2?crowdSVG(k%CROWDN,null,k>=CROWDN):crowdX((k-CROWDN*2)%CROWDX.length,k>=CROWDN*2+CROWDX.length))};
+ next();next()};CRD.paint()}
 function crowdMesh(){const T=G.T;if(CRD.mesh)return;crowdAtlas();
  const quad=(ground)=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(ground?[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5]:[-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);for(const k of['a0','a1','a2','a3'])g.setAttribute(k,CRD[k]);g.instanceCount=0;return g};
  for(const k of['a0','a1','a2','a3'])CRD[k]=new T.InstancedBufferAttribute(new Float32Array(CRMAX*4),4);

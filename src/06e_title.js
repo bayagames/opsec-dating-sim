@@ -73,20 +73,20 @@ function titleReady(){if(TS.stage!=='boot')return;titleStage('press');$('tfade')
 function titlePress(){if(TS.stage!=='press')return;TS.pressed=true;if(typeof sfx==='function')sfx('select');titleStage('menu')}
 /* views */
 function titleView(v){TS.view=v;const t=$('title');t.dataset.view=v;
- const kick={main:'',files:'Pick up your badge',name:'New game',load:'Load game'}[v];
+ const kick={main:'',files:'Pick up your badge',name:'New game',load:'Load game',city:'Off the Record'}[v];
  if(v==='files')titleFiles();if(v==='main')titleMain();if(v==='load')titleLoad();
  if(v==='name'){setTimeout(()=>{if(!WD.touch)$('hIn').focus()},450)}
  $('tkick').textContent=v==='main'?(META.name||'File '+PROF):kick;
  // stagger: each line comes in a beat after the one above
- t.querySelectorAll('#'+{main:'tmain',files:'tprof',name:'tname',load:'tload'}[v]+' .ti').forEach((b,i)=>{b.style.setProperty('--i',i);b.style.transition='none';b.style.opacity='0';b.style.transform=b.classList.contains('pfile')?'':'translateX(-46px)';void b.offsetWidth;b.style.transition='';b.style.opacity='';b.style.transform=''});
+ t.querySelectorAll('#'+{main:'tmain',files:'tprof',name:'tname',load:'tload',city:'tcity'}[v]+' .ti').forEach((b,i)=>{b.style.setProperty('--i',i);b.style.transition='none';b.style.opacity='0';b.style.transform=b.classList.contains('pfile')?'':'translateX(-46px)';void b.offsetWidth;b.style.transition='';b.style.opacity='';b.style.transform=''});
  titleCorner();if(TS.stage==='menu')titleFocus()}
-function titleItems(){const id={main:'tmain',files:'tprof',name:'tname',load:'tload'}[TS.view];return[...$(id).querySelectorAll('.ti')].filter(b=>!b.disabled&&b.offsetParent!==null)}
+function titleItems(){const id={main:'tmain',files:'tprof',name:'tname',load:'tload',city:'tcity'}[TS.view];return[...$(id).querySelectorAll('.ti')].filter(b=>!b.disabled&&b.offsetParent!==null)}
 function titleFocus(b){const it=titleItems();if(!it.length)return;if(!b)b=it.includes(TS.focus[TS.view])?TS.focus[TS.view]:it[0];
  $('title').querySelectorAll('.ti.on,.pfrow.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');const r=b.closest('.pfrow');if(r)r.classList.add('on');TS.focus[TS.view]=b;
  const d=$('tdesc');d.textContent=b.dataset.d||'';d.classList.toggle('on',!!b.dataset.d)}
 function titleMove(k){const it=titleItems();if(!it.length)return;let i=it.indexOf(TS.focus[TS.view]);i=(i+k+it.length)%it.length;titleFocus(it[i]);if(typeof sfx==='function')sfx('hover')}
 function titleBack(){if($('tconf').classList.contains('on')){tconfClose();return}
- if(TS.view==='name'||TS.view==='load')titleView('main');else if(TS.view==='main')titleView('files')}
+ if(TS.view==='name'||TS.view==='load'||TS.view==='city')titleView('main');else if(TS.view==='main')titleView('files')}
 function titleMain(){
  const e=Object.keys(META.ends).length;
  $('bLoad').disabled=!['auto',1,2,3,4,5].some(k=>readSlot(k));
@@ -120,6 +120,14 @@ function tconfClose(){const c=$('tconf');c.classList.remove('on');c.innerHTML=''
 function titleLoad(){const P=$('tloadP');const draw=()=>{savesPanel(P,'title',draw)};draw()}
 /* buttons */
 $('bNew').onclick=()=>{titleView('name')};
+/* a life in the city. Everything it asks for is made up: the name on your bank account, the name your laptop knows you by, and a password */
+function titleCity(){const s=PLAY.saved(),e=$('tcity'),c=s&&s.city;e.innerHTML=c?`<div class="tcard"><div class="tcp"><b>${esc(c.name)}</b><span>${esc(['Mon','Tues','Wednes','Thurs','Fri','Satur','Sun'][(Math.floor(c.t/1440)%7+7)%7])}day, day ${Math.floor(c.t/1440)+1}. ${esc(s.where||'')}</span></div><dl><div><dt>Jobs</dt><dd>${(c.st&&c.st.gigs||0)+(c.st&&c.st.bounties||0)}</dd></div><div><dt>Homes</dt><dd>${Object.keys(c.homes||{}).length}</dd></div><div><dt>Cars</dt><dd>${(c.veh||[]).length}</dd></div></dl></div><nav class="tnav tnav2"><button class="ti" id="cGo"><span>Carry on</span></button><button class="ti" id="cNew"><span>Start over</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`:'<div id="cform"></div>';
+ if(c){$('cGo').onclick=()=>PLAY.resume(s);$('cNew').onclick=()=>titleConf2();$('cBack').onclick=()=>titleView('main')}else cityForm()}
+function titleConf2(){const e=$('tcity');e.innerHTML=`<p class="tsub">This throws away the life you have there. There is only one at a time.</p><nav class="tnav tnav2"><button class="ti" id="cYes"><span>Throw it away</span></button><button class="ti" id="cNo"><span>Keep it</span></button></nav>`;$('cYes').onclick=cityForm;$('cNo').onclick=()=>{titleCity();titleFocus()}}
+function cityForm(){const e=$('tcity'),n=((typeof META!=='undefined'&&META.name)||'').replace(/^File \d$/,''),sg=()=>ECO.one(ECO.WL)+'-'+ECO.one(ECO.WL)+'-'+ECO.rq(10,99);e.innerHTML=`<form class="tform" autocomplete="off"><label>Your name in the city<input class="tin2" name="name" maxlength="24" value="${esc(n)}" placeholder="Sam Okafor"></label><label>What your laptop calls you<input class="tin2" name="user" maxlength="14" spellcheck="false" placeholder="sam"></label><label>A password for it<span class="tpw"><input class="tin2" name="pw" maxlength="30" spellcheck="false" value="${sg()}"><button type="button" class="btn" id="cSg">Another</button></span></label><p class="tsub">Make this one up. It is kept in this browser as plain text, so do not use a password you use anywhere real. You will type it a lot.</p></form><nav class="tnav tnav2"><button class="ti" id="cStart"><span>Move in</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`;
+ const f=e.querySelector('form');let t=false;const un=()=>{if(!t)f.user.value=f.name2().split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14)};f.name2=()=>e.querySelector('[name=name]').value;const ni=e.querySelector('[name=name]');ni.oninput=un;f.user.oninput=()=>t=true;if(n)un();$('cSg').onclick=()=>{f.pw.value=sg()};
+ const go=()=>{const pw=f.pw.value.trim();if(pw.length<4){toast('Four letters at least','var(--coral)');f.pw.focus();return}PLAY.start({name:ni.value.trim()||'Sam Okafor',user:f.user.value.trim()||'sam',pw})};f.onsubmit=ev=>{ev.preventDefault();go()};$('cStart').onclick=go;$('cBack').onclick=()=>titleView('main');setTimeout(()=>titleFocus($('cStart')),30)}
+$('bCity').onclick=()=>{titleCity();titleView('city')};
 $('bBack').onclick=()=>titleView('main');
 $('bLBack').onclick=()=>titleView('main');
 $('bFiles').onclick=()=>titleView('files');

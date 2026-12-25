@@ -135,6 +135,10 @@ function sfx(k,o){
  const Nz=(dur,f0,f1,v,q)=>{const s=AC.createBufferSource();s.buffer=AU.nb;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=q||1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+dur+.02)};
  switch(k){
   case'hover':T(2100,.03,{v:.025});break;
+  case'tick':T(1500,.022,{v:.03,type:'square'});break;
+  case'msg':T(880,.05,{v:.04});T(1320,.09,{v:.035,at:.06});break;
+  case'glitch':T(180,.05,{v:.06,type:'sawtooth'});T(2400,.03,{v:.03,at:.04,type:'square'});T(90,.09,{v:.06,at:.07,type:'sawtooth'});break;
+  case'alert':T(620,.12,{v:.07,type:'triangle'});T(930,.12,{v:.07,at:.13,type:'triangle'});T(620,.16,{v:.06,at:.26,type:'triangle'});break;
   case'tap':T(900,.05,{v:.06,to:1300});break;
   case'advance':T(620,.04,{v:.035,type:'triangle'});break;
   case'select':T(660,.09,{v:.07,type:'triangle',to:990});T(1320,.16,{v:.035,at:.06});break;

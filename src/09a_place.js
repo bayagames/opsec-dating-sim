@@ -127,7 +127,7 @@ opens('lumenlounge ballroom meeting stairwell hotelL1',()=>S.day>2||S.day===2&&S
 opens('library grill boutique press roof plantdeck housekeeping conops security backoffice pdining hkitchen plant',()=>S.day>=3,'Closed today.');
 opens('mdf stafffw staffc service stores crew lostprop greenroom production kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');OPENS[OPENS.length-1].staff=1;
 const OPENOF={};
-function areaLock(a){if(!S||window.__allOpen||S.epilogue)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()&&!(o.staff&&S.f.clone===S.day)?o.msg:null}
+function areaLock(a){if(!S||window.__allOpen||S.epilogue||S.city)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()&&!(o.staff&&S.f.clone===S.day)?o.msg:null}
 /* somewhere you got into with a copied badge: nobody has said you can be here */
 function trespass(a){if(!a||!S||S.f.clone!==S.day)return false;areaLock(a);const o=OPENOF[a];return!!(o&&o.staff&&!o.cond())}
 /* ---------------- gates: ropes, locked doors and card readers that open with the story ---------------- */

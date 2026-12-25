@@ -62,7 +62,8 @@ function setupInput(){
   if((k==='c'||k==='control')&&!e.repeat)moveCrouch(true);
   if(k==='shift'&&!e.repeat&&SETTINGS.togrun)WD.runT=!WD.runT;
   if(k==='o'&&!e.repeat&&S.day>=0&&!(S.hz)){e.preventDefault();snapStart();return}
-  if(k==='m'&&S.unl.map){e.preventDefault();mapOpen(false)}});
+  if(k==='m'&&S.unl.map){e.preventDefault();mapOpen(false)}
+  if(k==='r'&&!e.repeat&&cityOn()){e.preventDefault();LAP.open()}});
  addEventListener('keyup',e=>{WD.keys[e.key.toLowerCase()]=false;if(e.key==='c'||e.key==='C'||e.key==='Control')moveCrouch(false);if(e.key==='Escape'){WD.escDown=false;if(WD.lockAfterEsc){WD.lockAfterEsc=false;setTimeout(tryLock,30)}}});
  addEventListener('keydown',e=>{if(e.key==='Escape')WD.escDown=true},true);
  addEventListener('blur',()=>{WD.keys={};WD.blurAt=performance.now()});
@@ -179,10 +180,10 @@ function update(dt){
  }
  // area
  const a=areaAt(WD.reg,WD.x,WD.z,WD.y);
- if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=S.hz&&typeof hzAreaName==='function'?hzAreaName(A.n):A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
+ if(cityOn())PLAY.flash(a);else if(a&&a!==WD.area){WD.area=a;const A=AREAS[a];$('areaName').textContent=S.hz&&typeof hzAreaName==='function'?hzAreaName(A.n):A.n;$('areaName').classList.remove('fade');void $('areaName').offsetWidth;$('areaName').classList.add('fade');
   S.visited=S.visited||{};if(!S.visited[a]&&!A.hide){S.visited[a]=1;if(S.day>0&&!S.hz){toast('Discovered: '+A.n,'var(--butter)');sfx('discover')}}}
  if(S&&!S.ending&&performance.now()-(WD.bcT||0)>300){WD.bcT=performance.now();beatCheck()}
- if(!S.hz&&performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
+ if(!S.hz&&!S.city&&performance.now()-WD.lastSave>8000){WD.lastSave=performance.now();S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save()}
 }
 /* ---------- interaction ---------- */
 const ACTIV={ctf:['Practise a CTF challenge',()=>ctfPractice()],hallB:['Catch a talk in Hall B',()=>attendTalk()],hallC:['Catch a talk in Hall C',()=>attendTalk()],workshopA:['Join the workshop',()=>attendTalk()],workshop:['Join the workshop',()=>attendTalk()],lounge:['Take a breather',()=>restSlot()],naps:['Borrow a nap pod',()=>restSlot()],quiet:['Sit in the quiet for a while',()=>restSlot()]};
@@ -192,7 +193,7 @@ function lockedAt(reg,x,z,y){const a=areaAt(reg,x,z,y);if(!a||a===WD.area)return
  if(WD.area&&areaLock(WD.area))return false;
  if(performance.now()-(WD.lockT||0)>2500){WD.lockT=performance.now();toast(m,'var(--coral)')}return true}
 function visibleChars(){return WCH.filter(c=>c.reg===WD.reg&&c.when())}
-function candidates(){
+function candidates(){if(cityOn())return PLAY.cands();
  if(typeof hzOn==='function'&&hzOn())return hzCandidates();
  const L=[];
  for(const c of visibleChars()){const nm=CH[c.id].name;const st=beatStep(curBeat());
@@ -232,7 +233,7 @@ function bgHere(){const A=AREAS[WD.area];if(A&&A.bg&&S.inWorld&&G.ok)setBG(A.bg)
 function doInteract(){if(!worldLive()||!WD.near)return;WD.slide=0;WD.zoom=false;bgHere();const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
 function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:wxTalk().concat(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[],FAMELINES[rank('clout')]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
 /* ---------- objective ---------- */
-function objective(){
+function objective(){if(cityOn()){const g=PLAY.goal(),w=S.wp;return w&&w.reg==='city'&&!COP.w&&WD.reg==='city'?{t:w.t||'Go to the star',...w,far:0}:g}
  if(!S)return null;
  if(S.hz)return{t:HZ.answered>=7?(WD.reg==='under'?'The box. Keep your eyes on them.':'Go down. The steel door behind the boilers.'):(7-(HZ.answered||0))+' phones ringing. T torch, Shift run, hide'};
  if(S.ending)return null;
@@ -245,7 +246,7 @@ function objective(){
   const k=via&&via[o.reg];if(k)o=Object.assign({},o,H[k],{far:1})}
  return o;
 }
-function newScenes(){if(!S||S.day<1)return[];const L=[];for(const c of WCH){if(ROM.includes(c.id)&&c.when()&&sceneReady(c.id))L.push({id:c.id,reg:c.reg,x:c.x,z:c.z,y:c.y||0,a:areaAt(c.reg,c.x,c.z,c.y||0)})}return L}
+function newScenes(){if(!S||S.day<1||S.city)return[];const L=[];for(const c of WCH){if(ROM.includes(c.id)&&c.when()&&sceneReady(c.id))L.push({id:c.id,reg:c.reg,x:c.x,z:c.z,y:c.y||0,a:areaAt(c.reg,c.x,c.z,c.y||0)})}return L}
 function updObjective(){const o=objective();const n=S.day>0?newScenes().length:0;const ot=o?o.t:'';if($('objT').textContent!==ot){$('objT').textContent=ot;const ob=$('obj');if(ot){ob.classList.remove('new');void ob.offsetWidth;ob.classList.add('new')}}$('objN').textContent=o&&o.far?'In another building. Follow the green light.':'';$('obj').style.display=o?'block':'none'}
 /* ---------- render ---------- */
 const _c1={r:0,g:0,b:0};
@@ -474,7 +475,7 @@ function pastel(c){if(PASTEL[c])return PASTEL[c];const m=/^#?(..)(..)(..)/.exec(
 const MFACE={};
 function mapFace(id){let f=MFACE[id];if(!f){f=MFACE[id]=new Image();f.onload=()=>{f.ok=1;clearTimeout(MFACE.$t);MFACE.$t=setTimeout(()=>{if($('bmap'))paintMap()},30)};f.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(head(lookOf(id),'n').replace('>','><style>.ec,.mt{display:none}</style>').replace('<svg ','<svg width="140" height="158" '))}return f.ok?f:null}
 const mapHeart=(x,cx,cy,k,f)=>{x.save();x.translate(cx,cy);x.scale(k,k);x.beginPath();x.moveTo(0,26);x.bezierCurveTo(-22,10,-32,-2,-32,-15);x.bezierCurveTo(-32,-26,-24,-33,-15,-33);x.bezierCurveTo(-8,-33,-3,-29,0,-23);x.bezierCurveTo(3,-29,8,-33,15,-33);x.bezierCurveTo(24,-33,32,-26,32,-15);x.bezierCurveTo(32,-2,22,10,0,26);x.closePath();x.fillStyle=f;x.strokeStyle='#fbf7ff';x.lineWidth=14;x.stroke();x.fill();x.restore()};
-function drawMapCanvas(c,reg,o){
+function drawMapCanvas(c,reg,o){if(cityOn()&&o&&o.mini)return PLAY.mini(c,o);
  const x=c.getContext('2d'),Wd=c.width,Hd=c.height;x.clearRect(0,0,Wd,Hd);
  const u=o.mini?Wd/132:clamp(Wd/900,1,2.2),INK='#1d1138',PAPER='#fbf7ff';
  const lv=o.level!==undefined?o.level:levelOf(reg,WD.y);
@@ -535,15 +536,15 @@ function loop(t){
   if($('gl').style.display==='none')$('gl').style.display='block';G.skip=(G.skip||0)+1;if(!window.__nr)render(dt);if(typeof adaptRes==='function')adaptRes(dt);return}
  if(!S||!S.inWorld||S.ending){vcShow(vcActive());return}
  if(!G.ok||G.baking||$('gl').style.display==='none')return;
- if(typeof padTick==='function')padTick(dt);if(G.ready){sigTick(dt);sneakTick(dt);pickTick(dt)}const live=worldLive();
+ if(typeof padTick==='function')padTick(dt);if(G.ready&&!S.city){sigTick(dt);sneakTick(dt);pickTick(dt)}const live=worldLive();if(S.city)PLAY.tick(dt,live);
  if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
- if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function')hauntTick(dt,live);
+ if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function'&&!S.city)hauntTick(dt,live);
  // behind a menu the world is blurred: a few frames a second is plenty. Behind a conversation, where it's only out of focus, half
  const behind=!live&&!cutOn()&&($('vn').classList.contains('on')||$('ov').classList.contains('on'));
  const bk=G.dof&&!$('ov').classList.contains('on')?2:4;G.skip=(G.skip||0)+1;
- if(!window.__nr&&(!behind||G.skip%bk===0||G.forceFrame)){G.forceFrame=false;render(behind?dt*bk:dt)}
+ if(!window.__nr&&!(S.city&&DESK.on)&&(!behind||G.skip%bk===0||G.forceFrame)){G.forceFrame=false;render(behind?dt*bk:dt)}
  if(live){adaptRes(dt);}
- $('mini').style.display=S.unl.map?'block':'none';
+ $('mini').style.display=S.unl.map&&!(S.city&&DESK.on)?'block':'none';
  vcShow(vcActive());
  $('lockHint').style.display=WD.noLock&&live&&!WD.touch?'block':'none';
  // after an Esc the mouse is free until the next key or click: the dot in the middle dims to say so, no prompt

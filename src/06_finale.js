@@ -1,5 +1,5 @@
 /* ============ HUB, SHOP, ROOM 1337, THE PLAN, ENDINGS, TITLE ============ */
-function hub(){
+function hub(){if(S&&S.city)return PLAY.hub();
  closeOv();$('ov').classList.remove('phoneov','mapov');S.resume=null;
  if(!G.ok){hub2d();return}
  placeChars();S.inWorld=1;S.pos=[WD.reg,WD.x,WD.z,WD.yaw,WD.y];save();show('world');WD.active=true;hud();updObjective();

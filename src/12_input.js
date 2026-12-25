@@ -16,7 +16,7 @@ addEventListener('keyup',e=>{if(e.key!=='Escape'||!WD.escAt)return;const t=perfo
 addEventListener('keydown',e=>{
  // the postgame sits over everything: Esc leaves it (closing a drawer first), and the phone keys do nothing under it
  if($('pgx')){const k=e.key;if(k==='Escape'||k==='Backspace'&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();e.stopImmediatePropagation();pgEsc()}else if(k==='Tab'||k==='p'||k==='P'){e.preventDefault();e.stopImmediatePropagation()}return}
- if(!S)return;
+ if(!S||DESK.on)return;
  const tag=(document.activeElement&&document.activeElement.tagName)||'';if(tag==='INPUT'||tag==='TEXTAREA')return;
  const k=e.key,ovOn=$('ov').classList.contains('on'),isPhone=$('ov').classList.contains('phoneov');
  // phone toggle / escape

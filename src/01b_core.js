@@ -45,7 +45,7 @@ function ach(id){if(!ACH[id]||S&&S.replay)return;if(S)S.ach=S.ach||{};if(S&&S.ac
 function addSum(t){if(!S)return;S.sum.push({d:S.day,s:S.slot,t})}
 function addClue(c){if(!S||!CLUE[c]||S.clues.includes(c))return;S.clues.push(c);if(S.unl.clues)toast('Clue: '+CLUE[c].s,'var(--butter)');if(typeof sfx==='function')sfx('discover');
  if(S.clues.length>=10)ach('clues10');if(S.clues.length>=30)ach('clues30');if(Object.keys(CLUE).every(k=>S.clues.includes(k)))ach('clues_all')}
-function clockLabel(){if(!S)return'';if(S.day===0)return DAYN[0];if(S.epilogue)return'The week after';return DAYN[S.day]+' '+SLOTN[S.slot].toLowerCase()}
+function clockLabel(){if(!S)return'';if(S.city)return CT.wd()+' '+CT.hm();if(S.day===0)return DAYN[0];if(S.epilogue)return'The week after';return DAYN[S.day]+' '+SLOTN[S.slot].toLowerCase()}
 function fresh(h){const z={};ROM.forEach(g=>z[g]=0);
  return{v:5,h,wit:shuffle(WITS).slice(0,3),sh:{pam:'pam',tilly:'tilly',linda:'linda',marge:'marge',owen:'owen',victor:'victor',wren:'wren'},calls:{},day:0,slot:0,ch:0,skill:0,clout:0,exp:5,foot:5,money:40,aff:{...z},sc:{...z},met:{},hang:{},gifted:{},inv:{},f:{},clues:[],solved:{},leads:{},done:{},msgs:[],log:[],unl:{},sum:[],ach:{},room:{},fast:false,ending:null,visited:{},ftRecent:[],restore:false,oc:0,fails:0,acts:0,look:{}}}
 /* effects: affection, exposure (with the day's fail), skill/clout XP and ranks, credits, flags, clues, items */

@@ -122,7 +122,7 @@ const MAXW=5;let seenT=0,lostT=0,grab=0,units=[],feet=[],dispT=0,lookAt=null,are
 const W=()=>law().w;
 /* n: how much trouble. They have to have seen it, or been told */
 function heat(n,why,x,z){const K=k(),L=law();if(!K||L.jail)return;const w=L.w;L.w=cl(Math.max(L.w+(n>=1?1:0),n),0,MAXW);const me=E.here();lookAt={x:x===undefined?me.x:x,z:z===undefined?me.z:z,t:0};lostT=0;area=null;if(L.w>w){if(typeof sfx==='function')sfx(w?'bad':'alert');E.stat('chases',w?0:1);dispT=Math.min(dispT,w?1.5:3.5);if(why)E.note(why,'var(--coral)')}if(why)L.st.push({k:why,t:Math.round(CT.t),n});if(L.st.length>14)L.st.shift();if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
-function calm(say){const L=law();if(!L.w)return;L.w=0;L.st=[];area=null;lookAt=null;for(const u of units)if(u.c){u.home=1}for(const p of feet){p.cop=0;p.keep=0;p.v=1.3;p.st='idle';p.t=2}feet=[];grab=0;if(say!==0)E.note('You lost them','var(--mint)');if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
+function calm(say){const L=law();L.loose=0;if(!L.w)return;L.w=0;L.st=[];area=null;lookAt=null;for(const u of units)if(u.c){u.home=1}for(const p of feet){p.cop=0;p.keep=0;p.v=1.3;p.st='idle';p.t=2}feet=[];grab=0;if(say!==0)E.note('You lost them','var(--mint)');if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}
 const you=()=>VEH.me?{x:VEH.me.x,z:VEH.me.z,vx:VEH.me.vx,vz:VEH.me.vz,car:VEH.me}:{x:WD.x,z:WD.z,vx:WD.vx||0,vz:WD.vz||0,car:null};
 const outside=()=>WD.reg==='city';
 const sees=(x,z,r,h)=>{const y=you(),d=Math.hypot(y.x-x,y.z-z);return d<r&&LIFE.sight(x,h||1.6,z,y.x,1.4,y.z)};
@@ -146,12 +146,12 @@ function pursue(u,o,dt){const y=you(),L=law();let tx,tz,direct=false;const T=L.w
  return{th:o.v<vmax?(corner>1?.45:1):0,br:o.v>vmax+3?.9:0,st:cl(da*1.9+av,-1,1),hb:corner>1.5&&o.v>9?1:0}}
 /* an officer on foot */
 function officer(x,z){const p=LIFE.person({x,z,cop:1,keep:1,v:5.9+R()*.5+W()*.18,s:COPS[Math.floor(R()*COPS.length)],st:'chase'});p.tx=x;p.tz=z;feet.push(p);return p}
-const COPS=[72,73];
+const COPS=[72,73,74];
 /* what it looks like to be caught: somebody within arm's reach, and you not moving */
 function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock runs down faster */if(L.w){lostT+=dt*(L.w>3?.8:1.25);if(lostT>need())calm()}return}
  const y=you(),sp=Math.hypot(y.vx,y.vz);
  // the ones already out there
- for(let i=feet.length-1;i>=0;i--){const p=feet[i];if(!LIFE.PP.includes(p)){feet.splice(i,1);continue}if(p.st==='chase'){const d=Math.hypot(y.x-p.x,y.z-p.z);p.tx=y.x;p.tz=y.z;if(d<1.1){p.tx=p.x+(y.x-p.x)*2;p.tz=p.z+(y.z-p.z)*2;p.hold=1}else p.hold=0;p.see=sees(p.x,p.z,40);if(!p.see){const T=lookAt||y;p.tx=T.x;p.tz=T.z;if(Math.hypot(T.x-p.x,T.z-p.z)<2){p.tx=p.x+Math.sin(CT.t+p.id)*8;p.tz=p.z+Math.cos(CT.t+p.id)*8}}if(d>85){feet.splice(i,1);p.cop=0;p.keep=0;p.st='idle';p.t=1}}}
+ for(let i=feet.length-1;i>=0;i--){const p=feet[i];if(!LIFE.PP.includes(p)){feet.splice(i,1);continue}if(p.st==='chase'){const d=Math.hypot(y.x-p.x,y.z-p.z);p.tx=y.x;p.tz=y.z;p.hold=d<.85;p.see=sees(p.x,p.z,40);if(!p.see){const T=lookAt||y;p.tx=T.x;p.tz=T.z;if(Math.hypot(T.x-p.x,T.z-p.z)<2){p.tx=p.x+Math.sin(CT.t+p.id)*8;p.tz=p.z+Math.cos(CT.t+p.id)*8}}if(d>85){feet.splice(i,1);p.cop=0;p.keep=0;p.st='idle';p.t=1}}}
  if(!L.w){grab=0;patrol(dt);return}
  let see=false;for(const u of units)if(u.see)see=true;for(const p of feet)if(p.see)see=true;
  if(see){seenT=0;lookAt={x:y.x,z:y.z,t:0};lostT=0;area=null}else{seenT+=dt;lostT+=dt*(hood()&&!y.car?1.35:1);if(!area&&lookAt)area={x:lookAt.x,z:lookAt.z,r:40+L.w*24};if(area&&Math.hypot(y.x-area.x,y.z-area.z)>area.r)lostT+=dt*1.2;if(lostT>need()){calm();return}}
@@ -162,7 +162,7 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  if(y.car){for(let i=feet.length-1;i>=0;i--){const p=feet[i];if(Math.hypot(p.x-y.x,p.z-y.z)>26){const u=units.find(u=>Math.hypot(u.c.x-p.x,u.c.z-p.z)<14);if(u){u.out=0;LIFE.PP.splice(LIFE.PP.indexOf(p),1);feet.splice(i,1)}}}}
  // caught?
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
- grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5)){grab=0;bust('street')}}
+ grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
 const need=()=>13+W()*8;
 /* an ordinary car on an ordinary street, that would still know your face */
 let ptT=0;function patrol(dt){const L=law();if((ptT-=dt)>0)return;ptT=1.3;const want=L.arrest||L.jw;const y=you();for(const o of VEH.L){if(!o.S.cop||o===VEH.me||o.mode!=='rail')continue;if(want&&!hood()&&sees(o.x,o.z,24)){heat(2,'They know your face');return}if(VEH.me&&VEH.me.hot&&sees(o.x,o.z,26)&&R()<.35){heat(2,`${VEH.me.plate} is on their list`);return}}}
@@ -176,12 +176,12 @@ function wire(){if(wired)return;wired=1;const on=cityOn;
  VEH.listen('crash',(c,v,x,z,o)=>{if(!on())return;if(c===VEH.me&&o&&o.S.cop&&o.driver&&v>3.4)heat(W()+1>3?3:W()+1,'You hit a police car');else if(c===VEH.me&&o&&o.driver&&v>9&&!W()&&LIFE.eyes(x,z,30).length>1&&R()<.5)heat(1,'Somebody rang about your driving')});
  VEH.listen('in',(c,was,how)=>{if(!on())return;const K=k();if(K.veh.some(v=>v.plate===c.plate)||c.own==='you')return;if(how==='ok')return;const y=E.here(),n=LIFE.eyes(y.x,y.z,26).length;const cop=c.S.cop;c.hotAt=CT.t;if(c.jacked){heat(cop?3:2,cop?'You took a police car':'You took somebody\'s car. With them in it');crime('cartheft',{val:1500,plate:c.plate,where:{x:c.x,z:c.z,n:PLACE(c.x,c.z)},eyes:n+1,title:`${c.S.n} taken from its driver, ${PLACE(c.x,c.z)}`});E.at(CT.t+4,'plate',{plate:c.plate,m:c.S.n})}
   else{if(cop)heat(3,'You took a police car');else if(how==='smash'||n>0&&how!=='relay'&&R()<.25+n*.12)heat(1,'Somebody saw you take it');if(how!=='relay'||n>2)crime('cartheft',{val:900,plate:c.plate,where:{x:c.x,z:c.z,n:PLACE(c.x,c.z)},eyes:how==='relay'?0:n,title:`${c.S.n} gone from ${PLACE(c.x,c.z)}`});E.at(CT.t+rq(how==='relay'?90:25,how==='relay'?400:140),'plate',{plate:c.plate,m:c.S.n})}K.st.stolen=(K.st.stolen||0)+1})}
-const PLACE=(x,z)=>{const s=TOWN.near(x,z);return s?s.st:'the street'};
+const PLACE=(x,z)=>{const s=TOWN.near(x,z);return s&&s.st?s.st.n:'the street'};
 /* ---------- caught ---------- */
 const FINE={ledger:2500,theft:1200,fraud:900,computer:700,burglary:1100,assault:220,hitrun:340,cartheft:480,damage:150,tamper:2200};
 function charges(){const L=law(),o=[];for(const id in L.c){const c=L.c[id];if(c.st!=='open')continue;const r=(q(CAD,'SELECT * FROM cases WHERE id = ?',c.id)||[])[0];if(r&&r.state==='open'&&sure(c.id)>=50)o.push({c,t:c.title,n:(FINE[c.kind]||300)+Math.min(9000,Math.round(c.val*.8))})}return o}
 const HOT=['picks','jammer','relay','cards','d_plates'];
-function bust(how,c0){const K=k(),L=law();if(L.jail)return;L.jail=1;const w=L.w;const ch=charges();if(c0&&!ch.some(x=>x.c===c0))ch.push({c:c0,t:c0.title,n:FINE[c0.kind]||400});const st=L.st.slice(-4);const base=st.length?120+w*130:0;const total=Math.round((ch.reduce((a,b)=>a+b.n,0)+base)*(1+.15*Math.min(4,L.conv)));const tools=HOT.filter(x=>K.inv[x]);
+function bust(how,c0){const K=k(),L=law();if(L.jail)return;if(how==='street'&&!L.loose&&!VEH.me&&typeof LAW!=='undefined'){L.loose=1;L.jail=1;const w0=L.w;LAW.wriggle(ok=>{L.jail=0;if(ok)heat(Math.min(5,w0+1),'You pulled free');else bust('held')});return}L.jail=1;const w=L.w;const ch=charges();if(c0&&!ch.some(x=>x.c===c0))ch.push({c:c0,t:c0.title,n:FINE[c0.kind]||400});const st=L.st.slice(-4);const base=st.length?120+w*130:0;const total=Math.round((ch.reduce((a,b)=>a+b.n,0)+base)*(1+.15*Math.min(4,L.conv)));const tools=HOT.filter(x=>K.inv[x]);
  const day=[0,0,1,1,2,3][w]||0;const nights=Math.min(5,Math.max(day,Math.ceil(ch.length/2)));calm(0);units.forEach(u=>{u.home=1;u.gone=20});
  if(typeof PLAY!=='undefined'&&PLAY.busted)PLAY.busted({how,ch,st,total,nights,tools,done:o=>release(o,{ch,total,nights,tools})});else release({},{ch,total,nights,tools})}
 /* o: {lawyer, talk} */

@@ -22,8 +22,8 @@ const BEATS={};
 function beat(id,o){BEATS[id]=Object.assign({id,sc:id},o)}
 /* DAYS[d][slot] = beat id (or a function choosing one), null = free */
 const DAYS={};
-const curBeat=()=>{if(!S||S.ending)return null;const D=DAYS[S.day];if(!D)return null;let b=D[S.slot];if(typeof b==='function')b=b();return b&&!S.done[b]?BEATS[b]:null};
-const isFree=()=>!!S&&S.day>=1&&!curBeat()&&!S.ending&&DAYS[S.day]&&DAYS[S.day][S.slot]!==undefined;
+const curBeat=()=>{if(!S||S.ending||S.city)return null;const D=DAYS[S.day];if(!D)return null;let b=D[S.slot];if(typeof b==='function')b=b();return b&&!S.done[b]?BEATS[b]:null};
+const isFree=()=>!!S&&!S.city&&S.day>=1&&!curBeat()&&!S.ending&&DAYS[S.day]&&DAYS[S.day][S.slot]!==undefined;
 function blockedMsg(){const b=curBeat();return b?'Not now: '+b.t:''}
 let beatBusy=false;
 /* a beat can be several steps in different places (Day 1's evening: badge, ceremony, check-in, room) */
