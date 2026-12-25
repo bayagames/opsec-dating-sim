@@ -153,7 +153,7 @@ function mini(c,o){if(inn&&WD.reg!=='city')return INN.mini(c);const x=c.x2||(c.x
 const path=(x,g)=>{x.beginPath();g.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()};
 /* ---------- in front of you ---------- */
 const PGR=new Map();
-function props(){if(PGR.size)return;for(const p of CB.PROPS){const q=Math.floor(p.x/8)+','+Math.floor(p.z/8);let a=PGR.get(q);if(!a)PGR.set(q,a=[]);a.push(p)}}
+function props(){if(PGR.size)return;if(ACTS.plant)ACTS.plant();for(const p of CB.PROPS){const q=Math.floor(p.x/8)+','+Math.floor(p.z/8);let a=PGR.get(q);if(!a)PGR.set(q,a=[]);a.push(p)}}
 const nearP=(x,z,r)=>{const o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=PGR.get((Math.floor(x/8)+i)+','+(Math.floor(z/8)+j));if(a)for(const p of a)if(Math.hypot(p.x-x,p.z-z)<r)o.push(p)}return o};
 let ST2=[];/* refreshed every couple of seconds: the slow half of what's near */
 function street2(){props();ST2=nearP(WD.x,WD.z,14)}

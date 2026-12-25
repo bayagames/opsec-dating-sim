@@ -55,3 +55,6 @@
 .album figcaption small{display:block;font-weight:500;font-size:12.5px;color:#6a5a7c;margin-top:2px}
 .album figure.no{opacity:.55}
 #app:has(.actv) #newplace{opacity:0;transition:opacity .3s}
+
+/* a page somebody wrote in cipher, on the paper it came on */
+.cph{margin:12px 0 4px;padding:18px 20px;border-radius:2px 16px 3px 12px;background:#efe6cf linear-gradient(100deg,#fff6,#0000 40%,#0000000d);color:#33271c;font:700 21px/1.55 "Xanh Mono",ui-monospace,monospace;letter-spacing:.02em;white-space:pre-wrap;overflow-wrap:anywhere;rotate:-.6deg;box-shadow:0 8px 20px #0006}

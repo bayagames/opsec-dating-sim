@@ -68,7 +68,7 @@ const once=(k,d)=>{const a=K();const v=a.got[k];return v!==undefined&&(d===undef
 /* ---------- somewhere new ---------- */
 function found(id,n,all){rise('legs',12);did('found',1,{id});if(typeof RISE!=='undefined'&&RISE.did)RISE.did('found',1,{id,n,all})}
 /* what is there to do, and how much of it have you done: "3 of 5 things tried" */
-let SP=null;const spots=()=>{if(SP)return SP;SP={};for(const p of CB.PROPS)if(p.k==='act'){const w=LAND.at(p.x,p.z);const id=w&&w.id||'city';p.at=id;(SP[id]=SP[id]||[]).push(p)}return SP};
+let SP=null;const spots=()=>{if(SP)return SP;SP={};for(const p of CB.PROPS)if(p.k==='act'&&p.a!=='wmoth'){const w=LAND.at(p.x,p.z);const id=w&&w.id||'city';p.at=id;(SP[id]=SP[id]||[]).push(p)}return SP};
 const count=id=>{if(typeof CTY==='undefined'||!CTY.ok)return'';const L=spots()[id];if(!L)return'';const ks=[...new Set(L.map(p=>p.a))].filter(k=>A[k]),n=ks.filter(k=>K().n[k]).length;return ks.length?n>=ks.length?`Everything here done at least once`:`${n} of ${ks.length} things tried`:''};
 /* the label and the deed, for STREET */
 return{A,K,def,label,go,done,card,play,quit,finish,top,msg,keys,thing,hideAll,thread,ring,wet,splash,snd,plop,tickS,gauge,bar,F,table,sheet,buy,open,night,rain,once,mark,found,count,spots,rise,did,mate,perk,one,rq,cl,mix,wrap,get cur(){return cur}}})();

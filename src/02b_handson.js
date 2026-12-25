@@ -7,7 +7,7 @@ const HANDS=['pins','solder','fold','tail','jump','mothlight'];
 const MC={bg:'#150c2a',panel:'#241748',line:'#43307f',ink:'#fbf7ff',dim:'#bdb0dc',mint:'#7df0b8',coral:'#ff5d73',butter:'#ffd166',pink:'#ff3fa4',steel:'#9aa3b5',brass:'#d9a441'};
 function mini(st,o,done){
  const W=o.w||640,H=o.h||330,g={t:0,st,W,H,on:false,over:false,held:false,mx:W/2,my:H/2,shake:0,fxs:[],n:st.n||3,ok:0};
- ov(`<div class="card hands" style="--hw:${W};--hh:${H}"><div class="hhd"><h3>${esc(st.title||o.title)}</h3><div class="hstat" aria-live="polite"></div></div><div class="hwrap"><canvas width="${W}" height="${H}" tabindex="0" aria-label="${esc(o.title)}"></canvas><div class="hintro"><p>${o.help}</p><button class="hgo btn pri">${o.go||'Start'}</button></div></div><div class="row hrow">${(o.pads||[]).map(p=>`<button class="btn hpad" data-k="${p[0]}">${p[1]}</button>`).join('')}<button class="btn hquit">Give up</button></div></div>`);
+ ov(`<div class="card hands" style="--hw:${W};--hh:${H}"><div class="hhd"><h3>${esc(st.title||o.title)}</h3><div class="hstat" aria-live="polite"></div></div><div class="hwrap"><canvas width="${W}" height="${H}" tabindex="0" aria-label="${esc(o.title)}"></canvas><div class="hintro"><p>${o.help}</p><button class="hgo btn pri">${o.go||'Start'}</button></div></div><div class="row hrow">${(o.pads||[]).map(p=>`<button class="btn hpad" data-k="${p[0]}">${p[1]}</button>`).join('')}<button class="btn hquit">${o.bye||'Give up'}</button></div></div>`);
  const root=$('ov'),cv=root.querySelector('canvas'),c=cv.getContext('2d'),R=Math.min(2,window.devicePixelRatio||1);cv.width=W*R;cv.height=H*R;cv.style.aspectRatio=W+'/'+H;
  const snd=(k,x)=>{if(typeof sfx==='function')sfx(k,x)},stat=t=>{const e=root.querySelector('.hstat');if(e)e.innerHTML=t};
  Object.assign(g,{snd,stat,c,say(t,x,y,col){g.fxs.push({t,x,y,col:col||MC.ink,a:1})},
@@ -19,7 +19,7 @@ function mini(st,o,done){
  root.querySelector('.hgo').onclick=e=>{e.stopPropagation();start()};root.querySelector('.hintro').onclick=start;
  cv.onpointerdown=e=>{e.preventDefault();pt(e);if(!g.on){start();return}try{cv.setPointerCapture(e.pointerId)}catch(x){}down('ptr')};cv.onpointermove=e=>{pt(e);if(o.move)o.move(g)};cv.onpointerup=cv.onpointercancel=()=>up('ptr');cv.oncontextmenu=e=>e.preventDefault();
  root.querySelectorAll('.hpad').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();down(b.dataset.k)};b.onpointerup=b.onpointerleave=()=>up(b.dataset.k)});
- root.querySelector('.hquit').onclick=()=>{if(g.over)return;g.on=true;g.finish(o.part?o.part(g):g.ok,'You put it down. Nobody says anything, which is worse.')};
+ root.querySelector('.hquit').onclick=()=>{if(g.over)return;if(o.leave){g.over=true;stop();closeOv();if(o.leave!==1)o.leave(g);done();return}g.on=true;g.finish(o.part?o.part(g):g.ok,'You put it down. Nobody says anything, which is worse.')};
  const KN={' ':'go',Enter:'go',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
  const kd=e=>{const k=KN[e.key];if(!k||g.over)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;if(!g.on){if(k==='go')start();return}down(k)},ku=e=>{const k=KN[e.key];if(!k)return;e.stopPropagation();up(k)};
  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
