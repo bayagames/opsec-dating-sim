@@ -101,7 +101,7 @@ function bgChanges(k){if(k===CURBG||!$('vn').classList.contains('on'))return fal
  return !!$('txt').textContent}
 function fadeScene(fn){if(window.__test){fn();return}const f=$('fade');if(typeof sfx==='function')sfx('whoosh');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),90)},300)}
 function updBlur(){const vn=$('vn').classList.contains('on'),o=$('ov').classList.contains('on');document.body.classList.toggle('talking',!!(S&&S.inWorld&&G.ok&&(vn||o)));document.body.classList.toggle('busyov',o&&!$('ov').classList.contains('phoneov'))}
-function run(steps,done){closeOv();clearPor();$('txt').textContent='';$('who').textContent='';show('vn');hud();if(typeof musicCue==='function')musicCue('auto');Q=steps.slice();onDone=done;next()}
+function run(steps,done){closeOv();clearPor();$('txt').textContent='';$('who').textContent='';/* out in the city the place you are standing in stays behind the talk */if(S&&S.city&&S.inWorld&&G.ok){$('bg').className='bg bg-dim';$('sign').style.display='none';G.forceFrame=true}show('vn');hud();if(typeof musicCue==='function')musicCue('auto');Q=steps.slice();onDone=done;next()}
 function next(){
  $('chs').innerHTML='';$('vn').style.removeProperty('--lift');
  if(S.exp>=100&&!S.ending&&!S.failing&&S.day>0){S.failing=1;Q=[];onDone=null;clearPor();failDay();return}

@@ -131,7 +131,7 @@ function chased(){const id=mate();if(!id)return;const V=LIVES[id];if(V.law>0||li
 /* ---------- the engine turns ---------- */
 let wWas=0,hr=-1;
 function tick(dt){if(!k())return;if(st().with&&!withId&&S.inWorld){const id=st().with;st().with=null;if(LIVES[id])join(id,{mute:1})}
- if((scan-=dt)<0){scan=.8;place();plans()}if(withId)follow(Math.min(dt,.1));if(barkT>0)barkT-=dt;
+ if((scan-=dt)<0){scan=.8;place();plans();if(withId&&S.inWorld&&!COP.w&&!STREET.open)arrive()}if(withId)follow(Math.min(dt,.1));if(barkT>0)barkT-=dt;
  const h=Math.floor(CT.t/60);if(h!==hr){if(hr>=0)hour(h);hr=h}
  if(COP.w!==wWas){if(COP.w>wWas&&COP.w>=2&&wWas<2)chased();wWas=COP.w}
  if(withId&&!WG.on&&!COP.w&&S.inWorld&&WD.active&&!STREET.open){if(CT.t>mom&&hypot(WD.vx,WD.vz)<5.6)moment();else if(barkT<=0&&CT.t>quiet){quiet=CT.t+26+R()*30;const t=around();if(t)says(withId,t)}
@@ -168,6 +168,7 @@ const ideas=()=>Object.keys(IDEA).filter(i=>spot(IDEA[i][0])&&(IDEA[i][0].starts
 const nextAt=(h,after)=>{const d=Math.floor(CT.t/1440)*1440;let t=d+h*60;while(t<(after||CT.t))t+=1440;return t};
 function setDate(id,i,t){const I=IDEA[i],s=spot(I[0]);st().date={who:id,i,key:I[0],t,n:I[1],sp:0,list:[],on:0};S.wp={reg:'city',x:s.x,z:s.z,t:`Meet ${CH[id].name} at ${CT.hm(t)}`};updObjective()}
 const freeAt=(id,t)=>{const V=LIVES[id],h=t/60%24,w=Math.floor(t/1440)%7;return w===V.off||!inH(V.work[1],V.work[2],h)&&!inH(V.work[1],V.work[2],h+1.5)};
+const slots=(id,i)=>{const I=IDEA[i],c=[];for(const hh of[I[3]+1,I[3]+.25,11,14,17,19,20.5,22])if(inH(I[3],Math.max(I[3]+.3,I[4]-1),hh)||I[4]>24&&hh+24<I[4]-1)for(const a of[CT.t+45,CT.t+1440,CT.t+2880]){const t=nextAt(hh%24,a);if(freeAt(id,t)&&!c.includes(t))c.push(t)}return c.sort((a,b)=>a-b)};
 /* keep an eye on the clock: remind you, wait for you, give up on you */
 function plans(){const D=st().date;if(!D||D.on)return;const n=CH[D.who].name;if(!D.w1&&CT.t>D.t-75&&CT.t<D.t){D.w1=1;send(D.who,line(D.who,'soon')||'Still on for later?')}
  if(CT.t>D.t+50){const id=D.who;st().date=null;if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;up(id,-9,{free:1});send(id,line(id,'stood')||'I waited. I have gone home.');me(id).cold=CT.t+900}}
@@ -222,11 +223,11 @@ function ask(id,q){const p=me(id);if(COP.w)return[{w:id,x:'o',t:tx(line(id,'want
 /* ask them out: where, then when */
 function plan(id){const D=st().date;if(D)return[{w:'think',t:`You have already promised ${CH[D.who].name} ${CT.wd(D.t)} at ${CT.hm(D.t)}.`},{choice:[{t:'Cancel on '+CH[D.who].name,then:()=>{const x=D.who;st().date=null;up(x,-6,{free:1});send(x,line(x,'cancel')||'Oh. All right. Another time.');return plan(id)}},{t:'Leave it as it is',then:()=>menu(id,{})}]}];
  const p=me(id);if(mood(id))return[{w:id,x:'a',t:tx(line(id,'cold'),id)}];if(p.lastD&&CT.t-p.lastD<420)return[{w:id,x:'s',t:tx(line(id,'tired','bye'),id)},...menu(id,{})];
- const L=ideas(),o=[];const pool=L.slice().sort((a,b)=>((p.been&&p.been[a])||0)-((p.been&&p.been[b])||0)||R()-.5).slice(0,5);const T={quiet:'Quiet',fun:'Fun',bold:'A bit reckless',work:'Something to work out'};
+ const L=ideas().filter(i=>slots(id,i).length||inH(IDEA[i][3],IDEA[i][4]-1,CT.h)&&freeAt(id,CT.t)&&at(id).k!=='in'),o=[];const pool=L.slice().sort((a,b)=>((p.been&&p.been[a])||0)-((p.been&&p.been[b])||0)||R()-.5).slice(0,5);const T={quiet:'Quiet',fun:'Fun',bold:'A bit reckless',work:'Something to work out'};
  return[{w:id,x:'b',t:tx(line(id,'askout','yes'),id)},{choice:pool.map(i=>({t:IDEA[i][1],hint:T[IDEA[i][2]]+(p.tn&&p.tn[IDEA[i][2]]!==undefined?[', not {her} favourite','',', which {she} likes'][p.tn[IDEA[i][2]]+1].replace('{her}',he(id)?'his':'her').replace('{she}',he(id)?'he':'she'):''),then:()=>when(id,i)})).concat({t:'Never mind',then:()=>menu(id,{})})}]}
 function when(id,i){const I=IDEA[i],o=[],h=CT.h,ok=t=>freeAt(id,t);const lab=t=>{const d=Math.floor(t/1440)-Math.floor(CT.t/1440);return`${d===0?t%1440>=1020||t%1440<240?'Tonight':'Today':d===1?t%1440<240?'Tonight':'Tomorrow':CT.wd(t)} at ${CT.hm(t)}`};
  if(inH(I[3],I[4]-1,h)&&ok(CT.t)&&at(id).k!=='in')o.push({t:'Now',then:()=>{const s=spot(I[0]);setDate(id,i,CT.t+Math.max(5,Math.min(40,hypot(s.x-WD.x,s.z-WD.z)/30)));after=()=>{join(id);PLAY.hub();E.note('Go there together. It starts when you arrive','var(--butter)')};return[{w:id,x:'h',t:tx(line(id,'yes'),id)}]}});
- const c=[];for(const hh of[I[3]+1,14,17,19,20.5,22])if(inH(I[3],I[4]-1,hh)||I[4]>24&&hh+24<I[4]-1)for(const a of[CT.t+45,CT.t+1440]){const t=nextAt(hh%24,a);if(ok(t)&&!c.includes(t))c.push(t)}c.sort((a,b)=>a-b);for(const t of c.slice(0,o.length?2:3))o.push({t:lab(t),then:()=>{setDate(id,i,t);return[{w:id,x:taste(id,I[2])<0?'s':'h',t:tx(line(id,taste(id,I[2])<0?'okay':'yes','yes'),id)},{t:`${I[1]}, ${low(lab(t))}. It is on the map.`}]}});
+ const c=slots(id,i);for(const t of c.filter((t,j)=>!j||t-c[j-1]>100).slice(0,o.length?2:3))o.push({t:lab(t),then:()=>{setDate(id,i,t);return[{w:id,x:taste(id,I[2])<0?'s':'h',t:tx(line(id,taste(id,I[2])<0?'okay':'yes','yes'),id)},{t:`${I[1]}, ${low(lab(t))}. It is on the map.`}]}});
  if(!o.length)return[{w:id,x:'d',t:tx(line(id,'atwork','bye'),id)},...menu(id,{})];o.push({t:'Somewhere else',then:()=>plan(id)});return[{choice:o}]}
 /* arriving together counts as arriving */
 function arrive(){const D=st().date;if(!D||D.on||D.who!==withId||WG.on||VEH.me)return;const s=spot(D.key);if(hypot(s.x-WD.x,s.z-WD.z)<16&&WD.active)run(begin(),()=>{chip();PLAY.hub()})}
