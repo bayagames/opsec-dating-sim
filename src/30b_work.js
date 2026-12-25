@@ -155,7 +155,7 @@ const ARC=[
 {id:'term',t:'Open the terminal and type  whoami',s:'The guide "Your first hour" explains it. The moth in the corner opens the menu.',ok:K=>K.f.cmd},
 {id:'gig',t:'Do one small job on gigwell.qtr',s:'Take a code job, write it in the editor, send it. Rent is £95 on Friday.',ok:K=>(K.st.gigs||0)>0},
 {id:'under',t:'Go and see Nyx in the Undercroft',s:'Viaduct Street, south of the river. The arch with the moth.',pl:'under',ok:K=>K.f.under},
-{id:'range',t:'Break into range-1 and range-2',s:'On the Undercroft Wi-Fi. You are allowed. That is what they are for.',pl:'under',ok:K=>K.f.range1&&K.f.range2},
+{id:'range',t:'Break into range-1 and range-2',s:'On the Undercroft Wi-Fi. You are allowed. That is what they are for.',pl:'under',ok:K=>{if(!K.f.range2){try{const n=NET.live.has('range2')&&NET.H('range2').raw('/var/log/range2.log');if(n&&/^keeper /m.test(String(n.c)))K.f.range2=1}catch(e){}}return K.f.range1&&K.f.range2}},
 {id:'bounty',t:'Get paid by Fairplay for a real one',s:'Start with Proof. The login box believes anything.',ok:K=>(K.st.bounties||0)>0},
 {id:'done',t:'',ok:()=>false}];
 const arcNow=()=>{const K=k();for(const a of ARC)if(!K.done['a_'+a.id])return a;return null};

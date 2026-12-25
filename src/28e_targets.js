@@ -665,6 +665,8 @@ def home():
         q = "SELECT * FROM users WHERE name = '%s' AND pass = '%s'" % (request.form['username'], request.form['password'])
         r = db().execute(q).fetchone()
         said = 'Hello ' + r['name'] + '. ' + r['flag'] if r else 'No.'
+        with open('/var/log/range2.log', 'a') as f:
+            f.write((r['name'] if r else '-') + ' ' + request.remote_addr + '\\n')
     return '<title>Range 2</title><body style="font:20px Georgia;padding:40px;background:#241a33;color:#efe6ff"><h1>Range 2</h1><p>Log in as anyone. Then get the flag that belongs to keeper.</p><form method=post><input name=username placeholder=username> <input name=password placeholder=password> <button>Try</button></form><p>' + said + '</p>'
 `+run0(80,1),db:{'r2.db':()=>mkdb({users:['id INTEGER PRIMARY KEY, name TEXT, pass TEXT, flag TEXT',[[1,'guest','guest','(no flag for guests)'],[2,'keeper',CR.H('md5','kp'),'moth{quotes_are_doors}']]]})}});
 /* ---- the ones only reachable the long way round ---- */

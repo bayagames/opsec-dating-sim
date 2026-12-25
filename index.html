@@ -24178,6 +24178,8 @@ def home():
         q = "SELECT * FROM users WHERE name = '%s' AND pass = '%s'" % (request.form['username'], request.form['password'])
         r = db().execute(q).fetchone()
         said = 'Hello ' + r['name'] + '. ' + r['flag'] if r else 'No.'
+        with open('/var/log/range2.log', 'a') as f:
+            f.write((r['name'] if r else '-') + ' ' + request.remote_addr + '\\n')
     return '<title>Range 2</title><body style="font:20px Georgia;padding:40px;background:#241a33;color:#efe6ff"><h1>Range 2</h1><p>Log in as anyone. Then get the flag that belongs to keeper.</p><form method=post><input name=username placeholder=username> <input name=password placeholder=password> <button>Try</button></form><p>' + said + '</p>'
 `+run0(80,1),db:{'r2.db':()=>mkdb({users:['id INTEGER PRIMARY KEY, name TEXT, pass TEXT, flag TEXT',[[1,'guest','guest','(no flag for guests)'],[2,'keeper',CR.H('md5','kp'),'moth{quotes_are_doors}']]]})}});
 /* ---- the ones only reachable the long way round ---- */
@@ -25020,7 +25022,7 @@ const ARC=[
 {id:'term',t:'Open the terminal and type  whoami',s:'The guide "Your first hour" explains it. The moth in the corner opens the menu.',ok:K=>K.f.cmd},
 {id:'gig',t:'Do one small job on gigwell.qtr',s:'Take a code job, write it in the editor, send it. Rent is £95 on Friday.',ok:K=>(K.st.gigs||0)>0},
 {id:'under',t:'Go and see Nyx in the Undercroft',s:'Viaduct Street, south of the river. The arch with the moth.',pl:'under',ok:K=>K.f.under},
-{id:'range',t:'Break into range-1 and range-2',s:'On the Undercroft Wi-Fi. You are allowed. That is what they are for.',pl:'under',ok:K=>K.f.range1&&K.f.range2},
+{id:'range',t:'Break into range-1 and range-2',s:'On the Undercroft Wi-Fi. You are allowed. That is what they are for.',pl:'under',ok:K=>{if(!K.f.range2){try{const n=NET.live.has('range2')&&NET.H('range2').raw('/var/log/range2.log');if(n&&/^keeper /m.test(String(n.c)))K.f.range2=1}catch(e){}}return K.f.range1&&K.f.range2}},
 {id:'bounty',t:'Get paid by Fairplay for a real one',s:'Start with Proof. The login box believes anything.',ok:K=>(K.st.bounties||0)>0},
 {id:'done',t:'',ok:()=>false}];
 const arcNow=()=>{const K=k();for(const a of ARC)if(!K.done['a_'+a.id])return a;return null};
