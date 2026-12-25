@@ -4,6 +4,8 @@ t=open('src/template.html').read()
 t=t.replace('/*CSS*/','\n'.join(open(f).read() for f in sorted(glob.glob('src/style/*.css'))))
 for i in'12':t=t.replace('<!--LOGO'+i+'-->',open('src/style/logo'+i+'.svg').read().strip())
 js='\n'.join(open(f).read() for f in sorted(glob.glob('src/*.js')))
+# pages inside the game carry their own scripts: their closing tags must not close ours (<\/ means the same in JavaScript)
+js=js.replace('</script','<\\/script').replace('<!--','<\\!--')
 # character art (art/chars/<look>.js, made by tools/import.html or tools/artprep.js): a tag for every look in the
 # game, so a new file dropped into art/chars works without rebuilding; looks with no file yet are simply skipped,
 # and so are the ones the game draws itself (DRAWN in src/01_engine.js)
