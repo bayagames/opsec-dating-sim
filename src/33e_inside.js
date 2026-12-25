@@ -73,7 +73,7 @@ function cands(){const L=[],d=def;if(!d)return L;const K=k(),Y=WD.y,put=(x,z,lab
  for(const c of WCH)if(c.inn&&c.reg===WD.reg&&!nt)put(c.x,c.z,'Talk to '+CH[c.id].name,()=>c.talk?c.talk():PLACES.counter(cur),{r:2.5,kind:'talk',col:CH[c.id].col,y:c.y,h:1.45});
  for(const n of LIVE){if(!n.fw&&n.fw!==0||n.reg!==WD.reg||WCH.includes(n))continue;if(n.cust)put(n.x,n.z,'Listen to them talk',()=>{STREET.bark('Somebody',one(STREET.NEWS));PLAY.hub()},{r:1.7,kind:'talk',col:'#9a98a6',y:n.y,h:1.45});else{const f=FOLK.by[n.id.slice(1)];put(n.x,n.z,'Talk to '+((d.nm&&d.nm[n.id.slice(1)])||PLACES.name(n.id.slice(1))||'them'),()=>PLACES.counter(cur),{r:2.5,kind:'talk',col:'#ff9fc6',y:n.y,h:1.45})}}
  // things
- for(const t of d.things){if(nt?!t.n:t.no)continue;if(t.w&&!t.w(nt))continue;const l=typeof t.l==='function'?t.l():t.l;if(!l)continue;put(t.x,t.z,l,t.o?()=>PLACES.only(cur,t.o):act(()=>t.f(nt)),t)}
+ for(const t of d.things){if(nt?!t.n:t.no)continue;if(t.w&&!t.w(nt))continue;const l=typeof t.l==='function'?t.l():t.l;if(!l)continue;put(t.x,t.z,l,t.o?()=>PLACES.only(cur,t.o,t.e):act(()=>t.f(nt)),t)}
  // doors that need a card
  for(const g of d.gates){if(OPEN[g.id]||g.free&&g.free())continue;const X0=Math.min(g.x0,g.x1),X1=Math.max(g.x0,g.x1),Z0=Math.min(g.z0,g.z1),Z1=Math.max(g.z0,g.z1);put(Math.max(X0,Math.min(X1,WD.x)),Math.max(Z0,Math.min(Z1,WD.z)),g.l||'Staff only',()=>gateAsk(g),{h:1.3,r:1.9,col:'#ff5d73',y:g.y})}
  // what's left lying about for you, in the dark

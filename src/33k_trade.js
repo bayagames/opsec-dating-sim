@@ -15,7 +15,7 @@ const goose=(x,y,z,a,k1)=>{const s=k1||1,c=Math.cos(a),n=Math.sin(a),Q=(u,h,v)=>
 INN.def('wheel',{w:22,d:16,h:5.2,door:{x:7.2,z:16},sp:[7.2,14.2,0,0],busy:h=>.7,sunK:3,skyK:1,pages:{high:3,medium:2,low:1},keep:[6.4,3.6,0],
  folk:[[-1.4,12.2,2.4],[2.4,8.2],[-8.4,4.4],[8.8,10.4,PI/2]],
  things:[
-  {x:-3.4,z:11.6,l:'What is for sale',h:1.2,r:3,o:['On the forecourt']},{x:6.4,z:4.8,l:'Sell her yours',h:1.2,o:['Selling']},
+  {x:-3.4,z:11.6,l:'What is for sale',h:1.2,r:3,o:['On the forecourt']},{x:6.4,z:4.8,l:'Sell her yours',h:1.2,e:'You would need to have a car first. She looks at your shoes while she says it.',o:['Selling']},
   {x:-3.4,z:6.6,l:'Sit in the red one',h:1,r:2.6,f:()=>{sfx('door');return E.one(['The seat hugs you. The price hugs you as well, but tighter.','You make the noise. Everybody makes the noise. Marguerite did not look up.'])}},
   {x:2.4,z:9.6,l:'Look at the dice',h:3.2,r:2.8,f:()=>'Two fluffy dice, each the size of a washing machine. They always add up to seven. She will not say what that means.'},
   {x:10.3,z:7,l:'Read the certificates',h:1.6,f:()=>'"Salesperson of the Year", eleven times, awarded by Marguerite, to Marguerite.'},
@@ -40,7 +40,7 @@ INN.def('wheel',{w:22,d:16,h:5.2,door:{x:7.2,z:16},sp:[7.2,14.2,0,0],busy:h=>.7,
 INN.def('garage',{w:12,d:18,h:6,door:{x:3.4,z:18},sp:[3.4,16.2,0,0],busy:h=>.5,sunK:2.2,skyK:.6,keep:[2.8,9.2,-.5],also:[['petra',-3,6.0,.5]],
  folk:[[4.4,13.4,PI/2],[-3.6,14.6]],
  things:[
-  {x:0,z:12.4,l:'Ask about what is outside',h:1.2,r:2.4,o:['What is outside']},{x:1.8,z:7.6,l:'The one you came in',h:1.2,o:['The one you came in']},
+  {x:0,z:12.4,l:'Ask about what is outside',h:1.2,r:2.4,e:'There is nothing outside. "I cannot mend nothing. I have tried."',o:['What is outside']},{x:1.8,z:7.6,l:'The one you came in',h:1.2,e:'You came in on foot. He can see that. There are no plates on your feet.',o:['The one you came in']},
   {x:4.9,z:6.6,l:'Help out for an afternoon',h:1.1,o:['Help out']},{x:4.9,z:3.4,l:()=>k().biz.garage?'Look at the books':null,h:1.1,o:['Look at the books']},
   {x:-4.9,z:11.6,l:'Put the kettle on',h:1.1,f:()=>{k().cal=Math.min(100,(k().cal||0)+10);sfx('kettle');return'You use the cup with the spanner on it. The whole arch goes quiet. You put it back, and use another one.'}},
   {x:-5.2,z:3.2,l:'Look at the calendar',h:1.6,f:()=>'Goats of the North, 2019. "It was a good year for goats," says Hob, from under something.'},
@@ -87,7 +87,7 @@ INN.def('north',{w:28,d:22,h:8.6,door:{x:9.5,z:22},sp:[9.5,20.2,0,0],badge:'nort
   {const x=12.3,z=6;box(x-.8,.12,z-.8,x+.8,1.6,z+.8,mt('oak','#c8a070',.6,0,{r:.8}),{});for(const q of[-.8,.72])for(const f of[-.82,.8])box(x+q,.1,z+f,x+q+.1,1.62,z+f+.03,mt('oak','#a87a4a',.6,0,{r:.8}),{col:false});for(const q of[-.78,.7])box(x-.83,.1,z+q,x-.8,1.62,z+q+.1,mt('oak','#a87a4a',.6,0,{r:.8}),{col:false});kSuper('v',x-.835,-1,z,1.1,.7,.3,'THIS WAY UP','#8a2a1a');for(const s of[-.3,.3])kSuper('v',x-.835,-1,z+s,.3,1.04,.36,'\u2191','#8a2a1a')}
   // Nadia's desk, by the door; the office, with glass in it
   I.counter('h',6.2,10.6,15,.7,1.06,1,bl,mt('oak','#d8b484',.6,0,{r:.4}));I.till(8.8,1.06,14.9,'n');kPaper(7.2,1.06,15,6);kSoft(9.92,1.06,14.94,10.08,1.09,15.2,.01,K.k);panel(10,1.08,15.21,.12,.02,'s',GL('#7df0b8',1));kCarton(6.7,1.06,14.9,.4,.3,.3,2);kChair(8.2,13.3,'s',0,'#2f5aa0');
-  {const o=PT('#e8e4da',.7);wallLine('h',5.2,-W,-7,0,1,o,1);wallLine('h',5.2,-W,-7,0,1,o,-1);door('v',-7,3.8,1.2,2.3,0,1);wallLine('v',-7,0,5.2,0,3,o,1);wallLine('v',-7,0,5.2,0,3,o,-1);box(-W,1,5.17,-7,2.9,5.2,MT.glass,{col:false});colBox(-W,5.1,-7,5.3,0,3);for(let i=0;i<5;i++)box(-W+i*1.72,1,5.14,-W+i*1.72+.08,3,5.24,bl,{col:false});box(-W,2.9,5.1,-6.9,3.05,5.3,bl,{col:false});box(-W,3,.2,-6.9,3.08,5.3,o,{col:false});kDesk(-10.4,1.8,2.6,.8,'s',PT('#e8e4da',.5));kMonitor(-10.8,.74,1.6,'s',MT.dash,.5);kMonitor(-10,.74,1.6,'s',MT.scope,.5);kKeyboard(-10.4,.74,1.95,'x');kChair(-10.4,2.7,'n',0,'#f08a34');for(let i=0;i<4;i++)box(-13.7,0,1+i*.6,-13.1,1.3,1.56+i*.6,st,{});kWhiteboard('h',.2,1,-10.4,2.6,1.2,1.1,2);for(const x of[-12,-9])I.lamp(x,2.7,2.6,[1,.96,.9],5.5,.9,1);plan2()}
+  {const o=PT('#e8e4da',.7);wallLine('h',5.2,-W,-7,0,1,o,1);wallLine('h',5.2,-W,-7,0,1,o,-1);door('v',-7,3.8,1.2,2.3);wallLine('v',-7,0,5.2,0,3,o,1);wallLine('v',-7,0,5.2,0,3,o,-1);box(-W,1,5.17,-7,2.9,5.2,MT.glass,{col:false});colBox(-W,5.1,-7,5.3,0,3);for(let i=0;i<5;i++)box(-W+i*1.72,1,5.14,-W+i*1.72+.08,3,5.24,bl,{col:false});box(-W,2.9,5.1,-6.9,3.05,5.3,bl,{col:false});box(-W,3,.2,-6.9,3.08,5.3,o,{col:false});kDesk(-10.4,1.8,2.6,.8,'s',PT('#e8e4da',.5));kMonitor(-10.8,.74,1.6,'s',MT.dash,.5);kMonitor(-10,.74,1.6,'s',MT.scope,.5);kKeyboard(-10.4,.74,1.95,'x');kChair(-10.4,2.7,'n',0,'#f08a34');for(let i=0;i<4;i++)box(-13.7,0,1+i*.6,-13.1,1.3,1.56+i*.6,st,{});kWhiteboard('h',.2,1,-10.4,2.6,1.2,1.1,2);for(const x of[-12,-9])I.lamp(x,2.7,2.6,[1,.96,.9],5.5,.9,1);plan2()}
   function plan2(){I.plan(-W,0,-7,5.2,'Office','#5a5a7a')}
   for(let z=3;z<D;z+=4)kTruss([-W+.2,H-.5,z],[W-.2,H-.5,z],.6);for(const x of[-9.6,-3.2,3.2,9.6])for(const z of[5,11,17]){kLathe(x,H-1.9,z,[[0,.42],[.03,.43],[.3,.16],[.42,.08]],st,16);floorDn(x-.28,z-.28,x+.28,z+.28,H-1.885,GL('#fff2d8',2.6));kTube([[x,H-1.5,z],[x,H-.6,z]],.01,K.k,4);I.lamp(x,H-2.2,z,[1,.94,.84],13,1.5,1)}
   I.street(47,{lamp:-6,trees:0})}});
@@ -95,7 +95,7 @@ INN.def('north',{w:28,d:22,h:8.6,door:{x:9.5,z:22},sp:[9.5,20.2,0,0],badge:'nort
    A tin shed in a field of dead cars. The goose is management. */
 INN.def('breakers',{w:10,d:9.5,h:3.3,door:{x:2.6,z:9.5},sp:[2.6,7.9,0,0],busy:h=>.5,sunK:2.6,keep:[-.6,2.7,0],folk:[[3.7,3.4,PI/2]],
  things:[
-  {x:.4,z:4.2,l:'Sell him a car',h:1.2,o:['By the gate']},{x:3.6,z:4.6,l:'Look through the shed',h:1.2,o:['In the shed']},
+  {x:.4,z:4.2,l:'Sell him a car',h:1.2,e:'"Bring me something with wheels. Or that used to have wheels."',o:['By the gate']},{x:3.6,z:4.6,l:'Look through the shed',h:1.2,o:['In the shed']},
   {x:-3.2,z:5.6,l:'The goose',h:.9,r:1.9,f:()=>{const K=k();if(!K.said.gs){K.said.gs=1;return'It looks at you. You look at it. It wins.'}K.goose=(K.goose||0)+1;if(K.goose===4){STREET.jot('Tyson the goose does not like whistling. He does like biscuits, and there is a tin of them under the counter','A conversation with a goose');return'You offer it a biscuit from the tin. It takes the biscuit, and then the tin. You have an understanding.'}return E.one(['It hisses quietly, like a tyre with an opinion.','It lifts one wing, as a reminder that it has two.','It has a small brass plaque: TYSON. NIGHT MANAGER.'])}},
   {x:-4.5,z:7.4,l:'Look out at the yard',h:1.6,r:2.4,f:()=>'Four hundred cars in six stacks. On the top of the third one, somebody has put a garden gnome in the driving seat.'}],
  night:{till:[-1.6,3.4,0,1.1],look:[-.4,2.6,0,.9]},
