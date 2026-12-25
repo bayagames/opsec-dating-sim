@@ -1481,6 +1481,60 @@ What you type there comes out **there**. To them it looks like the call is comin
 
 The cheap version is a USB stick with "wages" written on it, left in a car park. You cannot choose who picks it up. Somebody always does.
 
+=== country | The other side | The country is computers too
+Out past the last bus stop, nobody has an IT department. They have a cousin. Fourteen places out there run on a small computer, and each one does something you can see from a hill.
+
+There are two sorts. Some have a website, and you can get at those from bed. The rest are only on their own Wi-Fi, so you have to go and stand there, which is the point of having legs.
+
+## The ones with a website
+
+Start by looking. Every one of these gives something away for nothing.
+
+```sh
+curl -s https://halcyon.qtr/robots.txt
+curl -s https://halcyon.qtr/api/irrigation
+```
+
+`robots.txt` is a polite list of places a site would rather you did not look. The golf club has put its sprinklers on that list. Turning one on is a single request, and nothing asks who you are:
+
+```sh skip
+curl -s -X POST "https://halcyon.qtr/api/irrigation/6?on=1"
+```
+
+The others, and what to try first:
+
+- `starlight.qtr`, the drive-in. Its posters are files, and it does not check which file you ask for. See [asking for the wrong file](guide:paths).
+- `longfield.qtr`, the festival. The crew login builds its question to the database out of whatever you type. See [SQL injection](guide:sqli).
+- `marramgrand.qtr`, the hotel. The booking search has the same trouble, and there is a staff list behind it.
+- `apex.qtr`, the karts. The lap board takes any time you send it, and the pit wall believes a cookie. See [how the web talks](guide:http).
+- `scour.qtr`, the quarry. Somebody published the folder that remembers every change. See [Git](guide:git).
+- `signs.roads.qtr`, the road signs. The password is the one on the sticker. Traffic does what the signs say.
+
+## The ones you have to visit
+
+Go there, open the laptop, and see what is in the air.
+
+```sh skip
+nmcli dev wifi list
+nmcli dev wifi connect GannetHead password the-password
+```
+
+These people name their Wi-Fi after the place and take the password from the nearest plaque: a founding date, a height, a favourite word on a sticky note. Read the walls. Look through the windows. A network shown as `--` is hidden, so you need its name as well, and somebody always writes that down too.
+
+Once you are on, `ip a` tells you which network you are in. The computer is nearly always at `.10`.
+
+- The lighthouse can turn, stand still, or say something in Morse.
+- The mast on Tern Needle feeds every car radio in the county.
+- The scoreboard at the Kiln shows whatever it is told.
+- The dam does exactly what it is told. Somebody lives downstream.
+- The Palm House decides when it is night. One plant is waiting for that.
+- The arcade knows how hard the claw grips.
+- The solar farm pays somebody for the sun, by account number.
+
+## What gets noticed
+
+A lamp that has stopped is noticed in a few hours, by boats. A changed account number is noticed at the end of the week, by an accountant, and that is worse. Put things back when you have finished. Nobody investigates a scoreboard that is right.
+
 === bank | The other side | The bank, slowly
 Read this one twice. Nothing else in the city is watched as closely.
 

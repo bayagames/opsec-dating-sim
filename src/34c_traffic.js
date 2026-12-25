@@ -43,7 +43,7 @@ function plan(c){const l=c.ln,n=choose(l,c.goal);c.turn=turnOf(l,n);const nx=J[n
 function rail(c,a,b,s){c.mode='rail';c.ln=lane(a,b);c.s=s||0;c.on='lane';plan(c);if(c.turn==='r'&&!c.ln.o&&(c.ln.ax==='ns'?V[J[a].i]:H[J[a].j]).ln===2){c.ln=lane(a,b,'r');c.bd=bend(c.ln,c.nl)}place(c);if(!L.includes(c))L.push(c);return c}
 function place(c){if(c.on==='lane'){const q=spot(c.ln,c.s);c.x=q[0];c.z=q[1];c.lv=q[4];c.ty=Math.atan2(-q[2],-q[3])}else{const P=c.bd.P;let i=1;while(i<P.length-1&&P[i][2]<c.s)i++;const a=P[i-1],b=P[i],f=(c.s-a[2])/(b[2]-a[2]||1);c.x=a[0]+(b[0]-a[0])*f;c.z=a[1]+(b[1]-a[1])*f;c.ty=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))}}
 /* ---------- somebody driving ---------- */
-function drive(c,dt){const sp=c.s0||(c.s0=.82+R()*.3),hx=-Math.sin(c.yaw),hz=-Math.cos(c.yaw);let v0=(c.on==='lane'?c.lv||c.ln.v:c.turn==='s'?10:c.turn==='l'?5.2:6)*sp*(c.sir?1.45:1);const LN=c.S.L,D=c.on==='lane'?c.ln.L-c.s:0;
+function drive(c,dt){const sp=c.s0||(c.s0=.82+R()*.3),hx=-Math.sin(c.yaw),hz=-Math.cos(c.yaw);let v0=(c.on==='lane'?c.lv||c.ln.v:c.turn==='s'?10:c.turn==='l'?5.2:6)*sp*(c.sir?1.45:1);if(!c.sir&&typeof COUNTY!=='undefined')v0=COUNTY.lim(c.x,c.z,v0);const LN=c.S.L,D=c.on==='lane'?c.ln.L-c.s:0;
  // slow down before a bend
  if(c.on==='lane'&&c.turn!=='s')v0=Math.min(v0,Math.sqrt(25+2*2.6*Math.max(0,D)));
  let gap=1e9,vl=0,why=0;const look=8+c.v*2.6;

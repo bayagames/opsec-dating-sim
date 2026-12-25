@@ -26,8 +26,8 @@ float n21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(
 /* the same sky the dome draws, without its clouds */
 vec3 skyAt(vec3 d){float y=max(d.y,0.),s=max(dot(d,sunDir),0.);return mix(hzC,znC,pow(y,.5))+hzC*.3*pow(max(1.-y,0.),9.)+sunTn*(pow(s,6.)*.16+pow(s,60.)*.35)*day;}
 /* what a window or a wet road sees at the end of the street: sky above a jagged line of roofs, lit windows after dark */
-vec3 envR(vec3 R,vec3 P,vec3 lm){float a=atan(R.x,R.z),e=.10+.22*h21(vec2(floor(a*9.),3.))+.1*h21(vec2(floor(a*23.),7.));float b=smoothstep(e+.025,e-.025,R.y);vec3 w=(skyC*.16+hzC*.1)*(.6+.5*h21(vec2(floor(a*9.),1.)))+lm*.10;
- vec2 g=vec2(a*70.,R.y*42.);float o=step(.72,h21(floor(g)))*step(.25,fract(g.x))*step(.3,fract(g.y));w+=vec3(1.,.68,.36)*o*.5*(1.-day);return mix(skyAt(R),R.y<0.?w*.7:w,b);}
+vec3 envR(vec3 R,vec3 P,vec3 lm){float a=atan(R.x,R.z),tw=smoothstep(60.,-10.,max(abs(P.x)-467.,max(-347.-P.z,P.z-377.)));float e=mix(.045+.05*sin(a*3.+1.)+.035*sin(a*7.),.10+.22*h21(vec2(floor(a*9.),3.))+.1*h21(vec2(floor(a*23.),7.)),tw),sf=mix(.07,.025,tw);float b=smoothstep(e+sf,e-sf,R.y);vec3 w=(skyC*.16+hzC*.1)*(.6+.5*h21(vec2(floor(a*9.),1.)))+lm*.10;
+ vec2 g=vec2(a*70.,R.y*42.);float o=step(.72,h21(floor(g)))*smoothstep(.18,.36,fract(g.x))*smoothstep(1.,.84,fract(g.x))*smoothstep(.2,.42,fract(g.y))*smoothstep(1.,.84,fract(g.y));vec2 fg=fwidth(g);w+=vec3(1.,.68,.36)*o*.42*tw*(1.-day)*(1.-smoothstep(.2,.8,max(fg.x,fg.y)));return mix(skyAt(R),R.y<0.?w*.7:w,b);}
 float farSun(vec3 p,vec3 n,float nl){if(sunFon<.5)return 1.;p+=n*(.5+1.1*(1.-nl));vec4 c=sunFm*vec4(p,1.);if(max(abs(c.x),abs(c.y))>.99)return 1.;vec2 u=c.xy*.5+.5;float d=dot(sunFp-p,sunDir)-.7,s=0.,g=fract(52.98*fract(dot(gl_FragCoord.xy+sunFr*5.59,vec2(.0671,.00584))))*6.283;
  for(int i=0;i<4;i++){float a=g+float(i)*1.5708;s+=texture2D(sunFT,u+vec2(cos(a),sin(a))*.00065).r*sunFf>d?.25:0.;}return s;}
 /* people and cars: their own small map, drawn every frame */

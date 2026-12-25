@@ -205,5 +205,6 @@ const good=n=>{law().good=Math.min(40,law().good+n)};
 let wT=0;
 function tick(dt){if(!k())return;wire();street(dt);if((wT-=dt)<0){wT=3.1;absorb();watch();if(outside()&&CT.t-recT>9){const y=you(),c=camSee(y.x,y.z);if(c){recT=CT.t;record(c,VEH.me?`Driving ${VEH.me.plate}`:'Walking')}else recT=CT.t-6}}}
 function reset(){for(const u of units)if(u.c){u.c.keep=0;VEH.remove(u.c)}units=[];feet=[];grab=0;lostT=0;area=null;lookAt=null;for(const w in SNAP)delete SNAP[w];recT=0;const L=law();L.jail=0;L.knock=0;L.loose=0;if(!Object.keys(L.snap).length)remember();if(L.w){L.w=0}}
-return{crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
+const snap=id=>{const w=WATCH.find(w=>w.id===id);if(w){const s=read(w);if(s!==null)SNAP[id]=law().snap[id]=s}};
+return{WATCH,snap,crime,heat,calm,spot,tick,watch,bust,release,charges,sure,trace,absorb,record,camSee,hood,sees,remember,talkCase,spoke,good,reset,stamp,copies,compare,review,gather,onList,law,unit,officer,PLACE,HOT,CAD,ARG,
  get w(){return k()?law().w:0},get units(){return units},get feet(){return feet},get grab(){return grab},get area(){return area},get lost(){return lostT/need()},get seen(){return seenT}}})();
