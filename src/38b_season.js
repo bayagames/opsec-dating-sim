@@ -198,6 +198,6 @@ if RISE.mine()
 /* whoever it is for you, if there is somebody */
 RISE.mine=()=>{const L=LOVE.IDS.filter(i=>LOVE.me(i).live||LOVE.lit(i)).sort((a,b)=>(LOVE.me(b).live?100:0)+LOVE.me(b).a-(LOVE.me(a).live?100:0)-LOVE.me(a).a);return L[0]||null};
 /* paper lanterns down both sides of the pier, from the party on */
-COUNTRY.EXTRA.push(['the lanterns',()=>{const p=LAND.SITE.pier,g=(p.y||0)+.04;['#ff8a6b','#ffd166','#8fe3d0','#e7a6ff'].forEach((c,j)=>{const L=[];for(let i=j;i<34;i++)if(i%4===j)L.push({p:[p.x+42+i*3.85,g+3.55-Math.sin((i%4+.5)/4*Math.PI)*.35,p.z+(i%2?6:-6)],r:[0,i,0]});
- const o=COUNTRY.thing(()=>{const M=CB.M,Y=[-.3,-.24,-.12,0,.12,.24,.3],R=[.1,.2,.29,.32,.29,.2,.1];for(let i=0;i<6;i++)M.cyl('em',0,Y[i],0,R[i],Y[i+1],R[i+1],12,c);M.cyl('pl',0,-.36,0,.1,-.3,.1,10,'#3a2a5c');M.cyl('pl',0,.3,0,.1,.36,.1,10,'#3a2a5c');M.rod('pl',[0,.36,0],[0,.9,0],.012,'#3a2a5c');M.rod('pl',[0,-.36,0],[0,-.62,0],.02,c)},{p:[p.x+105,g,p.z],L,far:620,hide:1,tick(o,t){L.forEach((l,i)=>{l.r[0]=Math.sin(t*1.3+i*1.7+j)*.12;l.r[2]=Math.cos(t*1.1+i*2.1+j)*.1})}});
- RISE.LAN=(RISE.LAN||[]).concat([o])})}]);
+RISE.hang=()=>{RISE.LAN=[];const p=LAND.SITE.pier,g=(p.y||0)+.04;['#ff8a6b','#ffd166','#8fe3d0','#e7a6ff'].forEach((c,j)=>{const L=[];for(let i=j;i<34;i++)if(i%4===j)L.push({p:[p.x+42+i*3.85,g+3.55-Math.sin((i%4+.5)/4*Math.PI)*.35,p.z+(i%2?6:-6)],r:[0,i,0]});
+ const o=COUNTRY.thing(()=>{const M=CB.M,Y=[-.3,-.24,-.12,0,.12,.24,.3],R=[.1,.2,.29,.32,.29,.2,.1];for(let i=0;i<6;i++)M.cyl('em',0,Y[i],0,R[i],Y[i+1],R[i+1],12,c,{d:[1,0,3.4,0]});M.cyl('pl',0,-.36,0,.1,-.3,.1,10,'#3a2a5c');M.cyl('pl',0,.3,0,.1,.36,.1,10,'#3a2a5c');M.rod('pl',[0,.36,0],[0,.9,0],.012,'#3a2a5c');M.rod('pl',[0,-.36,0],[0,-.62,0],.02,c)},{p:[p.x+105,g,p.z],L,far:620,hide:1,tick(o,t){L.forEach((l,i)=>{l.r[0]=Math.sin(t*1.3+i*1.7+j)*.12;l.r[2]=Math.cos(t*1.1+i*2.1+j)*.1})}});
+ RISE.LAN.push(o)})};
