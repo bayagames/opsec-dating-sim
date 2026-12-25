@@ -30,7 +30,7 @@ async function enter(first){if(busy)return;busy=1;S.inWorld=0;WD.active=false;sh
  try{await new Promise(f=>initWorld(f));if(!G.ok){busy=0;ld(0);S=null;show('title');toast('The city needs 3D graphics, and this browser will not give us any','var(--coral)');titleStage('menu');titleView('main');return}
   const w0=performance.now();while(G.lmBusy&&performance.now()-w0<20000)await new Promise(f=>setTimeout(f,60));
   await CTY.build((t,f)=>ld(1,t,f));ld(1,'Plugging everything in',.97);await new Promise(f=>setTimeout(f,20));
-  E.build();if(CRD.paint&&!CRD.town){CRD.town=1;CRD.paint()}LIFE.start();VEH.start();if(!loaded)hooks();loaded=1;DESK.forget();garage();COP.reset();inn=null;lastSt=lastWhen='';gps={t:0,p:[]};
+  E.build();if(CRD.paint&&!CRD.town){CRD.town=1;CRD.paint()}LIFE.start();VEH.start();if(!loaded)hooks();loaded=1;DESK.forget();garage();COP.reset();if(typeof LOVE!=='undefined')LOVE.reset();inn=null;lastSt=lastWhen='';gps={t:0,p:[]};
   const K=k();if(first){K.pos=null;WORK.welcome()}const p=K.pos;
   if(p&&p[0]&&INN.has(p[0])&&(K.homes[p[0]]||CT.open(P[p[0]]))){inn=p[0];INN.enter(p[0],p)}else if(p&&p[0]&&P[p[0]]){const d=TOWN.door(p[0],2.2);CTY.put(d.x,d.z,d.yaw+Math.PI)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
   S.inWorld=1;WD.area=null;CT.rate=1;if(WD.reg==='city'){aim();LIFE.arriveAt();VEH.arriveAt()}}
@@ -58,7 +58,7 @@ let fl=null;function flash(a){const e=$('areaName');let n;if(inn)n=P[inn]?P[inn]
 const slotOf=h=>h<5.5?5:h<10.5?0:h<16?1:h<19?2:h<21.5?3:h<23.5?4:5;
 function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on,drv=WG.on&&!WG.paused,go=live||drv||desk||STREET.open;
  S.slot=slotOf(CT.h);S.exp=0;document.body.classList.toggle('driving',!!VEH.me&&WG.on);
- if(go){CT.t+=dt*CT.rate*(desk?.25:1);E.clock();WORK.tick(dt);ZERO.tick(dt);if(!desk||WD.reg==='city')COP.tick(dt);body(dt);
+ if(go){CT.t+=dt*CT.rate*(desk?.25:1);E.clock();if(typeof LOVE!=='undefined')LOVE.tick(dt);WORK.tick(dt);ZERO.tick(dt);if(!desk||WD.reg==='city')COP.tick(dt);body(dt);
   if((wfT-=dt)<0){wfT=2;E.wifiTick();hear();if(!desk&&WD.reg==='city')street2()}
   svT+=dt;if(svT>45||dirty&&svT>9)save(1)}
  if((uiT-=dt)<0){uiT=.2;hudC();updObjective();if(COP.w||wOn)wanted()}
@@ -145,6 +145,7 @@ function mini(c,o){if(inn&&WD.reg!=='city')return INN.mini(c);const x=c.x2||(c.x
  x.restore();
  const cy=H*(drv?.62:.55),cs=Math.cos(yaw),sn=Math.sin(yaw),X=(px,pz)=>{const dx=(px-me.x)*sc,dz=(pz-me.z)*sc;return[W/2+dx*cs-dz*sn,cy+dx*sn+dz*cs]},rim=W/2-9*u,edge=q=>{const dx=q[0]-W/2,dy=q[1]-H/2,m=Math.hypot(dx,dy);return m>rim?[W/2+dx/m*rim,H/2+dy/m*rim,1]:[q[0],q[1],0]};
  for(const m of marks()){const q=X(m.x,m.z),far=Math.hypot(q[0]-W/2,q[1]-H/2);if(far>W/2+4&&!m.par)continue;const e=m.par||m.car?edge(q):q;dot(x,e[0],e[1],6.6*u*(m.r||1),m.ic,m.c)}
+ if(typeof LOVE!=='undefined'&&LOVE.pin)for(const m of LOVE.marks()){const q=X(m.x,m.z);if(Math.hypot(q[0]-W/2,q[1]-H/2)<W/2)LOVE.pin(x,m.who,q[0],q[1],8*u)}
  if(COP.w){const b=performance.now()%600<300;for(const v of COP.units){const q=edge(X(v.c.x,v.c.z));if(v.home)continue;x.fillStyle=b?'#ff5d73':'#7cc4ff';x.beginPath();x.arc(q[0],q[1],4.4*u,0,7);x.fill();x.strokeStyle='#1d1138';x.lineWidth=1.4*u;x.stroke()}for(const p of COP.feet){const q=X(p.x,p.z);x.fillStyle=b?'#7cc4ff':'#ff5d73';x.beginPath();x.arc(q[0],q[1],2.8*u,0,7);x.fill()}}
  const d=dest();if(d){const q=edge(X(d.x,d.z));star(x,q[0],q[1],6.4*u)}
  // you
@@ -163,6 +164,7 @@ function cands(){if(WD.reg!=='city')return typeof INN!=='undefined'?INN.cands(in
  {const lx=x+fx*1.2,lz=z+fz*1.2,o=VEH.near(lx,lz,.55);if(o&&o!==VEH.me&&Math.abs(WD.y-o.y)<1.2){const l=STREET.carLabel(o);if(l)L.push({x:lx,z:lz,y:WD.y,h:cl(WD.eye+Math.tan(WD.pit)*1.2-WD.y,.4,1.7),r:2.4,label:l,act:()=>STREET.car(o),col:'#fbf7ff'})}}
  for(const p of LIFE.PP){if(p.st==='down'||p.st==='flee')continue;const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d>2.6||d<.2)continue;const l=STREET.personLabel(p);if(l)L.push({x:p.x,z:p.z,y:p.st==='sit'?WD.y-.4:p.y,label:l,act:()=>STREET.person(p),r:2,col:'#ff9fc6',kind:'talk'})}
  for(const p of ST2){const d=Math.hypot(p.x-x,p.z-z);if(d>3.2)continue;const l=STREET.propLabel(p);if(l)L.push({x:p.x,z:p.z,y:p.y||WD.y,h:PH1[p.k]||1.05,r:2.1,label:l,act:()=>STREET.prop(p),col:'#7cc4ff'})}
+ if(typeof LOVE!=='undefined')LOVE.cands(L);
  STREET.more(L);return L}
 const PH1={bench:.5,bin:.8,table:.75,dumpster:1.1,atm:1.3,intercom:1.4,bus:1.4,stall:1.2,ev:1.1,post:1.1,act:1.25};
 /* ---------- time passing without you watching ---------- */

@@ -51,6 +51,10 @@ function scCmd(n,ctx){const a=n.a;
   case'hide':return[{hide:1}];
   case'chapter':return[{chapter:+a}];
   case'hold':{const p=a.split(/\s+/);return[()=>{S.hold=S.hold||{};if(p[1]==='off')delete S.hold[p[0]];else if(p[1]==='none')S.hold[p[0]]=null;else S.hold[p[0]]=p.length>2?[p[1],+p[2],+p[3],+(p[4]||0)]:[p[1],+(p[2]||0)];placeChars()}]}
+  case'love':return[()=>{LOVE.up(null,+a||1,{free:+a<0})}];
+  case'kiss':return[()=>{LOVE.kissed()}];
+  case'pal':return[()=>{LOVE.pal()}];
+  case'gives':return[()=>{const p=a.split(/\s+/);ACTS.bag(p[0],+(p[1]||1))}];
   case'meet':return[()=>{const p=a.split(/\s+/);meet(p[0]);adv(p[0],0)}];
   case'adv':{const p=a.split(/\s+/);return[()=>{adv(p[0],+p[1])}]}
   case'wake':return[()=>{S.wakeAt=a}];

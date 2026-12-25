@@ -40,7 +40,7 @@ let recT=0;
 /* ---------- opening a case ---------- */
 const BIG={theft:1,ledger:1,computer:1,fraud:1,burglary:1};
 const WORD={ledger:'fraud',theft:'theft',fraud:'fraud',computer:'computer',burglary:'burglary',assault:'assault',hitrun:'traffic',cartheft:'vehicle',damage:'damage',tamper:'computer'};
-function crime(kind,o){o=o||{};const K=k();if(!K)return;const L=law(),me=E.here();const c={id:0,kind,t:CT.t,host:o.host||null,to:o.to||null,val:Math.round(o.val||0),ship:o.ship||null,plate:o.plate||null,x:o.where?o.where.x:null,z:o.where?o.where.z:null,pl:o.where&&o.where.n||'',ev:[],victim:o.victim||'',how:0};
+function crime(kind,o){o=o||{};const K=k();if(!K)return;if(typeof LOVE!=='undefined'&&o.where)LOVE.saw(kind,(o.val||0)>400);const L=law(),me=E.here();const c={id:0,kind,t:CT.t,host:o.host||null,to:o.to||null,val:Math.round(o.val||0),ship:o.ship||null,plate:o.plate||null,x:o.where?o.where.x:null,z:o.where?o.where.z:null,pl:o.where&&o.where.n||'',ev:[],victim:o.victim||'',how:0};
  if(o.where){const n=o.eyes!==undefined?o.eyes:LIFE.on?LIFE.eyes(me.x,me.z,34).length:0;if(n)c.ev.push({kind:'witness',pts:Math.min(hood()?12:34,(hood()?4:11)*n),what:`${n===1?'One person':n+' people'} saw it. ${hood()?'They all remember a hood.':'They gave a good description.'}`,key:'wit'});const cam=o.cam===undefined?camSee(me.x,me.z):o.cam;if(cam){const r=record(cam,o.title||kind);if(r)c.rid=r.id}}
  /* the same thing again, the same day: one folder, thicker */
  const old=Object.values(L.c).find(x=>x.kind===kind&&(x.host===c.host&&c.host||kind==='cartheft'&&x.plate===c.plate)&&CT.t-x.t<900&&x.st==='open');if(old){old.val+=c.val;old.t1=CT.t;old.ev.push(...c.ev);if(c.rid)old.rid=c.rid;return old}
