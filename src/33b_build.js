@@ -7,6 +7,8 @@ const GY=.12;let M=null,D=null,r=null,GR=0;
 /* what the builders leave behind for the rest of the game */
 const BOX=[],TOP=[],FLOOR=[],PROPS=[],PARK=[],WALK=[],SHOPS=[],HEADS=[];
 const set=(m,d,rr,g)=>{M=m;D=d;r=rr;GR=g};
+/* build something into a piece of drawing of its own */
+const swap=(g,fn)=>{const a=M,b=D;M=D=g;try{fn(g)}finally{M=a;D=b}};
 const col=(x0,z0,x1,z1,y0,y1)=>{BOX.push([Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),y0,y1])};
 const tall=(x0,z0,x1,z1,h)=>{TOP.push([Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),h])};
 const pick=a=>a[Math.floor(r()*a.length)%a.length],rng=(a,b)=>a+(b-a)*r();
@@ -22,7 +24,7 @@ class Face{constructor(x0,z0,x1,z1,d){this.d=d;[this.tx,this.tz,this.nx,this.nz]
  win(G,u0,u1,y0,y1,st,sd,c,cw,ch,n){const a=Math.max(1,Math.round((u1-u0)/cw)),b=Math.max(1,Math.round((y1-y0)/ch));this.q(G,'fc',u0,y0,u1,y1,n||0,[0,0,a,b],c,[st,sd,(u1-u0)/a,(y1-y0)/b])}
  /* one pane of a shop window */
  shop(G,u0,u1,y0,y1,k,sd,c,n){this.q(G,'fc',u0,y0,u1,y1,n,[0,0,1,1],c,[20+k,sd,u1-u0,y1-y0])}
- lamp(u,n,o){const p=this.p(u,0,n);CGL.LAMPS.push({x:p[0],z:p[2],y:2.6,g:GR,...o})}}
+ lamp(u,n,o){const p=this.p(u,0,n);CGL.LAMPS.push({x:p[0],z:p[2],y:2.6,g:GR,c:[1,.78,.5],r:5,k:.8,...o})}}
 const face=(x0,z0,x1,z1,d)=>new Face(Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),d);
 /* ---------- signs: one big picture, painted as the city is built ---------- */
 const SG={W:2048,H:4096,c:null,x:null,rows:[],y:0,m:new Map()};
@@ -161,7 +163,7 @@ function fence(x0,z0,x1,z1,kind,h){const ax=Math.abs(x1-x0)>Math.abs(z1-z0),L=Ma
 const mark=(x0,z0,x1,z1,c,wear)=>D.q('mk',[Math.min(x0,x1),.012,Math.max(z0,z1)],[Math.max(x0,x1),.012,Math.max(z0,z1)],[Math.max(x0,x1),.012,Math.min(z0,z1)],[Math.min(x0,x1),.012,Math.min(z0,z1)],[0,0,1,1],c||'#e6e3d8',[wear===undefined?.36:wear,0,0,0],[0,1,0]);
 const pmark=(x0,z0,x1,z1,c)=>D.q('mk',[Math.min(x0,x1),GY+.03,Math.max(z0,z1)],[Math.max(x0,x1),GY+.03,Math.max(z0,z1)],[Math.max(x0,x1),GY+.03,Math.min(z0,z1)],[Math.min(x0,x1),GY+.03,Math.min(z0,z1)],[0,0,1,1],c||'#e6e3d8',[.36,0,0,0],[0,1,0]);
 /* a car park: bays along both sides of an aisle */
-function carpark(x0,z0,x1,z1,o){o=o||{};M.flat('sf:road',x0,z0,x1,z1,GY+.022,'#d6d6d6',[.6,0,0,0]);const ax=x1-x0>z1-z0?'x':'z',L=ax==='x'?x1-x0:z1-z0,W=ax==='x'?z1-z0:x1-x0,rows=Math.max(1,Math.floor(W/16)),rw=W/rows,n=Math.floor((L-2)/2.6);for(let k=0;k<rows;k++)for(const s of[0,1]){const e=k*rw+(s?rw-.4:.4),i0=e+(s?-4.9:4.9);for(let i=0;i<=n;i++){const u=1+i*2.6;ax==='x'?pmark(x0+u-.05,z0+e,x0+u+.05,z0+i0):pmark(x0+e,z0+u-.05,x0+i0,z0+u+.05);if(i<n&&r()<(o.full===undefined?.55:o.full)){const m=u+1.3,q=(e+i0)/2;PARK.push(ax==='x'?[x0+m,z0+q,s?0:Math.PI,1]:[x0+q,z0+m,s?Math.PI/2:-Math.PI/2,1])}}}
+function carpark(x0,z0,x1,z1,o){o=o||{};M.flat('sf:tarmac',x0,z0,x1,z1,GY+.022,'#d6d6d6',[.6,0,0,0]);const ax=x1-x0>z1-z0?'x':'z',L=ax==='x'?x1-x0:z1-z0,W=ax==='x'?z1-z0:x1-x0,rows=Math.max(1,Math.floor(W/16)),rw=W/rows,n=Math.floor((L-2)/2.6);for(let k=0;k<rows;k++)for(const s of[0,1]){const e=k*rw+(s?rw-.4:.4),i0=e+(s?-4.9:4.9);for(let i=0;i<=n;i++){const u=1+i*2.6;ax==='x'?pmark(x0+u-.05,z0+e,x0+u+.05,z0+i0):pmark(x0+e,z0+u-.05,x0+i0,z0+u+.05);if(i<n&&r()<(o.full===undefined?.55:o.full)){const m=u+1.3,q=(e+i0)/2;PARK.push(ax==='x'?[x0+m,z0+q,s?0:Math.PI,1]:[x0+q,z0+m,s?Math.PI/2:-Math.PI/2,1])}}}
  const nl=Math.max(1,Math.round(L/26));for(let i=0;i<nl;i++){const u=(i+.5)*L/nl;ax==='x'?lamp(x0+u,z0+W/2,'s',{a:.6,h:6.2,r:15}):lamp(x0+W/2,z0+u,'e',{a:.6,h:6.2,r:15})}}
 /* shipping containers, in a stack */
 const CCOL=['#a83a2c','#2d5f8a','#3f7f5a','#c48a2a','#7a7f86','#8a4a72','#d6d2c8','#1f4e63'];
@@ -175,5 +177,5 @@ function pictures(){const mk=(w,h,f)=>{const c=document.createElement('canvas');
  CGL.setTex('rail',CGL.tex2(mk(256,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#fff';x.fillRect(0,16,w,9);x.fillRect(0,h-20,w,9);for(let i=0;i<8;i++){const u=i*32+12;x.fillRect(u,10,9,h-10);x.beginPath();x.moveTo(u-3,14);x.lineTo(u+4.5,0);x.lineTo(u+12,14);x.fill()}}),{rep:1}));
  CGL.setTex('link',CGL.tex2(mk(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=4.5;for(let i=-8;i<=16;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+w,h);x.moveTo(i*32,0);x.lineTo(i*32-w,h);x.stroke()}}),{rep:1}));
  const t=CGL.tex2(SG.c||mk(8,8,()=>{}));CGL.setTex('sign',t)}
-return{GY,BOX,TOP,FLOOR,PROPS,PARK,WALK,SHOPS,HEADS,set,col,tall,pick:a=>pick(a),rng,prop,Face,face,DIR,YAW,art,sign,icon,poster,FONTS,fit,nextShop,shopFront,frontDoor,flatRoof,pitchRoof,chimney,terrace,tower,entrance,slab,shed,roller,tree,hedge,lamp,bin,bench,bollard,meterPost,postbox,cabinet,atm,camPole,shelter,dumpster,pallets,fence,mark,pmark,carpark,container,cafeTable,pictures,BRICK,REND,STONE,CCOL,mix,css,SG,
+return{swap,GY,BOX,TOP,FLOOR,PROPS,PARK,WALK,SHOPS,HEADS,set,col,tall,pick:a=>pick(a),rng,prop,Face,face,DIR,YAW,art,sign,icon,poster,FONTS,fit,nextShop,shopFront,frontDoor,flatRoof,pitchRoof,chimney,terrace,tower,entrance,slab,shed,roller,tree,hedge,lamp,bin,bench,bollard,meterPost,postbox,cabinet,atm,camPole,shelter,dumpster,pallets,fence,mark,pmark,carpark,container,cafeTable,pictures,BRICK,REND,STONE,CCOL,mix,css,SG,
  get M(){return M},get D(){return D},get r(){return r}}})();

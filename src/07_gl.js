@@ -390,7 +390,7 @@ float vm(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 const SUNLIVE=`#define USE_SUNRT
 uniform sampler2D sunSM;uniform mat4 sunSMm;uniform vec3 sunSMp;uniform float sunSMf,sunOn,sunFr;
 float sunLive(vec3 p,vec3 n,float bk){float nl=dot(n,sunDir);if(sunOn<.5)return bk;if(nl<=0.)return 0.;p+=n*(.03+.09*(1.-nl));vec4 c=sunSMm*vec4(p,1.);float e=max(abs(c.x),abs(c.y)),k=1.-smoothstep(.84,.97,e);if(k<=0.)return bk;
- vec2 u=c.xy*.5+.5;float d=dot(sunSMp-p,sunDir),m=.5*length(vec3(sunSMm[0].x,sunSMm[1].x,sunSMm[2].x)),b=0.,w=0.,g=fract(52.9829189*fract(dot(gl_FragCoord.xy+sunFr*5.588238,vec2(.06711056,.00583715))))*6.2832;
+ vec2 u=c.xy*.5+.5;float d=dot(sunSMp-p,sunDir),m=.5*length(vec3(sunSMm[0].x,sunSMm[1].x,sunSMm[2].x)),b=0.,w=0.,g=fract(52.9829189*fract(dot(gl_FragCoord.xy+sunFr*5.588238,vec2(.06711056,.00583715))))*6.2832;if(d>sunSMf-.5||d<0.)return bk;
  for(int i=0;i<5;i++){float a=g+float(i)*2.39996,r=sqrt((float(i)+.5)/5.)*.5*m;float z=d-texture2D(sunSM,u+vec2(cos(a),sin(a))*r).r*sunSMf;if(z>.05){b+=z;w+=1.;}}
  float s=1.;if(w>0.){float R=clamp(b/w*.011,.025,.7)*m;s=0.;for(int i=0;i<8;i++){float a=g+1.+float(i)*2.39996,r=sqrt((float(i)+.5)/8.)*R;s+=d-texture2D(sunSM,u+vec2(cos(a),sin(a))*r).r*sunSMf>.05?0.:1.;}s/=8.;}
  return mix(bk,s*nl,k);}

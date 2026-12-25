@@ -24,7 +24,7 @@ function blockedAt(reg,x,z,y,r,ht){const H=G.regions[reg].hash,a=y+.4,b=y+(ht||W
  for(let gx=Math.floor((x-r)/4);gx<=Math.floor((x+r)/4);gx++)for(let gz=Math.floor((z-r)/4);gz<=Math.floor((z+r)/4);gz++){const L=H[gx+','+gz];if(!L)continue;for(const q of L){if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}}
  if(gateClosedAt(reg,x,z,y,r))return true;
  for(const d of DYN){if(d.reg!==reg||!d.when())continue;const q=d.b;if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}
- const h=heightAt(reg,x,z,y);if(h===null)return true;
+ const h=heightAt(reg,x,z,y);if(h===null)return true;const st=G.regions[reg].steep;if(st&&h>y+.015&&st(x,z,h))return true;
  return false}
 /* the top of a prop you've dropped onto from above (a fall from a landing onto a table, say): you land on it rather
    than sinking inside it, and walk off its edge normally */

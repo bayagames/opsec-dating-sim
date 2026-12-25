@@ -16,7 +16,7 @@ function readHosts(){const j=rows('junctions','/srv/web/jx.db','SELECT id,mode F
 /* ---------- traffic lights ---------- */
 const CYC=42;
 /* what a driver on this street sees at junction j (index into TOWN.J): g, a (get ready to stop), r, or f (flashing amber: give way) */
-function phase(j,ax){const m=JM[j+1]||'auto';if(!ST.up||m==='flash-amber')return'f';if(m==='all-red')return'r';if(m==='green-ns')return ax==='ns'?'g':'r';if(m==='green-ew')return ax==='ew'?'g':'r';
+function phase(j,ax){if(TOWN.J[j].i<0)return'f';const m=JM[j+1]||'auto';if(!ST.up||m==='flash-amber')return'f';if(m==='all-red')return'r';if(m==='green-ns')return ax==='ns'?'g':'r';if(m==='green-ew')return ax==='ew'?'g':'r';
  const q=TOWN.J[j],u=(t+(q.i*9+q.j*13)%CYC)%CYC,a=ax==='ns'?u:(u+21)%CYC;return a<16?'g':a<19?'a':'r'}
 let LM=null;
 function lensMesh(){const T=G.T,S=CITYPLAN.SIGS,n=S.length*3,g=new T.CircleGeometry(.105,12);const m=new T.ShaderMaterial({uniforms:CGL.U,vertexShader:'attribute vec2 iK;varying vec2 k;varying vec3 vP;varying vec2 u;void main(){k=iK;u=position.xy/.105;vec4 w=instanceMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'precision highp float;varying vec3 vP;'+CGL.LIB()+'varying vec2 k;varying vec2 u;void main(){vec3 c=k.x<.5?vec3(1.,.04,.02):k.x<1.5?vec3(1.,.36,.02):vec3(.04,1.,.42);float r=length(u);c=c*(k.y*5.5*(1.15-.5*r)+.015);c+=vec3(.02)*skyC;gl_FragColor=vec4(haze(c,vP),1.);}'});
@@ -46,10 +46,10 @@ function trainMesh(){const T=G.T,g=new CGL.Geo(),n=4,L=19.4,y=0;for(let i=0;i<n;
   for(const s of[-1,1]){g.box('pl',x0+1,1.75,s*1.41-.01,x1-1,2.85,s*1.41+.01,'#101318',{r:.08,f:'ns'});g.box('em',x0+1.05,1.8,s*1.425-.004,x1-1.05,2.8,s*1.425+.004,'#ffdca0',{f:'ns',d:[1,0,.85,0]});for(let u=x0+1;u<x1-.5;u+=1.9)g.box('pl',u-.07,1.7,s*1.44-.01,u+.07,2.9,s*1.44+.01,'#e8e4da',{r:.35});for(const u of[x0+4.4,x1-5.8])g.box('pl',u,.7,s*1.435-.01,u+1.4,3.2,s*1.435+.01,'#1f6f6a',{r:.35})}
   for(const e of[F?x0:0,D?x1:0])if(e||F&&i===0&&e===x0){const k=e===x0?-1:1;g.box('pl',e+k*.0-.02,1.9,-1.1,e+k*.03+.02,3.1,1.1,'#101318',{r:.08,f:'ewns'});for(const z of[-.9,.9])g.box('em',e+k*.02-.02,1,z-.14,e+k*.05+.02,1.25,z+.14,k<0?'#fff6e0':'#ff2a1a',{f:'ew',d:[0,0,6,0]})}}
  const o=g.group();o.visible=false;for(const c of o.children){c.frustumCulled=false}TRN.L=n*(L+.7);CTY.R.obj.add(o);TRN.o=o;o.position.set(-600,TOWN.RAIL.y+.12,147.4)}
-function trains(dt){const q=TRN;if(!q.on){if((q.next-=dt)<0&&ST.trains!==null){q.on=1;q.dir=R()<.5?1:-1;q.x=q.dir>0?-700:700;q.v=24;q.wait=0;q.st=0;q.o.visible=true}return}
+function trains(dt){const q=TRN;if(!q.on){if((q.next-=dt)<0&&ST.trains!==null){q.on=1;q.dir=q.at?-1:1;q.at=q.dir>0?1:0;q.x=q.dir>0?-562:553;q.v=q.dir>0?22:1;q.wait=0;q.st=0;q.o.visible=true}return}
  // slows for the station, waits, goes on
- const stop=q.dir>0?-215:-235+TRN.L,d=(stop-q.x)*q.dir;if(!q.st){const vm=Math.sqrt(Math.max(.2,2*1.1*Math.max(0,d)));q.v=Math.min(q.v,vm);if(d<.4){q.st=1;q.wait=14;q.v=0}}else if(q.wait>0)q.wait-=dt;else q.v=Math.min(26,q.v+1.1*dt);
- q.x+=q.v*q.dir*dt;q.o.position.x=q.x;q.o.position.z=q.dir>0?147.4:152.6;q.o.scale.x=q.dir>0?-1:-1;q.o.position.x=q.dir>0?q.x:q.x;q.o.updateMatrix();q.o.updateMatrixWorld(true);if(Math.abs(q.x)>760){q.on=0;q.o.visible=false;q.next=70+R()*60}}
+ const stop=q.dir>0?-215:-235+TRN.L,d=(stop-q.x)*q.dir;if(!q.st){const vm=Math.sqrt(Math.max(.2,2*1.1*Math.max(0,d)));q.v=Math.min(Math.min(24,q.v+1.1*dt),vm);if(d<.4){q.st=1;q.wait=14;q.v=0}}else if(q.wait>0)q.wait-=dt;else{const e=q.dir>0?553-q.x:1e3;q.v=Math.min(Math.min(24,q.v+1.1*dt),Math.sqrt(Math.max(.02,2*.8*Math.max(0,e-.05))))}
+ q.x+=q.v*q.dir*dt;q.o.position.x=q.x;q.o.position.z=q.dir>0?147.4:152.6;q.o.scale.x=q.dir>0?-1:-1;q.o.position.x=q.dir>0?q.x:q.x;q.o.updateMatrix();q.o.updateMatrixWorld(true);if(q.dir<0&&q.x<-562){q.on=0;q.o.visible=false;q.next=60+R()*50}else if(q.dir>0&&q.x>552.9){q.on=0;q.next=34+R()*20}}
 /* ---------- the people ---------- */
 const MAX=380,PP=[],PL=[];let PM=null,LK=null,seq=1,spT=0;
 /* where the pavements join up. Each stretch has two ends: 2i and 2i+1 */
@@ -58,7 +58,7 @@ function links(){const W=CB.WALK,E=[];W.forEach((w,i)=>{E.push([...w.a,i],[...w.
   const mx=(E[i][0]+E[j][0])/2,mz=(E[i][1]+E[j][1])/2;let c=-1,cd=6;CITYPLAN.CROSS.forEach((q,k)=>{const e=Math.hypot(q.x-mx,q.z-mz);if(e<cd){cd=e;c=k}});if(c>=0&&(Math.abs(E[i][0]-E[j][0])<4||Math.abs(E[i][1]-E[j][1])<4)){LK[i].push([j,c]);LK[j].push([i,c])}}
  LIFE.ends=E}
 /* solid at foot height? */
-function boxAt(x,z,r){const L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>.5&&q[4]<1.4)return true;return false}
+function boxAt(x,z,r){const y0=TOWN.out(x,z)?(CTY.ground(x,z)||0)-GY:0,L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>y0+.5&&q[4]<y0+1.4)return true;return false}
 /* how busy each kind of street is: [people per 100 m, morning, midday, evening, night] */
 const BUSY={shops:[15,.6,1,.8,.25],square:[17,.5,1,1,.4],city:[13,1,.9,.5,.08],con:[13,.8,1,.7,.2],linden:[10,.7,1,.7,.25],civic:[9,.8,1,.4,.1],station:[14,1,.8,.9,.3],uni:[10,.7,1,.5,.15],museum:[9,.4,1,.6,.1],loft:[6,.5,.7,1,.35],retail:[8,.4,1,.6,.1],park:[7,.6,1,.6,.08],bridge:[6,.8,.7,.7,.15],flats:[3.4,.8,.6,.8,.15],estate:[3,.8,.6,.9,.2],terrace:[3,.8,.6,.8,.12],mansion:[2.4,.7,.6,.5,.06],villa:[1.4,.7,.6,.5,.05],tech:[3,1,.8,.5,.04],works:[2.2,1,.8,.4,.06],dock:[2,1,.8,.4,.12],field:[1.6,.5,1,.5,.03],grid:[.8,1,.8,.3,.05],scrap:[.8,.8,.8,.3,.05],edge:[.6,.7,.7,.5,.04]};
 function hourK(){const h=CT.h;const K=[[0,3],[5,3],[7.5,0],[10,0],[11.5,1],[15,1],[17,2],[20.5,2],[23,3],[24,3]];for(let i=1;i<K.length;i++)if(h<=K[i][0]){const a=K[i-1],b=K[i],f=(h-a[0])/(b[0]-a[0]);return[a[1],b[1],f]}return[3,3,0]}
@@ -130,7 +130,8 @@ function apart(dt){const c=G.cam.position,n=Math.min(PP.length,900),D=Math.min(.
 function drawPeople(){const tk=typeof talkClear==='function'&&talkClear();const A=PM.at.a0.array,B=PM.at.a1.array;let n=0;const c=G.cam.position;for(const p of PP){if(n>=MAX||p.hid||tk&&inFront(p.x,p.z,p.y))continue;const i=n*4;A[i]=p.x;A[i+1]=p.y;A[i+2]=p.z;A[i+3]=p.a;B[i]=p.s+.1;B[i+1]=p.f;B[i+2]=p.fall;B[i+3]=Math.min(99,Math.floor((p.vn||0)*60))+p.ph;n++}PM.at.a0.needsUpdate=PM.at.a1.needsUpdate=true;PM.geometry.instanceCount=n;PM.own.ttp.value=t%1000;PM.own.eyeP.value.copy(c);PM.visible=n>0;PM.sh.visible=n>0;LIFE.n=n}
 /* who can see this spot */
 const eyes=(x,z,r)=>PP.filter(p=>p.st!=='down'&&Math.hypot(p.x-x,p.z-z)<r&&sight(p.x,1.6,p.z,x,1.2,z));
-function sight(ax,ay,az,bx,by,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/1.1);for(let i=1;i<n;i++){const f=i/n,x=ax+(bx-ax)*f,y=ay+(by-ay)*f,z=az+(bz-az)*f,L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]&&y<q[5]&&y>q[4]&&!q[6])return false}return true}
+/* the heights are above whatever ground is there */
+function sight(ax,ay,az,bx,by,bz){const oa=TOWN.out(ax,az),ob=TOWN.out(bx,bz);if(oa&&!(ay>40))ay+=CTY.ground(ax,az)||0;if(ob)by+=CTY.ground(bx,bz)||0;const hill=oa||ob;const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/1.1);for(let i=1;i<n;i++){const f=i/n,x=ax+(bx-ax)*f,y=ay+(by-ay)*f,z=az+(bz-az)*f,sl=hill&&TOWN.out(x,z)?LAND.soil(x,z):null;if(sl!==null&&y<sl)return false;const L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]&&y<q[5]&&y>q[4]&&!q[6])return false}return true}
 /* ---------- each frame ---------- */
 let hT=0,rT=0,sT=0;
 function start(){if(on)return;on=true;lensMesh();trainMesh();peopleMesh();links();readHosts();hands();CTY.TK.push(tick)}
