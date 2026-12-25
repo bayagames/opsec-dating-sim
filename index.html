@@ -17041,7 +17041,7 @@ function setTouch(on){WD.touch=on;document.body.classList.toggle('touchui',on);d
 function look(dx,dy,k){const s=lookSens()*(WD.zoomK?1-.55*WD.zoomK:1);WD.yaw-=dx*k*s;WD.pit=clamp(WD.pit-dy*k*s*(SETTINGS.invy?-1:1),-1.35,1.35)}
 function lookSens(){return (typeof SETTINGS!=='undefined'&&SETTINGS.sens)||1}
 function showJoy(){const j=$('joy');const kn=$('knob');if(!WD.joy){kn.style.transform='';j.classList.remove('run');return}const d=Math.hypot(WD.joy.dx,WD.joy.dy),R=52,m=Math.min(d,R),a=Math.atan2(WD.joy.dy,WD.joy.dx);kn.style.transform=`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px)`;j.classList.toggle('run',d>R*.92)}
-const worldLive=()=>S&&S.inWorld&&WD.active&&$('world').classList.contains('on')&&!$('ov').classList.contains('on')&&!$('card').classList.contains('on');
+const worldLive=()=>S&&S.inWorld&&WD.active&&!(S.city&&DESK.on)&&$('world').classList.contains('on')&&!$('ov').classList.contains('on')&&!$('card').classList.contains('on');
 /* ---------- update ---------- */
 function update(dt){
  let f=0,r=0;const K=WD.keys;
