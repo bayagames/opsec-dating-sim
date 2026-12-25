@@ -23,6 +23,11 @@ def home():
             found.append((score, r))
     found.sort(key=lambda x: -x[0])
     return render_template('results.html', q=q, rows=[r for s, r in found[:14]], n=len(found))
+
+@app.route('/ip')
+def ip():
+    # what the rest of the world sees when you knock
+    return request.remote_addr + '\\n', 200, {'Content-Type': 'text/plain'}
 `+run(5000),tpl:{'home.html':`<!doctype html><html lang=en><meta charset=utf-8><title>Lantern</title><style>body{margin:0;height:100vh;background:radial-gradient(circle at 50% 38%,#ffeab0 0,#f6c765 16%,#8a4b1f 46%,#24130c 85%);display:grid;place-items:center;font-family:Georgia,serif;color:#2b160b}form{text-align:center;margin-top:-6vh}h1{font:400 64px Georgia,serif;margin:0 0 20px}input{width:min(520px,80vw);padding:15px 22px;font:19px Georgia,serif;border:0;border-radius:30px;background:#fffaf0;outline-offset:4px}</style><form><h1>Lantern</h1><input name=q autofocus aria-label="Search"></form></html>`,'results.html':`<!doctype html><html lang=en><meta charset=utf-8><title>{{ q }} | Lantern</title><style>body{margin:0;background:#fffaf0;font:16px/1.5 Georgia,serif;color:#2b160b}header{background:#8a4b1f;padding:14px 28px;display:flex;gap:20px;align-items:center}header a{color:#ffe6a8;font-size:26px;text-decoration:none}input{width:min(480px,60vw);padding:9px 16px;font:17px Georgia,serif;border:0;border-radius:20px}main{padding:20px 28px 60px;max-width:700px}article{margin:0 0 22px}h2{font:400 20px Georgia,serif;margin:0}h2 a{color:#7a3108}cite{font:normal 13px Verdana;color:#5d7a3a}p{margin:3px 0 0}</style><header><a href="/">Lantern</a><form><input name=q value="{{ q }}"></form></header><main><p>{{ n }} found</p>{% for r in rows %}<article><h2><a href="{{ r.url }}">{{ r.title }}</a></h2><cite>{{ r.url }}</cite><p>{{ r.body|truncate(190) }}</p></article>{% else %}<p>Nothing. Try fewer words.</p>{% endfor %}</main></html>`},
  db:{'index.db':()=>{const rows=[];for(const s of S1.LIST){if(s.id==='lantern')continue;const b=(s.tls?'https://':'http://')+s.dom+'/';rows.push([s.title,b,s.desc+' '+s.kw]);for(const p of s.pages)rows.push([p[1],b+p[0],p[2]||s.desc])}for(const g of S1.guideIndex?S1.guideIndex():[])rows.push(g);return mkdb({pages:['title TEXT, url TEXT, body TEXT',rows]})}}});
 /* ---- The Ledger: the paper. New stories are put in its database when things happen (30, 31) ---- */

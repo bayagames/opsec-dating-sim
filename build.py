@@ -4,6 +4,12 @@ t=open('src/template.html').read()
 t=t.replace('/*CSS*/','\n'.join(open(f).read() for f in sorted(glob.glob('src/style/*.css'))))
 for i in'12':t=t.replace('<!--LOGO'+i+'-->',open('src/style/logo'+i+'.svg').read().strip())
 js='\n'.join(open(f).read() for f in sorted(glob.glob('src/*.js')))
+# the in-game guides: src/guides.md, cut at the === lines
+import json
+guides=[]
+for g in ('\n'+open('src/guides.md',encoding='utf8').read()).split('\n=== ')[1:]:
+    head,body=g.split('\n',1);guides.append([x.strip() for x in head.split('|')]+[body.strip()])
+js=js.replace('/*GUIDES*/[]',json.dumps(guides,ensure_ascii=False))
 # pages inside the game carry their own scripts: their closing tags must not close ours (<\/ means the same in JavaScript)
 js=js.replace('</script','<\\/script').replace('<!--','<\\!--')
 # character art (art/chars/<look>.js, made by tools/import.html or tools/artprep.js): a tag for every look in the
