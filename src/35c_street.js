@@ -83,8 +83,8 @@ function dip(p){const K=k(),bk=behind(p),sit=p.st==='sit';return steady({t:'Two 
 /* ---------- cars ---------- */
 const mineOf=o=>k().veh.find(v=>v.plate===o.plate);
 const keyless=o=>!o.S.old&&!/^(pip|packhorse|post|luton|moped|bus|cab)$/.test(o.k);
-function carLabel(o){if(o.S.bus)return Math.abs(o.v)<1.5&&o.driver?'Get on the bus':null;const v=mineOf(o);if(v||o.own==='you')return'Drive your '+o.S.n;if(o.hp<=0)return null;if(o.mode==='park')return o.$k?'Get back in':o.S.n;if(o.S.cop&&o.driver)return COP.w?null:'Knock on the police car\'s window';if(Math.abs(o.v)<3.5)return o.S.cab?'Get in the cab':'The '+o.S.n.split(' ').pop()+' at the lights';return null}
-const drive=(o,how)=>{DRV.enter(o,how);PLAY.say('drv','W and S for the pedals, Space for the handbrake, E to get out. The faster you go the wider you turn.');return true};
+function carLabel(o){if(o.S.bus)return Math.abs(o.v)<1.5&&o.driver?'Get on the bus':null;const v=mineOf(o);if(v||o.own==='you')return(o.S.moped?'Ride your ':'Drive your ')+(o.S.bike||o.S.kick?o.S.n.toLowerCase():o.S.n);if(o.hp<=0)return null;if(o.mode==='park')return o.$k?'Get back in':o.S.n;if(o.S.cop&&o.driver)return COP.w?null:'Knock on the police car\'s window';if(Math.abs(o.v)<3.5)return o.S.cab?'Get in the cab':'The '+o.S.n.split(' ').pop()+' at the lights';return null}
+const drive=(o,how)=>{DRV.enter(o,how);PLAY.say('drv',o.S.moped?'W to go, S to brake, A and D to lean, E to get off. Nobody on two wheels wins an argument with a van.':'W and S for the pedals, Space for the handbrake, E to get out. The faster you go the wider you turn.');return true};
 function car(o){const K=k(),v=mineOf(o);if(o.S.bus){live();return bus({x:WD.x,z:WD.z})}
  if(v||o.own==='you'){if(o.fuel<=.01&&!o.S.moped)E.note(o.S.ev?'The battery is flat':'There is no petrol in it','var(--coral)');return drive(o,'ok')}
  if(o.$k)return drive(o,o.$k);
