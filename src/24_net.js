@@ -104,5 +104,5 @@ const bt=o=>{o.addr=(o.addr||HOST.mac('bt'+o.name+bts.length)).toUpperCase();bts
 const blue=pos=>bts.filter(b=>!b.off).map(b=>({b,d:dist(pos,typeof b.pos==='function'?b.pos():b.pos)})).filter(x=>x.d<18).sort((x,y)=>x.d-y.d);
 /* ---- who had this address ---- */
 const whois=ip=>who[ip]||(ipm[ip]&&ipm[ip].host?{k:'server',n:(defs.get(ipm[ip].host).org||'Quarter Hosting'),keeps:true}:null);
-return{add,lan,H,drop,save,reset,dset,dns,zone,ptr,resolve,egress,locate,reach,allowed,tcp,http,ssh,pair,hop,pvia,nets,fwd,cfg,isIP,priv,pubip,purl,join,ck,RS,rawHttp,certBad,pubOf,strike,wifi,ap,apPw,hears,emit,joinAp,leave,bt,blue,sig,whois,wait,lag,torExit,
+return{add,lan,H,drop,save,reset,dset,dns,zone,ptr,resolve,egress,locate,reach,allowed,tcp,http,ssh,pair,hop,pvia,nets,fwd,cfg,isIP,priv,pubip,purl,join,ck,RS,rawHttp,certBad,pubOf,strike,wifi,ap,apPw,hears,emit,joinAp,leave,bt,blue,sig,dist,whois,wait,lag,torExit,
  get lans(){return lans},get defs(){return defs},get live(){return live},get aps(){return aps},get bts(){return bts},get who(){return who},get rec(){return rec},get flows(){return flows},get ipm(){return ipm},set speed(v){SPEED=v},get saved(){return saved}}})();

@@ -3,6 +3,7 @@ Fonts used by the game. All are licensed under the SIL Open Font License, Versio
 anybody.woff2: Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody)
 atkinson-next.woff2, atkinson-next-italic.woff2: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 chakra-petch-600.woff2, chakra-petch-700.woff2: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+commit-mono-400.woff2, commit-mono-700.woff2: Copyright (c) 2023 Eigil Nikolajsen (https://github.com/eigilnikolajsen/commit-mono)
 vt323.woff2: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
