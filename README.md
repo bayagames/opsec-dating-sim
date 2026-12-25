@@ -120,6 +120,9 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `09f_weather.js` the week's weather: rain, wet ground, fog and wind, by day and part of day
 - `09g_feel.js`    how it feels to be in it: camera focus, jumping, crouching, sliding, climbing, the controller, photo mode
 - `09h_play.js`    games you play in the world itself (`WG`: `wgStart({hud, tick, cam, move, down, up, key, pad, end})`): bowling with real pin physics, and karaoke you sing by pitch
+- `09j_signal.js`  signal sight (V): every device and phone in the room, seen through the walls, and what you can do to each (`DKIND`); looking through cameras; the scan ripple is in the colour grade
+- `09k_sneak.js`   people who are looking for you (`agent()`): sight cones, hearing, going to look, giving chase; con security after hours in staff areas with a copied badge
+- `09l_jobs.js`    the favours board (three small jobs a day, `JB`, driven by `opEv`), the forty moth stickers, and one-time tips (`guide`)
 - `09i_things.js`  what you can do in the con's and the hotel's smaller rooms
 - `09e_crowd.js`   the crowd: drawn passers-by in the con's own fashions, standing in groups, sitting in the seats and walking routes
 - `10_phone.js`    phone UI and apps (Messages, Calendar, Hearts, Case board, Moth, Stats, Story, Achievements, Bag, Saves, Log, Settings)

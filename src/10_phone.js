@@ -1,6 +1,6 @@
 /* ============ PHONE ============ */
-const APPN={postgame:'Postgame',moth:'Moth',messages:'Messages',calendar:'Calendar',map:'Map',hearts:'Hearts',cases:'Case board',stats:'Stats',story:'Story',achieve:'Achievements',bag:'Bag',saves:'Saves',log:'Log',settings:'Settings',quit:'Quit'};
-const APPU={moth:'keys',messages:'phone',calendar:'phone',map:'map',hearts:'aff',cases:'clues',stats:'skill',story:'phone',achieve:'phone',bag:'phone'};
+const APPN={postgame:'Postgame',moth:'Moth',messages:'Messages',calendar:'Calendar',map:'Map',hearts:'Hearts',cases:'Case board',jobs:'Favours',stats:'Stats',story:'Story',achieve:'Achievements',bag:'Bag',saves:'Saves',log:'Log',settings:'Settings',quit:'Quit'};
+const APPU={moth:'keys',messages:'phone',calendar:'phone',map:'map',hearts:'aff',cases:'clues',jobs:'map',stats:'skill',story:'phone',achieve:'phone',bag:'phone'};
 /* the phone: a home screen of apps; every app opens full screen. Back (or Esc) goes back to the home screen. */
 let phApp=null,phThread=null,phReg=null;
 /* someone's face in a round sticker of their own colour */
@@ -27,7 +27,7 @@ function phoneBack(){const o=$('ov');
  if(o.dataset.app==='world'){if(WV.mode!=='phone'){worldClose();return}if(WV.from==='phone'){o.classList.remove('wmapov','mapov');phApp=null;phThread=null;drawPhone()}else closePhone();return}
  if(o.dataset.app&&o.dataset.from==='phone'){phApp=null;phThread=null;drawPhone()}else closePhone()}
 const appsOn=()=>Object.keys(APPN).filter(a=>a==='postgame'?pgOpen():!APPU[a]||S.unl[APPU[a]]);
-function appBadges(){return{messages:S.msgs.filter(m=>!m.r).length,hearts:S.day>0?ROM.filter(sceneReady).length:0,cases:S.day>0?Object.keys(MYST).filter(m=>S.unl.clues&&canSolve(m)).length:0}}
+function appBadges(){return{messages:S.msgs.filter(m=>!m.r).length,hearts:S.day>0?ROM.filter(sceneReady).length:0,jobs:S.day>0&&S.day<8?jobsToday().filter(j=>!j.done&&!j.seen).length:0,cases:S.day>0?Object.keys(MYST).filter(m=>S.unl.clues&&canSolve(m)).length:0}}
 const nbOf=n=>n?`<i class="nb">${n}</i>`:'';
 function drawPhone(){
  const nb=appBadges(),o0=objective();
@@ -64,6 +64,10 @@ const whereNow=g=>{const c=WCH.find(c=>c.id===g);if(!c||!c.on)return null;const 
 const ACHI={worked:'cash',rich:'cash',money500:'cash',shopper:'bag',perfect_gift:'bag',gifts5:'flowers',train:'map',office:'log',night_owl:'time',confess:'moth',keeper:'keys',seven:'keys',calls:'phone',undercroft:'moth',kernel:'game',ml_between:'game',ml_top:'game',vigil:'moth',openmic:'clout',stopped:'warn',doxxed:'exp',doxxed3:'exp',lowkey:'exp',ghostfoot:'exp',survivor:'exp',ctf_win:'end',dave:'what',broker:'clues',first_event:'calendar',events6:'calendar',talks5:'calendar',met5:'notes',met12:'notes',met_all:'notes',first_hang:'hang',tastes:'hang',maxlove:'hearts',cleared:'cases',decoy:'keys',nightcall:'phone',replay:'story',epilogue:'time',newgame:'move',hints5:'what',hints_all:'what',injected:'hang'};
 const achIcon=k=>ACHI[k]||(k.startsWith('end_')?'end':k.startsWith('love')?'hearts':k.startsWith('solve_')||k.includes('clue')||k.includes('solve')||k==='first_lead'?'clues':k.startsWith('skill_')?'skill':k.startsWith('clout_')?'clout':k.startsWith('hz_')?'warn':'star');
 const APPS={
+ /* ---- Favours: three small jobs a day, and how your stickers are coming along ---- */
+ jobs(){const L=jobsToday(),got=Object.keys(META.moths||{}).length;L.forEach(j=>j.seen=1);const where=j=>JB[j.k].at&&JB[j.k].at(j);
+  return`<div class="abody jobs">${L.length?`<p class="lead">Three a day, pinned up by whoever's stuck. They pay when they're done.</p><div class="jbl">${L.map((j,i)=>`<article class="jb ${j.done?'done':''}">${stk(JB[j.k].ic)}<div><h3>${esc(JB[j.k].t(j))}</h3><p>${esc(JB[j.k].d(j))}</p><small>${esc(JB[j.k].w)}</small></div><div class="jbp"><b>£${j.pay}</b>${j.done?'<span>Paid</span>':`${j.n>1?`<span>${j.c} of ${j.n}</span>`:''}${where(j)?`<button class="btn" data-jpin="${i}">Show me</button>`:''}`}</div></article>`).join('')}</div>`:EMPTY('jobs','Nothing on the board','New favours go up every morning of the con.')}
+  <div class="jbm">${stk('moth')}<div><h3>${got} of ${STK40.length} moth stickers</h3><p>Somebody hides them where nobody looks. Every ten you find adds a bar of charge to signal sight.</p>${bar(got/STK40.length*100,'var(--butter)')}</div></div></div>`},
  /* ---- Messages: conversations, and texts you can answer ---- */
  messages(){
   const by={};S.msgs.forEach(m=>{(by[m.f]=by[m.f]||[]).push(m)});
@@ -214,7 +218,8 @@ const APPS_AFTER={
   o.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{pinArea(LEADS[b.dataset.lead].w);closePhone()});
   o.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{pinArea(EVENTS[b.dataset.ev].w);closePhone()})},
  hearts(){const o=$('ov');o.querySelectorAll('.hcard').forEach(b=>b.onclick=()=>{PH.heart=b.dataset.g;redraw()});if($('hclose'))$('hclose').onclick=()=>{PH.heart=null;redraw()};
-  if($('hpin'))$('hpin').onclick=()=>{const c=WCH.find(c=>c.id===PH.heart&&c.on);if(c){S.wp={reg:c.reg,x:c.x,z:c.z,y:c.y};toast('Pinned: '+CH[c.id].name,'var(--butter)')}closePhone()}},
+  o.querySelectorAll('[data-jpin]').forEach(b=>b.onclick=()=>{const j=jobsToday()[+b.dataset.jpin],p=JB[j.k].at(j);if(p){S.wp=Object.assign({t:JB[j.k].t(j)},p);toast('Pinned: '+JB[j.k].t(j),'var(--butter)');closePhone()}});
+ if($('hpin'))$('hpin').onclick=()=>{const c=WCH.find(c=>c.id===PH.heart&&c.on);if(c){S.wp={reg:c.reg,x:c.x,z:c.z,y:c.y};toast('Pinned: '+CH[c.id].name,'var(--butter)')}closePhone()}},
  cases(){const o=$('ov');
   o.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{PH.ctab=b.dataset.ct;redraw()});
   o.querySelectorAll('.cmys').forEach(b=>b.onclick=()=>{PH.case=b.dataset.m;PH.pick=[];PH.ans=null;redraw()});

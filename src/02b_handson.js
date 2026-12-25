@@ -31,9 +31,12 @@ function mini(st,o,done){
  o.init(g);raf=requestAnimationFrame(frame);
  const result=text=>{stop();const ok=g.ok,n=g.n,e={skill:ok*2,cred:ok*5};if(st.who)e[st.who]=ok*(st.mult||4);if(st.free)for(const k in e)delete e[k];
   const line=text||o.end[ok>=n?0:ok?1:2];
-  ov(gEnd(o.ic||'star',esc(st.title||o.title),line,ok,n,'gd',o.extra?o.extra(g):''));
+  ov(gEnd(o.ic||'star',esc(st.title||o.title),line,ok,n,'gd',(o.extra?o.extra(g):'')+handBest(st.game||o.title,ok/n,g.t)+(ok<n&&!st.again?'<button class="btn" id="gr">One more go</button>':'')));
+  if($('gr'))$('gr').onclick=()=>{st.again=1;mini(st,o,done)};
   $('gd').onclick=()=>{closeOv();fx(e);if(st.res)st.res(ok,n,g);done()}};
 }
+/* how well you did against yourself: a clean run is timed, and your best one is kept for good */
+function handBest(k,q,t){META.hands=META.hands||{};const b=META.hands[k];if(q<1)return b?`<p class="hbest">Your best clean run: ${b.toFixed(1)} s</p>`:'';if(!b||t<b){META.hands[k]=t;saveMeta();if(b)ach('quickhands');return`<p class="hbest new">${b?'New best':'Clean run'}: ${t.toFixed(1)} s</p>`}return`<p class="hbest">${t.toFixed(1)} s. Your best is ${b.toFixed(1)} s</p>`}
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
 const lgr=(c,x0,y0,x1,y1,...s)=>{const q=c.createLinearGradient(x0,y0,x1,y1);s.forEach((k,i)=>q.addColorStop(i/(s.length-1),k));return q};
 

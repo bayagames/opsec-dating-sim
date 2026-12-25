@@ -125,9 +125,11 @@ opens('bar terrace garden',()=>S.day>1||f('d1_room'),'The bar opens tonight. Dro
 opens('hallC badgelab villagerow ctf lockpick soc hwv aero carhack soceng ics workshopA workshop vendor constore demostage lounge naps quiet food fcterrace vrL1 creator arcade tabletop film cosplay skygarden speakers hallB hallBback hotelL2 pool gym spa conroof noc carpark basement',()=>S.day>=2,'Tomorrow. Tonight is for the bar and your bed.');
 opens('lumenlounge ballroom meeting stairwell hotelL1',()=>S.day>2||S.day===2&&S.slot>=3,'Private event setup. Closed until this evening.');
 opens('library grill boutique press roof plantdeck housekeeping conops security backoffice pdining hkitchen plant',()=>S.day>=3,'Closed today.');
-opens('mdf stafffw staffc service stores crew lostprop greenroom production kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');
+opens('mdf stafffw staffc service stores crew lostprop greenroom production kitchenC breakroom dock backstage backstairs luggage tunnel tunnelN',()=>S.day>=4||!!S.f.keycard,'STAFF ONLY.');OPENS[OPENS.length-1].staff=1;
 const OPENOF={};
-function areaLock(a){if(!S||window.__allOpen||S.epilogue)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()?o.msg:null}
+function areaLock(a){if(!S||window.__allOpen||S.epilogue)return null;if(!Object.keys(OPENOF).length)for(const o of OPENS)for(const k of o.areas)OPENOF[k]=o;const o=OPENOF[a];return o&&!o.cond()&&!(o.staff&&S.f.clone===S.day)?o.msg:null}
+/* somewhere you got into with a copied badge: nobody has said you can be here */
+function trespass(a){if(!a||!S||S.f.clone!==S.day)return false;areaLock(a);const o=OPENOF[a];return!!(o&&o.staff&&!o.cond())}
 /* ---------------- gates: ropes, locked doors and card readers that open with the story ---------------- */
 const GATES=[];
 function gate(reg,kind,x0,z0,x1,z1,y,open,msg,label){GATES.push({reg,kind,x0,z0,x1,z1,y:y||0,open,msg,label:label||(kind==='rope'?'Roped off':kind==='card'?'Staff door':'Locked door')})}
@@ -157,7 +159,7 @@ function placeGates(){
  // luggage room: Nyx can show you how
  gate('con','door',-224,7.2,-224,8.8,0,()=>!!S.f.luggage,()=>null,'Luggage room');
  // staff keycard doors (Nyx's route, chapter 2): every way into the back of house
- const card=()=>!!S.f.keycard||S.day>=4,cardMsg=()=>'STAFF ONLY. You have no card to tap. The reader blinks red at you, smugly.';
+ const card=()=>!!S.f.keycard||S.day>=4||S.f.clone===S.day,cardMsg=()=>'STAFF ONLY. You have no card to tap. The reader blinks red at you, smugly.';
  gate('con','card',-62.8,-64,-61.2,-64,0,card,cardMsg);gate('con','card',52,-64,54,-64,0,card,cardMsg);gate('con','card',121.2,-64,122.8,-64,0,card,cardMsg,'Kitchen');
  gate('con','card',-6.5,-136,-3.5,-136,1.6,card,cardMsg,'Backstage');gate('con','card',84.5,-111,87.5,-111,.8,card,cardMsg,'Backstage');gate('con','card',-91.5,-54,-88.5,-54,BY,card,cardMsg,'Service tunnel');
  // the Lumen Lounge

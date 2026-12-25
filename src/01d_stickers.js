@@ -22,6 +22,13 @@ const STKD=(()=>{const K='#1d1138',P='#fbf7ff',C='#ff5d73',B='#ffd166',M='#7df0b
  settings:`<path d="M27 6h10l1.500 7 5 2.100 6-4 7 7-4 6 2.100 5L62 30.500v0 0l-.200 0v3L54.600 37l-2.100 5 4 6-7 7-6-4-5 2.100L37 60H27l-1.500-6.900-5-2.100-6 4-7-7 4-6-2.100-5L2.500 35.500v-7L9.400 27l2.100-5-4-6 7-7 6 4 5-2.100Z" transform="translate(3.200 3.200) scale(.9)" fill="#cfc6e4"/><circle cx="32" cy="33" r="9" fill="${P}"/>`,
  quit:`<path d="M14 6h28v52H14Z" fill="${C}"/><path d="M14 6l18 7v52L14 58Z" fill="${B}" transform="translate(0 -3.500)"/><circle cx="27" cy="36" r="2.600" fill="${K}"/>${ln('M46 34h13M53 27l7 7-7 7',4)}`,
  moth:mothB('#b8d8a8',C),
+ jobs:`<rect x="8" y="8" width="48" height="48" rx="5" fill="${N}"/><rect x="14" y="15" width="17" height="16" fill="${B}" transform="rotate(-5 22 23)"/><rect x="35" y="14" width="16" height="17" fill="${M}" transform="rotate(5 43 22)"/><rect x="20" y="35" width="24" height="16" fill="${P}" transform="rotate(-2 32 43)"/><circle cx="22" cy="16" r="2.600" fill="${C}"/><circle cx="43" cy="15" r="2.600" fill="${C}"/><circle cx="32" cy="36" r="2.600" fill="${C}"/>`,
+ camera:`<path d="M7 20h12l5-8h16l5 8h12v34H7Z" fill="${L}"/><circle cx="32" cy="36" r="13" fill="${P}"/><circle cx="32" cy="36" r="7" fill="${S}"/><circle cx="50" cy="26" r="2.600" fill="${C}"/>`,
+ eye:`<path d="M4 32C14 14 50 14 60 32 50 50 14 50 4 32Z" fill="${P}"/><circle cx="32" cy="32" r="12" fill="${S}"/><circle cx="32" cy="32" r="5" fill="${K}"/><circle cx="28" cy="27" r="2.600" fill="${P}" stroke="none"/>`,
+ signal:`${ln('M10 28a31 31 0 0 1 44 0',5)}${ln('M18 37a20 20 0 0 1 28 0',5)}<circle cx="32" cy="48" r="7" fill="${C}"/>`,
+ music:`<path d="M24 14l28-6v32" fill="none" stroke-width="5"/><path d="M24 46V14" fill="none" stroke-width="5"/><ellipse cx="17" cy="48" rx="9" ry="7" fill="${R}"/><ellipse cx="45" cy="42" rx="9" ry="7" fill="${R}"/>`,
+ screen:`<rect x="6" y="10" width="52" height="34" rx="5" fill="${S}"/><path d="M22 56h20M32 44v12" fill="none" stroke-width="5"/>${star(32,27,9,B)}`,
+ letter:`<rect x="6" y="14" width="52" height="37" rx="5" fill="${P}"/><path d="M7 18l25 19 25-19" fill="none"/><circle cx="32" cy="37" r="6" fill="${C}"/>`,
  postgame:`${ln('M32 56V42M32 42L14 26M32 42V22M32 42l18-14',4)}<circle cx="32" cy="55" r="5" fill="${L}"/><circle cx="13" cy="22" r="8" fill="${C}"/><circle cx="32" cy="14" r="8" fill="${B}"/><circle cx="51" cy="24" r="8" fill="${M}"/>`,
  skill:`${ln('M20 6v8M32 6v8M44 6v8M20 50v8M32 50v8M44 50v8M6 20h8M6 32h8M6 44h8M50 20h8M50 32h8M50 44h8',4)}<rect x="12" y="12" width="40" height="40" rx="6" fill="${M}"/><rect x="21" y="21" width="22" height="22" rx="3" fill="${P}"/>${star(32,32.500,8,B)}`,
  clout:`<path d="M10 26h12L46 10v44L22 40H10a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Z" fill="${B}"/><path d="M16 40l4 16h9l-4-15" fill="${C}"/>${ln('M53 22l6-5M54 32h7M53 42l6 5',3.2)}`,
@@ -65,4 +72,4 @@ const STKD=(()=>{const K='#1d1138',P='#fbf7ff',C='#ff5d73',B='#ffd166',M='#7df0b
  }})();
 const stk=(k,cls)=>{const d=STKD[k]||STKD.star;return`<svg class="stk${cls?' '+cls:''}" viewBox="-4 -4 72 72" aria-hidden="true"><g class="sb">${d}</g><g class="sf">${d}</g></svg>`};
 /* the app icons lie on the phone like stickers on a lid; each app's page is tinted with its own colour */
-const APPC={postgame:'#ffd166',moth:'#b8d8a8',messages:'#7df0b8',calendar:'#ff5d73',map:'#7cc4ff',hearts:'#ff9fc6',cases:'#e0a86a',stats:'#ffb35c',story:'#ffd166',achieve:'#ffd166',bag:'#ff9f5c',saves:'#b9a5ff',log:'#d6cbee',settings:'#cfc6e4',quit:'#ff5d73'};
+const APPC={postgame:'#ffd166',moth:'#b8d8a8',messages:'#7df0b8',calendar:'#ff5d73',map:'#7cc4ff',hearts:'#ff9fc6',cases:'#e0a86a',jobs:'#ffd166',stats:'#ffb35c',story:'#ffd166',achieve:'#ffd166',bag:'#ff9f5c',saves:'#b9a5ff',log:'#d6cbee',settings:'#cfc6e4',quit:'#ff5d73'};

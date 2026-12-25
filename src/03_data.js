@@ -157,7 +157,7 @@ const ENDINFO={
 const ENDORDER=Object.keys(ENDINFO);
 /* achievements: [name, description, hidden until earned] */
 const ACH={
- shutter:['Say Cheese','Take a photo in photo mode.'],lanes142:['Sorry, Linda','Beat Linda\'s 118 at the Halcyon Lanes.'],turkey:['Turkey','Bowl three strikes in one game.'],sing90:['Somebody Clapped','Sing a song at 90% or better.'],
+ quickhands:['Quick Hands','Beat your own best time at something you do with your hands.'],barry:['Barry','Get walked out by the same guard three times.'],odd:['Odd Jobs','Do ten favours in one week.'],triple:['Three Out of Three','Do all of a day\'s favours.'],onemoth:['Up There','Find a moth sticker.'],allmoths:['Forty Moths','Find every moth sticker.'],screentime:['Screen Time','Put something up on a screen that isn\'t yours.'],allseeing:['All-Seeing','Jump through five cameras without coming back down.'],shutter:['Say Cheese','Take a photo in photo mode.'],lanes142:['Sorry, Linda','Beat Linda\'s 118 at the Halcyon Lanes.'],turkey:['Turkey','Bowl three strikes in one game.'],sing90:['Somebody Clapped','Sing a song at 90% or better.'],
  first_hang:['Quality Time','Spend part of a day with someone.'],
  tastes:['Read the Room','Pick exactly the right way to spend time with someone.'],
  first_event:['On the Programme','Go to a con event.'],events6:['Con Veteran','Go to six con events in one run.'],

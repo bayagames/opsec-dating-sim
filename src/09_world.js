@@ -197,13 +197,14 @@ function candidates(){
  for(const c of visibleChars()){const nm=CH[c.id].name;const st=beatStep(curBeat());
   let lbl=stepIs(c.id)?(st.lbl||'Talk to '+nm):(ROM.includes(c.id)&&!met(c.id)?'Talk to '+(UNMET[c.id]||'the stranger'):'Talk to '+nm);
   L.push({x:c.x,z:c.z,y:c.y||0,label:lbl,act:()=>charAct(c),r:2.4,col:CH[c.id].col,kind:'talk'})}
- for(const n of WD.npcs)if(n.reg===WD.reg)L.push({x:n.x,z:n.z,y:n.y,label:n.role?({Doorman:'Chat with the doorman',Volunteer:'Talk to a volunteer',Info:'Ask at the info desk',Receptionist:'Talk to the receptionist',Barista:'Talk to the barista',Security:'Talk to the guard',Engineer:'Talk to an engineer',Commuter:'Chat with a commuter',Passenger:'Talk to a passenger',Coworker:'Chat with a coworker',Partygoer:'Talk to a partygoer'})[n.role]||'Talk':(n.reg==='office'?'Chat with a coworker':n.reg==='station'?'Chat with a commuter':'Chat with an attendee'),act:()=>npcTalk(n),r:2,kind:'talk',col:'#9a98a6'});
+ for(const n of WD.npcs)if(n.reg===WD.reg&&!(n.ag&&(n.ag.off||trespass(WD.area))))L.push({x:n.x,z:n.z,y:n.y,label:n.role?({Doorman:'Chat with the doorman',Volunteer:'Talk to a volunteer',Info:'Ask at the info desk',Receptionist:'Talk to the receptionist',Barista:'Talk to the barista',Security:'Talk to the guard',Engineer:'Talk to an engineer',Commuter:'Chat with a commuter',Passenger:'Talk to a passenger',Coworker:'Chat with a coworker',Partygoer:'Talk to a partygoer'})[n.role]||'Talk':(n.reg==='office'?'Chat with a coworker':n.reg==='station'?'Chat with a commuter':'Chat with an attendee'),act:()=>npcTalk(n),r:2,kind:'talk',col:'#9a98a6'});
  for(const i of INTS)if(i.reg===WD.reg){const lb=i.label();if(lb)L.push({x:i.x,z:i.z,y:i.y,h:i.h,label:lb,act:i.act,r:i.r})}
  // leads and activities that belong to the room you're standing in: offered just ahead of you, below anything nearer
  if(S.day>=1){const ar=areaAt(WD.reg,WD.x,WD.z,WD.y),fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),px=WD.x+fx*1.9,pz=WD.z+fz*1.9;
-  for(const k in LEADS)if(LEADS[k].w===ar&&leadOpen(k))L.push({virt:1,x:px,z:pz,y:WD.y,label:'Lead: '+LEADS[k].n,act:()=>leadStart(k),r:2.5,col:'#c9b6ff'});
+  if(!trespass(ar))for(const k in LEADS)if(LEADS[k].w===ar&&leadOpen(k))L.push({virt:1,x:px,z:pz,y:WD.y,label:'Lead: '+LEADS[k].n,act:()=>leadStart(k),r:2.5,col:'#c9b6ff'});
   if(isFree())for(const e of eventsNow())if(e.w===ar||(e.ws&&e.ws.includes(ar)))L.push({virt:1,x:px,z:pz,y:WD.y,label:'Join: '+e.n,act:()=>joinEvent(e.id),r:2.5,col:'#ffd166'});
   const A=ACTIV[ar];if(A&&isFree())L.push({virt:1,x:px,z:pz,y:WD.y,label:A[0],act:A[1],r:2.5,col:'#8affc1'})}
+ jobCands(L);
  // closed gates: the point on the gate nearest to you
  for(const g of GATES)if(g.reg===WD.reg&&!g.open()){const dx=g.x1-g.x0,dz=g.z1-g.z0,l2=dx*dx+dz*dz||1,t=clamp(((WD.x-g.x0)*dx+(WD.z-g.z0)*dz)/l2,0,1);L.push({x:g.x0+dx*t,z:g.z0+dz*t,y:g.y,label:g.label,act:()=>gateAct(g),r:2.2,col:'#ff5d73'})}
  return L;
@@ -286,7 +287,7 @@ function render(dt){
  if(QUALITY[G.q].env){const cap=envCapture(),env=cap||buildEnv(WD.reg),mir=!!(R.lmTex&&cap);if(G.envU)G.envU.value.set(R.lmTex?(cap?.12:.5):1,mir?1.15:1);if(G.scene.environment!==env)G.scene.environment=env;const ek=(LOOK.env[WD.reg]||.7)*(A&&A.out?.55:1)*(A&&A.envk||1)*(G.baked&&!(A&&A.out)?LOOK.bakeEnv:1)*(mir?0:1)+(mir?1:0);
   G.scene.environmentIntensity=G.scene.environmentIntensity===undefined?ek:G.scene.environmentIntensity+(ek-G.scene.environmentIntensity)*ease}else G.scene.environment=null;
  if(G.meterReg!==WD.reg+(TT.on?TT.i:'')){G.meterReg=WD.reg+(TT.on?TT.i:'');G.meterCut=true}G.meterTgt=A&&A.out?(TOD?.24+.12*TOD.day:.22):S&&S.slot>=4&&WD.reg==='home'?.26:.37;
- if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);{const q=SNAP.on?SNAPLOOK[SNAP.look]:[0,1,1,1];u.sat.value=LOOK.sat*q[1];u.con.value=LOOK.con*q[2];u.vig.value=LOOK.vig*q[3]}
+ if(G.grade){const u=G.grade.uniforms;u.t.value=performance.now()/1000;u.res.value=u.res.value||new T.Vector2();u.res.value.set(w,h);{const q=SNAP.on?SNAPLOOK[SNAP.look]:[0,1,1,1];u.sat.value=LOOK.sat*q[1];u.con.value=LOOK.con*q[2];u.vig.value=LOOK.vig*q[3]+SIG.k*.35;const zt=G.post&&G.post.depth;u.sg.value=zt?SIG.k*(SIG.cam?.55:1):0;u.sp.value=SIG.pulse;u.ic.value=u.ic.value||new T.Vector2(1,1);u.nf.value=u.nf.value||new T.Vector2(.1,100);if(zt){u.tZ.value=zt;u.ic.value.set(cam.projectionMatrix.elements[0],cam.projectionMatrix.elements[5]);u.nf.value.set(cam.near,cam.far)}}
   // white balance: whatever colour the lamps in this room are, you get used to about two thirds of it
   {u.wb.value=u.wb.value||new T.Vector3(1,1,1);const Q=R.rooms,am=A&&A.wb!==undefined?A.wb:A&&A.out?.2:.66;let il=null,ar=1e9;if(Q)for(const q of Q)if(q.ill&&WD.x>q.x0&&WD.x<q.x1&&WD.z>q.z0&&WD.z<q.z1&&WD.y+1>q.y0&&WD.y+1<q.y1+.5){const a=(q.x1-q.x0)*(q.z1-q.z0);if(a<ar){ar=a;il=q.ill}}
    const v=[0,1,2].map(k=>il?Math.pow(il[k],am):1),l=v[0]*.3+v[1]*.59+v[2]*.11,f=Math.min(1,ease*1.6);u.wb.value.x+=(v[0]/l-u.wb.value.x)*f;u.wb.value.y+=(v[1]/l-u.wb.value.y)*f;u.wb.value.z+=(v[2]/l-u.wb.value.z)*f}
@@ -313,7 +314,7 @@ function render(dt){
  const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;su.ov.value=tod.ov||0;if(WX.flash>0){su.hz.value.addScalar(WX.flash*.5);su.zn.value.addScalar(WX.flash*.35)}const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize()}
  else{su.cv.value=.4;su.ov.value=0;su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
  if(S&&S.hz&&typeof hzSky==='function')hzSky(su);
- updLights(dt);crowdTick(TOD,A&&A.out);
+ updLights(dt);crowdTick(TOD,A&&A.out);camAnim();
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
  G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.revZOn=false;if(G.post)G.post.after()}
@@ -391,9 +392,9 @@ function updSprites(dt){
   const vis=n.reg===WD.reg&&Math.abs(n.x-WD.x)+Math.abs(n.z-WD.z)<90&&(!(S&&S.hz)||n.hzKeep);
   if(!n.obj){if(!vis)continue;n.sv=n.role?7+(n.v*5+n.x*3|0)%29&31:n.v;n.obj=cutout(spriteTex('anon'+n.sv+(n.role||''),()=>crowdSVG(n.sv,n.role),340,960),SPW,SPM);G.scene.add(n.obj)}
   n.obj.visible=vis;if(!vis)continue;
-  const moving=!n.still&&n.wait<=0;
+  const moving=n.ag?n.ag.sp>.1:!n.still&&n.wait<=0;if(n.ag&&n.ag.off){n.obj.visible=false;continue}
   // they face the way they're walking, and stay facing that way when they stop. (Except in the dark: then they all face you)
-  if(n.still||n.fw===undefined)n.fw=faceDir(n);if(moving&&Math.hypot(n.tx-n.x,n.tz-n.z)>.25)n.fw=Math.atan2(n.tx-n.x,n.tz-n.z);
+  if(n.ag)n.fw=n.ag.yaw;else if(n.still||n.fw===undefined)n.fw=faceDir(n);if(moving&&Math.hypot(n.tx-n.x,n.tz-n.z)>.25)n.fw=Math.atan2(n.tx-n.x,n.tz-n.z);
   const nb=!(S&&S.hz)&&!TT.on&&!(WD.cut&&cutOn())&&behindOf(n.x,n.z,n.fw,n.bk);
   if(nb!==!!n.bk){const nt=spriteTex('anon'+n.sv+(n.role||'')+(nb?':b':''),()=>crowdSVG(n.sv,n.role,nb?1:0),340,960);if(nt.rdy||!nb){n.bk=nb;const m=n.obj.userData.body.material;m.map=nt;m.emissiveMap=nt;const cd=n.obj.userData.body.customDistanceMaterial;if(cd)cd.map=nt}}
 const ph=tt*6.5+n.hx;
@@ -533,7 +534,7 @@ function loop(t){
   if($('gl').style.display==='none')$('gl').style.display='block';G.skip=(G.skip||0)+1;if(!window.__nr)render(dt);if(typeof adaptRes==='function')adaptRes(dt);return}
  if(!S||!S.inWorld||S.ending){vcShow(vcActive());return}
  if(!G.ok||G.baking||$('gl').style.display==='none')return;
- if(typeof padTick==='function')padTick(dt);const live=worldLive();
+ if(typeof padTick==='function')padTick(dt);if(G.ready){sigTick(dt);sneakTick(dt);pickTick(dt)}const live=worldLive();
  if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
  if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function')hauntTick(dt,live);
  // behind a menu the world is blurred: a few frames a second is plenty. Behind a conversation, where it's only out of focus, half
@@ -558,7 +559,7 @@ function initWorld(cb){
  G.inited=true;G.waiters=cb?[cb]:[];
  try{
   if(!glInit($('gl')))return finishInit(),false;
-  paintTextures();buildLevels();placeWorld();finishRegions();vfxBuild();
+  paintTextures();buildLevels();placeWorld();finishRegions();placeDevices();placeGuards();vfxBuild();
   setupInput();requestAnimationFrame(loop);
  }catch(e){console.error(e);G.ok=false;finishInit();return false}
  // lighting is baked per place, the first time you go there (and cached after): warm up the place the latest save is in
