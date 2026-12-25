@@ -148,3 +148,6 @@ body.ctron :is(#obj,#mini,#keys,#hud,#cross,#prompt,#gtip,#areaName,#bark){visib
 #por svg.folk{height:auto;max-height:none!important;width:min(470px,44vw);margin-bottom:min(-640px,-62vw);align-self:flex-end}
 
 @media(max-width:620px){#gtip,#gtip.on{left:16px;right:16px;width:auto;max-width:none;transform:none;bottom:auto;top:150px;text-align:left}}
+
+.tcityv .btn,#cGo,#cNew,#cBack{white-space:nowrap}
+@media(min-width:900px){.tfoot{max-width:34vw}}
