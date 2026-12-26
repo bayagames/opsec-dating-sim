@@ -141,4 +141,4 @@ LIFE.carNear=(x,z)=>{for(const a of L){if(a.v<1.2)continue;const dx=x-a.x,dz=z-a
 const near=(x,z,r)=>{let b=null,bd=r||3;for(const o of[...L,...parkedNear(G.cam.position)]){const sn=Math.sin(o.yaw),cs=Math.cos(o.yaw),dx=x-o.x,dz=z-o.z,f=-dx*sn-dz*cs,l=dx*cs-dz*sn,d=Math.hypot(Math.max(0,Math.abs(f)-o.S.L/2),Math.max(0,Math.abs(l)-o.S.W/2));if(d<bd){bd=d;b=o}}return b};
 function start(){if(on)return;on=true;parkAll();CTY.TK.push(tick)}
 function arriveAt(){for(let i=L.length-1;i>=0;i--)if(!L[i].keep&&L[i]!==VEH.me)L.splice(i,1);pkAt=null;parkedNear(G.cam.position);spawn(true)}
-return{tilt,spot,L,PG,make,park,unpark,remove,rail,lane,step,pair,tick,start,arriveAt,near,parkedNear,listen,emit,spawn,back,wrap,circ,want,me:null}})();
+return{KIND:k=>S[k],tilt,spot,L,PG,make,park,unpark,remove,rail,lane,step,pair,tick,start,arriveAt,near,parkedNear,listen,emit,spawn,back,wrap,circ,want,me:null}})();

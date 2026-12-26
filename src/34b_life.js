@@ -64,7 +64,9 @@ const BUSY={shops:[15,.6,1,.8,.25],square:[17,.5,1,1,.4],city:[13,1,.9,.5,.08],c
 function hourK(){const h=CT.h;const K=[[0,3],[5,3],[7.5,0],[10,0],[11.5,1],[15,1],[17,2],[20.5,2],[23,3],[24,3]];for(let i=1;i<K.length;i++)if(h<=K[i][0]){const a=K[i-1],b=K[i],f=(h-a[0])/(b[0]-a[0]);return[a[1],b[1],f]}return[3,3,0]}
 const busy=k=>{const b=BUSY[k]||BUSY.edge,[a,c,f]=hourK();return b[0]*(b[1+a]*(1-f)+b[1+c]*f)};
 const rain=()=>(CGL.U.rainC&&CGL.U.rainC.value)||0;
-function peopleMesh(){const T=G.T;crowdAtlas();const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);const at={};for(const k of['a0','a1']){at[k]=new T.InstancedBufferAttribute(new Float32Array(MAX*4),4);at[k].usage=T.DynamicDrawUsage;g.setAttribute(k,at[k])}g.instanceCount=0;
+function peopleMesh(){PM=crowdMesh(MAX);CTY.R.obj.add(PM)}
+/* a crowd's worth of drawn people, for whoever wants to say where they stand */
+function crowdMesh(MAX){let PM;const T=G.T;crowdAtlas();const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);const at={};for(const k of['a0','a1']){at[k]=new T.InstancedBufferAttribute(new Float32Array(MAX*4),4);at[k].usage=T.DynamicDrawUsage;g.setAttribute(k,at[k])}g.instanceCount=0;
  const own={map:{value:CRD.tex},cell:{value:new T.Vector4(CRD.cw,CRD.ch,CRD.cols,CRD.n36)},ttp:{value:0},eyeP:{value:new T.Vector3()}},U=Object.assign({},CGL.U,own);
  /* a0: x y z facing. a1: sprite, flip, how far fallen, walking (0..1) + phase */
  const vs=sun=>`attribute vec4 a0,a1;uniform vec4 cell;uniform float ttp;uniform vec3 eyeP;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform vec3 sdir;
@@ -76,9 +78,9 @@ function peopleMesh(){const T=G.T;crowdAtlas();const g=new T.InstancedBufferGeom
  const m=new T.ShaderMaterial({uniforms:U,vertexShader:vs(0),fragmentShader:`precision highp float;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform sampler2D map;${CGL.LIB()}void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;vec4 L=lampS(vP,vec3(0.));vec3 V=normalize(cameraPosition-vP);vec3 n=normalize(vec3(V.x,.55,V.z)+vR*vX*1.3);
   float s=sunCol.r>.002?sunLive(vP,sunDir,farSun(vP,sunDir,1.)):0.;float nl=clamp(dot(n,sunDir)*.75+.35,0.,1.);vec3 E=(skyC*(.66+.2*vY)+hzC*.4)*mix(L.a*L.a,L.a,.7)+gndC*.3+L.rgb*.62+dynE(vP,n)*.8+sunCol*s*nl*.62+flashC*.5;
   gl_FragColor=vec4(haze(c.rgb*E*.3183,vP),1.);}`,side:T.DoubleSide});
- PM=new T.Mesh(g,m);PM.at=at;PM.own=own;PM.frustumCulled=false;PM.userData.noAO=1;PM.matrixAutoUpdate=false;CTY.R.obj.add(PM);
+ PM=new T.Mesh(g,m);PM.at=at;PM.own=own;PM.frustumCulled=false;PM.userData.noAO=1;PM.matrixAutoUpdate=false;
  // their shadows
- const d=new T.ShaderMaterial({uniforms:{...own,cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs(1),fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(d);const sh=new T.Mesh(g,d);sh.frustumCulled=false;sh.matrixAutoUpdate=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);PM.sh=sh}
+ const d=new T.ShaderMaterial({uniforms:{...own,cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs(1),fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(d);const sh=new T.Mesh(g,d);sh.frustumCulled=false;sh.matrixAutoUpdate=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);PM.sh=sh;return PM}
 function person(o){const p={id:seq++,x:0,z:0,y:GY,s:Math.floor(R()*CROWDN),f:R()<.5?-1:1,a:0,v:1.15+R()*.5,ph:R()*.98,st:'walk',t:0,fall:0,tx:0,tz:0,cool:0,vn:0,...o};PP.push(p);return p}
 const inView=(x,z,m)=>{const c=G.cam.position,e=G.cam.matrixWorld.elements,dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<m)return true;return(-e[8]*dx-e[10]*dz)/(d*Math.hypot(e[8],e[10])||1)>.35};
 const crowded=(x,z)=>{for(const p of PP)if(Math.abs(p.x-x)<1.1&&Math.abs(p.z-z)<1.1)return true;return false};
@@ -138,4 +140,4 @@ function start(){if(on)return;on=true;lensMesh();trainMesh();peopleMesh();links(
 /* you've just arrived somewhere: fill the streets straight away */
 function arriveAt(){PP.length=0;for(const q of CB.PROPS)q.who=null;seed(1);seats();keepers();for(let i=0;i<14;i++)apart(.05)}
 function tick(dt){t+=dt;if((rT-=dt)<0){rT=2;readHosts()}if((hT-=dt)<0){hT=1;hands()}lenses(dt);trains(dt);if((sT-=dt)<0){sT=.35;seed(0);seats();keepers()}step(dt);apart(dt);drawPeople()}
-return{start,tick,phase,readHosts,JM,ST,PP,person,scare,knock,flee,eyes,sight,arriveAt,boxAt,TRN,inView,walkTo,busy,ends:null,n:0,get on(){return on},get t(){return t},set t(v){t=v}}})();
+return{crowdMesh,start,tick,phase,readHosts,JM,ST,PP,person,scare,knock,flee,eyes,sight,arriveAt,boxAt,TRN,inView,walkTo,busy,ends:null,n:0,get on(){return on},get t(){return t},set t(v){t=v}}})();
