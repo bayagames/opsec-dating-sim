@@ -17,6 +17,12 @@ There is a story in it if you follow the line at the top of the screen: a boat t
 
 There are 43 guides in the game, from "Your first hour" to setting up a server, a VPN and a hidden site, and every command in them is run by a test. Everything is invented and sealed in. No host, company, person or address is real, and nothing you type can reach the real internet: commands only ever talk to the simulation, and pages are drawn in a frame that is cut off from the network.
 
+Round the city there is a country: a coast with a pier, a port and a lighthouse, hills with an observatory, a dam, woods, farms, a stately home, forty-one places in all, each with something to do and most with a computer that runs it. There are about seventy things to do, from night fishing to kart cups to a wire moth hidden in every one of those places.
+
+Everyone from the story lives there too. They have jobs, evenings and days off, and they can be met, befriended, taken out, argued with and moved in with. If you have finished the story, bring that week with you: who you were with remembers, and each ending leaves something behind. It works the other way as well. During the week at the con you can take somebody on a train to the sea for a few hours, and the last one back is at two.
+
+Being caught by the police is the end of that life. You can go back to a morning you have already had.
+
 How it is put together is in `docs/CITY_DESIGN.md`.
 
 ## Character art
@@ -164,6 +170,12 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `33`-`33l`       the city itself: light, building parts, blocks, and the rooms behind the doors
 - `34`-`34d`       vehicles, people on the pavement, traffic, driving
 - `35`-`35e`, `36` playing it: the save and the clock, phone and map, the street, the counters, arrest (game over, and the mornings you can go back to), and "Zero logs"
+- `28h`, `28i`     the country round the city as facts, and the computers in it
+- `33m`-`33s`      the country itself: ground, water, woods, grass, animals, and forty-one places
+- `36a`-`36k`      things to do: fishing, golf, races, music, nature, town games, secrets, shops
+- `37`-`37f`       the twenty-two people living in the city: where they are, what they think of you, dates, their scenes
+- `38`, `38b`      getting better at things: skills, perks, chapters, the day's three small things, the eight evenings
+- `39_join.js`     the story and the city as one game: what your week leaves behind, and an evening by the sea during it
 - `99_boot.js`     startup
 
 ## Map

@@ -85,9 +85,7 @@ ACTS.fishBody=body;
 /* the rod: eight short pieces, so it can bend; a float; and the hand you're holding it with */
 function kit(){const P=[];for(let i=0;i<8;i++)P.push(thing('rod'+i,()=>{const G=CB.M,r0=.036*(1-i*.112),r1=.036*(1-(i+1)*.112);KIT.lathe(G,'pl:x:2',0,0,[[r0,0],[r1,1.02]],8,i<1?'#2a2320':['#23323f','#1f2d38'][i%2],{r:.3,m:.2});if(i>1&&i%2)KIT.lathe(G,'pl:x:2',0,0,[[.034,.95],[.034,1]],8,'#c9ced4',{r:.2,m:.9})}));
  thing('float',()=>{const G=CB.M;KIT.lathe(G,'pl',0,0,[[.004,-.16],[.012,-.14],[.03,-.02],[.004,.0]],10,'#e8e0cc',{r:.4});KIT.lathe(G,'pl',0,0,[[.031,-.02],[.03,.02],[.012,.06],[.006,.22]],10,['#ff5a3a'],{r:.4});KIT.lathe(G,'em',0,0,[[.008,.2],[.0085,.23],[.001,.235]],8,'#ff7a4a')});
- thing('fhand',()=>{const G=CB.M,sk='#d3a07c',S=KIT.skin;/* +y runs up the rod */const lay=(L,c,r)=>S(G,L,12,[c],{r:r||.75});
-  KIT.lathe(G,'pl',0,0,[[.001,-.2],[.0165,-.2],[.0175,-.03],[.0155,.1],[.0145,.2],[.011,.22]],12,'#b98a58',{r:.85});KIT.lathe(G,'pl',0,0,[[.0185,-.22],[.0185,-.19]],12,'#2a2d33',{r:.3,m:.6});KIT.lathe(G,'pl',0,.0,[[.016,.2],[.017,.215],[.012,.24]],12,'#c9ced4',{r:.2,m:.9});
-  G.rod('pl',[-.012,-.115,.03],[.012,-.115,.03],.034,'#30353d',{r:.3,m:.5});G.rod('pl',[-.03,-.115,.03],[-.052,-.115,.03],.008,'#c9ced4',{r:.2,m:.9});})
+ thing('fhand',()=>{CB.M.box('pl',-.001,-.001,-.001,.001,.001,.001,'#2b2140',{r:1})})
  return P}
 /* pose the rod along a bend: from the hand towards tip, bent k towards the line */
 function poseRod(g,k,lift,side){const c=G.cam,e=c.matrixWorld.elements;c.updateMatrixWorld();const rt=[e[0],e[1],e[2]],up=[e[4],e[5],e[6]],fw=[-e[8],-e[9],-e[10]],b=[0,1,2].map(i=>[c.position.x,c.position.y,c.position.z][i]+rt[i]*(.29+side*.05)+up[i]*(-.37)+fw[i]*.5);

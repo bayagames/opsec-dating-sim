@@ -29,7 +29,7 @@ const dip=(p,x,z)=>(L.ground(p.x+x,p.z+z)||0)-p.y+GY;
 /* ---------- strips: roads, verges, walls. Two lines of points, joined up, with smooth normals ---------- */
 function strip(G,cls,A,B,o){const b=G.buf(cls),n=A.length;if(n<2)return;b.room(n*2);const col=CGL.hex(o.c||'#ffffff'),d=o.d||[0,0,0,0],i0=b.n,al=col[3]===undefined?255:col[3];let v=o.v0||0;
  for(let i=0;i<n;i++){const p=A[i],q=B[i],e=Math.min(n-1,i+1),f=Math.max(0,i-1);let ax=A[e][0]-A[f][0],ay=A[e][1]-A[f][1],az=A[e][2]-A[f][2],bx=q[0]-p[0],by=q[1]-p[1],bz=q[2]-p[2];let nx=by*az-bz*ay,ny=bz*ax-bx*az,nz=bx*ay-by*ax;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(i)v+=Math.hypot(p[0]-A[i-1][0],p[1]-A[i-1][1],p[2]-A[i-1][2]);
-  const s=o.s||1,u0=o.pl?o.pl[0]:(o.u0||0)/s,u1=o.pl?o.pl[0]:(o.u1===undefined?Math.hypot(bx,by,bz):o.u1)/s,w=o.pl?o.pl[1]:v/s;const ca=o.ca||col,cb=o.cb||col,na=o.n||[nx,ny,nz];b.v(p[0],p[1],p[2],...na,u0,w,ca,ca[3]===undefined?al:ca[3],d);b.v(q[0],q[1],q[2],...na,u1,w,cb,cb[3]===undefined?al:cb[3],d)}
+  const s=o.s||1,u0=o.pl?o.pl[0]:(o.u0||0)/s,u1=o.pl?o.pl[0]:(o.u1===undefined?Math.hypot(bx,by,bz):o.u1)/s,w=o.pl?o.pl[1]:v/s;const ca=o.ca||col,cb=o.cb||col,na=o.n||[nx,ny,nz];b.v(p[0],p[1],p[2],...na,u0,w,ca,ca[3]===undefined?al:ca[3],d);b.v(q[0],q[1],q[2],...na,u1,w,cb,cb[3]===undefined?al:cb[3],o.db||d)}
  for(let i=0;i<n-1;i++){const a=i0+i*2;b.i.push(a,a+1,a+3,a,a+3,a+2)}}
 /* ---------- the ground ---------- */
 const TERR=[];

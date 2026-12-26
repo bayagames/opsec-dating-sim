@@ -34,6 +34,15 @@ All of it is simulated: every host, company, person and address is invented and 
 | `33e_inside.js`, `33f_rooms.js`, `33g`-`33l` | `INN` what happens indoors, `RM` how a room is made, then the rooms: civic, known, grand, shops, trade, homes |
 | `34_cars.js`, `34b_life.js`, `34c_traffic.js`, `34d_drive.js` | `CARS` how vehicles look, `LIFE` lights, screens and pedestrians, `VEH` traffic and physics, `DRV` you at the wheel |
 | `35_play.js`, `35b_phone.js`, `35c_street.js`, `35d_places.js`, `35e_law.js` | `PLAY` the save and the day, `LAP`/`CPH`/`MAP` laptop, phone and map, `STREET` what you can do with what's in front of you, `PLACES` every counter, `LAW` arrest (which is game over), questions, handing yourself in, hospital |
+| `28h_land.js` | `LAND` the country round the city as plain facts: heights, roads, woods, fields, the coast, the lake, and the forty-one places in it (`SITE`) |
+| `28i_outer.js` | the computers of those places: a dam, a drive-in's projector, a golf club, a weather station, a boat |
+| `33m_land.js`, `33n_wild.js`, `33o_kit.js`, `33oa_beasts.js` | `COUNTRY` the ground, water and roads; trees, hedges, grass and light; `KIT` things to build a place from; animals |
+| `33p_north.js`, `33q_west.js`, `33r_south.js`, `33s_east.js` | the forty-one places themselves, one builder each |
+| `36a_acts.js` | `ACTS` what every activity shares: starting and stopping, score cards, records, what it pays and what it teaches |
+| `36b`-`36k` | the activities: fishing, golf, rides and races, music, things to do outdoors, nature, town games, secrets, shops, and the machines in the country |
+| `37_love.js`, `37a_people.js`, `37b`-`37f` | `LOVE` where all twenty-two people are at any hour, what they think of you, dates, moving in; what each of them likes; their scenes |
+| `38_rise.js`, `38b_season.js` | `RISE` seven skills with five perks each, eight chapters, three small things a day, what the next good thing to do is; the eight evenings |
+| `39_join.js` | `TIES` the story's week carried into the city (one lasting change for each of the fifteen endings), and an evening in the city during the story's week |
 
 ## Adding things
 - **A command:** `D('name','how to call it','what it does',async(a,io)=>…)` in one of the `26` files.
@@ -43,6 +52,15 @@ All of it is simulated: every host, company, person and address is invented and 
 - **A shop window:** `F.shop(…, kind, …)`. The kinds are listed above `shop()` in `33_city.js`.
 - **A vehicle:** numbers in `CARS.SPEC`; the body is worked out from them.
 - **A guide:** `=== id | shelf | title` in `guides.md`. Mark commands with ```` ```sh ```` so the test runs them.
+
+- **A place in the country:** a rectangle in `LAND.SITE`, a builder of the same name in `33p`-`33s` (coordinates are local, the front faces south), a machine in `28i` if it has one.
+- **An activity:** `ACTS.def('kind',{label,do})`, then `act('kind',x,z)` in the place's builder. End it with `ACTS.done(kind,{q,xp,best})`, where q is how well it went, 0 to 3. Dates, records, skills and the daily three all read that one call.
+- **A scene for somebody:** `SC.c_<id>_<name>` in the script language (see `01c_script.js`), and a line in their list in `37a` that says when it can happen.
+- **A flower bed or a lawn:** `K.bed(x0,z0,x1,z1,{k,c})` plants two or three of the eight kinds; anything laid with `sf:grass` grows its own daisies, and nothing grows through what is laid over it (`CGL.cover`).
+
+## The land
+`LAND.ground(x,z)` is the only height there is: the wheels, your feet, the trees and the far terrain all ask it. The city stands on a level square in the middle.
+Grass is a square of tufts that goes round with you, each always in the same place. Trees within about eighty metres are real and the rest are pictures of the same trees, taken while the city loads.
 
 ## Time
 One game minute is one real second (a day is 24 minutes). `CT.t` counts game minutes from day 1, 00:00.

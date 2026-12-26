@@ -147,6 +147,7 @@ function buildStation(){
  // the south wall: three great arched portals and two arched windows, piers between, a frieze
  const ARW=[[709.5,5.4,2.6,10.4],[724,6.4,0,10.4],[736,6.4,0,10.4],[748,6.4,0,10.4],[762.5,5.4,2.6,10.4]];
  for(const[x,w,y0,y1]of ARW)door('h',48,x,w,y1-y0,y0,1);
+ door('v',700,42.6,1.3,2.3,0,1);
  wallLine('v',700,20,47.8,0,CY,M.wall,1);wallLine('v',772,20,47.8,0,CY,M.wall,-1);wallLine('h',48,700,772,0,CY,M.wall,-1);
  for(const[x,w,y0,y1]of ARW){const r=w/2,sy=y1-r,n=16,z0=47.8,z1=48;for(let i=0;i<n;i++){const a=Math.PI*i/n,b=Math.PI*(i+1)/n,A=[x+Math.cos(a)*r,sy+Math.sin(a)*r],Bb=[x+Math.cos(b)*r,sy+Math.sin(b)*r],uv=[[A[0]/2.4,A[1]/2.4],[Bb[0]/2.4,Bb[1]/2.4],[Bb[0]/2.4,y1/2.4],[A[0]/2.4,y1/2.4]],N=[0,0,-1],S=[0,0,1];
    pq([A[0],A[1],z0],[Bb[0],Bb[1],z0],[Bb[0],y1,z0],[A[0],y1,z0],M.wall,[N,N,N,N],uv);pq([A[0],A[1],z1],[Bb[0],Bb[1],z1],[Bb[0],y1,z1],[A[0],y1,z1],M.wall,[S,S,S,S],uv);const na=[-Math.cos(a),-Math.sin(a),0],nb=[-Math.cos(b),-Math.sin(b),0];pq([A[0],A[1],z0],[Bb[0],Bb[1],z0],[Bb[0],Bb[1],z1],[A[0],A[1],z1],M.trim,[na,nb,nb,na],[[0,0],[1,0],[1,.2],[0,.2]])}
@@ -182,7 +183,7 @@ function buildStation(){
  {const f=700.2,B=(a,b,y0,y1,d0,d1,m,c)=>kWall('v',f,1,a,b,y0,y1,d0,d1,m,c);B(23.2,31.4,0,1.05,0,.5,mt('walnut',0,.6,0,{r:.4}),1);B(23.1,31.5,1.05,1.12,0,.66,mt('marbleDark',0,.4,0,{r:.18}));for(const a of[23.2,25.78,28.42,31])B(a,a+.4,1.12,3.3,0,.42,mt('walnut',0,.6,0,{r:.4}));B(23.1,31.5,3.3,3.96,0,.5,GRN);B(23,31.6,3.96,4.08,0,.62,BR_);kSuper('v',f+.5,1,27.3,7.4,3.38,.5,'Ticket Office','#fff4dc');
   for(let i=0;i<3;i++){const c=24.7+i*2.62;kOnWall('v',f+.02,1,c,2.2,1.12,2.16,mt('ticketIn',0,1,1,{k:i===1?.32:1}));kWall('v',f,1,c-1.1,c+1.1,1.12,3.3,.34,.35,MT.glass);for(const d of[-.6,.6])B(c+d-.02,c+d+.02,1.12,3.3,.33,.38,BR_);B(c-1.1,c+1.1,2.5,2.54,.33,.38,BR_);B(c-.3,c+.3,1.12,1.16,.2,.6,BR_);if(i===1){B(c-1.06,c+1.06,1.4,2.9,.36,.37,PT('#d8c8a8',.9));kSuper('v',f+.375,1,c,1.7,1.95,.4,'BACK AT TEN','#c43a3a')}else addLight(f+1.4,2.7,c,[1,.84,.6],4.5,.5)}
   for(let i=0;i<4;i++){const z=33.6+i*1.4,CB=PT(['#e8745c','#2f8a86','#e8745c','#2f8a86'][i],.3);kSoft(f,.06,z-.45,f+.62,1.86,z+.45,.07,CB,{});box(f,0,z-.4,f+.56,.07,z+.4,K.k,{col:false});colBox(f,z-.45,f+.62,z+.45,0,1.8);kOnWall('v',f+.62,1,z,.72,.62,1.08,mt('tvm',0,1,1,{k:1.15}))}kSuper('v',f,1,35.7,5,2.5,.5,'Any machine, any mood','#1f6a58');addLight(f+1.6,2.4,35.7,[.8,.95,1],4.5,.4);
-  for(const[c,t]of[[42.6,'Left luggage'],[45.9,'Toilets']]){B(c-.7,c-.54,0,2.4,0,.14,M.trim);B(c+.54,c+.7,0,2.4,0,.14,M.trim);B(c-.7,c+.7,2.24,2.4,0,.14,M.trim);B(c-.54,c+.54,0,2.24,0,.05,GRN);kDiscX(f+.055,1.62,c,.2,mt('white','#dff0ea',.5,0,{r:.1}),1,20);kTube([[f+.08,.95,c+.4],[f+.08,1.2,c+.4]],.016,BR_,6);kSuper('v',f,1,c,2.1,2.52,.36,t,'#1f6a58')}}
+  for(const[c,t]of[[42.6,'Left luggage and teas'],[45.9,'Toilets']]){const open=c<44;B(c-.7,c-.54,0,2.4,0,.14,M.trim);B(c+.54,c+.7,0,2.4,0,.14,M.trim);B(c-.7,c+.7,2.24,2.4,0,.14,M.trim);if(!open)B(c-.54,c+.54,0,2.24,0,.05,GRN);if(!open)kDiscX(f+.055,1.62,c,.2,mt('white','#dff0ea',.5,0,{r:.1}),1,20);if(!open)kTube([[f+.08,.95,c+.4],[f+.08,1.2,c+.4]],.016,BR_,6);kSuper('v',f,1,c,2.1,2.52,.36,t,'#1f6a58')}}
  /* the east wall: Pasty Palace, Platform Coffee, Paper & Co. Real shops: a counter, a back bar, lamps, a striped blind */
  const shop=(z0,z1,name,c1,c2,menu,kind)=>{const x0=765.6,x1=766.6,f=771.8,mid=(z0+z1)/2,W1=PT(c1,.4),TI=mt('metro',c1,.25,0,{r:.2}),wl=mt('walnut',0,.6,0,{r:.4});
   box(x1,0,z0,f,.02,z1,M.oak,{col:false});kWall('v',f,-1,z0,z1,0,3.6,0,.04,TI);for(const z of[z0,z1-.18])box(x0,0,z,f,3.6,z+.18,W1);box(x0+.6,3.5,z0,f,3.62,z1,W1,{col:false,b:1});box(x0-.12,3.1,z0-.08,x0+.34,4.0,z1+.08,W1,{col:false,b:1});box(x0-.16,4.0,z0-.12,x0+.38,4.1,z1+.12,BR_,{col:false});box(x0-.14,3.06,z0-.08,x0-.1,3.1,z1+.08,MT.glow('#ffe2b0',1.7),{col:false,b:1});kOnWall('v',x0-.12,-1,mid,z1-z0-.7,3.22,.66,mt(superM(name,'#fff2d8',z1-z0-.7,.66).t,0,1,1,{k:1.35,cut:1}));colBox(x1,z0,f,z1,0,3.6);
@@ -238,8 +239,41 @@ function buildStation(){
  G.lmK=.05;floorQ(200,-900,1270,500,STB-.3,MT.city(5,'#3a3a42'));
  for(let i=-7;i<=7;i++)for(let j=-8;j<=5;j++){const a=700+i*66,b=-30+j*62,x1=a+54,z1=b+50,cx=a+27,cz=b+25;if(x1>668&&a<804&&(z1<-60||b<100&&z1>-60)&&!(b>=92))continue;if(x1>690&&a<782&&b<94)continue;const d=Math.hypot(cx-736,(cz+60)*.9);if(d>470||d<70)continue;cityBlock(a,b,x1,z1,14+22*hsh(i,j)+90*Math.exp(-((cx-650)**2+(cz+330)**2)/16000)+70*Math.exp(-((cx-880)**2+(cz+260)**2)/12000),i*17+j*5+60,STB-.3,d<230?27:54)}
  G.lmK=1;
+ /* ================= LEFT LUGGAGE AND TEAS =================
+    A low, warm room behind the west wall that the station forgot to modernise: an oak counter with a brass grille and forty years of other
+    people's cases behind it, a bank of green lockers, an iron stove, two settles, a tea hatch. */
+ {G.lmK=.9;const X0=684,X1=699.8,Z0=36.4,Z1=47.6,H=3.5,CR=mt('white','#efe2c4',.5,0,{r:.7}),BG=mt('white','#2c5a4c',.5,0,{r:.42}),WD=mt('oak','#8a5a34',.6,0,{r:.38}),WK=mt('walnut',0,.6,0,{r:.4}),BK=K.k,GN=PT('#3a6a58',.35),B=(o,f,s)=>(a,b,y0,y1,d0,d1,m,c)=>kWall(o,f,s,a,b,y0,y1,d0,d1,m,c);
+  roomOf(X0,Z0,X1,Z1,H,0);floorQ(X0,Z0,X1+.2,Z1,.002,mt('checker','#cdbfa4',.8,0,{r:.3}));surf(X0,Z0,X1+.2,Z1,0);ceilQ(X0,Z0,X1,Z1,H,CR);mapR(X0,Z0,X1,Z1,'Left luggage','#4a5a4a');
+  wallLine('v',X0,Z0,Z1,0,H,CR,1);wallLine('h',Z0,X0,X1,0,H,CR,1);wallLine('h',Z1,X0,X1,0,H,CR,-1);
+  quad([X1,0,Z0],[X1,0,42.6-.65],[X1,H,42.6-.65],[X1,H,Z0],CR,2,1);quad([X1,0,42.6+.65],[X1,0,Z1],[X1,H,Z1],[X1,H,42.6+.65],CR,2,1);quad([X1,2.3,42.6-.65],[X1,2.3,42.6+.65],[X1,H,42.6+.65],[X1,H,42.6-.65],CR,1,1);
+  // tongue-and-groove to the shoulder, a rail, beams
+  for(const[o,f,s,a0,a1]of[['v',X0+.2,1,Z0+.2,Z1-.2],['h',Z0+.2,1,X0+.2,X1],['h',Z1-.2,-1,X0+.2,X1],['v',X1,-1,Z0+.2,41.9],['v',X1,-1,43.3,Z1-.2]]){const q=B(o,f,s);q(a0,a1,0,1.35,0,.03,BG);q(a0,a1,1.35,1.42,0,.07,WD);q(a0,a1,0,.16,0,.05,WD);for(let a=a0+.18;a<a1;a+=.18)q(a-.006,a+.006,.16,1.35,.03,.036,BK);q(a0,a1,H-.14,H,0,.1,WD)}
+  for(let x=X0+2.6;x<X1-1;x+=3.2)box(x-.11,H-.24,Z0,x+.11,H,Z1,WD,{col:false,b:1});
+  // the counter and its grille
+  {const x=689.4,z0=Z0+.2,z1=42.2;box(x,0,z0,x+.5,1.0,z1,WK);kSoft(x-.08,1.0,z0,x+.62,1.07,z1+.05,.02,WD,{b:1});for(let z=z0+.3;z<z1-.2;z+=.95)box(x+.5,.16,z,x+.52,.88,z+.75,BG,{col:false,b:1});colBox(x,z0,x+.5,z1,0,2.4);
+   for(let z=z0+.08;z<z1-1.7;z+=.11)kTube([[x+.3,1.07,z],[x+.3,2.2,z]],.007,BR_,5);for(const y of[1.1,1.75,2.2])kTube([[x+.3,y,z0],[x+.3,y,z1-1.65]],.014,BR_,6);kTube([[x+.3,1.07,z1-1.65],[x+.3,2.55,z1-1.65]],.03,BR_,8);kTube([[x+.3,1.07,z1],[x+.3,2.55,z1]],.03,BR_,8);kSuper('v',x+.36,1,(z0+z1)/2-.6,3.8,2.28,.3,'Left luggage','#ffdc92');
+   kLathe(x+.3,1.07,z1-.35,[[0,.05],[.02,.06],[.05,.055],[.07,.012],[.085,.012]],BR_,14);box(x+.08,1.07,z1-1.3,x+.44,1.11,z1-.72,WK,{col:false});quad([x+.1,1.112,z1-.74],[x+.42,1.112,z1-.74],[x+.42,1.112,z1-1.28],[x+.1,1.112,z1-1.28],mt('white','#f6ecd2',.5,0,{r:.85}),1,1);box(x+.255,1.112,z1-1.28,x+.265,1.116,z1-.74,BK,{col:false});kBanker(x+.24,1.07,z0+.7);
+   // behind it: racks to the ceiling, a rolling ladder, everything nobody came back for
+   for(const zz of[z0+.02,(z0+z1)/2,z1-.06])box(X0+.2,0,zz,X0+.92,2.95,zz+.06,WD);for(const y of[.12,.95,1.72,2.42,2.95])box(X0+.2,y,z0,X0+.92,y+.05,z1,WD,{col:false});
+   const CC=['#7a4a2a','#2f4a6a','#8a2f34','#3a5a3a','#c9a05a','#4a3a5a','#1f6a68','#b5652f'];let i=0;for(const y of[.17,1.0,1.77,2.47])for(let z=z0+.4;z<z1-.3;z+=.52+hsh(z,y)*.3){i++;if(hsh(z*3.1,y)<.16)continue;const h=.34+hsh(y,z)*.24,w=.36+hsh(z,y*2)*.2;if(y>2.4&&h>.42)continue;if(i%6===5){kLathe(X0+.55,y,z,[[0,.2],[.02,.22],[.2,.22],[.22,.2],[.24,.02]],PT(CC[i%8],.6),16)}else kSuitcase(X0+.56,y,z,CC[(i*3)%8],h,w);box(X0+.75,y+h*.4,z-.03,X0+.76,y+h*.4+.09,z+.03,PT('#f6ecd2',.8),{col:false})}
+   for(const zz of[39.2,39.75])kBeam([X0+1.0,2.75,zz],[X0+1.75,0,zz],.05,.05,WD);for(let k=1;k<9;k++)box(X0+1.72-k*.083,k*.3,39.2,X0+1.8-k*.083,k*.3+.03,39.75,WD,{col:false});
+   // one shelf on its own, at eye height, with a small brass number
+   box(X0+.2,1.5,43,X0+.62,1.54,44.6,WD,{col:false,b:1});box(X0+.28,1.54,43.55,X0+.52,1.6,43.95,PT('#e8d8b0',.85),{col:false});kDiscX(X0+.215,1.78,43.75,.07,BR_,1,14);kVase(X0+.42,1.54,44.3,.3,MT.gloss('#2f6f7a'),1);addLight(X0+1,2.4,43.7,[1,.86,.6],3,.5)}
+  // lockers down the north side of the public half
+  {const f=Z0+.2;for(let i=0;i<9;i++)for(let r=0;r<3;r++){const x=690.9+i*.62,y=.1+r*.72;box(x,y,f,x+.6,y+.7,f+.55,GN,{col:false,b:1});box(x+.05,y+.05,f+.55,x+.55,y+.65,f+.565,PT(['#3f7260','#356352','#437a66'][(i+r)%3],.3),{col:false});box(x+.45,y+.3,f+.565,x+.5,y+.4,f+.585,BR_,{col:false});kDiscZ(x+.16,y+.52,f+.568,.045,.01,PT('#f2ead2',.5),10)}box(690.9,0,f,696.5,.1,f+.55,BK,{col:false});box(690.85,2.26,f,696.55,2.34,f+.6,WD,{col:false,b:1});colBox(690.9,f,696.5,f+.56,0,2.3);for(let i=0;i<4;i++)kSuitcase(691.6+i*1.3,2.34,f+.3,['#8a2f34','#c9a05a','#2f4a6a','#3a5a3a'][i],.36,.4)}
+  // the stove, a scuttle, a rug, two settles and a round table with the day's cups
+  {const x=698.4,z=38.4;kLathe(x,.0,z,[[0,.34],[.06,.36],[.1,.26],[.2,.26],[.24,.34],[.8,.34],[.86,.28],[.92,.12]],mt('metal','#2a2c30',.6,0,{r:.5,m:.5}),18);box(x-.36,.34,z-.13,x-.33,.62,z+.13,MT.glow('#ff8a3a',1.9),{col:false});kTube([[x,.9,z],[x,3.5,z]],.08,BK,10);colBox(x-.36,z-.36,x+.36,z+.36,0,1.2);floorQ(x-1,z-1,x+1,z+1,.006,mt('slate',0,.8,0,{r:.6}));addLight(x-.7,.7,z,[1,.5,.2],3.4,.9);kGlobe&&0}
+  kRug(693.4,40.2,697.4,43.6,.004,MT.fabric('#8a3a34'),'#e0c48a',2,2);
+  const settle=(z,s)=>{kSoft(693.6,.38,z-.26,696.6,.48,z+.26,.04,MT.fabric('#2f6a5a'),{b:1});box(693.6,.0,z-.24,696.6,.38,z+.24,WD);kSoft(693.6,.48,s>0?z+.18:z-.26,696.6,1.25,s>0?z+.26:z-.18,.03,WD,{b:1});for(const x of[693.5,696.52])box(x,0,z-.28,x+.08,.78,z+.28,WD);colBox(693.5,z-.28,696.6,z+.28,0,1.2)};settle(45.9,1);
+  table(695.1,42.0,.9,.9,WD);kMug(694.9,.76,41.8,'#fbf3e6');kMug(695.35,.76,42.2,'#2f8a86');quad([694.95,.765,42.4],[695.3,.765,42.35],[695.27,.765,42.12],[694.92,.765,42.17],mt('trNews',0,1,0,{r:.85}),1,1);for(const[x,z]of[[694.2,42.1],[696.05,41.8]])kStool(x,z,.46,WD,0);
+  // the tea hatch in the south-west corner
+  {const f=Z1-.2;box(685.4,0,f-.7,689.4,.98,f,BG);kSoft(685.3,.98,f-.78,689.5,1.05,f,.02,WD,{b:1});colBox(685.4,f-.7,689.4,f,0,2);for(const y of[1.5,1.95]){box(685.5,y,f-.24,689.3,y+.03,f,WD,{col:false});for(let i=0;i<14;i++)if(hsh(i,y)>.2)kMug(685.7+i*.26,y+.03,f-.13,['#fbf3e6','#2f8a86','#e8745c','#ffd166'][i%4])}kLathe(686.2,1.05,f-.35,[[0,.14],[.03,.16],[.42,.16],[.46,.13],[.5,.03],[.54,.03]],MT.brass,18);kTube([[686.2,1.16,f-.5],[686.2,1.16,f-.58],[686.2,1.1,f-.58]],.012,MT.brass,6);kPastryCase(687.4,f-.62,688.7,f-.12,1.05,.32,'n');kSuper('h',f-.02,-1,687.4,2.4,2.3,.34,'Teas','#2c5a4c');kPendant(687.4,H,f-.5,.9,.16,'#ffd9a0',4.5,.9,'brass')}
+  // pictures, a clock that is right, a notice board
+  kPicture('h',Z1-.2,-1,692.3,1.0,1.65,1.1,superM('HALCYON|by the sea','#f6dcb0',1,1.1));kPicture('h',Z1-.2,-1,697.8,1.0,1.65,1.1,superM('The night|mail','#9fd4c8',1,1.1));kDiscX(X1-.03,2.75,40.1,.34,BR_,-1,28);kOnWall('v',X1-.045,-1,40.1,.44,2.53,.44,mt('clockF',0,1,1,{k:.9}));kPicture('v',X1,-1,45.4,1.3,1.6,.95,mt('ticketIn',0,1,1,{k:.4}));
+  for(const[x,z]of[[692.2,39.6],[696.6,40.2],[692.2,44.4],[696.6,44.6]])kGlobe(x,H-.02,z,.55,.17,'#ffe0b0',6,.8);kPlant(699.2,47,1.1,0,'#c9704a');kPlant(690.6,47,.8,0,'#2f6f7a');G.lmK=1}
  /* ================= areas ================= */
  const A=(k,n,r,sp,bg,o)=>area(k,n,'station',r,sp,bg,o);
  A('station','Central Station',[700,20,772,48],[736,45,0,0],'train');
+ A('leftlug','Left luggage and teas',[683.8,36.4,699.9,47.8],[698.6,42.6,1.5708,0],'train');
  A('platform','Platform 4',[700,SZN,772,20],[729.7,17,0,0],'train');
 }
