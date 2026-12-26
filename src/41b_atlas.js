@@ -4,7 +4,7 @@
 function atlasOf(GLOBE,D){
 const G=GLOBE,{cl,h01,rngOf,dist,dX,wrap}=G;
 const CW=1000,CH=395,S=G.R0/4000,CS=S*4,ZT=-1580/2*S;
-const A={GROUPS:D.groups,CONTS:{},COUNTRY:[],CITY:[],RIVER:[],ROUTE:[],AIR:[],home:null};D.conts.forEach(c=>A.CONTS[c[0]]={id:c[0],n:c[1],d:c[2]});
+const A={GROUPS:D.groups,CONTS:{},COUNTRY:[],CITY:[],RIVER:[],ROUTE:[],AIR:[],DISC:[],home:null};D.conts.forEach(c=>A.CONTS[c[0]]={id:c[0],n:c[1],d:c[2]});
 const RANKS=['Cellar','Scullery','Hall','Parlour','Landing','Gallery','Study','Terrace','Belvedere','Spire'];A.RANKS=RANKS;
 /* ---------- squares ---------- */
 /* things that lie along a line or at a point, by the 64 km square they touch */
@@ -17,6 +17,7 @@ const bC=new Bag(),bR=new Bag(),bT=new Bag(),bA=new Bag();
 let own=null;
 function read(b){let p=0;const vi=()=>{let u=0,m=1,c;do{c=b[p++];u+=(c&127)*m;m*=128}while(c&128);return u%2?-(u+1)/2:u/2};
  own=new Int16Array(CW*CH);{let k=0;for(;;){const v=vi();if(v===-9)break;const n=vi();own.fill(v,k,k+n);k+=n}}
+ {let n=vi();while(n-->0){const c=vi();A.DISC.push({c,x:vi()/20,z:vi()/20,r:vi()/20})}}
  D.groups.forEach((g,gi)=>g.names.forEach(n=>A.COUNTRY.push({i:A.COUNTRY.length,n,g:gi,G:g,c:g.c,pop:D.pop[A.COUNTRY.length]*1e4,ci:[],cap:null,air:[]})));
  const nm=D.names.split('|');let n=vi(),x=0,z=0;for(let i=0;i<n;i++){x+=vi();z+=vi();const p2=vi(),f=vi(),c=A.COUNTRY[f>>2],m={i,n:nm[i],x:x/20,z:z/20,p:Math.round(Math.pow(2,p2/16)),c:f>>2,cap:f&1,home:(f>>1)&1,C:c,rt:[],air:null};m.r=cityR(m);A.CITY.push(m);c.ci.push(m);if(m.cap)c.cap=m;if(m.home)A.home=m;bC.pt(m.x,m.z,m)}
  for(const c of A.COUNTRY)c.ci.sort((a,b)=>b.p-a.p);
@@ -38,7 +39,8 @@ function look(c){const g=c.G,r=rngOf('land '+c.n),k=g.gov[r()*g.gov.length|0],gv
  c.plug=1+(r()*9|0);c.hours=Math.round(dX((c.cap||c.ci[0]||{x:0}).x-G.HOME.X)/(G.R0/24)*2)/2}
 look.t=new Set();
 /* whose land it is. The line wanders because every square's middle has been nudged */
-A.country=(X,Z)=>{X=wrap(X);const wx=X+G.gn(X/21,Z/21,95)*5+G.gn(X/6,Z/6,96)*1.6,wz=Z+G.gn(X/21,Z/21,97)*5+G.gn(X/6,Z/6,98)*1.6,i=Math.floor(wx/CS),j=Math.floor((wz-ZT)/CS);let b=-1,bd=1e9;for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const y=j+q;if(y<0||y>=CH)continue;const a=((i+p)%CW+CW)%CW,w=own[y*CW+a];if(w<0)continue;const d=(i+p+.5+(h01(a,y,91)-.5)*.8)*CS-wx,e=ZT+(j+q+.5+(h01(a,y,92)-.5)*.8)*CS-wz,f=d*d+e*e;if(f<bd){bd=f;b=w}}return b<0?null:A.COUNTRY[b]};
+/* the tiny ones first: they are circles on somebody else's land */
+A.country=(X,Z)=>{X=wrap(X);for(const d of A.DISC)if(Math.abs(Z-d.z)<d.r*1.3){const e=Math.abs(dX(X-d.x));if(e<d.r*1.3&&Math.hypot(e,Z-d.z)*(1+.22*G.gn(X/d.r*1.4,Z/d.r*1.4,99))<d.r)return A.COUNTRY[d.c]}const wx=X+G.gn(X/21,Z/21,95)*5+G.gn(X/6,Z/6,96)*1.6,wz=Z+G.gn(X/21,Z/21,97)*5+G.gn(X/6,Z/6,98)*1.6,i=Math.floor(wx/CS),j=Math.floor((wz-ZT)/CS);let b=-1,bd=1e9;for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const y=j+q;if(y<0||y>=CH)continue;const a=((i+p)%CW+CW)%CW,w=own[y*CW+a];if(w<0)continue;const d=(i+p+.5+(h01(a,y,91)-.5)*.8)*CS-wx,e=ZT+(j+q+.5+(h01(a,y,92)-.5)*.8)*CS-wz,f=d*d+e*e;if(f<bd){bd=f;b=w}}return b<0?null:A.COUNTRY[b]};
 A.cities=(X,Z,r)=>bC.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.airports=(X,Z,r)=>bA.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.rivers=(X,Z,r)=>bR.near(X,Z,r);A.routes=(X,Z,r)=>bT.near(X,Z,r);
 /* the city whose streets you are in, or null */
 A.cityAt=(X,Z)=>{let b=null,bd=1;for(const c of bC.near(X,Z,32)){const d=dist(X,Z,c.x,c.z)/c.r;if(d<bd){bd=d;b=c}}return b};
