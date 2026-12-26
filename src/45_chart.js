@@ -30,4 +30,7 @@ function draw(x,cx,cz,qx,qz,s){if(!WORLD.on)return false;if(typeof CB!=='undefin
  if(!ok&&m<7){const u=m+2,S2=KM*2**u*1000;ask(u,Math.floor((cx+o[0])/S2),Math.floor((cz+o[1])/S2),0)}return ok}
 /* the names of the towns in view: [name, x, z, people] */
 function names(cx,cz,r,min){const q=WORLD.toMap(cx,cz);return ATLAS.cities(q[0],q[1],r/1000).filter(c=>c.p>=min).map(c=>{const h=WORLD.toHere(c.x,c.z);return[c.n,h[0],h[1],c.p,c]})}
-const C={draw,names,on:[],n:0,have,get ver(){return ver}};return C})();
+/* from very far up the tiles leave the lines out: the main roads and railways, straight off the atlas */
+function lines(x,cx,cz,r,s){const q=WORLD.toMap(cx,cz),R=r/1000,px=1/s,L=[];for(const o of ATLAS.ROUTE){const a=o.a,b=o.b;if(Math.abs(GLOBE.dX(a.x-q[0]))>R+900&&Math.abs(GLOBE.dX(b.x-q[0]))>R+900||Math.min(a.z,b.z)>q[1]+R+400||Math.max(a.z,b.z)<q[1]-R-400)continue;if(!o.rail&&!o.fast&&s<.0025)continue;const P=(o.P&&o.P.length?o.P:[a,b]).map(p=>{const X=p.x===undefined?p[0]:p.x,Z=p.z===undefined?p[1]:p.z;return[cx+GLOBE.dX(X-q[0])*1000,cz+(Z-q[1])*1000]});L.push([o,P])}
+ x.save();x.lineJoin=x.lineCap='round';const go=(f,w,c,d)=>{x.strokeStyle=c;x.lineWidth=w*px;x.setLineDash(d?d.map(v=>v*px):[]);x.beginPath();for(const[o,P]of L)if(f(o))P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()};go(o=>!o.rail,3.4,'#1d1138');go(o=>!o.rail,1.7,'#c9bcf0');go(o=>o.rail,4.4,'#1d1138');x.lineCap='butt';go(o=>o.rail,2.3,'#ffd166',[6,4]);x.restore()}
+const C={draw,names,lines,on:[],n:0,have,get ver(){return ver}};return C})();

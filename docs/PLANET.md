@@ -64,9 +64,10 @@ Breaking into air traffic control is for later.
 
 ## Rank: the House
 The whole world keeps one register of people, ten floors of it: Cellar, Scullery, Hall, Parlour, Landing, Gallery, Study, Terrace,
-Belvedere, Spire. Everybody in your part of Tarrow is Cellar. You may only date your own floor, and countries, trains, lounges
+Belvedere, Spire. Tarrow is the only country in the world on the bottom floor, and everybody in it is Cellar, so to begin with
+no border on Earth will open for you. Every other country is Scullery or above. You may only date your own floor, and countries, trains, lounges
 and quarters of cities ask for a floor at the door. Floors have nothing to do with where your family comes from: every continent
-has a Spire and a Cellar in it. For now it's a law that is enforced and a slow way up; the long climb gets written later.
+has high floors and low ones in it. For now it's a law that is enforced and a slow way up; the long climb gets written later.
 
 ## The map
 Nobody hands you a map of the world. You have the streets you've walked and what's on the board at the station. Higher floors, travel

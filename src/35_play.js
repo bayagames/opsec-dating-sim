@@ -52,7 +52,7 @@ const r1=x=>Math.round(x*100)/100;
 addEventListener('visibilitychange',()=>{if(document.hidden&&k()&&S.inWorld)save(1)});
 addEventListener('pagehide',()=>{if(k()&&S.inWorld)save(1)});
 /* ---------- where you are, in words ---------- */
-const place=()=>inn?(P[inn]?P[inn].n:''):TOWN.near(WD.x,WD.z).st.n;
+const place=()=>{if(inn)return P[inn]?P[inn].n:'';if(WD.reg==='world'){const W=WORLD.near();return W.city?W.C&&W.city.n!==W.C.n?W.city.n+', '+W.C.n:W.city.n:W.C?W.C.n:'At sea'}if(typeof WORLD!=='undefined'&&WORLD.E&&TOWN.out(WD.x,WD.z)){const a=LAND.at(WD.x,WD.z);if(a&&a.n)return a.n}return TOWN.near(WD.x,WD.z).st.n};
 const at=()=>{if(inn&&P[inn]){const d=TOWN.door(inn,0);return{reg:'city',x:d.x,z:d.z,y:3,in:inn}}return{reg:'city',x:WD.x,z:WD.z,y:WD.y}};
 const inHome=()=>!!inn&&!!k().homes[inn];
 /* the name of the part of town, when it changes */
