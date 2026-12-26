@@ -78,7 +78,7 @@ function hudStats(){if(S.city)return PLAY.stats();const rk=k=>{const v=S[k],r=ra
  return ms}
 function hud(){
  if(!S)return;
- $('when').innerHTML=S.city?PLAY.when():S.epilogue?`The week after<span class="t">${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t">Two weeks earlier</span>':`${DAYN[S.day]}<span class="t">${SLOTN[S.slot]}, day ${S.day}</span>`;
+ $('when').innerHTML=S.city?PLAY.when():S.epilogue?`The week after<span class="t">${SLOTN[S.slot]}</span>`:S.ending?'Epilogue':S.day===0?'Prologue<span class="t">The Friday before</span>':`${DAYN[S.day]}<span class="t">${SLOTN[S.slot]}, day ${S.day}</span>`;
  const el=$('meters'),now=performance.now(),ms=hudStats();
  if(HUDM.s!==S){HUDM.s=S;HUDM.v={};HUDM.t={};el.innerHTML=''}
  for(const m of ms){let e=el.querySelector(`[data-m="${m.k}"]`);

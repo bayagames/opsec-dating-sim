@@ -188,7 +188,7 @@ SC.d7_stage=`
 ~ 15:55. Hall A, full. Not for a keynote: for a clock. The big wall shows a countdown that nobody put there. 00:05:00. 00:04:59.
 if f('marge_turned')
  ~ Marge walks out onto the stage without a megaphone. She stands at the lectern with her hands flat on it and waits until the hall is quiet, which takes a long time, and then a longer time.
- marge.n: My name's Marge. I'm M. I made the story. On the stairs, at twenty past one in the morning, in May two thousand and six, I made it up and I made the others say it, and I've been saying it since.
+ marge.n: My name's Marge. I'm M. I made the story. On the stairs, at twenty past one in the morning, in July two thousand and six, I made it up and I made the others say it, and I've been saying it since.
  marge.d: Nell Calloway didn't go up for some air. She went up because we drove her up there. And she didn't fall on her own.
  ~ Somewhere at the back, a red hoodie stands up and doesn't sit down again.
  if f('linda_stage')||scn('linda')>=3

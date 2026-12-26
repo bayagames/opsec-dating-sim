@@ -10,6 +10,8 @@ Two ways to play, both from the title screen:
 ## Play
 Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music, ambience and sound are synthesised at runtime with Web Audio; there are no audio files apart from footsteps.
 
+A new game is one life on one planet. It begins on a Friday, two and a half days before a hacker convention, with a job on a help desk, a flat over a bakery and about forty pounds. You can go to the con, go late, or not go. When the week is over you go home, and there is a whole world left: twelve continents, every country with its own cities, trains, airports and rules about who is let in. `docs/PLANET.md` says how that works.
+
 ## Off the Record
 The whole city runs on simulated computers: about a hundred and fifty of them, each with files, users, logs, services and a firewall, on networks with routers, DNS, Wi-Fi, VPNs and onion routes. A website is a program (in the game's own Python) with a database (in the game's own SQL). If the code is careless you can break it the way careless code is really broken, and if you fix the code it stays fixed. The street asks the same computers what to do: change the row and the traffic lights change.
 
@@ -102,6 +104,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `04i_endings.js` the fifteen endings and everyone's last night
 - `04j_events.js`  the con's timetabled events (quiz, vigil, lockpicking, karaoke, film night, the parade and more)
 - `04o_system.js`  the seven keys and who holds them, Pam's seven phone messages, what happens overnight, story injections, who is gone from the week
+- `04q_late.js`  turning up at the con on another day, or not at all
 - `05_routes.js`   the twenty-two routes' requirements, small talk and the dating rules; `05a`-`05k` their scenes (`05k` has Pia and Linda, your boss)
 - `05l_leads.js`   investigations, Pam's messages and Dave
 - `05o_texts.js`   texts that want a reply

@@ -53,8 +53,12 @@ marge.n: Owen. Get the volunteers. Nobody posts anything. Nobody films anything.
 SC.d2_note=`
 [bg hotel]
 [hide]
-~ There's a note under your door when you get back. Biro on a hotel notepad, the letters pressed so hard they've come through the page.
-~ "You were the last person she sat with. I've watched the bar camera. Pool, midday. I'm the one with the whistle. W."
+if f('late')
+ ~ There's a note under your door already. Biro on a hotel notepad, the letters pressed so hard they've come through the page.
+ ~ "You were the last person she rang. I know a man in hotel security. Pool, midday. I'm the one with the whistle. W."
+else
+ ~ There's a note under your door when you get back. Biro on a hotel notepad, the letters pressed so hard they've come through the page.
+ ~ "You were the last person she sat with. I've watched the bar camera. Pool, midday. I'm the one with the whistle. W."
 ~ Under it, a phone number. Under that, underlined twice: "Come alone. I'm not joking. I don't joke. (I do joke. Not about this.)"
 `;
 SC.d2_wren=`
@@ -64,13 +68,19 @@ SC.d2_wren=`
 wren.n: You came. Good. Sit. Don't go near the deep end, I've just mopped.
 [meet wren]
 wren.n: Wren Calloway. Lifeguard. Also I host a true-crime podcast called The Shallow End, which has forty-one listeners, one of whom is my nan, so let's say forty.
-wren.n: You sat with her for forty-three minutes last night. She bought you tea. She put something on the table and you took it. Then she went to dinner, and at one-twelve she was dead.
-? "You watched me on the bar camera?"
- wren.o: Gary on hotel security owes me for not reporting him asleep in the pool hut. Twice. I've seen everything that camera's seen since Sunday.
+if f('late')
+ wren.n: She sat in that bar for forty-five minutes last night with two cups, waiting for you. You didn't come. Then she went to dinner, and at five past one she rang you up, and at one-twelve she was dead.
+else
+ wren.n: You sat with her for forty-three minutes last night. She bought you tea. She put something on the table and you took it. Then she went to dinner, and at one-twelve she was dead.
+? "How do you know that?"
+ wren.o: The bar camera. Gary on hotel security owes me for not reporting him asleep in the pool hut. Twice. I've seen everything that camera's seen since Sunday.
 ? "Who are you?"
  wren.n: Somebody who's been waiting twenty years for one of them to fall off that roof. Just not her. I wanted it to be one of the others.
 ? "I didn't do anything to her."
- wren.h: I know. You'd have to be a genius to fake that face you made when she touched your head. You're not a genius. No offence.
+ if f('late')
+  wren.h: I know. You weren't here. You're the only person in this building I can say that about, which is why you got a note and nobody else did.
+ else
+  wren.h: I know. You'd have to be a genius to fake that face you made when she touched your head. You're not a genius. No offence.
 wren.n: Here's the thing nobody's going to tell you. Twenty years ago this week, at the very first one of these, a girl went off that roof. Same deck. Same side. No railing then either. Nineteen. They said she was drunk. They said she went up for some air.
 ~ She slides her phone across the wet bench. A photograph: a girl on the steps of Central Station with a violin case and a truly terrible fringe, laughing at whoever's holding the camera.
 wren.n: Nell. My sister. I was five. I don't remember her face. I remember that.
@@ -91,7 +101,7 @@ wren.a: And now the moth lady. Same roof. Same week. Same story about being ill 
 wren.n: Got a weird parcel two weeks ago, as well. No return address. I'll tell you about that when I decide whether I like you.
 ~ Someone cannonballs into the shallow end. Wren blows the whistle without looking.
 wren.n: I'm here every day till four and then I'm everywhere. Text the number. Don't tell anyone in a cardigan.
-[sum Wren Calloway, the hotel lifeguard, found you: she'd watched you with Pam on the bar camera. Her sister Nell, nineteen, fell from the same roof at the first con, twenty years ago this week.]
+[sum Wren Calloway, the hotel lifeguard, found you: she'd seen Monday night on the bar camera. Her sister Nell, nineteen, fell from the same roof at the first con, twenty years ago this week.]
 `;
 SC.d2_badge=`
 [bg badgelab]
@@ -143,7 +153,10 @@ victor.n: I've known Pam Teague for twenty years. She was the conscience of this
 victor.n: She'd been unwell. Some of us knew. She bore it like she bore everything: quietly, and with a cup of tea that had gone cold. To Pam.
 ~ Two hundred glasses go up. Owen's glass goes up a second late and comes down a second early. He doesn't drink from it.
 ~ Then Victor is at your elbow, with that smile that arrives before the rest of him.
-victor.n: You were the last person she had a drink with. I saw you at the bar. I'm sorry. That's a hell of a first night.
+if f('late')
+ victor.n: You're who the second cup was for. I saw her waiting, at the bar. I'm sorry. That's a hell of a thing to be late for.
+else
+ victor.n: You were the last person she had a drink with. I saw you at the bar. I'm sorry. That's a hell of a first night.
 victor.n: Victor. I'd say call me Victor but you were going to anyway.
 ~ His eyes go down to your chest. To the black badge with the white moth.
 victor.n: Oh. She gave you one of those, did she. May I?
@@ -181,18 +194,7 @@ SC.d2_booth=`
 ~ It rings four times. On the fifth you pick it up.
 [call S.calls[1]=1]
 ~ A click. The hiss of tape. Then her voice, so close you look at the wall.
-moth: If you're hearing this, it's midnight on Tuesday and I didn't come. Which means I can't. So I didn't fall, love. Whatever they've told you. Whatever there's a note saying. I didn't fall.
-moth: I've known for a while someone might try to stop Sunday. I've told them tonight, at dinner. So if anything's happened to me, it happened because of what I told them.
-[clue ididnt]
-moth: Here's the rest. There are seven badges. One for each of us who stood on that stair twenty years ago. And one for her sister, because she's got more right than any of us.
-[clue onefor]
-moth: Any four make a key. The key opens the box. The box is where we started. Ellie has a map.
-moth: From Wednesday, at noon, the box will start telling everyone what we did. A part a day. Initials only. On Sunday at four it says the names.
-moth: And then it says everything else.
-~ A pause. On the tape, she breathes out, and you hear a teacup touch a saucer.
-moth: Everything else is everyone. Everything anybody ever told the Moth. I recorded it, love. All of it. Nineteen years. I'm sorry. I'm so sorry. I thought if I knew everything, nobody would ever fall again.
-moth: I couldn't decide what to do with it. That's why you've got my key. Find three more. Decide better than I did.
-moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old ones.
+[scene booth_tape]
 ~ Click. Dial tone. You stand in the booth with the receiver against your ear long after there's nothing in it.
 [unlock keys]
 [call knowKey('pam')]
@@ -243,7 +245,7 @@ moth: Oh, and. I like old phones. I've left a few more messages. Pick up the old
  [flag path_alone]
  [fx skill:4 foot:-2]
  ~ You sit down on the stool in the booth and stay there, with the curtain drawn and the moths on the wallpaper, until the candle outside goes out.
- * Somebody at this con killed her, and somebody at this con knows you sat with her. Until you know which, you know nothing.
+ * Somebody at this con killed her, and somebody at this con knows {=f('late')?'who she rang':'you sat with her'}. Until you know which, you know nothing.
  * Pick up the old ones.
 [sum At midnight the booth's phone rang. Pam, recorded: "I didn't fall." Seven badges, any four make a key; from Wednesday noon the box tells everyone what the founders did, a part a day, and on Sunday at four the names, and every confession the Moth ever heard. She recorded them all. "Pick up the old ones."]
 `;

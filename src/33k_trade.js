@@ -120,8 +120,8 @@ INN.def('hotel',{w:22,d:18,h:5.4,door:{x:0,z:18},sp:[0,16.2,0,0],busy:h=>h<7?.2:
   {x:6.8,z:4.8,l:'A room until the morning',h:1.2,o:['A room until']},{x:-6.2,z:5.2,l:'A sandwich in the bar',h:1.2,r:2.4,o:['A sandwich']},
   {x:-7.4,z:12.2,l:'Sit in the lobby with your laptop',h:.9,o:['Sit in the lobby']},
   {x:1,z:3.4,l:'The lifts',h:1.4,f:()=>E.one(['It goes to eleven floors. You are allowed on the ones you have paid for.','The lift tells you it is very happy with how the week went. It is an unusually honest lift.'])},
-  {x:3.4,z:11.4,l:'Look at the floor',h:.2,f:()=>'Glitter. In the carpet, in the plants, in the clock. Someone released it on the last night of the con, and it will be here when all of you are gone.'},
-  {x:9.8,z:14.4,l:'Look at the banner',h:2.4,f:()=>'CTRL+ALT+CON. One corner has come down. Nobody has had the heart to do the others.'}],
+  {x:3.4,z:11.4,l:'Look at the floor',h:.2,f:()=>typeof WEEK!=='undefined'&&WEEK.ahead()?'Glitter, already. It is in the carpet and in the plants. Somebody at the con has tested something.':'Glitter. In the carpet, in the plants, in the clock. Someone released it on the last night of the con, and it will be here when all of you are gone.'},
+  {x:9.8,z:14.4,l:'Look at the banner',h:2.4,f:()=>typeof WEEK!=='undefined'&&WEEK.ahead()?'CTRL+ALT+CON, twenty years. One corner has come down already and it only went up on Friday.':'CTRL+ALT+CON. One corner has come down. Nobody has had the heart to do the others.'}],
  night:{},
  build(I){const{K,W,D,H}=I,tl='#17655f',tv=mt('velvet','#1f7f78',.6,0,{r:.95}),mb=mt('marble','#f2ebdf',.3,0,{r:.1}),mg=mt('marble','#2a7a70',.3,0,{r:.12}),br=MT.brass,cr=PT('#f6eee0',.8),wn=mt('walnut','#8a5a3a',.6,0,{r:.32});
   room({x0:-W,z0:0,x1:W,z1:D,h:H,fl:mb,wa:PT('#f1cfae',.85),ce:mt('coffer','#f6ecd6',.42,0,{r:.85}),sides:'nwe',n:'Lobby',mc:'#1f6a64'});I.front({m:br,sill:.2,top:4.4,door:[0,2.2,2.6],wall:cr,pane:2.2,back:[['The Halcyon',-6,4,3,.6]]});

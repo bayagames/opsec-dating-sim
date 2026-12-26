@@ -6,7 +6,7 @@
 const PLAY=(()=>{
 const E=ECO,gbp=E.gbp,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),R=Math.random,P=TOWN.P;
 const k=()=>S&&S.city;
-let inn=null,busy=0,loaded=0,dirty=0,svT=0,wfT=0,uiT=0,mmT=0,hurtT=0,lastSt='',lastWhen='',stop=0;const mine={};
+let inn=null,busy=0,loaded=0,dirty=0,svT=0,wfT=0,uiT=0,mmT=0,hurtT=0,lastSt='',lastWhen='',stop=0,zz=0;const mine={};
 /* ---------- the loading screen ---------- */
 const TIPS=['Rent goes out on Fridays at six in the evening. The bank does not care how your week went.','Every machine writes things down. Before you do something, ask where.','Working from your own Wi-Fi is like signing your name very neatly.','Cameras, card payments, number plates, phones. The police rarely need all four.','A shop sells you a hood. What it really sells you is a bad photograph of yourself.','The password on the bottom of the box is still the password on the bottom of the box.','If somebody gave you permission in writing, it is a job. If not, it is a different kind of job.','Back up what you would cry about. Twice, and one of them somewhere else.','A long silly sentence beats a short clever password every time.','Bins are free to read. So are lanyards, if people keep wearing them on the bus.','The police copy their case files at three in the morning. Copies are the reason most plans fail.','You can always ask somebody for a job. gigwell.qtr has never sent anybody to prison.'];
 let tipI=0;
@@ -14,11 +14,12 @@ function ld(on,what,f){const e=$('loading');if(!e)return;const was=e.classList.c
 /* ---------- starting ---------- */
 const slot=()=>slotKey('city');
 const saved=()=>{try{const t=LS.get(slot());return t?JSON.parse(t):null}catch(e){return null}};
-function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:62,exp:0,city:E.fresh(o)});S.city.pos=null;LS.set(ckK(),'[]');enter(1,{past:o.past})}
+/* a life on its own starts the Monday after the con. One that begins with the story starts before it (49b_week.js) */
+function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:o.cash===undefined?62:o.cash,exp:0,city:E.fresh(o)});const K=S.city;K.pos=null;K.t=14*1440+544;K.d0=14;if(o.set)o.set(K);LS.set(ckK(),'[]');enter(1,{past:o.past,then:o.then})}
 /* somewhere to go for an evening and come back from: nothing about it is saved (39_join.js) */
 function away(put,then){titleCamOn(false);return enter(0,{put,then,night:1})}
 function leave(){if(WG.on)wgEnd(()=>{});if(STREET.open)try{STREET.closeSheet(1)}catch(e){}DESK.forget();closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;if(inn){try{INN.leave()}catch(e){}inn=null}COP.reset();LOVE.reset();if(LIFE.on)LIFE.PP.length=0;document.body.classList.remove('driving','talking');for(const id of['wanted','grab','pings','mate','qk','acard','rup','newplace']){const e=$(id);if(e)e.remove()}wOn=0;$('mini').style.display='';lastSt=lastWhen='';busy=0}
-function resume(s){if(s.over){$('title').classList.remove('on');titleCamOn(false);S=s;LAW.screen(s.over);return}titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0)}
+function resume(s,o){if(s.over){$('title').classList.remove('on');titleCamOn(false);S=s;LAW.screen(s.over);return}titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0,o)}
 /* ---------- places to go back to: when you woke up, when you last came home, the day you arrived ---------- */
 const ckK=()=>slot()+'_ck';
 const cks=()=>{try{return JSON.parse(LS.get(ckK())||'[]')}catch(e){return[]}};
@@ -34,7 +35,7 @@ async function enter(first,o){o=o||{};if(busy)return;busy=1;S.inWorld=0;WD.activ
   const w0=performance.now();while(G.lmBusy&&performance.now()-w0<20000)await new Promise(f=>setTimeout(f,60));
   await CTY.build((t,f)=>ld(1,t,f));ld(1,'Plugging everything in',.97);await new Promise(f=>setTimeout(f,20));
   await WORLD.settle(q=>ld(1,'Laying out the rest of the world',.8+.17*q));E.build();if(CRD.paint&&!CRD.town){CRD.town=1;CRD.paint()}LIFE.start();VEH.start();if(!loaded)hooks();loaded=1;DESK.forget();garage();COP.reset();if(typeof LOVE!=='undefined')LOVE.reset();inn=null;lastSt=lastWhen='';gps={t:0,p:[]};
-  const K=k();if(first){K.pos=null;WORK.welcome();if(typeof TIES!=='undefined'&&o.past)try{TIES.carry(K,o.past)}catch(e){console.error('carry',e)}}const p=K.pos;
+  const K=k();if(first){K.pos=null;WORK.welcome();if(typeof TIES!=='undefined'&&o.past)try{TIES.carry(K,o.past)}catch(e){console.error('carry',e)}}if(o.built)o.built();const p=K.pos;
   if(o.put)o.put();else if(p&&String(p[0])[0]==='@'){ld(1,'Finding where you were',.98);await KEEP.put(p)}else if(p&&p[0]&&INN.has(p[0])&&(K.homes[p[0]]||CT.open(P[p[0]]))){inn=p[0];INN.enter(p[0],p)}else if(p&&p[0]&&P[p[0]]){const d=TOWN.door(p[0],2.2);CTY.put(d.x,d.z,d.yaw+Math.PI)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
   S.inWorld=1;WD.area=null;CT.rate=1;if(WD.reg==='city'){aim();LIFE.arriveAt();VEH.arriveAt()}else if(WD.reg==='world')aim()}
  catch(e){console.error('city',e);busy=0;ld(0);toast('The city would not load: '+(e.message||e),'var(--coral)');S=null;show('title');titleStage('menu');titleView('main');return}
@@ -78,7 +79,7 @@ function hear(){const K=k();if(!K.heard)K.heard={};let n=0;for(const{a,s}of NET.
 const when=()=>`${CT.wd()} ${CT.hm()}<span class="t">${esc(place())}</span>`;
 function hudC(){const w=when();if(w!==lastWhen){lastWhen=w;$('when').innerHTML=w}const st=stats(),key=st.map(m=>m.v).join();if(key!==lastSt){lastSt=key;hud()}const un=k().msgs.some(m=>!m.r)||mailN()>0,pb=$('phoneBtn');if(pb.dataset.u!==String(un))hud()}
 const mailN=()=>{const b=WEB.MB[k().mail];return b?b.box.filter(m=>!m.read&&!m.sent).length:0};
-function stats(){const K=k();if(!K)return[];const b=E.bal(),L=[{k:'cash',n:'In your pocket',v:S.money||0,t:gbp(S.money||0)}];if(b!==null)L.push({k:'bank',n:'In the bank',v:b,t:gbp(b)});if(K.wal)L.push({k:'quark',n:'Quarks',v:E.coin(),t:E.qrk(E.coin())});if(K.hp<100)L.push({k:'warn',n:'You',v:Math.round(K.hp/10),t:Math.round(K.hp)+'%',p:K.hp,c:'var(--coral)',hot:K.hp<35});return L}
+function stats(){const K=k();if(!K||E.K!==K)return[];/* its accounts aren't open yet */const b=E.bal(),L=[{k:'cash',n:'In your pocket',v:S.money||0,t:gbp(S.money||0)}];if(b!==null)L.push({k:'bank',n:'In the bank',v:b,t:gbp(b)});if(K.wal)L.push({k:'quark',n:'Quarks',v:E.coin(),t:E.qrk(E.coin())});if(K.hp<100)L.push({k:'warn',n:'You',v:Math.round(K.hp/10),t:Math.round(K.hp)+'%',p:K.hp,c:'var(--coral)',hot:K.hp<35});return L}
 /* how much the Constabulary would like a word. Five lamps, lit from the left */
 let wOn=0;
 function wanted(){let e=$('wanted');if(!e){e=document.createElement('div');e.id='wanted';e.innerHTML='<div class="lmps">'+'<i></i>'.repeat(5)+'</div><span></span>';$('world').appendChild(e)}const w=Math.ceil(COP.w);wOn=w>0;e.classList.toggle('on',w>0);if(!w){grabbed(0);return}const hid=!!COP.area;e.classList.toggle('hid',hid);e.querySelectorAll('i').forEach((i,n)=>i.classList.toggle('on',n<w));e.style.setProperty('--l',cl(COP.lost,0,1));e.querySelector('span').textContent=hid?'They have lost sight of you':'They can see you';grabbed(COP.grab)}
@@ -92,6 +93,7 @@ function ping(kind,who,t){if(!S.inWorld&&!busy)return;dirty=1;if(busy)return;let
 const spot=id=>{const p=P[id];return p?{reg:'city',x:p.dx+p.nx*.8,z:p.dz+p.nz*.8,y:.12}:null};
 function goal(){const K=k();if(!K)return null;if(COP.w)return{t:COP.area?'Stay out of the ring until they give up':'Get out of their sight',s:COP.area?'Doorways, alleys, a change of car':'Corners are better than speed'};
  const T=K.trk;if(T){if(T.done&&T.done())K.trk=null;else return{t:T.t,s:T.s||'',...to(T)}}
+ const w=typeof WEEK!=='undefined'&&WEEK.goal();if(w)return{t:w.t,s:w.s,...(w.pl||w.x!==undefined?to(w):{})};
  const a=WORK.arcNow();if(a&&a.id!=='done'&&!K.f.noarc)return{t:a.t,s:a.id==='login'&&WD.touch?'It is on your phone, under Laptop.':a.s,...(a.pl?to({pl:a.pl}):{})};
  return typeof RISE!=='undefined'?RISE.goal():null}
 /* where that is from here: the door first, if you're indoors somewhere else */
@@ -157,7 +159,7 @@ function cands(){if(WD.reg==='world'||typeof RAIL!=='undefined'&&RAIL.ride){cons
  STREET.more(L);return L}
 const PH1={bench:.5,bin:.8,table:.75,dumpster:1.1,atm:1.3,intercom:1.4,bus:1.4,stall:1.2,ev:1.1,post:1.1,act:1.25};
 /* ---------- time passing without you watching ---------- */
-async function skip(min,o){o=o||{};stop=0;const K=k(),end=CT.t+min;const sp=NET.speed;NET.speed=0;let n=0;try{while(CT.t<end&&!stop){CT.t=Math.min(end,CT.t+5);E.clock();if(++n%6===0){COP.watch();await WORK.gigTick();WORK.fairTick();WORK.jarTick();WORK.inkTick()}if(n%40===0)await new Promise(f=>setTimeout(f,0))}}finally{NET.speed=sp}K.hp=Math.min(100,K.hp+(o.rest?min/3:0));for(const d of K.dev){const h=NET.live.get(d.id);if(h&&h.batt!==undefined&&o.rest)h.batt=100}WORK.arcTick();dirty=1;return!stop}
+async function skip(min,o){o=o||{};stop=0;zz=1;const K=k(),end=CT.t+min;const sp=NET.speed;NET.speed=0;let n=0;try{while(CT.t<end&&!stop){CT.t=Math.min(end,CT.t+5);E.clock();if(++n%6===0){COP.watch();await WORK.gigTick();WORK.fairTick();WORK.jarTick();WORK.inkTick()}if(n%40===0)await new Promise(f=>setTimeout(f,0))}}finally{NET.speed=sp;zz=0}K.hp=Math.min(100,K.hp+(o.rest?min/3:0));for(const d of K.dev){const h=NET.live.get(d.id);if(h&&h.batt!==undefined&&o.rest)h.batt=100}WORK.arcTick();dirty=1;return!stop}
 /* fade, let the time go, come back */
 function pass(min,o,then){o=o||{};const f=$('fade');WD.active=false;sfx('whoosh');f.classList.add('on');setTimeout(async()=>{const ok=await skip(min,o);if(WD.reg==='city'){LIFE.arriveAt();VEH.arriveAt()}save(1);G.meterCut=true;G.forceFrame=true;setTimeout(()=>f.classList.remove('on'),260);if(then)then(ok);else if(ok)hub()},460)}
 /* ---------- in and out of buildings ---------- */
@@ -179,4 +181,4 @@ function hooks(){VEH.listen('you',(c,sp)=>{if(!k())return;hurt(Math.max(6,(sp-3)
 function found(id){const K=k(),p=LAND.SITE[id];K.seen[id]=Math.round(CT.t);const n=Object.keys(K.seen).length,all=Object.keys(LAND.SITE).length;let e=$('newplace');if(e)e.remove();e=document.createElement('div');e.id='newplace';e.innerHTML=`<b>${esc(p.n)}</b><span>${esc(LAND.WORDS[id]||'')}</span><small>${n===all?'That is everywhere. You have been everywhere.':`${n} of ${all} places outside the city`}</small>`;$('app').appendChild(e);sfx('discover');setTimeout(()=>e.classList.add('go'),4600);setTimeout(()=>e.remove(),5600);dirty=1;if(typeof ACTS!=="undefined"&&ACTS.found)ACTS.found(id,n,all);save()}
 /* back to the title */
 function quit(){if(k()&&k().night)return TIES.back({q:1});save(1);DESK.forget();if(WG.on)wgEnd(()=>{});inn=null;S.inWorld=0;S=null;document.body.classList.remove('driving');for(const id of['wanted','grab','pings']){const e=$(id);if(e)e.remove()}wOn=0;location.reload()}
-return{away,leave,SIC,start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),ckpt,cks,back,again,halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get mine(){return mine},get stopped(){return stop}}})();
+return{away,leave,SIC,start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),ckpt,cks,back,again,halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get skipping(){return!!zz},get mine(){return mine},get stopped(){return stop}}})();

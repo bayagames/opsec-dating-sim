@@ -31,6 +31,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `48_fly.js`, `48b_airport.js` | `FLY` everything in the air, and you in it; `PORT` everything you do at an airport |
 | `48c_ears.js`, `13d_world.js` | `EARS` what anywhere sounds like; the tunes and the air it uses |
 | `49_rank.js` | `RANK` floors, passports, borders, the map you're allowed to see |
+| `49b_week.js` | `WEEK` one life: the weekend before the con, the ways into it, what happens if you're late or stay away, and coming home |
 
 Everything in 40 to 42 is pure (no page, no drawing) so node can test it and a worker can run it. The timetables are too.
 
@@ -104,9 +105,28 @@ has high floors and low ones in it. For now it's a law that is enforced and a sl
 Nobody hands you a map of the world. You have the streets you've walked and what's on the board at the station. Higher floors, travel
 and prying open the rest.
 
-## Starting
-No car, not much money. The convention starts in a few days. Turning up on another day of it changes things. Its people are mostly
-there that week and have their own lives round it. Afterwards the game goes on: the planet is the postgame.
+## Starting: one life (`49b_week.js`, scenes in `04q_late.js`)
+A new game is one life, and the week at the con is a part of it.
+
+- **Friday 26 June** is the story's prologue. **Saturday, 10:00** you wake up in the open world with about £40 and no car.
+- **The con runs from Monday 29 June to Sunday 5 July.** You can go to it from home on Monday (all of Day 1), from Central
+  Station before the 16:12, by a later train or on foot until 20:30, and on Tuesday, Wednesday and Thursday from nine until
+  two. After that the doors are shut to you.
+- **A different day is a different start.** If you weren't at the bar on Monday night, Pam rings you instead, wherever you are,
+  and what you missed reaches you by phone, in the newspaper and in Ellie's bakery. Bea has kept your envelope. People you
+  would have met already introduce themselves when you find them. `S.f.late` is the day you came (2 to 4).
+- **You can also not go.** The week happens without you, nobody publishes the names, and Monday comes anyway.
+- **While it's on** its people are at it: they aren't at work, at home or on a date, others stand in behind their counters, and
+  the Undercroft is shut. Ellie is the exception, because somebody has to do the bread.
+
+Two saves are involved. The life is in the city's slot with `S.city.con` = `soon`, `on`, `shut`, `missed` or `done`; the week is an
+ordinary story save whose `S.link` names the life it belongs to. An ending then offers "Go home": the life's clock steps
+through the week (rent, prices, news), `TIES.carry` brings back what you did, and you get up on Monday 6 July. After that the
+planet is the postgame. "Off the Record" on the title starts on that same Monday with no story behind it, and "Only the con"
+plays the story on its own.
+
+A future saga can work the same way: things that happen on their own dates in `EV`, a door you can walk through while it is open,
+its own save with a `link`, and something carried home.
 
 ## Room left for later
 Stories elsewhere hang on a `where` (country, city, place), a floor and what you know; the atlas has a slot per city for one.

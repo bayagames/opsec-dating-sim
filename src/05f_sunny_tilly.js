@@ -173,7 +173,7 @@ SC.tilly4=`
 [meet wren]
 ~ The pool, closed, blue lights under the water. Tilly at the edge in her dungarees, holding the shoebox. Wren on the lifeguard chair, very still, the way she goes when something matters.
 tilly.d: I'm Tilly. Tilly Marsh. I'm T.
-wren.n: I know who you are. I've known for two years. You walked past this pool last May with a towel round your neck and I hid in the float cupboard.
+wren.n: I know who you are. I've known for two years. You walked past this pool last July with a towel round your neck and I hid in the float cupboard.
 tilly.d: I told. I told Pam. She was my friend and she trusted me and I...
 ~ Wren gets down off the chair. She comes over and stands in front of Tilly, a head taller, red hoodie, whistle, and for a second you don't know what she's going to do.
 wren.n: You were eighteen.

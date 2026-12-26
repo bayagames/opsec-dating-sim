@@ -1,4 +1,4 @@
-/* ============ PROLOGUE: Read Receipt. A Friday, two weeks before the con ============
+/* ============ PROLOGUE: Read Receipt. The Friday before the con ============
    Morning in the flat, breakfast at Proof (and the woman with the moth brooch in the corner), a day at Brindle & Co,
    Linda's parcel, Ellie at the door with Pam's envelope, and at 3:04 AM, packet_pam. The frame is moth.log: a few
    terse lines all day of someone writing down your Friday, which the player sees and you don't. It's Pam's. */
@@ -10,7 +10,7 @@ SC.p_wake=`
 sms moth.log: 07:12:04 · alarm dismissed (third attempt) · awake
 sms moth.log: 07:12:10 · phone unlocked · Linden St, Flat 1A
 ~ You don't see any of that. You weren't meant to.
-~ Friday. Flat 1A, over Proof bakery on Linden Street. Two weeks to the day before CTRL+ALT+CON.
+~ Friday. Flat 1A, over Proof bakery on Linden Street. Three days before CTRL+ALT+CON.
 ~ Your alarm is the noise of a dial-up modem connecting. You picked it because it's the one sound you can't sleep through, and because part of you thinks of waking up as logging on.
 ~ Three monitors glow on the desk. The left one still has a thread you started at three in the morning, fourteen months ago:
 ~ "honestly most firewalls are a joke if you know what you're doing"
@@ -18,7 +18,7 @@ sms moth.log: 07:12:10 · phone unlocked · Linden St, Flat 1A
 * You never answered. You didn't have one. You still look at it some mornings, the way you press a bruise to see if it's still there.
 * Online you're {h}. You've had the handle since you were fourteen. Offline you're the IT helpdesk at Brindle & Co Insurance, which means you reset passwords and tell people, kindly, that the printer is not haunted.
 ~ The middle monitor has an email you've opened eleven times.
-~ "CTRL+ALT+CON 20 · Your ticket is confirmed. Seven days of talks, villages and the longest-running Capture the Flag in the country. Badge pickup Monday 14th, 18:00, Halcyon Convention Centre. Twenty years. Be excellent to each other."
+~ "CTRL+ALT+CON 20 · Your ticket is confirmed. Seven days of talks, villages and the longest-running Capture the Flag in the country. Badge pickup Monday 29th, 18:00, Halcyon Convention Centre. Twenty years. Be excellent to each other."
 ~ Under it, in smaller type: "Tell the Moth returns for the twentieth. Bring your worst."
 * Everyone online knows about the booth. You've never been anywhere near it. You have, more than once, lain awake working out what you'd say.
 ? Post the ticket on the forum
@@ -33,7 +33,7 @@ sms moth.log: 07:12:10 · phone unlocked · Linden St, Flat 1A
  sms moth.log: 07:14:51 · nothing posted · good
 [unlock move]
 ~ Up through the floorboards: cinnamon. Ellie's been at it since four.
-[sum A Friday, two weeks before the con. Fourteen upvotes, and packet_pam's "source?", fourteen months unanswered.]
+[sum The Friday before the con. Fourteen upvotes, and packet_pam's "source?", fourteen months unanswered.]
 `;
 SC.p_bakery=`
 [bg bakery]
@@ -137,7 +137,7 @@ SC.p_parcel=`
 [hide]
 ~ Linda's office is the only room on the floor with a door that shuts and a plant that's alive. She's at the window. On the desk: a padded envelope, opened neatly along the seam, and what came out of it.
 ~ A circuit board the size of a playing card, matte black, with a white moth printed across it, wings open. A small chip in the middle. A clip on the back for a lanyard.
-~ And a card, blue ink, a careful hand: "It's time, Lin. Sunday the 24th. P."
+~ And a card, blue ink, a careful hand: "It's time, Lin. Sunday the 5th. P."
 linda.n: Shut the door.
 linda.n: You're the IT person. What is that?
 ? Pick it up and look at it properly
@@ -165,8 +165,8 @@ linda.n: People queue for an hour.
  * You're not sure what for.
 linda.n: Do me a favour while you're there. Don't go up on the roof.
 > The roof?
-linda.o: Of the hotel. It isn't safe. Never was. Go home, {h}. Two weeks and you're free.
-[sum Linda had a parcel: a black badge with a white moth on it, and a card. "It's time, Lin. Sunday the 24th. P." She asked if they still do the booth, and told you not to go up on the roof.]
+linda.o: Of the hotel. It isn't safe. Never was. Go home, {h}. Three days and you're free.
+[sum Linda had a parcel: a black badge with a white moth on it, and a card. "It's time, Lin. Sunday the 5th. P." She asked if they still do the booth, and told you not to go up on the roof.]
 `;
 SC.p_lift=`
 [hide]
@@ -241,7 +241,7 @@ function pQueueRes(ok,n){if(ok>=4)S.f.office_good=1}
 SC.sleep=`
 [hide]
 if day()===0
- ~ Two weeks. You fall asleep thinking about a woman in a sage cardigan, and wake up thinking about Monday.
+ ~ Three days. You fall asleep thinking about a woman in a sage cardigan, and wake up thinking about Monday.
 elif day()===2
  ~ You lie in the dark with the phone on your chest. Her voice is still in your ear. It doesn't leave.
 elif day()===3

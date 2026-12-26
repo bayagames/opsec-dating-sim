@@ -110,9 +110,11 @@ SC.d5_frame=`
 [sfx buzzall]
 ~ It starts as one notification. Then forty. Then your phone gets hot in your hand.
 ~ The con's channel. Every con channel. A post from the official Con Ops account, pinned:
-~ "IN THE INTERESTS OF TRANSPARENCY. We have shared the following with police. We ask attendees not to speculate." Under it, a still from the bar camera on Monday night: you and Pam at the corner table, her hand on the badge, your hand reaching for it.
+~ "IN THE INTERESTS OF TRANSPARENCY. We have shared the following with police. We ask attendees not to speculate." Under it, {=f('late')?'a page of phone records. Pam\\'s number, and yours. Tuesday, 01:05. Six minutes':'a still from the bar camera on Monday night: you and Pam at the corner table, her hand on the badge, your hand reaching for it'}.
 ~ And under that, a line from the badge system's log: 01:10:44 · BADGE 2207 · 13F SERVICE STAIR.
 ~ Badge 2207 is yours.
+if f('receipt')
+ * Badge 2207 was printed on {=DAYN[S.f.late]}. You were standing there. You've got a receipt.
 [flag framed]
 [clue framelog]
 [fx exp:30]
@@ -124,15 +126,19 @@ if S.alibi
 * Owen. Con Ops. "In the interests of transparency."
 ? Go to DS Hart and tell him everything || ⚑ Changes the week
  [flag turned_in]
- if S.alibi||f('sunny_logs')||clue('rawlog')||clue('mothlog')||f('dave_told')||f('told_hart')||clue('editstamp')
+ if f('receipt')||S.alibi||f('sunny_logs')||clue('rawlog')||clue('mothlog')||f('dave_told')||f('told_hart')||clue('editstamp')
   [fx exp:-20]
   [flag cleared]
   [ach cleared]
-  hart.s: Hang on. So the log says the stairs, and the raw capture says your room.
+  if f('receipt')
+   ~ You put the receipt on the table. He reads it, and then he reads the leaked log, and then he goes back to the receipt.
+   hart.s: So at ten past one on Tuesday morning this badge went up the stairs, and {=S.f.late===2?'nine hours':S.f.late===3?'a day and a half':'two and a half days'} later somebody made it.
+  else
+   hart.s: Hang on. So the log says the stairs, and the raw capture says your room.
   if S.alibi
    hart: And {=CH[S.alibi].name} says you were with them at ten past one. Says it quite loudly.
   if f('told_hart')
-   hart: And you walked up to me on Tuesday morning and gave me your name. People who've done it don't usually.
+   hart: And you {=f('late')?'told me about that door on Tuesday morning, when you could have said goodnight and hung up':'walked up to me on Tuesday morning and gave me your name'}. People who've done it don't usually.
   hart.h: Go on. Go. I'm going to have a word with Con Ops about the meaning of "transparency".
   * Somewhere above you, in an office on Level 2, a man in a grey jumper is going to hear about that.
   [flag owen_knows]
@@ -160,12 +166,12 @@ if S.alibi
   [fx exp:8]
   ~ You get halfway, and halfway isn't proof. Somebody screenshots your attempt and calls it "a confession with extra steps".
   [flag held_word]
-[sum A post from Con Ops "in the interests of transparency": you and Pam at the bar, and a badge log putting your badge on the 13th floor service stair at 01:10. Four thousand people started looking for you.]
+[sum A post from Con Ops "in the interests of transparency": you and Pam on Monday night, and a badge log putting your badge on the 13th floor service stair at 01:10. Four thousand people started looking for you.]
 `;
 function frameRes(ok,n){if(ok>=n-1)S.f.frame_proved=1}
 /* the person you were with at 01:12 on Tuesday, standing up for you */
 function alibiSays(){const g=S.alibi;if(!g||!CH[g])return[];addClue('alibi');
- const lines={ellie:'They were with me. On the phone. All night. I have the call log, I\'m not an idiot.',linda:'I was their manager long before I was anybody\'s suspect. They were with me in the bar till two. I don\'t lie about timesheets.',wren:'They were with me. In the pool hut. Arguing about a podcast. Ask the camera, I know where the camera is.',bea:'They were at my bar till close and helping me stack chairs after. I\'ve got a drawing. I always have a drawing.'};
+ const lines={ellie:S.f.late?'They were upstairs. I live under them. They were on the phone till gone ten past, and then they walked up and down till three. They walk like a wardrobe.':'They were with me. On the phone. All night. I have the call log, I\'m not an idiot.',linda:'I was their manager long before I was anybody\'s suspect. They were with me in the bar till two. I don\'t lie about timesheets.',wren:'They were with me. In the pool hut. Arguing about a podcast. Ask the camera, I know where the camera is.',bea:'They were at my bar till close and helping me stack chairs after. I\'ve got a drawing. I always have a drawing.'};
  return[L_(g,'a',lines[g]||'They were with me at ten past one. I\'ll say it to anyone. I\'m saying it to all of you.'),FX({exp:-10})]}
 SC.d5_offer=`
 [bg grill]

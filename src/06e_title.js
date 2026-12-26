@@ -87,7 +87,13 @@ function titleFocus(b){const it=titleItems();if(!it.length)return;if(!b)b=it.inc
 function titleMove(k){const it=titleItems();if(!it.length)return;let i=it.indexOf(TS.focus[TS.view]);i=(i+k+it.length)%it.length;titleFocus(it[i]);if(typeof sfx==='function')sfx('hover')}
 function titleBack(){if($('tconf').classList.contains('on')){tconfClose();return}
  if(TS.view==='name'||TS.view==='load'||TS.view==='city')titleView('main');else if(TS.view==='main')titleView('files')}
+/* whatever you were last doing, and where: the week at the con, or your life outside it */
+function titleLast(){const a=readSlot('auto'),c=PLAY.saved(),A=a&&!a.ending&&a.v>=5?a:null,w=c&&WEEK.inWeek(c);
+ if(A&&(!c||w===A||A.link&&c.city.lid===A.link&&w||(A.savedAt||0)>(c.savedAt||0)))return{t:A.day?`${DAYN[A.day]} ${SLOTN[A.slot].toLowerCase()}, at the con`:'Friday, three days before the con',go(){titleCamOn(false);resumeGame(A)}};
+ if(c&&c.city)return{t:c.over?'It ended badly. You can go back to an earlier morning.':`${CT.wd(c.city.t)} ${CT.hm(c.city.t)}${c.where?', '+c.where:''}`,go(){WEEK.carryOn(c)}};return null}
 function titleMain(){
+ {const L=titleLast(),b=$('bCont');b.style.display=L?'':'none';if(L){b.dataset.d=L.t;b.onclick=L.go}
+  const c=PLAY.saved();$('bCity').dataset.d=c&&c.city&&c.city.con&&!['done','missed'].includes(c.city.con)?'Your life so far, and a way to start it again.':'The open world, starting after the con. No script, its own save.'}
  const e=Object.keys(META.ends).length;
  $('bLoad').disabled=!['auto',1,2,3,4,5].some(k=>readSlot(k));
  $('bPost').style.display=pgOpen()?'':'none';
@@ -121,8 +127,8 @@ function titleLoad(){const P=$('tloadP');const draw=()=>{savesPanel(P,'title',dr
 /* buttons */
 $('bNew').onclick=()=>{titleView('name')};
 /* a life in the city. Everything it asks for is made up: the name on your bank account, the name your laptop knows you by, and a password */
-function titleCity(){const s=PLAY.saved(),e=$('tcity'),c=s&&s.city;e.innerHTML=c?`<div class="tcard"><div class="tcp"><b>${esc(c.name)}</b><span>${esc(['Mon','Tues','Wednes','Thurs','Fri','Satur','Sun'][(Math.floor(c.t/1440)%7+7)%7])}day, day ${Math.floor(c.t/1440)+1}. ${esc(s.where||'')}</span></div><dl><div><dt>Jobs</dt><dd>${(c.st&&c.st.gigs||0)+(c.st&&c.st.bounties||0)}</dd></div><div><dt>Homes</dt><dd>${Object.keys(c.homes||{}).length}</dd></div><div><dt>Cars</dt><dd>${(c.veh||[]).length}</dd></div></dl></div><nav class="tnav tnav2"><button class="ti" id="cGo"><span>Carry on</span></button><button class="ti" id="cNew"><span>Start over</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`:'<div id="cform"></div>';
- if(c){$('cGo').onclick=()=>PLAY.resume(s);$('cNew').onclick=()=>titleConf2();$('cBack').onclick=()=>titleView('main')}else cityForm()}
+function titleCity(){const s=PLAY.saved(),e=$('tcity'),c=s&&s.city;e.innerHTML=c?`<div class="tcard"><div class="tcp"><b>${esc(c.name)}</b><span>${esc(['Mon','Tues','Wednes','Thurs','Fri','Satur','Sun'][(Math.floor(c.t/1440)%7+7)%7])}day, day ${Math.floor(c.t/1440)+1-(c.d0||0)}. ${WEEK.inWeek(s)?'Away at the con':esc(s.where||'')}</span></div><dl><div><dt>Jobs</dt><dd>${(c.st&&c.st.gigs||0)+(c.st&&c.st.bounties||0)}</dd></div><div><dt>Homes</dt><dd>${Object.keys(c.homes||{}).length}</dd></div><div><dt>Cars</dt><dd>${(c.veh||[]).length}</dd></div></dl></div><nav class="tnav tnav2"><button class="ti" id="cGo"><span>Carry on</span></button><button class="ti" id="cNew"><span>Start over</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`:'<div id="cform"></div>';
+ if(c){$('cGo').onclick=()=>WEEK.carryOn(s);$('cNew').onclick=()=>titleConf2();$('cBack').onclick=()=>titleView('main')}else cityForm()}
 function titleConf2(){const e=$('tcity');e.innerHTML=`<p class="tsub">This throws away the life you have there. There is only one at a time.</p><nav class="tnav tnav2"><button class="ti" id="cYes"><span>Throw it away</span></button><button class="ti" id="cNo"><span>Keep it</span></button></nav>`;$('cYes').onclick=cityForm;$('cNo').onclick=()=>{titleCity();titleFocus()}}
 function cityForm(){const e=$('tcity'),n=((typeof META!=='undefined'&&META.name)||'').replace(/^File \d$/,''),sg=()=>ECO.one(ECO.WL)+'-'+ECO.one(ECO.WL)+'-'+ECO.rq(10,99);e.innerHTML=`<form class="tform" autocomplete="off"><div class="tduo"><label>Your name in the city<input class="tin2" name="name" maxlength="24" value="${esc(n)}" placeholder="Sam Okafor"></label><label>Your login name<input class="tin2" name="user" maxlength="14" spellcheck="false" placeholder="sam"></label></div><label>A password for it<span class="tpw"><input class="tin2" name="pw" maxlength="30" spellcheck="false" value="${sg()}"><button type="button" class="btn" id="cSg">Another</button></span></label><p class="tsub">Make this one up, you will type it a lot. It is kept in this browser as plain text, so never use a real one.</p>${typeof TIES!=='undefined'&&TIES.form()||''}</form><nav class="tnav tnav2"><button class="ti" id="cStart"><span>Move in</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`;
  const f=e.querySelector('form');let t=false;const un=()=>{if(!t)f.user.value=f.name2().split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14)};f.name2=()=>e.querySelector('[name=name]').value;const ni=e.querySelector('[name=name]');ni.oninput=un;f.user.oninput=()=>t=true;if(n)un();$('cSg').onclick=()=>{f.pw.value=sg()};
@@ -137,10 +143,21 @@ $('bPost').onclick=()=>{PGV.fit=true;postgame('map','title')};
 $('bGo').onclick=()=>{
  const h=($('hIn').value||'').trim().replace(/[<>&"{}]/g,'')||'n00b';
  if(typeof hauntName==='function'&&hauntName(h))return;
- titleCamOn(false);
- S=fresh(h);META.lastH=h;saveMeta();if(META.runs)ach('newgame');
- S.resume='pro';startPrologue();
+ META.lastH=h;saveMeta();titleStart(h);
 };
+let glOk;const titleGL=()=>{if(glOk===undefined)try{const c=document.createElement('canvas').getContext('webgl2');glOk=!!c;const x=c&&c.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){glOk=false}return glOk};
+/* where to begin: the whole life, the same without its Friday, or the week on its own. Then a password for the laptop */
+function titleStart(h){if(/[?&]test/.test(location.search)||!titleGL()){if(META.runs)ach('newgame');titleCamOn(false);S=fresh(h);S.resume='pro';return startPrologue()}/* no 3D here: the story is all there is */
+ const e=$('tcity'),sg=()=>ECO.one(ECO.WL)+'-'+ECO.one(ECO.WL)+'-'+ECO.rq(10,99),s=PLAY.saved(),c=s&&s.city;
+ const K=[['life','Friday','A day at work, a weekend of your own, the con, and everything after it'],...(META.pro?[['sat','Saturday','The same life, without the day at work']]:[]),['week','Only the con','The story on its own, from Friday to the end of the week. Good for another go at it']];
+ e.innerHTML=`<form class="tform" autocomplete="off"><fieldset class="tpast tkind"><legend>Where to start, ${esc(h)}</legend><div>${K.map(([k,n,d],i)=>`<label><input type="radio" name="kind" value="${k}" ${i?'':'checked'}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div></fieldset>
+ <label id="tkPw">A password for your laptop<span class="tpw"><input class="tin2" name="pw" maxlength="30" spellcheck="false" value="${sg()}"><button type="button" class="btn" id="cSg">Another</button></span></label><p class="tsub" id="tkS"></p></form><nav class="tnav tnav2"><button class="ti" id="cStart"><span>Begin</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`;
+ const f=e.querySelector('form'),kind=()=>f.kind.value,say=()=>{const w=kind()==='week';$('tkPw').style.display=w?'none':'';$('tkS').textContent=w?'':c?`This replaces the life you have now: ${c.name}, day ${Math.floor(c.t/1440)+1-(c.d0||0)}.`:'You will type it a lot. It is kept in this browser as plain text, so never use a real one.';$('tkS').classList.toggle('warn',!w&&!!c)};
+ f.querySelectorAll('[name=kind]').forEach(r=>r.onchange=say);$('cSg').onclick=()=>{f.pw.value=sg()};say();
+ const go=()=>{const k=kind(),pw=f.pw.value.trim();if(k!=='week'&&pw.length<4){toast('Four letters at least','var(--coral)');f.pw.focus();return}
+  if(META.runs)ach('newgame');if(k==='sat')return WEEK.start(h,{pw},WEEK.friday(h));
+  titleCamOn(false);S=fresh(h);if(k==='life')S.life={pw};S.resume='pro';startPrologue()};
+ f.onsubmit=ev=>{ev.preventDefault();go()};$('cStart').onclick=go;$('cBack').onclick=()=>titleView('name');titleView('city');$('tkick').textContent='New game'}
 $('hIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bGo').click()}else if(e.key==='Escape'){e.preventDefault();$('hIn').blur();titleBack()}else if(e.key==='ArrowDown'){e.preventDefault();$('hIn').blur();titleFocus($('bGo'))}});
 /* input: any key/click/tap gets past "press any key"; then arrows, Enter and Esc */
 const titleOn=()=>$('title').classList.contains('on')&&!$('ov').classList.contains('on')&&!$('pgx');

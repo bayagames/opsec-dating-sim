@@ -105,7 +105,7 @@ function after(d,f,z){const K=k(),q=(m,o)=>E.at(CT.t+m,'zsay',o),L=[];const re=(
  if(f==='doors')L.push({w:'Ellie',t:'there is a man in a BEAUTIFUL coat going up Linden Street door to door saying sorry. he did Tom first. Tom gave him a bun. he cried on the bun'},z.chess?{w:'Ada',t:'Winifred has taken up with a man from the bank who apologised to her on her own doorstep. They play chess in the library on Thursdays. In person. She says he is dreadful at losing and improving at it.'}:{w:'Jo (Harbour Mutual)',t:'Mr Amsel resigned!! He has taken down all forty-one policies and put up one. It says "Ask Jo."'});
  if(f==='go')L.push({m:1,x:'V. <nobody@postbox.qtr>',s:'(no subject)',t:z.chess?'The sea is larger than I had it down as.\n\nThere is somebody on the front here who plays, on a bench, in person. We have had four games. Today I asked his name. It took me four games to ask.\n\nI have not written it down.\n\nV.':'The sea is larger than I had it down as. Nobody here has asked me a single thing.\n\nI find I keep starting to write that down.\n\nV.'});
  let t=rq(150,260);for(const x of L){if(!x)continue;q(t,x);t+=rq(150,520)}
- q(t+200,{w:'Nyx',t:'You were at the con in May. You know there is always somebody who ends up holding everybody\'s secrets. It is never really the computer. A person has to decide what they are for.\n\nAnyway. Kettle is on. Range is free.'});
+ q(t+200,{w:'Nyx',t:'You know what happened at the con. You know there is always somebody who ends up holding everybody\'s secrets. It is never really the computer. A person has to decide what they are for.\n\nAnyway. Kettle is on. Range is free.'});
  if(d.back&&z.mine)E.at(CT.t+t+900,'zgift',{})}
 E.ON.zsay=e=>{if(!e.m)return E.text(e.w,e.t);const p=e.who&&FOLK.by[e.who];E.mail({from:e.x||`${p.n} <${p.mail}>`,subj:e.s||'Re: your letter',body:e.t})};
 /* people who got their own page back leave things on the mat, for ever */
@@ -118,7 +118,7 @@ function card(then){const K=k(),L=page().filter(l=>!/^gave The Ledger a boat/.te
 /* ---------- every couple of seconds ---------- */
 let tT=0,rT=0;
 function tick(dt){const K=k();if(!K||(tT-=dt)>0)return;tT=2.5;try{
- if(!(K.z&&K.z.l)&&!(K.z&&K.z.in)){door();if(!K.z.l&&(rT-=2.5)<=0){rT=40;if(!E.due('zero1')&&(K.f.harrow||CT.day>=8&&(K.st.bounties||0)+(K.st.contracts||0)>=4))E.at(CT.t+rq(600,1100),'zero1',{})}return}
+ if(!(K.z&&K.z.l)&&!(K.z&&K.z.in)){door();if(!K.z.l&&(rT-=2.5)<=0){rT=40;if(!E.due('zero1')&&(K.f.harrow||CT.day-(K.d0||0)>=8&&(K.st.bounties||0)+(K.st.contracts||0)>=4))E.at(CT.t+rq(600,1100),'zero1',{})}return}
  const z=K.z;if(z.end)return;if(!WEB.MB[ADR])WEB.MB[ADR]={box:[]};if(!z.read){const m=(WEB.MB[K.mail]||{box:[]}).box.find(isIt);if(!m||m.read){z.read=1;if(!E.due('zero2'))E.at(CT.t+2880,'zero2',{});nyx('Was that "a friend"? I had one last year. It is a very good letter. It is meant to make you look at the letter and not at the envelope.\n\nOpen it, press "Where it came from", and ask  whois  about the number.')}}
  door();yes();if(z.in){post();ash()}}catch(e){console.error('zero',e)}}
 const STEPS=[

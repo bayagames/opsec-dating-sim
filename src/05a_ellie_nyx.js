@@ -43,7 +43,7 @@ ellie.n: I can't sleep, so I'm laminating. Come here. Wash your hands. Wash them
 [game fold n=3 title="Fold and turn" who=ellie mult=3]
 ellie.h: That one's yours. Look. You can see your layers. They're a bit drunk, but they're layers.
 ellie.n: Can I tell you something I haven't told anyone? Not even Mr Demir, and I tell Mr Demir everything. He doesn't listen. That's why.
-ellie.n: My halmeoni has a bakery. In Busan. Forty years. It's called Hana. Her knees have gone, and my uncle doesn't want it, and she rang me last month and said, "Ellie-ya, come home and take it, or I sell it in June."
+ellie.n: My halmeoni has a bakery. In Busan. Forty years. It's called Hana. Her knees have gone, and my uncle doesn't want it, and she rang me last month and said, "Ellie-ya, come home and take it, or I sell it in January."
 ellie.d: I've never even been home. Not properly. Not as a grown-up. "Home." I don't know why I keep saying it like that.
 ellie.n: She wants an answer by Sunday. Same Sunday as yours. Isn't that stupid? Everybody wants an answer by Sunday.
 ? "You should go."
@@ -129,7 +129,7 @@ ellie.n: Sit down. It's for you. The other cup. I'm not doing the thing where it
 ellie.n: I've decided. About Busan.
 [sfx pour]
 ~ She pours. She does it the way Pam liked it, too strong, no sugar.
-ellie.n: I'm going. In June. For a year. To learn her kitchen before it's mine, and then to decide if it's mine.
+ellie.n: I'm going. In January. For a year. To learn her kitchen before it's mine, and then to decide if it's mine.
 ellie.d: I'm not asking your permission. I want that clear. I'd go if you hated it.
 ellie.n: I'm asking something else.
 ~ She puts her hand flat on the table next to yours. Not on it. Next to it.
@@ -162,7 +162,7 @@ else
 ellie.h: You absolute idiot. You absolute, absolute idiot.
 ~ She kisses you across Pam's table, over the two cups, and the tea goes cold anyway.
 [flag ellie_ready]
-[sum Ellie decided: Busan, in June, for a year. Then she asked you to come. You told her about the drawer with two hundred and eleven paper bags in it.]
+[sum Ellie decided: Busan, in January, for a year. Then she asked you to come. You told her about the drawer with two hundred and eleven paper bags in it.]
 `;
 /* Nyx: red teamer. Hired by an anonymous broker to collect seven black badges. Doesn't ask what's in the box, yet. */
 SC.nyx0=`
@@ -219,7 +219,7 @@ SC.nyx2=`
 [bg bar]
 ~ Nyx is in the corner of the bar with a lime and soda, and a phone she puts face up on the table when you sit down. She never puts her phone face up.
 nyx.n: You asked about black badges. I'm going to show you something, and you're going to tell me the truth, and if you don't I'm going to know.
-~ The brief. From an anonymous broker, sent through three apps that delete themselves. "Retrieve seven items. Black badge, white moth print. Discretion. Do not ask what they are." Photos underneath. Tilly's bench in the Badge Lab. Marge's lanyard. A chain round a lifeguard's neck. Your own chest, at the bar on Monday night.
+~ The brief. From an anonymous broker, sent through three apps that delete themselves. "Retrieve seven items. Black badge, white moth print. Discretion. Do not ask what they are." Photos underneath. Tilly's bench in the Badge Lab. Marge's lanyard. A chain round a lifeguard's neck. Your own chest, right now.
 [clue brief]
 nyx.n: Fee's very good. Half up front. I've already been paid half.
 nyx.n: What are they?

@@ -184,14 +184,14 @@ SC.astrid5=`
 astrid.n: The meteor shower peaks at two-fourteen. I'm not going to count them. I always count them. I'm not going to.
 ~ The first one goes over at 02:09, a scratch of white across the black, there and gone.
 astrid.h: One. Sorry. Sorry, I said I wouldn't.
-~ Then another. Then three at once. You lie there on the gravel side by side and the sky does what it's done every May for ten thousand years.
+~ Then another. Then three at once. You lie there on the gravel side by side and the sky does what it's done every summer for ten thousand years.
 ? Take her hand
  [fx astrid:12]
  astrid.n: Oh.
  ~ She stops counting at nine.
 ? "Tell me about the next satellite."
  [fx astrid:10]
- astrid.h: The next one's a very old weather satellite. It goes over at 02:31. It sends pictures of clouds to anybody who asks. I told you about it on the train.
+ astrid.h: The next one's a very old weather satellite. It goes over at 02:31. It sends pictures of clouds to anybody who asks. I told you about it the day we met.
  astrid.d: That was the first thing I ever told you. I'd been practising it since Linden Street.
 ~ At 02:31 the weather satellite goes over, faint, steady, giving its pictures away. Astrid doesn't look up. She's looking at you.
 [flag astrid_ready]

@@ -15,7 +15,7 @@ function giveKey(k,to){if(!S||!S.sh||!KEYN[k]||S.sh[k]===to)return;const was=S.s
 /* what you know about where each key is: you learn as you go (S.kk[k] = 1) */
 const keyKnown=k=>!!(S&&S.kk&&S.kk[k])||hasKey(k);
 function knowKey(...ks){S.kk=S.kk||{};for(const k of ks)S.kk[k]=1}
-const KEYWHO={pam:'Pam gave you hers on Monday night.',tilly:'Tilly made all seven, and kept one.',linda:'Linda opened hers at her desk, two weeks before the con.',marge:'Marge wears hers on her lanyard, turned inward.',owen:'Owen has his. He would rather die than use it the way Pam meant.',victor:'Victor keeps his in the safe in Suite 1313.',wren:'Wren got hers in the post. "For Nell."'};
+const KEYWHO={pam:'Pam left hers to you.',tilly:'Tilly made all seven, and kept one.',linda:'Linda opened hers at her desk, on the Friday before the con.',marge:'Marge wears hers on her lanyard, turned inward.',owen:'Owen has his. He would rather die than use it the way Pam meant.',victor:'Victor keeps his in the safe in Suite 1313.',wren:'Wren got hers in the post. "For Nell."'};
 function keysGo(from,to){for(const k of KEYS)if(S.sh[k]===from)giveKey(k,to)}
 const margeGives=to=>keysGo('marge',to);
 /* ---- Pam's seven messages: old phones that ring once you pick them up, after Tuesday midnight ---- */

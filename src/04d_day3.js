@@ -45,13 +45,9 @@ marge.n: I've known Pam Teague since before most of you were born. She came to t
 marge.d: She'd been unwell. She hadn't told many of us. She...
 ~ The wall flickers. Pam's photo blinks and goes, and in its place a single line in white on black: TELL THE MOTH · PART ONE OF FIVE.
 ~ The clock in the corner of the screen says 12:00:00.
-moth: Hello, all. It's Pam. If you're hearing this in Hall A, I'm sorry for the shock. If you're hearing it on your phone, I'm sorry for that as well.
+[scene part1_tape]
 ~ Four thousand phones light up at once. The same voice comes out of all of them, a half-second behind, like an echo in a cathedral.
-moth: This is the first of five. I'll be quick. I've had twenty years to make it short.
-moth: In May two thousand and six, forty of us met in a basement under the Halcyon Hotel. We called it a con, as though we were in on something. Five of us organised it. I'll call them M, O, V, L and P. P is me.
-moth: On the last night we played a game. You had to find out something true about somebody else in that room and put it on the projector. We called it Own the Room. We thought we were very clever.
-moth: There was a girl there. Nineteen. She played the violin. At one in the morning she went up onto the roof of this hotel, and she didn't come down. You were told she'd gone up for some air.
-moth: Tomorrow I'll tell you why she went up.
+[scene part1_rest]
 ~ Then the hall goes black. Not the screen. Everything. The house lights, the stage, the exit signs for a heartbeat before the emergency lights come up green and weak.
 ~ Somewhere at the back, a man's voice on a radio, very loud in the dark: "...I said all of it, cut all of it..."
 [clue part1]
@@ -81,15 +77,19 @@ owen.h: Just to help. Make sure the con's doing everything it should. I'll be qu
  [fx exp:6]
  [flag owen_knows]
  ~ Owen writes the date at the top of a clean page and underlines it twice.
-~ You tell Hart about the booth. The phone ringing at midnight. "I didn't fall."
-hart: I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
+if S.f.late>=3
+ ~ You tell Hart about midnight. The white moth where the number should be. "I didn't fall."
+ hart: I had somebody trace that. It came from a phone in a wooden box in the con centre, with a curtain. I went and picked it up. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
+else
+ ~ You tell Hart about the booth. The phone ringing at midnight. "I didn't fall."
+ hart: I went and picked up that phone this morning. Dial tone. There's a box in the wall behind it with a battery and a little computer that's been wiped clean. Somebody got there before me. Or she set it to do that.
 hart: Here's what I'll tell you, because you came to me. The note in her pocket says one line: "I'm sorry. I should have said it years ago." The paper's torn across the top. It's the bottom of a longer page.
 [clue note]
-hart.d: And there's a booking in her handbag for a hospice bed in July. And her phone's gone. Her daughter says she never went anywhere without it.
+hart.d: And there's a booking in her handbag for a hospice bed in August. And her phone's gone. Her daughter says she never went anywhere without it.
 [clue hospice]
 hart: Officially it's a sad thing that happened to a sick woman. Unofficially I've got a lot of things that don't sit right, and a superintendent who'd like it to be a sad thing by Friday.
 hart.a: Keep your head down. If anyone at this con asks you for anything, you tell me.
-[sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for July. Her phone is missing.]
+[sum You gave DS Hart your statement. The "suicide note" is the torn bottom of a longer page. Pam had a hospice bed booked for August. Her phone is missing.]
 `;
 SC.d3_marge=`
 [bg conops]

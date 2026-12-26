@@ -151,7 +151,7 @@ E.ON.story=()=>{const K=k();q(['ledger','/srv/ledger/news.db'],'INSERT INTO stor
 const flag=(h,re)=>{try{return(k().cmds||[]).some(c=>re.test(c))}catch(e){return false}};
 const ARC=[
 {id:'login',t:'Open your laptop and log in',s:'Press R, or use it from the phone.',ok:K=>K.f.login},
-{id:'mail',t:'Read your mail',s:'Ada and Nyx have both written.',ok:K=>K.f.mail},
+{id:'mail',t:'Read your mail',s:'Somebody has written to you, which is new.',ok:K=>K.f.mail},
 {id:'term',t:'Open the terminal and type  whoami',s:'The guide "Your first hour" explains it. The moth in the corner opens the menu.',ok:K=>K.f.cmd},
 {id:'gig',t:'Do one small job on gigwell.qtr',s:'Take a code job, write it in the editor, send it. Rent is £95 on Friday.',ok:K=>(K.st.gigs||0)>0},
 {id:'under',t:'Go and see Nyx in the Undercroft',s:'Viaduct Street, south of the river. The arch with the moth.',pl:'under',ok:K=>K.f.under},
@@ -159,7 +159,7 @@ const ARC=[
 {id:'bounty',t:'Get paid by Fairplay for a real one',s:'Start with Proof. The login box believes anything.',ok:K=>(K.st.bounties||0)>0},
 {id:'done',t:'',ok:()=>false}];
 const arcNow=()=>{const K=k();for(const a of ARC)if(!K.done['a_'+a.id])return a;return null};
-function arcTick(){const K=k(),a=arcNow();if(!a||a.id==='done')return;if(a.ok(K)){K.done['a_'+a.id]=1;if(typeof sfx==='function')sfx('discover');after[a.id]&&after[a.id]();if(typeof PLAY!=='undefined')PLAY.obj&&PLAY.obj();arcTick()}}
+function arcTick(){const K=k(),a=arcNow();if(!a||a.id==='done')return;if(a.id!=='login'&&a.id!=='mail'&&typeof WEEK!=='undefined'&&WEEK.ahead())return;/* the people who would teach you are at the con */if(a.ok(K)){K.done['a_'+a.id]=1;if(typeof sfx==='function')sfx('discover');after[a.id]&&after[a.id]();if(typeof PLAY!=='undefined')PLAY.obj&&PLAY.obj();arcTick()}}
 const after={
  term:()=>E.text('Nyx','There. You talked to a computer and it answered. Everything else is just more of that.'),
  gig:()=>{E.text('Ellie','I heard you coded a thing and got PAID. Croissant on the house. Come down before Tom eats them.');E.text('Nyx','When you have a minute, come to the Undercroft. Bring the laptop. Viaduct Street, the arch with the moth on it.')},
@@ -167,12 +167,24 @@ const after={
  bounty:()=>{E.text('Nyx','That is a living, if you want it to be. There is another board, if you want it to be something else. You will need Tor, and a wallet, and a reason. Guides, under "The other board".');E.at(CT.t+300,'jar',{});E.at(CT.t+rq(1500,2600),'petal',{})}};
 E.ON.petal=()=>E.text('Petal Ferreira','You do not know me. I write for The Ledger. You used to work at Brindle, and I have a boat that I cannot find. If you ever come across the claim they call HARROW: the Ledger has a back door at inkwell7q3xv.onion. Do not tell me who you are.',{k:'petal'});
 /* ---------- letters on the mat ---------- */
-function welcome(){const K=k();
- E.mail({from:'Ada <ada@uni.qtr>',subj:'Welcome, and where to start',body:`${K.name},\n\nYou said you wanted to understand computers instead of apologising to them. Good. The laptop you bought from Kit works, I have checked it.\n\nOpen Guides (the moth in the corner, then the book) and read "Your first hour". Do it with your hands, do not just read it.\n\nTwo rules from me:\n\n1. Everything you do writes something down somewhere. Before you do a thing, ask where.\n2. If you did not get permission, that is a different thing with a different name, and you should at least know when you are doing it.\n\nThe evening class is on Tuesdays in Turing House. You are not enrolled. Come anyway.\n\nAda`});
- E.mail({from:'Nyx <nyx@postbox.qtr>',subj:'(no subject)',body:'heard you quit brindle\n\ngood\n\nrent is friday. gigwell.qtr is honest and boring. do a few of those first, you will need the practice and they are kinder than they look when your code is wrong\n\nthen come and find me\n\nn'});
- E.mail({from:'Keystone Lettings <hello@keystone.qtr>',subj:'Flat 1A: a reminder',body:'Rent is £95 and comes out of your account on Fridays at six in the evening.\n\nThe Wi-Fi password is on the bottom of the box in the hall. So is the password for the box. We recommend changing the second one. Nobody ever does.\n\nP. Vance'});
- E.text('Ellie','you live upstairs from a bakery now. do you understand how good your life is');
- for(let i=0;i<3;i++)newGig()}
+/* stage: nothing (a life that starts after the con), 'soon' (two days before it), 'after' (home from it) or 'missed' */
+function welcome(stage){const K=k();if(!stage&&typeof WEEK!=='undefined'&&WEEK.ahead())stage='soon';
+ const ada=t=>E.mail({from:'Ada <ada@uni.qtr>',subj:'Welcome, and where to start',body:`${K.name},\n\n${t}\n\nOpen Guides (the moth in the corner, then the book) and read "Your first hour". Do it with your hands, do not just read it.\n\nTwo rules from me:\n\n1. Everything you do writes something down somewhere. Before you do a thing, ask where.\n2. If you did not get permission, that is a different thing with a different name, and you should at least know when you are doing it.\n\nThe evening class is on Tuesdays in Turing House. You are not enrolled. Come anyway.\n\nAda`});
+ const nyx=t=>E.mail({from:'Nyx <nyx@postbox.qtr>',subj:'(no subject)',body:`${t}\n\nrent is friday. gigwell.qtr is honest and boring. do a few of those first, you will need the practice and they are kinder than they look when your code is wrong\n\nthen come and find me\n\nn`});
+ const rent=()=>E.mail({from:'Keystone Lettings <hello@keystone.qtr>',subj:'Flat 1A: a reminder',body:'Rent is £95 and comes out of your account on Fridays at six in the evening.\n\nThe Wi-Fi password is on the bottom of the box in the hall. So is the password for the box. We recommend changing the second one. Nobody ever does.\n\nP. Vance'});
+ if(stage==='soon'){rent();
+  E.mail({from:'Linda, IT <linda@brindle.qtr>',subj:'Your week away',body:`${K.name},\n\nYou have the week off to go to your conference. The company is paying for the ticket and £20 a day, which I had to say was for "resilience". Bring receipts. I mean it about the receipts.\n\nDo not talk to anyone who offers you a free USB stick.\n\nDo not go up on the roof.\n\nL.`});
+  E.mail({from:'CTRL+ALT+CON <badges@ctrlaltcon.qtr>',subj:'See you on Monday',body:`Hello ${K.h||K.user},\n\nCTRL+ALT+CON 20 opens on Monday at the Quarter Exhibition Centre, next to the Halcyon Hotel. Your ticket is paid for. So is your room, 1337, which somebody booked specially.\n\nHow to get here: the 16:12 from Central Station, Platform 4. Or walk, if you are the sort of person who walks.\n\nRegistration is open on Monday until 20:30. If you are late, it is open from nine until two on Tuesday, Wednesday and Thursday. After that the badge printer goes home, and so should you.\n\nThe opening ceremony is on Monday evening. The bar is after that. Be excellent to each other.\n\nMarge Okafor, chair`});
+  E.text('packet_pam','CTRL+ALT+CON. Monday night, 21:40, the hotel bar. Don\'t post about it. Don\'t bring your phone to the table.');
+  E.text('Ellie','you slept until TEN. there is one knot left and i have hidden it behind the scales. come down')}
+ else if(stage){const m=stage==='missed',pay=m?96:212;
+  E.mail({from:'Brindle & Co, People <people@brindle.qtr>',subj:'Your position',body:m?`Dear colleague,\n\nWe paid for you to go to a conference. The conference says that you did not come to it.\n\nFollowing a review, your position on the IT help desk has been consolidated into a chatbot called Brindy. The ticket has been taken out of your final pay, which is £${pay} and is in your account.\n\nBrindy asks whether you have tried turning it off and on again.\n\nPeople`:`Dear colleague,\n\nWelcome back. We hope that the conference was resilient.\n\nFollowing a review, your position on the IT help desk has been consolidated into a chatbot called Brindy. Your final pay is £${pay} and is in your account.\n\nBrindy asks whether you have tried turning it off and on again.\n\nPeople`});
+  E.earn(pay,'99999999','BRINDLE & CO FINAL PAY',0);
+  ada(m?'You put your name down for my evening class in March and never came. I keep the list. I would like to cross you off it properly, by teaching you something.':'You told me that you wanted to understand computers instead of apologising to them. Good. Start this week, before you have time to be sensible about it.');
+  nyx(m?'you don\'t know me. i read your posts on the forum, all of them, it took nine minutes. i hear you got replaced by a chatbot called brindy\n\ngood\n\nyou should have come to the con':'heard you got replaced by a chatbot called brindy\n\ngood');
+  if(!m)E.text('Ellie','you\'re HOME. i can hear you walking about. you live upstairs from a bakery, do you understand how good your life is')}
+ else{ada('You said you wanted to understand computers instead of apologising to them. Good. The laptop you bought from Kit works, I have checked it.');nyx('heard you quit brindle\n\ngood');rent();E.text('Ellie','you live upstairs from a bakery now. do you understand how good your life is')}
+ if(stage!=='after')for(let i=0;i<3;i++)newGig()}
 let tT=0;
 function tick(dt){if((tT-=dt)>0||!k())return;tT=2.5;gigTick();fairTick();jarTick();inkTick();arcTick()}
 return{CODE,VISIT,FIX,HOLE,JAR,ARC,arcNow,arcTick,visits,runTests,newGig,gigTick,fairTick,jarTick,inkTick,welcome,tick,postJar,GG,JJ,FF,lap,py}})();

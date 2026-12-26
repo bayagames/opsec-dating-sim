@@ -35,7 +35,7 @@ function finalNight(){const k=S.endK,who=ROM.filter(loved).sort((a,b)=>aff(b)-af
 /* what happened to Owen, in one line, wherever the story left him */
 function owenFate(){if(S.f.owen_fell)return'Owen Pryce went over the same wall as Nell and Pam. Nobody pushed him. You didn\'t stop him. The inquest takes nine minutes.';
  if(S.f.owen_taken)return'Owen Pryce is charged with the murder of Pamela Teague. In 2006 he was a boy who wanted a phone. In court he says it again: "I only wanted the phone." The jury is out for forty minutes.';
- return'Owen Pryce is never charged. He resigns "for family reasons" and moves to the coast, and every year in May he doesn\'t come back.'}
+ return'Owen Pryce is never charged. He resigns "for family reasons" and moves to the coast, and every year in July he doesn\'t come back.'}
 SC.end_sender=`
 [bg stage]
 [hide]
@@ -135,7 +135,7 @@ if met('wren')
 ~ {=owenFate()}
 ~ Victor Hale gives a very moving speech at CON 21 about community and trust. Nobody in the room knows. You do.
 [call finalNight()]
-~ A year later, on the 21st of May, someone leaves a violin case open on the steps of Central Station with a single white carnation in it. Nobody knows who. You've got a good idea.
+~ A year later, on the 2nd of July, someone leaves a violin case open on the steps of Central Station with a single white carnation in it. Nobody knows who. You've got a good idea.
 [end burn]
 `;
 SC.end_ghost=`
@@ -180,7 +180,7 @@ SC.end_proof=`
 ~ Saturday you help Ellie in the bakehouse from four. You're useless at it. She lets you do the till and then takes it off you. Sunday at four in the afternoon the two of you are sitting at Pam's table in the window with two cups of builder's tea, no sugar, and Ellie's phone propped against the sugar bowl.
 ~ Whatever happens at four in the Conference Quarter happens without you. You watch it on a five-inch screen like everyone else in the country. You'll never be sure it went the way it would have if you'd been there. You'll think about that at three in the morning for a long time.
 ~ {=owenFate()}
-~ In June, Ellie goes to Busan. Or she doesn't. That's another week, and another story, and you're in it, which is the point.
+~ In January, Ellie goes to Busan. Or she doesn't. That's another week, and another story, and you're in it, which is the point.
 [call finalNight()]
 ~ The paper bag on the counter on Monday morning has a croissant drawn on it, and next to the croissant, very small, a moth.
 [end proof]
@@ -191,7 +191,7 @@ SC.end_buried=`
 ~ 16:00. Nothing.
 ~ The countdown sits at zero. The website says ERROR 404. The box under the hotel is wiped, every light dark, and the man who wiped it is in the front row of Hall A with his hands in his lap, looking at the empty stage.
 ~ Pam's death stays what the note said. Nell's stays what the inquest said. Four parts of a confession, with initials, become "a hoax by a seriously ill woman", in a statement Delphine wrote, or someone like her.
-~ Owen Pryce is elected chair of CTRL+ALT+CON in July, unopposed. In his first speech he says the con has "been through a difficult time" and is "stronger together". He's wearing a grey jumper.
+~ Owen Pryce is elected chair of CTRL+ALT+CON in September, unopposed. In his first speech he says the con has "been through a difficult time" and is "stronger together". He's wearing a grey jumper.
 ~ Marge doesn't come to the next one. Neither does Linda. Tilly makes the badges, and stops at the hundred she can solder herself, and doesn't explain.
 if met('wren')
  ~ Wren keeps her job at the pool for one more year, and then one day she doesn't come in, and the hotel finds her whistle on the lifeguard chair.
@@ -235,7 +235,7 @@ SC.end_suspect=`
 ~ Whatever happened at four o'clock happened without you. A duty solicitor tells you about it at six, reading from her phone.
 ~ You're released without charge on Tuesday. Nobody announces that. The Con Ops post with your face on it stays up for eight months. When you search your name, it's the first thing. When anyone searches your name, it's the first thing.
 ~ {=owenFate()}
-~ Brindle & Co let you go in June. "A loss of confidence." Gary sends you a card. It's a good card.
+~ Brindle & Co let you go in July. "A loss of confidence." Gary sends you a card. It's a good card.
 [call finalNight()]
 ~ A year later you get a message from an account you don't recognise: "i know it wasn't you. so does he." No name. You never find out who. You think, sometimes, that it might have been a woman with a tartan flask, a long time ago, writing in a log.
 [end suspect]

@@ -9,18 +9,18 @@ const CLUE={
  kernel:{s:'KERNEL\'s last game',t:'The top score on every cabinet in the Retro Arcade belongs to KERNEL. The newest is dated Tuesday 00:31: forty minutes before Pam fell. People don\'t set personal bests on their way to kill themselves.',m:['m1']},
  cups:{s:'Two cups',t:'On the plant deck: Pam\'s tartan flask, and two cups. One has tea in it. One was never drunk.',m:['m1','m7']},
  gravel:{s:'The gravel',t:'The gravel at the edge of the plant deck is churned in a half-circle, the way it goes when two people move their feet at once.',m:['m1']},
- hospice:{s:'The booking',t:'In Pam\'s room: a confirmation for a hospice bed in July. You don\'t book a bed you don\'t mean to be alive for.',m:['m1']},
+ hospice:{s:'The booking',t:'In Pam\'s room: a confirmation for a hospice bed in August. You don\'t book a bed you don\'t mean to be alive for.',m:['m1']},
  note:{s:'The "note"',t:'The police call it a suicide note. It\'s one line, torn off a longer page: "I\'m sorry. I should have said it years ago." It\'s the last line of her confession script.',m:['m1']},
  // m2 Seven
  seven:{s:'Seven badges',t:'Tilly made seven moth badges for Pam in March: black boards, a white moth, a secure chip each. Pam said they were "for the people who were there".',m:['m2']},
  shamir:{s:'The chip',t:'Your moth badge holds one share of a key, and a line of firmware: THRESHOLD 4 OF 7. Any four shares make the key. Three make nothing.',m:['m2']},
  onefor:{s:'One for each',t:'Pam\'s recording: "One for each of us who stood on that stair. And one for her sister, because she has more right than any of us."',m:['m2','m3']},
- lindapin:{s:'Linda\'s parcel',t:'Two weeks before the con, Linda opened a parcel at work: a moth badge and a card. "It\'s time, Lin. Sunday the 24th. P."',m:['m2','m12']},
+ lindapin:{s:'Linda\'s parcel',t:'The Friday before the con, Linda opened a parcel at work: a moth badge and a card. "It\'s time, Lin. Sunday the 5th. P."',m:['m2','m12']},
  wrenpin:{s:'"For Nell"',t:'Wren got a moth badge in the post a fortnight ago, no return address, wrapped in a note that said only: "For Nell."',m:['m2','m3']},
  margepin:{s:'Marge\'s lanyard',t:'Among twenty years of ribbons on Marge\'s lanyard, one black moth badge she keeps turned to face her chest.',m:['m2','m6']},
  // m3 Lacewing
  wrenphoto:{s:'Wren\'s photo',t:'A girl of nineteen on the steps of Central Station with a violin case and a terrible fringe. Nell Calloway. Wren keeps it in her phone case.',m:['m3']},
- clipping:{s:'The clipping',t:'The Ledger, May 2006: "STUDENT, 19, DIES IN HOTEL FALL. Eleanor Calloway was attending a computer event at the Halcyon. Police say there are no suspicious circumstances."',m:['m3']},
+ clipping:{s:'The clipping',t:'The Ledger, July 2006: "STUDENT, 19, DIES IN HOTEL FALL. Eleanor Calloway was attending a computer event at the Halcyon. Police say there are no suspicious circumstances."',m:['m3']},
  song:{s:'The song',t:'The tune Pam paid Pia to learn is called "Lacewing". Nell wrote it. She used to busk it at Central Station in 2005.',m:['m3']},
  part1:{s:'Part One',t:'"Forty of us in a basement. We called it a con, like we were in on something. On the last night we played a game." Pam\'s voice, on every screen in Hall A.',m:['m3']},
  tillynell:{s:'Tilly\'s friend',t:'Tilly was eighteen at the first con. Her only friend there was a girl called Nell, who played violin and laughed with her whole face.',m:['m3']},
@@ -72,7 +72,7 @@ const CLUE={
  // m11 The Daughter
  will:{s:'The will',t:'Noor: Pam\'s will leaves everything to her daughter, Mira, except her "digital estate", which goes to whoever holds her badge.',m:['m11']},
  silver:{s:'Silver',t:'A 2006 photo of Pam at thirty-three: the same silver streak, the same way of standing with one foot behind the other, as the woman on the roof.',m:['m11']},
- lacescore:{s:'LACEWING, 40,400',t:'The oldest cabinet in the Retro Arcade was in the basement at the first con. Second on its score table: LACEWING, 20 May 2006. A few hours later Nell Calloway was dead. Nobody has ever cleared the table. KERNEL\'s name is right above hers.',m:['m3']},
+ lacescore:{s:'LACEWING, 40,400',t:'The oldest cabinet in the Retro Arcade was in the basement at the first con. Second on its score table: LACEWING, 1 July 2006. A few hours later Nell Calloway was dead. Nobody has ever cleared the table. KERNEL\'s name is right above hers.',m:['m3']},
  babysat:{s:'The babysitter',t:'Nell used to babysit Pam\'s little girl. The girl still knows "Lacewing" by heart, including the bar everyone else gets wrong.',m:['m11','m3']},
  miraname:{s:'The register',t:'The hotel register, 13th floor: Room 1322, M. Teague, booked for a week, paid in cash.',m:['m11']},
  // m12 Halflight
@@ -110,7 +110,7 @@ const LEADS={
  plantdeck:{m:'m1',n:'The plant deck',d:'Where it happened. Behind the fence on the hotel roof, up the housekeeping stairs. Not for guests.',w:'plantdeck',when:()=>day()>=3&&!clue('gravel'),risk:2},
  pamroom:{m:'m1',n:'Pam\'s room',d:'Room 1310 is sealed with a police sticker that comes off with a fingernail and goes back on.',w:'corridor',when:()=>day()>=2&&day()<=4&&!clue('hospice'),risk:2},
  badgedump:{m:'m2',n:'Dump the moth badge',d:'The Badge Lab has a programmer and a microscope. What exactly is on the chip Pam gave you?',w:'badgelab',when:()=>day()>=2&&done('d2_badge')&&!clue('shamir'),risk:0,need:()=>rank('skill')>=1,needT:'Skill rank 1 (Novice)'},
- clipping:{m:'m3',n:'The Ledger\'s 2006 archive',d:'The press room has the paper\'s archive on a terminal nobody uses. May 2006.',w:'press',when:()=>day()>=3&&!clue('clipping'),risk:0},
+ clipping:{m:'m3',n:'The Ledger\'s 2006 archive',d:'The press room has the paper\'s archive on a terminal nobody uses. July 2006.',w:'press',when:()=>day()>=3&&!clue('clipping'),risk:0},
  inquest:{m:'m6',n:'The inquest file',d:'Noor can get the 2006 inquest file. Reading it takes an afternoon and a strong stomach.',w:'library',when:()=>day()>=4&&met('noor')&&!clue('inquest'),risk:0},
  archivebox:{m:'m6',n:'The Con Ops archive box',d:'Con Ops keeps a box from every year since 2006. Programmes, rotas, incident sheets. Owen keeps the key.',w:'conops',when:()=>day()>=3&&!clue('margehand'),risk:2},
  photowall:{m:'m4',n:'The photo wall',d:'Forty photos of the first con, pinned to the Undercroft\'s brick. Look properly this time.',w:'undercroft',when:()=>f('found_under')&&!clue('photo06'),risk:0},
@@ -135,7 +135,7 @@ const LEADS={
 const ITEMS={};
 /* texts that want an answer (Messages): filled in by the story */
 const TEXTQ={};
-const DAYCARD={0:['Prologue','Two weeks before','Two weeks before the con'],1:['Monday, day 1','','CTRL+ALT+CON opens tonight'],2:['Tuesday, day 2','','Five days to Sunday at four'],3:['Wednesday, day 3','','Four days to Sunday at four'],4:['Thursday, day 4','','Three days to Sunday at four'],5:['Friday, day 5','','Two days to Sunday at four'],6:['Saturday, day 6','','Tomorrow at four'],7:['Sunday, day 7','','Today at four']};
+const DAYCARD={0:['Prologue','The Friday before','Three days before the con'],1:['Monday, day 1','','CTRL+ALT+CON opens tonight'],2:['Tuesday, day 2','','Five days to Sunday at four'],3:['Wednesday, day 3','','Four days to Sunday at four'],4:['Thursday, day 4','','Three days to Sunday at four'],5:['Friday, day 5','','Two days to Sunday at four'],6:['Saturday, day 6','','Tomorrow at four'],7:['Sunday, day 7','','Today at four']};
 /* endings: title, one line, tier */
 const ENDINFO={
  source:['Source?','All seven keys, all seven messages, and the eighth file. Pam asked you for a source. Here it is.','secret'],

@@ -44,7 +44,7 @@ function nextSlot(){S.oc=0;S.slot++;if(S.slot>5){endDay();return}evMissCheck();i
 function endDay(){
  const d=S.day;S.slot=5;
  const sleep=SC['sleep'+d]!==undefined?scr('sleep'+d):scr('sleep');
- run(sleep,()=>{newDay(d+1)})}
+ run(sleep,()=>{if(d===0&&S.life&&G.ok)return WEEK.begin();/* the weekend before the con is yours: 49b_week.js */newDay(d+1)})}
 function newDay(d){
  if(S.day>=1&&S.exp<=10)ach('lowkey');
  neglectCheck(d);if(typeof dayTurn==='function')dayTurn(d);

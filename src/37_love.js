@@ -53,18 +53,18 @@ const news=(id,t)=>{E.note(t,CH[id].col);sfx('discover')};
 /* what it takes to get further, in words, and whether it has happened */
 function next(id){const p=me(id);if(p.st===0)return'Say hello.';if(p.st===1)return'Talk, bring something, do something together.';if(p.st===2)return p.fav<3?p.fav?'Do what {she} asked.':'Ask if there is anything {she} needs.':p.a<40?'Spend more time together.':'Go and talk to {her}.';
  if(p.st===3)return p.dates<2?`Take {her} out ${p.dates?'once more':'twice'}. A proper plan, with a time.`:p.a<58?'Spend more time together.':'Go and talk to {her}. In the evening, if you can.';if(p.st===4)return p.dates<5?`${5-p.dates} more evening${p.dates===4?'':'s'} out.`:p.a<82?'Keep showing up.':'Go and talk to {her}.';if(p.st===5&&!p.pal&&!p.live)return'You could ask {her} to live with you.';return''}
-function ready(id){const p=me(id);if(p.st===2&&p.fav>=3&&p.a>=40)return'close';if(p.st===3&&p.dates>=2&&p.a>=58&&!(p.no4&&CT.day<p.no4+3))return'yes';if(p.st===4&&p.dates>=5&&p.a>=82)return'home';return null}
+function ready(id){const p=me(id);if(typeof WEEK!=='undefined'&&WEEK.ahead())return null;/* nothing changes for good until the week is over */if(p.st===2&&p.fav>=3&&p.a>=40)return'close';if(p.st===3&&p.dates>=2&&p.a>=58&&!(p.no4&&CT.day<p.no4+3))return'yes';if(p.st===4&&p.dates>=5&&p.a>=82)return'home';return null}
 /* ---------- where everybody is ---------- */
 const days=(d,w)=>d==='*'?true:d==='we'?w>4:d==='wd'?w<5:d.includes(String(w));
 const inH=(a,b,h)=>b>24?h>=a||h<b-24:h>=a&&h<b;
 /* {k:'in', pl} inside a place, {k:'out', key} beside something, {k:'home'} */
 function at(id){const V=LIVES[id],h=CT.h,D=st().date;const w0=Math.floor(CT.t/1440)%7,w=h<4?(w0+6)%7:w0; // the small hours belong to the night before
- const p=me(id);if(withId===id)return{k:'you'};if(k().night&&id!==k().night.g)return{k:'home',asleep:1};if(D&&D.who===id&&!D.on&&CT.t>D.t-14&&CT.t<D.t+50)return{k:'out',key:D.key,doing:'waiting for you'};
+ const p=me(id);if(withId===id)return{k:'you'};if(typeof WEEK!=='undefined'&&WEEK.away(id))return{k:'con'};if(k().night&&id!==k().night.g)return{k:'home',asleep:1};if(D&&D.who===id&&!D.on&&CT.t>D.t-14&&CT.t<D.t+50)return{k:'out',key:D.key,doing:'waiting for you'};
  if(p.come&&CT.t<p.come.t)return{k:'out',at:p.come,doing:'on the way to you'};if(p.gone&&CT.t<p.gone)return{k:'home'};
  if(w!==V.off&&inH(V.work[1],V.work[2],h))return{k:'in',pl:V.work[0],work:1,doing:'at work'};
  for(const f of V.free)if(days(f[0],w)&&inH(f[1],f[2],h))return{k:'out',key:f[3],doing:f[4]};return{k:'home',asleep:h<7&&h>1.5}}
 /* what the phone says about it */
-function whereT(id){const q=at(id),V=LIVES[id];if(q.k==='you')return'With you';if(q.k==='in')return`At work, ${TOWN.P[q.pl].n}`;if(q.k==='out')return q.at?'On the way to you':`${q.doing[0].toUpperCase()+q.doing.slice(1)}, ${siteN(q.key)}`;return(me(id).live?'At home':'At home, '+low(homeN(id)))+(q.asleep?', asleep':'')}
+function whereT(id){const q=at(id),V=LIVES[id];if(q.k==='you')return'With you';if(q.k==='con')return'At CTRL+ALT+CON until Sunday';if(q.k==='in')return`At work, ${TOWN.P[q.pl].n}`;if(q.k==='out')return q.at?'On the way to you':`${q.doing[0].toUpperCase()+q.doing.slice(1)}, ${siteN(q.key)}`;return(me(id).live?'At home':'At home, '+low(homeN(id)))+(q.asleep?', asleep':'')}
 const low=s=>s[0].toLowerCase()+s.slice(1),homeN=id=>{const H=LIVES[id].home;return H[H.length-1]};
 const siteN=key=>{const s=key.split(':')[0];return s==='door'?TOWN.P[key.slice(5)].n:s==='city'?'in town':LAND.SITE[s]?LAND.SITE[s].n:'in town'};
 /* a place to stand: near the thing, on the ground, not in a wall and not on top of anything else you can use */

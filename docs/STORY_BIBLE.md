@@ -34,7 +34,7 @@ chose you: you didn't make one up. Gender is never stated.
 The informant was **Pam** ("packet_pam", 33), who'd been caught on the edge of it and gave names to save herself.
 Victor spent a year hunting the narc.
 
-**May 2006, CTRL+ALT+CON 1.** Forty people in the Halcyon Hotel's basement function room, the **Undercroft**
+**July 2006, CTRL+ALT+CON 1.** Forty people in the Halcyon Hotel's basement function room, the **Undercroft**
 (then a cheap hotel; sealed in the 2010 renovation). Founders: **Marge** (43, university sysadmin), **Pam**,
 **Linda Ashworth** ("halflight", 34), **Owen Pryce** (24, did the website) and **Victor**. Also there:
 **Tilly Marsh** (18) and her new friend **Nell Calloway** ("lacewing", 19), who busked violin at Central Station
@@ -134,7 +134,7 @@ resolves gently: she resigns from Brindle and tells you to ask again when she is
 - **KERNEL is Pam.** Every cabinet in the Retro Arcade has KERNEL at the top. Her last game is Galaga, 412,880, at
   00:31 on the Tuesday she died, forty minutes before she fell: nobody sets a personal best on the way to that.
 - **MOTHLIGHT**, the wooden cabinet by the arcade door, was in the hotel basement at the first con. You can play it.
-  Its table has never been cleared: KERNEL 61,050 (20 May 2019), LACEWING 40,400 (20 May 2006), KERNEL 33,800 (2011),
+  Its table has never been cleared: KERNEL 61,050 (29 June 2019), LACEWING 40,400 (1 July 2006), KERNEL 33,800 (2011),
   YUK 21,950, DAVE 12. LACEWING is Nell, and that score is from the evening before she died; reading it is a clue for
   the third mystery. It took Pam thirteen years to pass her. Going in between the two, or over both, is worth seeing.
 - **"Lacewing"** is Nell's tune. Pam always hums one bar of it wrong; Nell's recording (2005, in Astrid's archive)
@@ -144,10 +144,10 @@ resolves gently: she resigns from Brindle and tells you to ask again when she is
 ## The week (S = story beat, F = free)
 Six parts a day: Morning 08:40, Midday 12:10, Afternoon 15:20, Evening 18:30, Night 21:40, Late 00:30.
 
-- **Prologue, a Friday two weeks before ("Read Receipt").** Framed by `moth.log`, terse lines of someone writing
+- **Prologue, the Friday before ("Read Receipt").** Framed by `moth.log`, terse lines of someone writing
   down your day (you never see them; the player does). Proof: Ellie, and the moth lady in the corner, who asks you
   one odd question. Brindle: the helpdesk queue (phishing game), Gary, and Linda with a parcel she didn't expect: a
-  moth badge and a card, "It's time, Lin. Sunday the 24th. P." She asks you, as the IT person, what it is; then
+  moth badge and a card, "It's time, Lin. Sunday the 5th. P." She asks you, as the IT person, what it is; then
   whether "they still do the booth". Evening: Ellie with leftover bread and an envelope Pam left her "for upstairs,
   if I ever stop coming in", which she puts in her safe. 3 AM: packet_pam DMs you after fourteen months. The log
   signs off: "— p".
@@ -190,6 +190,17 @@ Six parts a day: Morning 08:40, Midday 12:10, Afternoon 15:20, Evening 18:30, Ni
   secrets before the box can. Night: **the council** ⚑ **E. the plan.** Late: free (Nyx's lift, last scenes).
 - **Day 7 Sunday ("Sixteen Hundred").** Morning: positions. Midday: Owen finds the Undercroft. Afternoon: 15:40 at
   the Mothbox, or 16:00 on the stage. Evening: the roof. Night: the afterparty, or what's left of one.
+
+**The weekend between.** After the prologue you live Saturday and Sunday in the open city (`49b_week.js`), and nothing says you
+have to get on the train. If you come on another day (`04q_late.js`):
+
+- You weren't at the bar, so Pam's six minutes are all on the phone: 01:05 on Tuesday, the wind, the door with the bar across it,
+  "any four of them make a key". She says "seven" to you whatever you answer.
+- Hart rings at half past nine on Tuesday, because yours is the last number she called. If you were at home, Ellie is your alibi.
+- The midnight message and the first noon broadcast reach you by phone if you still haven't come.
+- Your badge receipt is printed with the day and time, and on Friday it clears you: you weren't in the building.
+- If you never come, tellthemoth.net goes dark at nine minutes to four on Sunday, the coroner says misadventure, and Owen gets a
+  standing ovation. Hart keeps a drawer for the ones they don't believe.
 
 ## The seven shares
 `S.sh` maps each share to its holder: `pam, tilly, linda, marge, owen, victor, wren` → `'me' | 'owen' | 'victor' |

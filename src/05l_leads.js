@@ -29,7 +29,7 @@ SC.lead_pamroom=`
 ~ Room 1310. A police sticker over the door frame, the kind that says DO NOT ENTER and comes off with a fingernail.
 [call riskRoll(2,'You\\'re halfway through putting the sticker back when a voice behind you says "Can I help you?" A man in a grey suit with a scar through one eyebrow. He watches you all the way to the lift.')]
 ~ Inside, it's very tidy. A cardigan on the back of the chair, the sage one. Fourteen books on the bedside table, all with bookmarks. A sponge bag. A framed photo of a ten-year-old girl with a violin bow, scowling.
-~ In the drawer of the desk, under the hotel's notepaper, a letter on headed paper from a hospice on the coast. "We're pleased to confirm a room for you from 1st July." And a sheet of paper, torn across the bottom. The top half of a page. Handwritten, Pam's blue ink, a list of five names, crossed through one by one, and at the end of the torn edge, half a word: "sai".
+~ In the drawer of the desk, under the hotel's notepaper, a letter on headed paper from a hospice on the coast. "We're pleased to confirm a room for you from 1st August." And a sheet of paper, torn across the bottom. The top half of a page. Handwritten, Pam's blue ink, a list of five names, crossed through one by one, and at the end of the torn edge, half a word: "sai".
 [clue hospice]
 * The bottom half is in an evidence bag at the police station. "I'm sorry. I should have said it years ago."
 `;
@@ -43,7 +43,7 @@ SC.lead_badgedump=`
 `;
 SC.lead_clipping=`
 [bg press]
-~ The press room's old terminal, The Ledger's archive, a search box. May 2006.
+~ The press room's old terminal, The Ledger's archive, a search box. July 2006.
 ~ Page eleven. Two paragraphs. "STUDENT, 19, DIES IN HOTEL FALL. Eleanor Calloway was attending a computer event at the Halcyon Hotel. Police say there are no suspicious circumstances. A spokesman for the event said organisers were 'devastated'."
 [clue clipping]
 ~ No photograph. Next to it, a story about a council parking scheme, three times as long.
@@ -87,7 +87,7 @@ if true
 `;
 SC.lead_radio=`
 [bg aero]
-~ Astrid's bench in the Aerospace Village, a laptop with a waterfall of green on it, and Monday night's files in a folder called MON 2026-05-18.
+~ Astrid's bench in the Aerospace Village, a laptop with a waterfall of green on it, and Monday night's files in a folder called MON 2026-06-29.
 astrid.d: I record everything. I don't listen to the con's channels, they're boring. I listened to this one this morning. I've been sitting here since.
 ~ Channel four. Con Ops. 01:05. Wind. Somebody breathing hard on stairs. Then a man's voice, low and quick: "She's going up. I'll handle it."
 [clue radio]
@@ -184,7 +184,7 @@ SC.lead_forum=`
 [bg hotel]
 ~ Room 1337, your laptop, an old forum archive from 2006 that's been dead for fifteen years and kept alive by one man in Finland as a hobby.
 ~ marge_ops. vhale. packet_pam. o_pryce. And a fifth handle you don't recognise, with a blue avatar.
-~ halflight. Last post, June 2006: "I'm out. Don't look for me. Look after each other." Registered email, half visible in an old cache: l.ashworth@...
+~ halflight. Last post, August 2006: "I'm out. Don't look for me. Look after each other." Registered email, half visible in an old cache: l.ashworth@...
 [clue halflight]
 * Linda.
 `;
@@ -269,7 +269,7 @@ dave.n: He says there's people at the con trying to make trouble about Pam. Spre
 SC.dave2=`
 [hide]
 ~ Dave finds you. Not the other way round. He's white, and the stress ball's gone, and he keeps looking over his shoulder in a way that's so obvious it's almost brave.
-dave.d: Can I tell you something? I don't know who else to tell. You were nice to me. On Monday. Most people weren't.
+dave.d: Can I tell you something? I don't know who else to tell. You were nice to me. The first day. Most people weren't.
 dave.d: This morning, eight o'clock, Owen asked me to re-run Tuesday's badge export. "There's a typo." I sat there and he leant over me and changed a line. One line. Your badge. "The stairs" instead of your room. Then he said "thanks, Dave, great work," and patted me on the back.
 dave.n: And then at ten it was on every channel with your face on it. And I thought, that's the typo. That's the typo, isn't it.
 [clue export]

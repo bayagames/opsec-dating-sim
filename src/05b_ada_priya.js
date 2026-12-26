@@ -200,7 +200,7 @@ priya.n: You've earned the story. Not because you asked. Because you didn't.
 priya.n: I was twenty-four. I left a job, and the man I'd worked with didn't like that I'd left. He found my new flat from a photo of a sunset I posted. The angle of the church spire. He worked it out from the angle of a spire.
 priya.n: He was outside for two years. Not doing anything. Just outside. The police said, "has he done anything?"
 priya.d: In 2021 I found out where he lived. It took me an afternoon. I drove there at two in the morning with a petrol can in the passenger footwell. I parked opposite his house. I sat there until the sun came up.
-priya.n: I didn't do anything. I drove home. I put the can back in the garage. I went into that booth that May and told it, because I had to tell something, and I couldn't tell a person.
+priya.n: I didn't do anything. I drove home. I put the can back in the garage. I went into that booth that summer and told it, because I had to tell something, and I couldn't tell a person.
 priya.d: That's my worst thing. Not that I did it. That I sat there for four hours and I don't know, I genuinely don't know, what would have happened if the sun had come up an hour later.
 ? "You drove home. That's what happened."
  [fx priya:8]

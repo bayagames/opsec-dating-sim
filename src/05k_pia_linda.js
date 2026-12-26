@@ -26,7 +26,7 @@ SC.pia2=`
 [bg station]
 ~ The station after the evening rush. Pia has moved her case to the far end of the concourse, away from the board, where it's quieter.
 pia.n: I'm going to play it properly. All of it. The way I never play it for money. You don't have to put anything in the case.
-~ She plays "Lacewing". Not the eight bars you heard on Monday. The whole thing: a verse that climbs, a bit in the middle that goes somewhere sad and doesn't stay there, a last section that's almost a dance. It's four minutes long. The station keeps going round it like water round a stone.
+~ She plays "Lacewing". Not the eight bars you heard the first time. The whole thing: a verse that climbs, a bit in the middle that goes somewhere sad and doesn't stay there, a last section that's almost a dance. It's four minutes long. The station keeps going round it like water round a stone.
 [clue song]
 pia.n: She hummed it to me. Twice, the first time. I wrote it down on a napkin. She said a girl wrote it, a girl who used to play here, before my time. She said the girl played it on Thursdays.
 pia.d: I've been playing a dead girl's song for a dead woman for two years, and I didn't know either of them, and it's the thing I'm proudest of.

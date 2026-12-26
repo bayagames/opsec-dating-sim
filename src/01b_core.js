@@ -1,7 +1,7 @@
 /* ============ CORE SYSTEMS: calendar, ranks, closeness, exposure, clues, summary, achievements, meta ============ */
 const SLOTN=['Morning','Midday','Afternoon','Evening','Night','Late night'];
 const SLOTT=['08:40','12:10','15:20','18:30','21:40','00:30'];
-const DAYN=['Two weeks earlier','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DAYN=['The Friday before','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const RANKS={skill:['Script Kiddie','Novice','Practitioner','Specialist','Expert','Elite'],clout:['Nobody','Lurker','Known Face','Notable','Con Famous','Legend']};
 /* Clout has its own, shorter ladder: a week pays out about a third as much of it as Skill */
 const RANKXP={skill:[0,30,80,150,250,380],clout:[0,8,22,42,68,100]};

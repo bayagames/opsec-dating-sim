@@ -29,7 +29,7 @@ pl('volt','Volt',[-152,-158,-130,-139.5],'s',{fl:2,in:'volt',k:'shop',icon:'chip
 pl('caps','Caps Lock',[-122,-156,-107,-139.5],'s',{fl:3,in:'netcafe',k:'shop',icon:'screen',open:[0,24],d:'Internet café, open all night. £3 an hour, no names. There is a camera over the door.'});
 pl('keystone','Keystone Lettings',[-102,-154,-90,-139.5],'s',{fl:3,in:'agency',k:'shop',icon:'key',open:[9,18],d:'Flats, lofts, lock-ups. Rent or buy.'});
 /* Old Town */
-pl('packet','The Packet Inn',[-51.5,-196,-34,-180],'e',{fl:3,in:'pub',k:'shop',icon:'glass',open:[12,24],d:'Pub on the square. The people from the con drink here now.'});
+pl('packet','The Packet Inn',[-51.5,-196,-34,-180],'e',{fl:3,in:'pub',k:'shop',icon:'glass',open:[12,24],d:'Pub on the square. It has a table nobody else will sit at.'});
 pl('police','Quarter Constabulary',[-170.5,-120.5,-112,-76],'n',{fl:3,in:'police',k:'civic',icon:'badge',open:[0,24],dx:-150,d:'Front desk, cells, detectives upstairs, an evidence room and a server room at the back.'});
 pl('guild','The Guildhall',[-104,-120.5,-68.5,-84],'n',{fl:3,in:'council',k:'civic',icon:'column',open:[9,17],d:'City council: planning, parking, street cameras and the traffic light control room.'});
 /* High Street */
@@ -42,7 +42,7 @@ pl('pent','Exchange Heights',[128,-221,162,-192],'n',{fl:26,in:'lobby2',k:'firm'
 pl('bank','Harbour Mutual',[196,-170,234,-139.5],'s',{fl:6,in:'bank',k:'firm',icon:'bank',open:[9,17],d:'The bank. Cash machines outside, tellers inside, everything that matters downstairs.'});
 /* University and the con */
 pl('uni','Turing House',[-160,-268,-116,-238.5],'s',{fl:4,in:'uni',k:'civic',icon:'cap',open:[8,22],d:'The computing building of Quarter University.'});
-pl('hotel','The Halcyon Hotel',[80,-306,164,-242],'s',{fl:14,in:'hotel',k:'firm',icon:'bed',open:[0,24],d:'Where the con was, last month. There is still a moth sticker in the lobby that nobody can reach.'});
+pl('hotel','The Halcyon Hotel',[80,-306,164,-242],'s',{fl:14,in:'hotel',k:'firm',icon:'bed',open:[0,24],d:'The con\'s hotel. There is a moth sticker in the lobby, quite high up, that nobody can reach.'});
 /* Ridge Park and Eastgate */
 pl('dc','Tern Hosting',[330,-329.5,392,-288],'n',{fl:2,in:'dc',k:'firm',icon:'rack',open:[0,24],d:'A building full of other people\'s computers. You can rent one.'});
 pl('hosp','St Brannock\'s Hospital',[320,-221,436,-196],'n',{fl:5,in:'clinic',k:'civic',icon:'cross',open:[0,24],d:'Where you wake up if it goes badly. Leave its computers alone: people are relying on them.'});

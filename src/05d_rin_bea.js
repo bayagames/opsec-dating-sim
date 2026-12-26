@@ -127,7 +127,10 @@ rin.d: The brave thing is I like you. A lot. Too much for a capsule. I've been t
 SC.bea1=`
 [bg bar]
 ~ After closing. Chairs up on tables. Bea's cashing up with a pencil behind her ear and her sketchbook open on the bar, and she slides a napkin across to you without looking up.
-~ It's you, in biro, at the corner table on Monday night. And Pam, across from you, her hand on the moth badge. Bea's caught the exact moment Pam's hand let go of it and yours hadn't quite taken it.
+if f('late')
+ ~ It's Pam, in biro, at the corner table on Monday night, looking at the door. And across from her, in the empty chair, you. Bea's put you in. She hadn't met you yet, so she guessed, and she's got your ears nearly right.
+else
+ ~ It's you, in biro, at the corner table on Monday night. And Pam, across from you, her hand on the moth badge. Bea's caught the exact moment Pam's hand let go of it and yours hadn't quite taken it.
 bea.n: Drew it while I was pouring. I draw everyone. It's a sickness. You can have it.
 ? "This is really good."
  [fx bea:6]
@@ -137,7 +140,7 @@ bea.n: Drew it while I was pouring. I draw everyone. It's a sickness. You can ha
  bea.n: Yeah. That's the only bit that matters. The hands. People do their faces for you. They forget their hands.
 bea.n: She'd come in every year. Monday night. Pot of tea for two, no sugar, sit in the corner with her back to the wall. Tip me a tenner and ask what I'd been drawing.
 bea.d: Nobody else ever asked. Six years behind this bar and she was the only one.
-[sum After closing, Bea gave you a napkin: you and Pam on Monday night, the moment Pam's hand let go of the badge.]
+[sum After closing, Bea gave you a napkin: Pam at the corner table on Monday night, and you across from her.]
 `;
 SC.bea2=`
 [bg bar]

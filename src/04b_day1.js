@@ -253,7 +253,7 @@ pam.n: I'm the Moth.
  [fx skill:2]
  pam.h: Ha. Source. Good. You're learning.
  pam.n: Gary from your work has a cousin. Christmas cake. A lay-by on the A34. Twenty fourteen.
- * Gary told you that two weeks ago, by the printer. Pam heard it twelve years ago through a wall.
+ * Gary told you that on Friday, by the printer. Pam heard it twelve years ago through a wall.
 pam.n: I'm dying, love. Pancreas. They give me until the autumn, and they're usually generous.
 ~ She says it in the same voice she used for the weather.
 ? "I'm sorry."
@@ -311,7 +311,7 @@ pam.n: Midnight. Don't be late. And {h}? Don't go up on the roof.
 ~ Then she's gone between the tables, small and grey and slow, the moth brooch catching the light once at the door.
 ~ Through the glass wall between the bar and the Grill you can see a table laid for five. Marge. Owen. Victor Hale. Pam takes the fourth chair. The fifth stays empty all evening.
 [clue chair]
-* Five places, four people. "It's time, Lin. Sunday the 24th."
+* Five places, four people. "It's time, Lin. Sunday the 5th."
 ~ Owen is the first to stand up. He goes out through the far door without his coat. He comes back ten minutes later and his face is the colour of the tablecloth.
 [unlock hang]
 [sum At the bar, Pam told you she's the Moth, that she's dying, and that on Sunday at four something about the first con goes out. She gave you her moth badge: one of seven; four make a key. "Midnight tomorrow. The booth." Then she sat down to dinner with the founders. One chair stayed empty.]

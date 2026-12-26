@@ -50,7 +50,7 @@ function resumeGame(s){
  // credits became money; gifts became ordinary things
  if(S.money===undefined){S.money=(S.cred||0)+20;delete S.cred;if(S.unl.cred)S.unl.money=1}for(const k in S.inv)if(!ITEMS[k])delete S.inv[k];for(const g in S.gifted)if(S.gifted[g]===true)S.gifted[g]=1;
  // quit during the prologue: it's one scene, so it starts again
- if(S.day===0){const h=S.h,r=S.f.canrewind;S=fresh(h);if(r)S.f.canrewind=1;S.resume='pro';startPrologue();return}
+ if(S.day===0){const h=S.h,r=S.f.canrewind,l=S.life;S=fresh(h);if(l)S.life=l;if(r)S.f.canrewind=1;S.resume='pro';startPrologue();return}
  if(!WD.touch&&window.THREE)tryLock();
  initWorld(()=>{
  if(S.pos&&G.ok&&G.regions[S.pos[0]])teleport(S.pos[0],S.pos[1],S.pos[2],S.pos[3],S.pos[4]||0);else if(G.ok)teleportArea(S.wakeAt||'room1337');

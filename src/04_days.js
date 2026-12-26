@@ -1,7 +1,7 @@
 /* ============ THE WEEK: which part of which day belongs to the story ============ */
 /* where the "use something" steps are, for the goal light */
 const INTPOS={door:['home',-302.6,10.9,0],desk:['office',526.6,21,0],lift:['office',497.7,12,0],train:['station',734,4.4,0],reg:['con',-105.2,53.4,0],seat:['con',-5,-79.5,2.75],reception:['con',-218.4,22.5,0],bed:['f13',273.6,14.2,0],booth:['con',14.3,31.2,0],mothbox:['under',1020.2,-7.6,0]};
-/* The prologue: a Friday, two weeks before */
+/* The prologue: the Friday before */
 beat('p_morning',{adv:1,t:'Morning',steps:[
  {auto:1,sc:'p_wake',t:'Morning'},
  {who:'ellie',sc:'p_bakery',t:'Breakfast at Proof, downstairs',lbl:'Morning, Ellie'},

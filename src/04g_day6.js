@@ -136,7 +136,7 @@ noor.n: Saturday. As instructed. "For the executor." I haven't opened it. I want
   [fx exp:15 clout:10 skill:4]
   [ach openmic]
   [flag openmic]
-  ~ You walk up. Your knees don't work properly. You say it into the microphone. The same thing you told Pam on Monday, in the same words, because you've only got the one set.
+  ~ You walk up. Your knees don't work properly. You say it into the microphone. The same thing you told Pam, in the same words, because you've only got the one set.
   ~ Nobody claps. A woman in the front row nods, slowly, as though you've told her the time. That's somehow better.
  else
   [fx exp:8 clout:6]
