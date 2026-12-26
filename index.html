@@ -11214,10 +11214,12 @@ function glInit(cv){
     on, so set ZERO_TO_ONE ourselves (the state only changes once). Without EXT_clip_control it quietly stays off. */
  G.revZ=!!r.capabilities.reverseDepthBuffer;
  if(G.revZ){try{const ext=r.extensions.get('EXT_clip_control'),dep=r.state.buffers.depth,gl=r.getContext(),R0=r.render.bind(r);
+  // asking the card for its clear depth makes the browser wait for it: remember what was last set instead
+  let clr=1;const cd=gl.clearDepth;gl.clearDepth=v=>{clr=v;cd.call(gl,v)};
   // only the view itself renders reversed (G.revZOn, set by render()); the bake, environment maps and shadow cubes keep
   // the ordinary depth they were tuned for. r170 gets the clip range and clear depth wrong when the mode flips, so every
   // render re-asserts both (cheap GL calls)
-  r.render=(sc,cam)=>{const on=!!G.revZOn;dep.setReversed(on);ext.clipControlEXT(ext.LOWER_LEFT_EXT,on?ext.ZERO_TO_ONE_EXT:ext.NEGATIVE_ONE_TO_ONE_EXT);if(gl.getParameter(gl.DEPTH_CLEAR_VALUE)!==(on?0:1)){dep.setClear(.5);dep.setClear(1)}R0(sc,cam)};
+  r.render=(sc,cam)=>{const on=!!G.revZOn;dep.setReversed(on);ext.clipControlEXT(ext.LOWER_LEFT_EXT,on?ext.ZERO_TO_ONE_EXT:ext.NEGATIVE_ONE_TO_ONE_EXT);if(clr!==(on?0:1)){dep.setClear(.5);dep.setClear(1)}R0(sc,cam)};
   dep.setReversed(false);ext.clipControlEXT(ext.LOWER_LEFT_EXT,ext.NEGATIVE_ONE_TO_ONE_EXT)}catch(e){console.warn(e);G.revZ=false}}
  r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping||T.ACESFilmicToneMapping;r.toneMappingExposure=LOOK.exposure;
  G.r=r;G.cv=cv;G.T=T;
@@ -11326,7 +11328,9 @@ function setQuality(q){
    // reversed depth: the AO and denoise shaders expect 0 = near, 1 = far
    if(G.revZ)for(const m of[ao.gtaoMaterial,ao.pdMaterial]){m.fragmentShader=m.fragmentShader.replace(/return (textureLod|texelFetch)\(tDepth/g,'return 1.0-$1(tDepth');m.needsUpdate=true}
    // cut-out characters, glass, the sky and markers would stamp rectangles into the AO buffer: leave them out
-   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);const u=o.userData;if(u.ao)o.visible=u.on!==false;else if(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)o.visible=false})};
+   // (only what's showing is walked, and only what changed is put back: the scene holds every place in the game)
+   {const L=[],walk=o=>{const u=o.userData,v=u.ao?u.on!==false:!(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)&&o.visible;if(v!==o.visible){L.push(o);o.visible=v}if(v)for(const c of o.children)walk(c)};
+    ao.overrideVisibility=()=>walk(ao.scene);ao.restoreVisibility=()=>{for(const o of L)o.visible=!o.visible;L.length=0}}
    // ...and since it can't see them, keep it off them: wherever the picture is well in front of what the AO buffer saw,
    // that's a person (or a leaf) with furniture behind them, and the furniture's shadows don't belong on their face
    if(G.revZ){const bm=ao.blendMaterial,U=bm.uniforms;U.dM={value:null};U.dA={value:null};U.nr={value:G.cam.near};
@@ -17883,7 +17887,7 @@ function render(dt){
  const dpr=Math.max(.5,Math.min(devicePixelRatio||1,G.dprCap)*G.dprK);
  const w=Math.max(1,cv.clientWidth|0),h=Math.max(1,cv.clientHeight|0),key=w+'x'+h+'@'+dpr.toFixed(2);
  if(key!==G.sizeKey){G.sizeKey=key;r.setPixelRatio(dpr);r.setSize(w,h,false);if(G.composer){G.composer.setPixelRatio(dpr);G.composer.setSize(w,h)}if(G.fxaa)G.fxaa.material.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));cam.aspect=w/h}
- for(const k in G.regions){const q=G.regions[k];if(q.obj){q.obj.visible=k===WD.reg;if(q.obj.visible&&!q.mOn)regionMats(k)}}
+ for(const k in G.regions){const q=G.regions[k];if(q.obj){q.obj.visible=k===WD.reg;if(!q.quiet){q.quiet=1;/* places you aren't in keep still: nothing in them is worked out until you're there */q.obj.updateMatrixWorld=function(f){if(this.visible)T.Object3D.prototype.updateMatrixWorld.call(this,f)}}if(q.obj.visible&&!q.mOn)regionMats(k)}}
  // atmosphere: fog + hemisphere ease towards the current area's values
  const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog0=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fog=TOD&&R.day&&R.sunSep&&fog0===R.fog?fog0.map((v,i)=>TOD.fog[i]+(v-TOD.fog[i])*TOD.day):fog0,fr0=(A&&A.fr)||R.fr,fr=A&&A.out&&WX.fog>.01?[fr0[0]*(1-.6*WX.fog),fr0[1]*(1-.42*WX.fog)]:fr0,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
  const ease=G.atmoInit?Math.min(1,dt*2.5):1;G.atmoInit=true;
@@ -17931,7 +17935,7 @@ function render(dt){
  updLights(dt);crowdTick(TOD,A&&A.out);camAnim();
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
- G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.revZOn=false;if(G.post)G.post.after()}
+ G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;/* everything is where it is for the whole of this frame: work that out once, not once a pass */G.scene.updateMatrixWorld();G.scene.matrixWorldAutoUpdate=false;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.scene.matrixWorldAutoUpdate=true;G.revZOn=false;if(G.post)G.post.after()}
 }
 /* the story goal, in the world: a faint column of light over a place, or a small turning marker over a person. It fades
    as you arrive. A second, plain marker shows your own map pin. On screen, a small tag tracks whichever matters,

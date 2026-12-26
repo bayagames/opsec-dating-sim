@@ -198,10 +198,12 @@ function glInit(cv){
     on, so set ZERO_TO_ONE ourselves (the state only changes once). Without EXT_clip_control it quietly stays off. */
  G.revZ=!!r.capabilities.reverseDepthBuffer;
  if(G.revZ){try{const ext=r.extensions.get('EXT_clip_control'),dep=r.state.buffers.depth,gl=r.getContext(),R0=r.render.bind(r);
+  // asking the card for its clear depth makes the browser wait for it: remember what was last set instead
+  let clr=1;const cd=gl.clearDepth;gl.clearDepth=v=>{clr=v;cd.call(gl,v)};
   // only the view itself renders reversed (G.revZOn, set by render()); the bake, environment maps and shadow cubes keep
   // the ordinary depth they were tuned for. r170 gets the clip range and clear depth wrong when the mode flips, so every
   // render re-asserts both (cheap GL calls)
-  r.render=(sc,cam)=>{const on=!!G.revZOn;dep.setReversed(on);ext.clipControlEXT(ext.LOWER_LEFT_EXT,on?ext.ZERO_TO_ONE_EXT:ext.NEGATIVE_ONE_TO_ONE_EXT);if(gl.getParameter(gl.DEPTH_CLEAR_VALUE)!==(on?0:1)){dep.setClear(.5);dep.setClear(1)}R0(sc,cam)};
+  r.render=(sc,cam)=>{const on=!!G.revZOn;dep.setReversed(on);ext.clipControlEXT(ext.LOWER_LEFT_EXT,on?ext.ZERO_TO_ONE_EXT:ext.NEGATIVE_ONE_TO_ONE_EXT);if(clr!==(on?0:1)){dep.setClear(.5);dep.setClear(1)}R0(sc,cam)};
   dep.setReversed(false);ext.clipControlEXT(ext.LOWER_LEFT_EXT,ext.NEGATIVE_ONE_TO_ONE_EXT)}catch(e){console.warn(e);G.revZ=false}}
  r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping||T.ACESFilmicToneMapping;r.toneMappingExposure=LOOK.exposure;
  G.r=r;G.cv=cv;G.T=T;
@@ -310,7 +312,9 @@ function setQuality(q){
    // reversed depth: the AO and denoise shaders expect 0 = near, 1 = far
    if(G.revZ)for(const m of[ao.gtaoMaterial,ao.pdMaterial]){m.fragmentShader=m.fragmentShader.replace(/return (textureLod|texelFetch)\(tDepth/g,'return 1.0-$1(tDepth');m.needsUpdate=true}
    // cut-out characters, glass, the sky and markers would stamp rectangles into the AO buffer: leave them out
-   ao.overrideVisibility=function(){const cache=this._visibilityCache;this.scene.traverse(o=>{cache.set(o,o.visible);const u=o.userData;if(u.ao)o.visible=u.on!==false;else if(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)o.visible=false})};
+   // (only what's showing is walked, and only what changed is put back: the scene holds every place in the game)
+   {const L=[],walk=o=>{const u=o.userData,v=u.ao?u.on!==false:!(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)&&o.visible;if(v!==o.visible){L.push(o);o.visible=v}if(v)for(const c of o.children)walk(c)};
+    ao.overrideVisibility=()=>walk(ao.scene);ao.restoreVisibility=()=>{for(const o of L)o.visible=!o.visible;L.length=0}}
    // ...and since it can't see them, keep it off them: wherever the picture is well in front of what the AO buffer saw,
    // that's a person (or a leaf) with furniture behind them, and the furniture's shadows don't belong on their face
    if(G.revZ){const bm=ao.blendMaterial,U=bm.uniforms;U.dM={value:null};U.dA={value:null};U.nr={value:G.cam.near};

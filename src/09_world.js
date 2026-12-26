@@ -279,7 +279,7 @@ function render(dt){
  const dpr=Math.max(.5,Math.min(devicePixelRatio||1,G.dprCap)*G.dprK);
  const w=Math.max(1,cv.clientWidth|0),h=Math.max(1,cv.clientHeight|0),key=w+'x'+h+'@'+dpr.toFixed(2);
  if(key!==G.sizeKey){G.sizeKey=key;r.setPixelRatio(dpr);r.setSize(w,h,false);if(G.composer){G.composer.setPixelRatio(dpr);G.composer.setSize(w,h)}if(G.fxaa)G.fxaa.material.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));cam.aspect=w/h}
- for(const k in G.regions){const q=G.regions[k];if(q.obj){q.obj.visible=k===WD.reg;if(q.obj.visible&&!q.mOn)regionMats(k)}}
+ for(const k in G.regions){const q=G.regions[k];if(q.obj){q.obj.visible=k===WD.reg;if(!q.quiet){q.quiet=1;/* places you aren't in keep still: nothing in them is worked out until you're there */q.obj.updateMatrixWorld=function(f){if(this.visible)T.Object3D.prototype.updateMatrixWorld.call(this,f)}}if(q.obj.visible&&!q.mOn)regionMats(k)}}
  // atmosphere: fog + hemisphere ease towards the current area's values
  const aK=TT.on?TITLESHOTS[TT.i].area:WD.cut&&WD.cut.C.area&&cutOn()?WD.cut.C.area:WD.area,R=G.regions[WD.reg],A=aK&&AREAS[aK],TOD=todNow();const fog0=(TOD&&A&&(A.out||WD.reg==='train'))?TOD.fog:(A&&A.fog)||R.fog,fog=TOD&&R.day&&R.sunSep&&fog0===R.fog?fog0.map((v,i)=>TOD.fog[i]+(v-TOD.fog[i])*TOD.day):fog0,fr0=(A&&A.fr)||R.fr,fr=A&&A.out&&WX.fog>.01?[fr0[0]*(1-.6*WX.fog),fr0[1]*(1-.42*WX.fog)]:fr0,amb=(TOD&&A&&A.out)?TOD.amb:(A&&A.amb)||R.amb||[.3,.3,.35];
  const ease=G.atmoInit?Math.min(1,dt*2.5):1;G.atmoInit=true;
@@ -327,7 +327,7 @@ function render(dt){
  updLights(dt);crowdTick(TOD,A&&A.out);camAnim();
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
- G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.revZOn=false;if(G.post)G.post.after()}
+ G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;/* everything is where it is for the whole of this frame: work that out once, not once a pass */G.scene.updateMatrixWorld();G.scene.matrixWorldAutoUpdate=false;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.scene.matrixWorldAutoUpdate=true;G.revZOn=false;if(G.post)G.post.after()}
 }
 /* the story goal, in the world: a faint column of light over a place, or a small turning marker over a person. It fades
    as you arrive. A second, plain marker shows your own map pin. On screen, a small tag tracks whichever matters,
