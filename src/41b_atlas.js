@@ -23,7 +23,7 @@ function read(b){let p=0;const vi=()=>{let u=0,m=1,c;do{c=b[p++];u+=(c&127)*m;m*
  for(const c of A.COUNTRY)c.ci.sort((a,b)=>b.p-a.p);
  n=vi();for(let i=0;i<n;i++){const k=vi(),P=[];let x0=0,z0=0,l=0,q=0;for(let e=0;e<k;e++){x0+=vi();z0+=vi();l+=vi();q+=vi();P.push([x0/4,z0/4,l*4,q])}const r={i,P};A.RIVER.push(r);for(let e=0;e<P.length-1;e++)bR.line(P[e][0],P[e][1],P[e+1][0],P[e+1][1],r)}
  n=vi();let li=0;for(let i=0;i<n;i++){li+=vi();const a=A.CITY[li],b2=A.CITY[li+vi()],f=vi(),k=vi(),P=[[a.x,a.z]];let x0=Math.round(a.x*4),z0=Math.round(a.z*4);for(let e=0;e<k;e++){x0+=vi();z0+=vi();P.push([x0/4,z0/4])}const lx=P[P.length-1][0];P.push([lx+dX(b2.x-lx),b2.z]);let len=0;for(let e=1;e<P.length;e++)len+=Math.hypot(P[e][0]-P[e-1][0],P[e][1]-P[e-1][1]);const r={i,a,b:b2,f,rail:(f>>1)&1,fast:(f>>2)&1,P,len};A.ROUTE.push(r);a.rt.push(r);b2.rt.push(r);for(let e=0;e<P.length-1;e++)bT.line(P[e][0],P[e][1],P[e+1][0],P[e+1][1],r)}
- n=vi();for(let i=0;i<n;i++){const c=A.CITY[vi()],a={i,c,x:c.x+vi()/50,z:0,k:D.codes.slice(i*3,i*3+3)};a.z=c.z+vi()/50;a.s=vi();a.h=vi()*10;A.AIR.push(a);if(!c.air)c.air=a;c.C.air.push(a);bA.pt(a.x,a.z,a)}
+ n=vi();for(let i=0;i<n;i++){const c=A.CITY[vi()],a={i,c,x:c.x+vi()/50,z:0,k:D.codes.slice(i*3,i*3+3)};a.z=c.z+vi()/50;a.s=vi();a.h=vi()*10;/* where there turned out to be room for it */if(D.fields){const q=(D.fl||(D.fl=D.fields.split(' ')))[i].split('.').map(v=>parseInt(v,36));a.x=c.x+(q[0]-2000)/20;a.z=c.z+(q[1]-2000)/20;a.h=q[2]*5;a.s=q[3]}a.C=c.C;A.AIR.push(a);if(!c.air)c.air=a;c.C.air.push(a);bA.pt(a.x,a.z,a)}
  for(const c of A.COUNTRY)look(c);return A}
 /* how far out a city goes, km. A big one is denser as well as wider */
 const cityR=m=>.55+Math.sqrt(m.p/3.1416/(2100+2300*Math.min(1,m.p/4e6)))*1.12;

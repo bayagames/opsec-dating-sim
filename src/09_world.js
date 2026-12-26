@@ -142,6 +142,7 @@ function update(dt){
  let run=SETTINGS.togrun?!!WD.runT:K.shift;if(PAD.on&&(PAD.lx||PAD.ly)){f=-PAD.ly;r=PAD.lx;if(PAD.run)run=true}
  if(WD.joy){const R=52,d=Math.hypot(WD.joy.dx,WD.joy.dy);if(d>7){const mag=Math.min(1,(d-7)/(R-7)),c=mag*mag*.35+mag*.65;f=-WD.joy.dy/d*c;r=WD.joy.dx/d*c;if(d>R*.92)run=true}}
  if(typeof hzOn==='function'&&hzOn()){if(HZ.hide||HZ.dead){f=0;r=0}if(HZ.stam<=0||HZ.tired>0)run=false}
+ if(WD.sitH){f=r=0;WD.vx=WD.vz=0;WD.vy=0}/* strapped in */
  const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
@@ -157,12 +158,12 @@ function update(dt){
  const nx=WD.x+WD.vx*dt,nz=WD.z+WD.vz*dt;
  if((WD.stuckT=(WD.stuckT||0)+dt)>.25){WD.stuckT=0;unstick()}
  if(Math.abs(WD.vx)>1e-4){if(!blockedAt(reg,nx,WD.z,WD.y,R)&&!lockedAt(reg,nx,WD.z,WD.y))WD.x=nx;else WD.vx=0}
- if(Math.abs(WD.vz)>1e-4){if(!blockedAt(reg,WD.x,nz,WD.y,R)&&!lockedAt(reg,WD.x,nz,WD.y))WD.z=nz;else WD.vz=0}
+ if(Math.abs(WD.vz)>1e-4){if(!blockedAt(reg,WD.x,nz,WD.y,R)&&!lockedAt(reg,WD.x,nz,WD.y))WD.z=nz;else WD.vz=0}if(WORLD.slot&&(reg==='city'||reg==='world'))WORLD.slot();
  // vertical
  const gh=heightAt(reg,WD.x,WD.z,WD.y);let gy=gh===null?WD.y:gh;if(WD.y>gy+.25){const pt=propTopAt(reg,WD.x,WD.z,WD.y,R*.7);if(pt!==null&&pt>gy)gy=pt}
  if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-3){const h=-WD.vy;stepSound(Math.min(1,.18+h*.04),'land');WD.land=Math.min(.2,h*.016);WD.noise=Math.max(WD.noise||0,h*1.1)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
  else{WD.y=gy;WD.vy=0;WD.ground=true}
- const target=WD.y+(typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:WD.slide>0?.78:cro?1.0:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
+ const target=WD.y+(WD.sitH?WD.sitH:typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:WD.slide>0?.78:cro?1.0:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
  const sp=Math.hypot(WD.vx,WD.vz);
  // one gentle dip per footstep, timed to a real stride (longer when sprinting); no side-to-side sway
  WD.bobAmp=(WD.bobAmp||0)+((WD.ground&&sp>.6?Math.min(1,sp/5.1):0)-(WD.bobAmp||0))*Math.min(1,dt*8);
@@ -318,7 +319,7 @@ function render(dt){
  if(TT.on&&$('title').classList.contains('on')){const p=titleCam(cam);zoneCull(WD.reg,p[0],p[1],p[2])}
  else if(WD.cut&&cutOn()){const p=cutCam(cam);zoneCull(WD.reg,p[0],p[1],p[2])}
  else if(WG.on&&WG.on.cam){const p=WG.on.cam(cam,WG.paused?0:dt);zoneCull(WD.reg,p[0],p[1],p[2])}
- else{cam.position.set(WD.x,WD.eye+bob,WD.z);WD.roll=(WD.roll||0)+((worldLive()?-(Math.cos(WD.yaw)*WD.vx-Math.sin(WD.yaw)*WD.vz)*.0022:0)-(WD.roll||0))*Math.min(1,dt*6);cam.rotation.set(WD.pit,WD.yaw,WD.roll,'YXZ');talkCam(cam);if(typeof trainSway==='function')trainSway(cam);zoneCull(WD.reg,WD.x,WD.eye,WD.z)}
+ else{cam.position.set(WD.x,WD.eye+bob,WD.z);WD.roll=(WD.roll||0)+((worldLive()?-(Math.cos(WD.yaw)*WD.vx-Math.sin(WD.yaw)*WD.vz)*.0022:0)-(WD.roll||0))*Math.min(1,dt*6);cam.rotation.set(WD.pit,WD.yaw,WD.roll,'YXZ');if(WORLD.tilt)WORLD.tilt(cam);talkCam(cam);if(typeof trainSway==='function')trainSway(cam);zoneCull(WD.reg,WD.x,WD.eye,WD.z)}
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
  const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;su.ov.value=tod.ov||0;if(WX.flash>0){su.hz.value.addScalar(WX.flash*.5);su.zn.value.addScalar(WX.flash*.35)}const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize()}
  else{su.cv.value=.4;su.ov.value=0;su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}

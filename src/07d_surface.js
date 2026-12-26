@@ -149,7 +149,7 @@ function surfTex(k){const X=G.sf=G.sf||{};if(X[k])return X[k];const T=G.T,r=G.r,
  if(!G.sfCp)G.sfCp=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{t:{value:null}},vertexShader:'out vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;in vec2 v;out vec4 o;uniform sampler2D t;void main(){o=textureLod(t,v,0.);}'});
  G.sfCp.uniforms.t.value=w.textures[0];G.sfQ.material=G.sfCp;r.setRenderTarget(A);r.render(G.sfS,G.sfC);
  const nm=surfNrm();nm.uniforms.H.value=w.textures[1];nm.uniforms.px.value=1/R;nm.uniforms.k.value=S.a/1000/(S.M/R)*(S.k||1.6);G.sfQ.material=nm;r.setRenderTarget(N);r.render(G.sfS,G.sfC);
- r.setRenderTarget(o);r.autoClear=ac;w.dispose();m.dispose();
+ r.setRenderTarget(o);r.autoClear=ac;/* made back to back, some drivers throw the picture out before they've drawn from it, and the surface comes out black */r.getContext().flush();w.dispose();m.dispose();
  A.texture.channel=0;return X[k]={a:A.texture,n:N.texture,A,N,R}}
 /* let go of the ones no loaded place is using */
 function surfTrim(){if(!G.sf)return;const use=new Set();for(const k in G.regions){const R=G.regions[k];if(R.obj&&(R.lmTex||k===WD.reg))R.obj.traverse(o=>{if(o.userData.mk)use.add(o.userData.mk.split('|')[0])})}
