@@ -183,7 +183,7 @@ W.tick=(dt,D)=>{if(WD.reg==='city'&&W.mode!=='home')enter();const c=G.cam.positi
  if(hyp(px-lAt[0],pz-lAt[1])>420)landTex();if(CGL.lit>.01&&hyp(px-mAt[0],pz-mAt[1])>90)lampTex();if(hyp(px-nAt[0],pz-nAt[1])>9){nAt=[px,pz];nearTrees()}
  const dd=G.q==='low'?110:G.q==='med'?165:230;for(const r of shown)if(r.sub)for(const s of r.sub){const v=hyp(s[2]+r.g.position.x-px,s[3]+r.g.position.z-pz)<dd+64&&py-r.hi<260;if(s[0].visible!==v)s[0].visible=s[1].visible=v}
  {const o=toMap(0,0),P=131072,m=v=>((v*1000%P)+P)%P;CGL.U.orgC.value.set(m(o[0]),m(o[1]))}const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
-W.onOrigin=[()=>COUNTRY.regrass()];
+W.onOrigin=[(dx,dz,dy)=>COUNTRY.regrass(dx,dz,dy)];
 /* how high the river stands over a spot, in the metres in use, or a long way down */
 W.rivAt=(x,z)=>{const r=at0(x,z);return r&&r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM)+oy:-99};
 W.sun=()=>{const D=CGL.tod(W.t()),U=G.sunU,su=G.sun.world;CGL.U.dynOn.value=0;if(!su||!su.d||!G.post||(D.sun1<.02&&!D.moon)){U.sunOn.value=0;U.sunS.value=0;return}const hi=G.cam.position.y-(W.gy=soil(G.cam.position.x,G.cam.position.z))>900;if(hi){U.sunOn.value=0;U.sunS.value=0;CGL.U.sunFon.value=0;return}CGL.farShadow(su.d);if(D.sun1<.02&&(!D.moon||WX.cloud>.7||G.q==='low')){U.sunOn.value=0;U.sunS.value=0;return}

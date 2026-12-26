@@ -19,7 +19,7 @@ const SSR={
   // the ray left the picture (a ceiling above the frame, a wall beside it): carry on with what was last at the edge
   // outdoors there is only sky up there, and wet things reflect that already
   else{col=texture2D(tC,clamp(last,.03,.97)).rgb;w=.5*(1.-open);}
-  col=min(col,vec3(9.));gl_FragColor=vec4(col*F*w,g);}`,
+  if(!(col.r+col.g+col.b<1e3))col=vec3(0.);col=clamp(col,vec3(0.),vec3(9.));gl_FragColor=vec4(col*F*w,g);}`,
  add:`uniform sampler2D tR;uniform vec2 res;varying vec2 v;void main(){float g=textureLod(tR,v,1.5).a/max(textureLod(tR,v,1.5).a,.001);vec4 q=textureLod(tR,v,0.);float gl=q.a,l=mix(3.6,.6,smoothstep(.15,.95,gl));
   float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,r=exp2(l)*.75;vec4 s=vec4(0.);float n=0.;for(int i=0;i<5;i++){float b=a+float(i)*2.5133,m=.35+.65*float(i)/4.;vec4 x=textureLod(tR,v+vec2(cos(b),sin(b)*1.6)*r*m/res,l);float w=x.a>.001?1.:0.;s+=vec4(x.rgb,1.)*w*x.a;}
   gl_FragColor=vec4(s.a>.001?s.rgb/s.a:vec3(0.),1.);}`
@@ -53,27 +53,4 @@ function envCapture(){
   else{const gen=E.gen||(E.gen=new T.PMREMGenerator(r)),n=gen.fromCubemap(E.rt.texture);if(E.cur)E.cur.dispose();E.cur=n;E.job=null}}
  return E.cur?E.cur.texture:null}
 /* ---- the sky: haze at the horizon, drifting clouds lit from the sun's side, a sun or a moon, and stars ---- */
-function sky(){
- const T=G.T;
- const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},t:{value:0},st:{value:1},sd:{value:new T.Vector3(.4,.5,.3)},sc:{value:new T.Color(1,.95,.85)},cv:{value:.5},ov:{value:0}},
-  vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}',
-  fragmentShader:`uniform vec3 hz,zn,sd,sc;uniform float t,st,cv,ov;varying vec3 vp;
-  float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.)),f.x),f.y);}
-  float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
-  void main(){vec3 d=normalize(vp);float y=clamp(d.y,0.,1.);vec3 S=normalize(sd);float sa=max(dot(d,S),0.),day=1.-st;
-   vec3 c=mix(hz,zn,pow(y,.5));c+=hz*.3*pow(max(1.-y,0.),9.);c+=sc*(pow(sa,6.)*.16+pow(sa,60.)*.35)*day;
-   // stars: one per cell at most, a round point, brighter ones rarer, gently twinkling
-   if(st>0.){vec2 q=vec2(atan(d.z,d.x)*60.,asin(clamp(d.y,-1.,1.))*60.);vec2 i=floor(q);float r=h(i);if(r>.9){vec2 o=fract(q)-.5-(vec2(h(i+7.),h(i+19.))-.5)*.7;o.x*=cos(asin(clamp(d.y,-1.,1.)));float b=pow(fract(r*91.7),5.);c+=st*mix(vec3(.75,.85,1.),vec3(1.,.88,.7),h(i+3.))*smoothstep(.09+.07*b,0.,length(o))*(.25+1.1*b)*(.75+.25*sin(t*1.5+r*400.))*smoothstep(.03,.25,d.y);}}
-   // the sun by day, the moon by night
-   float disc=smoothstep(.99955,.9998,dot(d,S));c+=sc*disc*7.*day;
-   if(st>.5){vec3 M=normalize(vec3(-.46,.5,-.55));float mo=smoothstep(.9994,.99955,dot(d,M));vec2 k=(d-M).xy*46.;c=mix(c,vec3(1.,.96,.86)*(.62+.5*fb(k*2.6+4.))*1.4,mo*st);c+=vec3(.5,.52,.7)*pow(max(dot(d,M),0.),220.)*.22*st;}
-   if(d.y>.01){vec2 p=d.xz/(d.y+.16)*1.5+vec2(t*.006,t*.002);float w=fb(p*.6+9.),f=fb(p+w*1.1),e=1.-cv*.55,a=smoothstep(e-.16,e+.16,f+.12*(w-.5));
-    float l=clamp((f-fb(p+w*1.1+normalize(S.xz+.001)*.16))*3.2+.55,0.,1.);
-    vec3 lit=mix(hz*1.05+sc*.12,sc*1.02+hz*.12,l),dk=mix(zn,hz,.62)*.82;vec3 cl=mix(dk,lit,.25+.75*l)*day+st*mix(hz*1.25,zn*2.,smoothstep(0.,.5,d.y))*(.7+.6*l);cl+=sc*pow(sa,14.)*(1.-a)*.5*day;
-    c=mix(c,cl,a*smoothstep(.02,.2,d.y)*mix(.82*day+.55*st,.97,ov));}
-   // a closed sky hides the sun, the moon and the stars
-   if(ov>0.){float w2=d.y>.01?fb(d.xz/(d.y+.2)*1.1+vec2(t*.01,t*.004)):.5;c=mix(c,mix(hz,zn,smoothstep(0.,.7,d.y))*(.72+.5*w2),ov*.8*smoothstep(-.02,.06,d.y));}
-   gl_FragColor=vec4(c,1.);}`});
- G.sky=new T.Mesh(new T.SphereGeometry(300,48,24),m);G.sky.userData.noAO=1;G.sky.renderOrder=-10;G.sky.frustumCulled=false;G.scene.add(G.sky);
-}
+function sky(){G.sky=ATMO.dome();G.scene.add(G.sky)}

@@ -272,6 +272,11 @@ const TODP=[
  {hz:[.075,.08,.15],zn:[.008,.012,.045],st:1,fog:[.085,.085,.15],amb:[.28,.3,.38],sun:1,inside:1,day:0,sky:[.036,.042,.07],sc:[.3,.34,.5],sun1:0,cv:.5},
  {hz:[.045,.05,.1],zn:[.005,.007,.028],st:1,fog:[.05,.05,.095],amb:[.22,.24,.32],sun:.85,inside:.95,day:0,sky:[.028,.034,.06],sc:[.3,.34,.5],sun1:0,cv:.38}];
 function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='world')return CGL.tod(WORLD.t());if(WD.reg==='city'||S&&S.city)return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
+/* the sky for this hour and place (07h_sky.js). Out in the open it's wherever the clock has the sun; the story's six parts of a day each have a height for it */
+const SUNEL=[.34,.86,.5,.085,-.24,-.6];
+function skyStep(tod,dt){let D,o;if(tod.sd){const W=typeof WORLD!=='undefined'&&WORLD.on&&!TT.on?WORLD:null,m=W?W.toMap(0,0):[0,0],y=W?G.cam.position.y-(W.oy||0):G.cam.position.y;D={sd:tod.sd,cloud:WX.cloud,alt:Math.max(0,y-200)/1000};o={dt,org:[m[0]*1000,m[1]*1000],y,puffs:W?1-Math.min(1,Math.max(0,y-1200)/900):1}}
+ else{const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3],e=SUNEL[TT.on?TITLESHOTS[TT.i].slot:clamp(S.slot,0,5)],h=Math.hypot(d[0],d[2])||1,c=Math.sqrt(1-e*e);D={sd:[d[0]/h*c,e,d[2]/h*c],cloud:WX.cloud,alt:0};o={dt,org:[0,0],y:G.cam.position.y}}
+ const A=ATMO.frame(D,o),su=G.sky.material.uniforms;su.ov.value=Math.min(1,WX.cloud*WX.cloud*1.05);if(WX.flash>0){const k=WX.flash*.35;for(const q of['cUp','cDn'])su[q].value.addScalar(k)}return A}
 function render(dt){
  wxTick(dt);
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
@@ -321,13 +326,13 @@ function render(dt){
  else if(WG.on&&WG.on.cam){const p=WG.on.cam(cam,WG.paused?0:dt);zoneCull(WD.reg,p[0],p[1],p[2])}
  else{cam.position.set(WD.x,WD.eye+bob,WD.z);WD.roll=(WD.roll||0)+((worldLive()?-(Math.cos(WD.yaw)*WD.vx-Math.sin(WD.yaw)*WD.vz)*.0022:0)-(WD.roll||0))*Math.min(1,dt*6);cam.rotation.set(WD.pit,WD.yaw,WD.roll,'YXZ');if(WORLD.tilt)WORLD.tilt(cam);talkCam(cam);if(typeof trainSway==='function')trainSway(cam);zoneCull(WD.reg,WD.x,WD.eye,WD.z)}
  G.sky.position.copy(cam.position);const su=G.sky.material.uniforms;su.t.value=performance.now()/1000;
- const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;su.ov.value=tod.ov||0;if(WX.flash>0){su.hz.value.addScalar(WX.flash*.5);su.zn.value.addScalar(WX.flash*.35)}const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize()}
- else{su.cv.value=.4;su.ov.value=0;su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
+ const tod=todNow();if(tod){su.hz.value.setRGB(...tod.hz);su.zn.value.setRGB(...tod.zn);su.st.value=tod.st;su.sc.value.setRGB(...tod.sc);su.cv.value=tod.cv;su.ov.value=tod.ov||0;if(WX.flash>0){su.hz.value.addScalar(WX.flash*.5);su.zn.value.addScalar(WX.flash*.35)}const d=G.sun&&G.sun[WD.reg]?G.sun[WD.reg].d:[.4,.5,.3];su.sd.value.set(d[0],d[1],d[2]).normalize();if(tod.el)su.sd.value.setY(tod.el).normalize();if(!(S&&S.hz))skyStep(tod,dt);else su.pal.value=1}
+ else{su.pal.value=1;su.cv.value=.4;su.ov.value=0;su.hz.value.copy(G.fog.color);if(R.day){su.zn.value.setRGB(.12,.3,.75);su.st.value=0}else{su.zn.value.setRGB(.012,.012,.05);su.st.value=1}}
  if(S&&S.hz&&typeof hzSky==='function')hzSky(su);
  updLights(dt);crowdTick(TOD,A&&A.out);camAnim();
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
- G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;/* everything is where it is for the whole of this frame: work that out once, not once a pass */G.scene.updateMatrixWorld();G.scene.matrixWorldAutoUpdate=false;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.scene.matrixWorldAutoUpdate=true;G.revZOn=false;if(G.post)G.post.after()}
+ G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();WMIR.step();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;/* everything is where it is for the whole of this frame: work that out once, not once a pass */G.scene.updateMatrixWorld();G.scene.matrixWorldAutoUpdate=false;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.scene.matrixWorldAutoUpdate=true;G.revZOn=false;if(G.post)G.post.after()}
 }
 /* the story goal, in the world: a faint column of light over a place, or a small turning marker over a person. It fades
    as you arrive. A second, plain marker shows your own map pin. On screen, a small tag tracks whichever matters,

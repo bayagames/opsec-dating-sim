@@ -17,7 +17,11 @@ const POST={
  vec3 rayV(vec2 u){return vec3((u*2.-1.+jit)/pk,-1.);}
  float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`,
  air:`uniform vec3 cp,sunD,sunC,mistC;uniform vec4 lp[${AIRN}],lc[${AIRN}],ca[${CAPN}],cb[${CAPN}];uniform float dens,fr,mist,mistY,mistH,sunK,sunS,capS,maxD,t;uniform int nl,nc,steps;uniform sampler2D sm;uniform mat4 smM;uniform vec3 smP;uniform float smF;varying vec2 v;
- float sunAt(vec3 p){vec4 c=smM*vec4(p,1.);vec2 u=c.xy*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 1.;return texture2D(sm,u).r*smF>dot(smP-p,sunD)-.12?1.:0.;}
+ uniform sampler2D sunFT;uniform mat4 sunFm,sunFm2;uniform vec3 sunFp,sunFp2,sunFd,sunFd2;uniform float sunFf,sunFf2,wide;
+ /* near you the fine map, further off the two that cover the district (33_city) */
+ float sunAt(vec3 p){vec4 c=smM*vec4(p,1.);vec2 u=c.xy*.5+.5;if(!(u.x<0.||u.x>1.||u.y<0.||u.y>1.))return texture2D(sm,u).r*smF>dot(smP-p,sunD)-.12?1.:0.;if(wide<.5)return 1.;
+  if(sunFf2>0.){c=sunFm2*vec4(p,1.);u=c.xy*.5+.5;if(!(u.x<.01||u.x>.99||u.y<.01||u.y>.99))return textureLod(sunFT,vec2(u.x*.5+.5,u.y),0.).r*sunFf2>dot(sunFp2-p,sunFd2)-.3?1.:0.;}
+  c=sunFm*vec4(p,1.);u=c.xy*.5+.5;if(u.x<.01||u.x>.99||u.y<.01||u.y>.99)return 1.;return textureLod(sunFT,vec2(u.x*.5,u.y),0.).r*sunFf>dot(sunFp-p,sunFd)-.9?1.:0.;}
  float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
  float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
  // how much of a soft light a standing capsule hides from a point
@@ -32,7 +36,7 @@ const POST={
    S+=lc[i].rgb*I;}
   S*=dens;
   // sunlight: march towards what you see, asking the shadow map at every step
-  if(sunK>0.){float g=dot(d,sunD),ph=.16+1.7*pow(max(g*.5+.5,0.),6.),st=Dm/float(steps),x=st*j,acc=0.;for(int i=0;i<24;i++){if(i>=steps)break;acc+=sunAt(cp+d*x);x+=st;}S+=sunC*(acc*st*ph*sunK);}
+  if(sunK>0.){float g=dot(d,sunD),ph=.16+1.7*pow(max(g*.5+.5,0.),6.),acc=0.,N=float(steps),pw=wide>.5?2.:1.,x0=0.;/* out of doors the steps lengthen as they go, so a few of them reach three hundred metres */for(int i=0;i<24;i++){if(i>=steps)break;float x1=Dm*pow((float(i)+1.)/N,pw),x=mix(x0,x1,j);acc+=sunAt(cp+d*x)*(x1-x0)*(wide>.5?exp(-x*.0035):1.);x0=x1;}S+=sunC*(acc*ph*sunK);}
   // mist: thicker near the ground, in slow drifts
   if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
   // people's shadows
@@ -73,7 +77,7 @@ const POST={
   gl_FragColor=vec4(it(cy(mix(h,c,al))),c0.a);if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e5))gl_FragColor=c0;}`,
  // exposure: a one-pixel light meter reads the finished light (before it's squeezed into what a screen can show), weighted
  // to the middle of the view, and the picture is scaled by it: outdoors at noon settles, a dim bar opens up, night stays night
- meter:`uniform sampler2D tC,tP;uniform float k,key,lo,hi;varying vec2 v;void main(){float s=0.,w=0.;for(int y=0;y<10;y++)for(int x=0;x<16;x++){vec2 u=(vec2(float(x),float(y))+.5)/vec2(16.,10.);float l=dot(texture2D(tC,u).rgb,vec3(.2126,.7152,.0722));if(!(l<1e3))l=.2;vec2 q=u-vec2(.5,.45);float a=exp(-dot(q,q)*3.);s+=log(clamp(l,.004,6.))*a;w+=a;}
+ meter:`uniform sampler2D tC,tP;uniform float k,key,lo,hi,skW;varying vec2 v;void main(){float s=0.,w=0.;for(int y=0;y<10;y++)for(int x=0;x<16;x++){vec2 u=(vec2(float(x),float(y))+.5)/vec2(16.,10.);float l=dot(texture2D(tC,u).rgb,vec3(.2126,.7152,.0722));if(!(l<1e3))l=.2;vec2 q=u-vec2(.5,.45);float a=exp(-dot(q,q)*3.)/(1.+l*skW);s+=log(clamp(l,.004,6.))*a;w+=a;}
   float e=clamp(pow(key/exp(s/w),.72),lo,hi),p=texture2D(tP,vec2(.5)).r;gl_FragColor=vec4(p>.01&&p<50.?mix(p,e,k):e);}`,
  copy:'uniform sampler2D tC,tE;varying vec2 v;void main(){vec4 c=texture2D(tC,v);gl_FragColor=vec4(c.rgb*texture2D(tE,vec2(.5)).r,c.a);}',
  // focus: how far out of focus each pixel is (signed: behind is positive), then a disc of samples that size
@@ -148,14 +152,14 @@ function postPass(Q){
  const T=G.T,vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(fs,u)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});
  const U=(...a)=>{const o={};for(let i=0;i<a.length;i+=2)o[a[i]]={value:a[i+1]};return o},v2=()=>new T.Vector2(),v3=()=>new T.Vector3(),v4=()=>new T.Vector4(),m4=()=>new T.Matrix4();
  const rec=U('tD',null,'cw',m4(),'pk',v2(),'jit',v2(),'nf',v2(),'cp',v3()),arr=(n)=>Array.from({length:n},v4);
- const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1)));
- const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null)),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9));
+ const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
+ const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null)),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9,'skW',0));
  const ho={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter},rt=()=>new T.WebGLRenderTarget(8,8,ho),hf=rt(),full=rt();const one=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});let h0=rt(),h1=rt(),e0=one(),e1=one(),w=8,h=8,n=0,age=0;
- const mesh=new T.Mesh(new T.PlaneGeometry(2,2),copy),sc=new T.Scene(),cam=new T.Camera(),pv=m4(),inv=m4(),lastP=v3(),lastQ=new T.Quaternion();mesh.frustumCulled=false;sc.add(mesh);
+ const gi=Q.ao?bouncePass(Q):null;const mesh=new T.Mesh(new T.PlaneGeometry(2,2),copy),sc=new T.Scene(),cam=new T.Camera(),pv=m4(),inv=m4(),lastP=v3(),lastQ=new T.Quaternion();mesh.frustumCulled=false;sc.add(mesh);
  const draw=(r,m,to)=>{mesh.material=m;r.setRenderTarget(to);r.render(sc,cam)};
  const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
  const P={enabled:true,needsSwap:true,clear:false,renderToScreen:false,reset:true,
-  setSize(a,b){w=Math.max(8,a|0);h=Math.max(8,b|0);hf.setSize(w>>1,h>>1);full.setSize(w,h);h0.setSize(w,h);h1.setSize(w,h);P.reset=true},
+  setSize(a,b){w=Math.max(8,a|0);h=Math.max(8,b|0);hf.setSize(w>>1,h>>1);full.setSize(w,h);h0.setSize(w,h);h1.setSize(w,h);if(gi){gi.setSize(w,h);gi.off()}P.reset=true},
   // nudge the camera by part of a pixel for this frame (and put it back afterwards)
   before(){n=(n+1)%16;P.n=n;const c=G.cam,x=(hal(n+1,2)-.5)*2/w,y=(hal(n+1,3)-.5)*2/h;c.updateMatrixWorld(true);P.un=c.projectionMatrix.clone();rec.jit.value.set(x,y);if(window.__noTAA)rec.jit.value.set(0,0);const e=c.projectionMatrix.elements;e[8]+=rec.jit.value.x;e[9]+=rec.jit.value.y;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()},
   after(){const c=G.cam;if(P.un){c.projectionMatrix.copy(P.un);c.projectionMatrixInverse.copy(P.un).invert()}},
@@ -164,12 +168,12 @@ function postPass(Q){
    const cp=rec.cp.value;if(cp.distanceTo(lastP)>2.5||G.meterCut)P.reset=true;lastP.copy(cp);
    airSet(air.uniforms,n,Q);draw(r,air,hf);
    mixM.uniforms.tC.value=rb.texture;mixM.uniforms.tA.value=hf.texture;mixM.uniforms.hs.value.set(hf.width,hf.height);draw(r,mixM,full);
-   const u=taa.uniforms;u.tC.value=full.texture;u.tH.value=h0.texture;u.pv.value.copy(pv);u.res.value.set(w,h);if(P.reset||window.__noTAA)age=0;u.reset.value=age?0:1;u.fb.value=Math.max(.085,1/(++age));P.reset=false;draw(r,taa,h1);
+   const u=taa.uniforms;u.tC.value=full.texture;u.tH.value=h0.texture;u.pv.value.copy(pv);u.res.value.set(w,h);if(P.reset||window.__noTAA)age=0;if(gi){if(P.reset)gi.reset();if(!(S&&S.hz)&&!window.__noGI)gi.render(draw,r,full.texture,h0.texture,P.un,c,pv,w,h)}u.reset.value=age?0:1;u.fb.value=Math.max(.085,1/(++age));P.reset=false;draw(r,taa,h1);if(gi){if(!(S&&S.hz)&&!window.__noGI)gi.hand(h1.texture,P.un,c);else gi.off()}
    pv.multiplyMatrices(P.un,inv.copy(c.matrixWorld).invert());
-   {const m=met.uniforms,K=WD.areaA&&WD.areaA.ex||{};m.tC.value=h1.texture;m.tP.value=e0.texture;m.k.value=G.meterCut||!P.met?1:1-Math.exp(-Math.min(.25,G.dtL||.016)*1.9);P.met=1;{const D=WD.areaA&&WD.areaA.out&&todNow();m.key.value=(K.key||LOOK.key*(D?.72+.72*D.day:WD.reg==='home'?eveK():1))*(S&&S.hz?.35:1)}m.lo.value=LOOK.exLo;m.hi.value=S&&S.hz?1:K.hi||LOOK.exHi;draw(r,met,e1);const q=e0;e0=e1;e1=q}
+   {const m=met.uniforms,K=WD.areaA&&WD.areaA.ex||{};m.tC.value=h1.texture;m.tP.value=e0.texture;m.k.value=G.meterCut||!P.met?1:1-Math.exp(-Math.min(.25,G.dtL||.016)*1.9);P.met=1;{const D=WD.areaA&&WD.areaA.out&&todNow();m.key.value=(K.key||LOOK.key*(D?.72+.72*D.day:WD.reg==='home'?eveK():1))*(S&&S.hz?.35:1)}m.lo.value=LOOK.exLo;{/* outdoors by day it's the land that has to come out right, not the clouds over it */const o=WD.areaA&&WD.areaA.out,t=o&&todNow(),d=t?t.day:0;m.skW.value=o?2.2*d:0;m.hi.value=S&&S.hz?1:K.hi||LOOK.exHi*(1+.55*d)}draw(r,met,e1);const q=e0;e0=e1;e1=q}
    copy.uniforms.tC.value=h1.texture;copy.uniforms.tE.value=e0.texture;draw(r,copy,wb);const q=h0;h0=h1;h1=q;r.autoClear=ac},
-  dispose(){for(const x of[hf,full,h0,h1,e0,e1,air,mixM,taa,copy,met])x.dispose();mesh.geometry.dispose()}};
- /* the place was measured from somewhere else a moment ago: the last picture still fits */P.shift=d=>{pv.multiply(m4().makeTranslation(d[0],d[1],d[2]))};
+  dispose(){if(gi)gi.dispose();for(const x of[hf,full,h0,h1,e0,e1,air,mixM,taa,copy,met])x.dispose();mesh.geometry.dispose()}};
+ /* the place was measured from somewhere else a moment ago: the last picture still fits */P.shift=d=>{const m=m4().makeTranslation(d[0],d[1],d[2]);pv.multiply(m);if(gi)gi.shift(m)};
  P.exp=()=>{const b=new Uint16Array(4);G.r.readRenderTargetPixels(e0,0,0,1,1,b);return T.DataUtils?T.DataUtils.fromHalfFloat(b[0]):b[0]};return P}
 /* at home the evening looks like evening: lamps, corners left dark */
 const eveK=()=>{const t=todNow();return t?.62+.38*Math.min(1,t.day*2.4):1};
@@ -184,9 +188,9 @@ function airSet(u,n,Q){const T=G.T,A=WD.areaA,K=airOf(A),R=G.regions[WD.reg],TOD
  // sun
  const SU=G.sun&&G.sun[WD.reg],sun=SU&&TOD&&(R.lmTex||R.hAt)?TOD.sun1*(WX?1-WX.cloud:1):0;
  const m=AIR.sun;if(sun>.02&&m){u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(lin(TOD.sc[0]),lin(TOD.sc[1]),lin(TOD.sc[2])).multiplyScalar(SU.k);u.sunK.value=K.sun*sun;u.sunS.value=Math.min(1,sun*1.2)}else u.sunK.value=u.sunS.value=0;
- u.maxD.value=out?60:46;if(out)u.sunK.value*=.32;
+ u.wide.value=R.hAt&&CGL.U.sunFon.value>.5?1:0;u.maxD.value=u.wide.value?320:out?60:46;if(out)u.sunK.value*=.32;if(R.hAt&&TOD.sunC){const c=TOD.sunC;u.sunC.value.set(c[0],c[1],c[2]).multiplyScalar(.42);/* a low sun has more air to show itself in */u.sunK.value*=.55+.9*(1-Math.min(1,Math.max(0,TOD.sd[1]*2.6)))+(WX?WX.fog*1.6:0)}
  // mist
- const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)*(1);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);
+ const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)*(1);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);if(R.hAt&&TOD.A){const s=CGL.U.skyC.value,q=TOD.sunC;/* mist is lit from every side at once: by the whole sky, and by the sun */u.mistC.value.set(s.x*.27+q[0]*.045,s.y*.27+q[1]*.045,s.z*.27+q[2]*.045)}
  // people nearby
  let c=0;const cx=G.cam.position.x,cz=G.cam.position.z,add=(o,x,y,z,H)=>{if(c>=CAPN)return;const d=lampDir(o,WD.reg,x,y+1.2,z);u.ca.value[c].set(x,y,z,H);u.cb.value[c].set(d[0],d[1],d[2],d[3]*(out&&TOD?1-TOD.day*.85:1));c++};
  const C=[];for(const q of WCH)if(q.obj&&q.obj.visible&&!q.sit)C.push([q.obj.position,q.obj,1.65*PSC*(typeof hScale==='function'?hScale(q.id):1)]);for(const q of WD.npcs)if(q.obj&&q.obj.visible)C.push([q.obj.position,q.obj,1.7*PSC]);

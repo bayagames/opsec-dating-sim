@@ -209,7 +209,7 @@ function glInit(cv){
  G.r=r;G.cv=cv;G.T=T;
  // the tone curve. The stock one takes the weakest channel away from everything dark, which turns every shadow in a warm
  // room magenta and every dark carpet violet. This one keeps the hue: a toe on brightness, a long soft shoulder
- {const C=T.ShaderChunk,a=C.tonemapping_pars_fragment,b=a.replace('float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;','float lm = dot( color, vec3( .2126, .7152, .0722 ) );').replace('color -= offset;','color *= lm / ( lm + .016 ) * 1.04;').replace('0.8 - 0.04','0.62').replace('Desaturation = 0.15','Desaturation = 0.22');if(a===b)console.warn('tone curve not patched');C.tonemapping_pars_fragment=b}
+ {const C=T.ShaderChunk,a=C.tonemapping_pars_fragment,b=a.replace('float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;','float lm = dot( color, vec3( .2126, .7152, .0722 ) );').replace('color -= offset;','color *= lm / ( lm + .009 ) * 1.025;').replace('0.8 - 0.04','0.62').replace('Desaturation = 0.15','Desaturation = 0.22');if(a===b)console.warn('tone curve not patched');C.tonemapping_pars_fragment=b}
  // the level was lit with a bounded (1-d/R)^2 falloff; keep that look instead of inverse-square,
  // which blows out ceilings that sit right next to their lights
  // a bump-mapped face seen exactly edge-on divides nought by nought in the library, and one such pixel in a room's
@@ -288,7 +288,7 @@ function setQuality(q){
  while(G.pool.length>NL){const l=G.pool.pop();G.scene.remove(l);l.dispose&&l.dispose()}
  G.poolT=0;G.poolReg=null;
  // swap world materials: a new quality level paints its surfaces afresh at its own size
- if(G.matQ!==q){G.matQ=q;for(const k in G.mats)G.mats[k].dispose();G.mats={};surfDrop()}
+ if(G.matQ!==q){G.matQ=q;for(const k in G.mats)G.mats[k].dispose();G.mats={};surfDrop();CGL.requal()}
  for(const k in G.regions){const R=G.regions[k];if(R.obj)regionMats(k,!(R.lmTex||k===WD.reg))}
  // post-processing
  if(G.composer){G.composer.renderTarget1.dispose();G.composer.renderTarget2.dispose();G.composer=null}
@@ -304,23 +304,7 @@ function setQuality(q){
   {const rp=new T.RenderPass(G.scene,G.cam),r0=rp.render.bind(rp);rp.render=(r,wb,rb,...a)=>{c.sceneDepth=rb.depthTexture;r0(r,wb,rb,...a)};c.addPass(rp)}
   // polished floors mirror the room (07e_reflect.js)
   G.glossU.value=0;if(Q.ssr&&G.revZ){G.ssr=ssrPass(Q.ssr);c.addPass(G.ssr);G.glossU.value=1}
-  // glossy floors right under bright lights can overflow half-float to Inf; bloom would smear that into NaN
-  // ambient occlusion: contact shadows where walls meet floors, under furniture, round people's feet
-  if(Q.ao&&T.GTAOPass){try{const ao=new T.GTAOPass(G.scene,G.cam,Math.max(1,size.x>>1),Math.max(1,size.y>>1));
-   // reach about a metre: enough to darken the floor under a chair or table, the gap behind a counter, the corner of a room
-   ao.updateGtaoMaterial({radius:1.05,distanceExponent:1.4,thickness:1.6,scale:1.25,samples:Q.aoS||12,distanceFallOff:1});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});ao.blendIntensity=LOOK.ao;
-   // reversed depth: the AO and denoise shaders expect 0 = near, 1 = far
-   if(G.revZ)for(const m of[ao.gtaoMaterial,ao.pdMaterial]){m.fragmentShader=m.fragmentShader.replace(/return (textureLod|texelFetch)\(tDepth/g,'return 1.0-$1(tDepth');m.needsUpdate=true}
-   // cut-out characters, glass, the sky and markers would stamp rectangles into the AO buffer: leave them out
-   // (only what's showing is walked, and only what changed is put back: the scene holds every place in the game)
-   {const L=[],walk=o=>{const u=o.userData,v=u.ao?u.on!==false:!(o.isPoints||o.isLine||o.isSprite||u.noAO||u.mk)&&o.visible;if(v!==o.visible){L.push(o);o.visible=v}if(v)for(const c of o.children)walk(c)};
-    ao.overrideVisibility=()=>walk(ao.scene);ao.restoreVisibility=()=>{for(const o of L)o.visible=!o.visible;L.length=0}}
-   // ...and since it can't see them, keep it off them: wherever the picture is well in front of what the AO buffer saw,
-   // that's a person (or a leaf) with furniture behind them, and the furniture's shadows don't belong on their face
-   if(G.revZ){const bm=ao.blendMaterial,U=bm.uniforms;U.dM={value:null};U.dA={value:null};U.nr={value:G.cam.near};
-    bm.fragmentShader='uniform float intensity,nr;uniform sampler2D tDiffuse,dM,dA;varying vec2 vUv;void main(){vec4 x=texture2D(tDiffuse,vUv);float m=nr/max(texture2D(dM,vUv).r,1e-5),a=nr/max(texture2D(dA,vUv).r,1e-5);gl_FragColor=vec4(mix(vec3(1.),x.rgb,intensity*(1.-smoothstep(.1,.35,a-m))*(1.-smoothstep(35.,90.,m))),x.a);}';/* a metre is less than a pixel far off, and all it finds there is rounding: stripes on every hillside */bm.needsUpdate=true;
-    const rr=ao.render.bind(ao);ao.render=(r,wb,rb,...q)=>{U.dM.value=rb.depthTexture;U.dA.value=ao.depthTexture;rr(r,wb,rb,...q)}}
-   const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
+  // (the light that bounces, and the dark in corners, is worked out in 07i_bounce.js, from the finished picture)
   // light in the air, people's shadows, temporal anti-aliasing and focus (07g_post.js); it also lets nothing invalid through
   if(Q.air&&G.revZ){G.post=postPass(Q);G.post.depth=null;const p0=G.post.render;G.post.render=(...a)=>{G.post.depth=c.sceneDepth;p0(...a)};c.addPass(G.post);G.dof=dofPass(Q);c.addPass(G.dof)}
   else c.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);c.rgb=clamp(c.rgb,0.,48.);if(c.r!=c.r||c.g!=c.g||c.b!=c.b)c.rgb=vec3(0.);gl_FragColor=vec4(c.rgb,1.);}'}));
@@ -434,6 +418,8 @@ function litPatch(m,o){
     // where the reflection pass will draw the room into a floor, the soft general reflection steps back
     F=F.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=1.-glossK*.6*smoothstep(.6,.12,roughnessFactor)*smoothstep(.9,.97,wNg.y);')}
   }
+  // what the rest of the room throws back, and how much of it a corner can see (07i_bounce.js)
+  if(std&&QUALITY[G.q].air&&G.revZ){H+=GIL;Object.assign(U,GIU);F=F.replace('#include <lights_fragment_end>','{vec4 gi=giAt(vWP);irradiance=irradiance*mix(1.,gi.a,.9)+gi.rgb*2.1;iblIrradiance*=gi.a;radiance*=mix(1.,gi.a,.55);}\n#include <lights_fragment_end>')}
   // the environment map's soft light is already in the lightmap: only what it adds as a reflection is wanted in full
   if(std){U.envDS=G.envU;H+='uniform vec2 envDS;\n';F=F.replace('#include <lights_fragment_maps>',G.T.ShaderChunk.lights_fragment_maps.replace('iblIrradiance +=','iblIrradiance += envDS.x *').replace(/(\s)radiance \+=/g,'$1radiance += envDS.y *'))}
   sh.vertexShader=V;sh.fragmentShader=H+F};

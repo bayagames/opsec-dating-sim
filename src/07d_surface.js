@@ -122,7 +122,7 @@ linen:{M:1.6,a:.8,g:`float n=wev(u,280.),s=fb(u,vec2(200.,14.),2),t=fb(u,vec2(14
 fabric:{M:1.2,a:1,g:`float n=wev(u,180.),s=fb(u,vec2(160.,20.),2),t=fb(u,vec2(20.,160.),2);c=vec3(.74+.26*(s*.5+t*.5));c*=.76+.28*n;h=n;r=.92;`},
 /* ---- outdoors ---- */
 rock:{M:4.8,a:60,hi:1,g:`vec2 w=(vec2(fb(u,vec2(4.),4),fb(u+.37,vec2(4.),4))-.5)*.16;vec4 v=vo(u+w,vec2(4.,7.),1.);sd+=9.;vec4 q=vo(u+w*.6,vec2(11.,17.),1.);sd-=9.;float e=smoothstep(.0,.16,v.y-v.x),f=smoothstep(.0,.2,q.y-q.x),n=fb(u,vec2(30.),5),b=rg(u+w,vec2(3.,16.),4);h=clamp((.28+.42*v.z)*(.35+.65*e)+.16*q.z*f+.16*n+.12*b,0.,1.);c=mix(#6d6860,#94897a,v.w*.6+n*.4);c=mix(c,#5b5a60,step(.75,q.w)*.5);c*=.55+.45*e;c*=.72+.28*f;c*=.72+.5*n;float l=smoothstep(.62,.8,fb(u,vec2(7.),4));c=mix(c,#a8a68a,l*.35);r=.86;`},
-soil:{M:2.5,a:26,hi:1,g:`float n=fb(u,vec2(6.),5),m=fb(u,vec2(28.),4);vec4 v=vo(u,vec2(34.),1.);sd+=9.;vec4 q=vo(u,vec2(12.),1.);sd-=9.;float s=smoothstep(.34,.16,q.x)*step(.88,q.z),g=(1.-v.x)*.5;h=clamp(.34*n+.3*m+.22*g+s*.4*(1.-q.x),0.,1.);c=mix(#4a3524,#7a5b3f,n*.5+m*.5);c*=.6+.5*g+.25*m;c=mix(c,q.w<.5?#7a6f60:#5f574c,s);r=.93;`},
+soil:{M:2.5,a:26,hi:1,g:`float n=fb(u,vec2(6.),5),m=fb(u,vec2(28.),4);vec4 v=vo(u,vec2(34.),1.);sd+=9.;vec4 q=vo(u,vec2(12.),1.);sd-=9.;float s=smoothstep(.34,.16,q.x)*step(.88,q.z),g=(1.-v.x)*.5;h=clamp(.34*n+.3*m+.22*g+s*.4*(1.-q.x),0.,1.);c=mix(#4a3524,#7a5b3f,n*.5+m*.5);c*=.6+.5*g+.25*m;c=mix(c,q.w<.5?#6a5d4c:#51483c,s*.85);r=.93;`},
 grass:{M:2,a:9,hi:1,g:`float H=0.,T=0.;for(int k=0;k<7;k++){sd+=5.;float F=58.+float(k)*7.;vec2 d;vec2 w=(vec2(vn(u*7.,vec2(7.)),vn(u*7.+3.5,vec2(7.)))-.5)*.02;vec4 v=vo(u+w,vec2(F),1.,d);float a=(v.z-.5)*2.6+(float(k%2)-.5)*1.3;d=rot(a)*d;d.y+=d.x*d.x*(v.w-.5)*1.1;float l=clamp(.5-d.x/.95,0.,1.),b=smoothstep(.13*(1.-l)+.03,.02,abs(d.y))*step(abs(d.x),.48);float x=b*(.25+.75*l)*(.55+.45*v.w);if(x>H){H=x;T=v.w;}}sd-=35.;float m=fb(u,vec2(3.),4);c=mix(#42562c,#66803f,smoothstep(0.,.7,H));float md=fb(u+.3,vec2(9.),4);c=mix(c*#c9d0a8,c,smoothstep(.3,.62,md));c=mix(c,T<.16?#a3966a:#83934f,step(.02,H)*H*.5);c*=mix(#d8d8b0,#f4f6e4,m);h=H;r=.9;`}
 };
 /* write one surface: the shader around the few lines above */
@@ -145,11 +145,14 @@ function surfTex(k){const X=G.sf=G.sf||{};if(X[k])return X[k];const T=G.T,r=G.r,
  // colour (8-bit) and height (half float) come out of one draw: two targets need the same format, so height is drawn as
  // half float and the colour pass is copied out of it
  const w=mk(0,T.HalfFloatType,2),A=mk(1,T.UnsignedByteType),N=mk(0,T.UnsignedByteType),m=surfMat(k);
- G.sfQ.material=m;r.setRenderTarget(w);r.render(G.sfS,G.sfC);
+ const px=new Uint8Array(4),gone=q=>{r.readRenderTargetPixels(q,R>>1,R>>1,1,1,px);return px[3]===0||px[0]+px[1]+px[2]===0};
+ for(let go=0;go<4;go++){
+ G.sfQ.material=m;r.setRenderTarget(w);r.render(G.sfS,G.sfC);if(go)r.getContext().finish();
  if(!G.sfCp)G.sfCp=new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms:{t:{value:null}},vertexShader:'out vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;in vec2 v;out vec4 o;uniform sampler2D t;void main(){o=textureLod(t,v,0.);}'});
  G.sfCp.uniforms.t.value=w.textures[0];G.sfQ.material=G.sfCp;r.setRenderTarget(A);r.render(G.sfS,G.sfC);
  const nm=surfNrm();nm.uniforms.H.value=w.textures[1];nm.uniforms.px.value=1/R;nm.uniforms.k.value=S.a/1000/(S.M/R)*(S.k||1.6);G.sfQ.material=nm;r.setRenderTarget(N);r.render(G.sfS,G.sfC);
- r.setRenderTarget(o);r.autoClear=ac;/* made back to back, some drivers throw the picture out before they've drawn from it, and the surface comes out black */r.getContext().flush();w.dispose();m.dispose();
+ /* made back to back, some drivers throw the picture out before they've drawn from it, and the surface comes out black. Look, and draw it again if so */r.getContext().flush();if(!gone(N)&&!gone(A))break;}
+ r.setRenderTarget(o);r.autoClear=ac;w.dispose();m.dispose();
  A.texture.channel=0;return X[k]={a:A.texture,n:N.texture,A,N,R}}
 /* let go of the ones no loaded place is using */
 function surfTrim(){if(!G.sf)return;const use=new Set();for(const k in G.regions){const R=G.regions[k];if(R.obj&&(R.lmTex||k===WD.reg))R.obj.traverse(o=>{if(o.userData.mk)use.add(o.userData.mk.split('|')[0])})}
