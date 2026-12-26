@@ -6,7 +6,7 @@ function portsOf(GLOBE,ATLAS,E,T){
 const G=GLOBE,{cl,sm,mix,h01,dX,rngOf}=G,hyp=Math.hypot,PI=Math.PI,{bx,tur,fcs}=T,SD=[0,1,0,0],lru=E.lru;
 const HI=1.02;/* how far a platform stands above the rails' bed */
 /* everything about one station that anybody needs: how high, how many, how long. Metres from its middle: u along the lines, v across */
-const depot=lru(120,(k,c)=>{const S=T.station(c),R=c.rt.filter(r=>r.rail);if(!R.length)return null;const C=[c];let y=0,n=0;for(const r of R){const l=E.route(r.i*2+1),q=E.nearest(l,S.x,S.z,3);if(q){y+=q.y;n++}}if(!n)return null;y/=n;const y0=E.base(S.x-S.az*S.w*-.0005,S.z,60,C),up=y-y0>4,rich=c.C.rich,big=cl(Math.log10(c.p/1e4),.6,3.7),st=T.style(c.C.G.arch),N=S.n,HL=Math.min(S.g*1000-6,206),old=st.o>.4||c.C.rich<.45,W=cl(26+big*12,32,74),D=cl(14+big*4.6,18,30);
+const depot=lru(120,(k,c)=>{const S=T.station(c),R=c.rt.filter(r=>r.rail);if(!R.length)return null;const C=[c];const y=S.y,y0=S.y0,up=y-y0>4,rich=c.C.rich,big=cl(Math.log10(c.p/1e4),.6,3.7),st=T.style(c.C.G.arch),N=S.n,HL=Math.min(S.g*1000-6,206),old=st.o>.4||c.C.rich<.45,W=cl(26+big*12,32,74),D=cl(14+big*4.6,18,30);
  const trk=R.map(r=>{const v=S.slot(r)*1000,o=r.a===c?r.b:r.a,l=E.route(r.i*2+1),a=r.a===c,i=a?Math.min(l.n-1,40):Math.max(0,l.n-41),dx=dX(l.x[i]-S.x),dz=l.z[i]-S.z,sd=dx*S.ax+dz*S.az>=0?1:-1;return{r,v,to:o,sd}});
  const pf=[];for(let i=0;i<=N;i++){const v=(i-N/2)*19;pf.push(i===0?[v+.2,v+5.68]:i===N?[v-5.68,v-.2]:[v-5.68,v+5.68])}
  return{c,S,y,y0,up,n:N,HL,pf,trk,big,rich,st,old,W,D,hv:-N*9.5-5-D/2,col:st.c[(c.i*7)%st.c.length],shed:big>1.9,crY:up?y0+.13:y+HI+5.4}});
