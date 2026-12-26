@@ -46,7 +46,7 @@ function zone(name,x0,z0,x1,z1,y0,y1,see,hub){G.zones[BR].push({n:name,hub:!!hub
 function zoneOf(reg,x,y,z,m){const Z=G.zones[reg];if(!Z||!Z.length)return -1;m=m||0;let b=-1,bv=1e30;for(let i=0;i<Z.length;i++){const q=Z[i];if(x>=q.x0-m&&x<=q.x1+m&&z>=q.z0-m&&z<=q.z1+m&&y>=q.y0-m&&y<q.y1+m&&q.v<bv){bv=q.v;b=i}}return b}
 function zonesAt(reg,x,y,z,m){const Z=G.zones[reg],o=[];if(!Z)return o;for(let i=0;i<Z.length;i++){const q=Z[i];if(x>=q.x0-m&&x<=q.x1+m&&z>=q.z0-m&&z<=q.z1+m&&y>=q.y0-m&&y<q.y1+m)o.push(i)}return o}
 /* dn: a ceiling fitting that shines downward (see the bake) */
-function addLight(x,y,z,col,range,inten,dn){G.lights[BR].push([x+(G.ox||0),y,z,col[0],col[1],col[2],range,inten||1,dn?1:0])}
+function addLight(x,y,z,col,range,inten,dn){if(typeof col==='string')col=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)/255);/* one lamp without a colour blacks out everything that shines in the place */G.lights[BR].push([x+(G.ox||0),y,z,col[0],col[1],col[2],range,inten||1,dn?1:0])}
 function grp(m,cx,cz,cy,n,pts){
  const R=G.regions[BR],t=m.t||'white',kind=m.glass?'glass':m.e?'emit':(m.cut?'cut':'lit');if(m.e&&m.cut)CUTGLOW[t]=1;
  // plain surfaces have no texture, so their texture coordinates are free to carry roughness and metalness: every plain
@@ -357,7 +357,7 @@ const GRADE={uniforms:{tM:{value:null},tDiffuse:{value:null},t:{value:0},res:{va
    brass, chrome and glass finally have something to reflect, and the fill light has direction. */
 function buildEnv(reg){
  const T=G.T,R=G.regions[reg],L=G.lights[reg]||[];G.env=G.env||{};if(G.env[reg])return G.env[reg];
- let cr=0,cg=0,cb=0,w=0;for(const l of L){const k=l[7]*l[6];cr+=lin(l[3])*k;cg+=lin(l[4])*k;cb+=lin(l[5])*k;w+=k}
+ let cr=0,cg=0,cb=0,w=0;for(const l of L){const k=l[7]*l[6];if(!isFinite(k*(l[3]+l[4]+l[5])))continue;cr+=lin(l[3])*k;cg+=lin(l[4])*k;cb+=lin(l[5])*k;w+=k}
  const lc=w?[cr/w,cg/w,cb/w]:[1,.9,.8],a=(R.amb||[.3,.3,.35]).map(lin),fg=(R.fog||[.1,.1,.1]).map(lin);
  const sc=new T.Scene(),day=R.day;
  const top=day?new T.Color(.55,.7,1):new T.Color(lc[0]*.55+a[0],lc[1]*.55+a[1],lc[2]*.55+a[2]),wall=new T.Color(a[0]*1.1+fg[0]*.4,a[1]*1.1+fg[1]*.4,a[2]*1.1+fg[2]*.4),floor=new T.Color(a[0]*.35,a[1]*.32,a[2]*.32);

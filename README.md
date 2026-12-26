@@ -2,10 +2,10 @@
 
 A first-person 3D visual novel about love, lies and leaving your Bluetooth on, and an open city where every computer works.
 
-Two ways to play, both from the title screen:
+One life, in one world:
 
-- **The story.** A week at the hacker convention CTRL+ALT+CON: twenty-two people to get to know, thirteen mysteries, fifteen endings.
-- **Off the Record.** Your own life in the same city. A small flat, an old laptop, £62 in your pocket and the rent due on Friday. Drive, work, shop, buy places, break into things, get caught, get a lawyer. It has its own save.
+- **The convention.** A week at CTRL+ALT+CON: twenty-two people to get to know, thirteen mysteries, fifteen endings. It starts soon after you do, and it's where the game teaches you how it works.
+- **Off the Record.** Everything round it. A small flat, an old laptop, not much money and the rent due on Friday. Work, shop, buy places, break into things, get caught. You can also start here, after the con, without playing the week.
 
 ## Play
 Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bundle.js` and the `art/` folder next to it. Music, ambience and sound are synthesised at runtime with Web Audio; there are no audio files apart from footsteps.
@@ -26,6 +26,16 @@ Everyone from the story lives there too. They have jobs, evenings and days off, 
 Being caught by the police is the end of that life. You can go back to a morning you have already had.
 
 How it is put together is in `docs/CITY_DESIGN.md`.
+
+## The planet
+The world is the size of the Earth: 40,000 km round, twelve continents, 288 countries, 3,667 cities and the ground in between, all made from one seed. The continents, the groups of countries and your own country are laid out by hand; the rest follows from them. Land is built round you as you go, so nothing loads and nothing is stored.
+
+- **Trains** run on 4,001 railways between those cities, whether or not you're watching. You buy a ticket, find the platform and sit down. Taxis are for short hops, like home to the station. You don't start with a car.
+- **Flights** leave from 1,435 airports, with airlines, five kinds of plane, delays, security and passports. You ride them from the gate to the gate.
+- **The Register** gives everybody a rank, and countries only let in the ranks they like. Your country is alone at the bottom. Going up takes a long time.
+- **There is no world map** at first. You get the parts you've been to or paid for.
+
+`docs/PLANET.md` has the details.
 
 ## Character art
 Everyone is drawn in code (`por()` in `01a_figure.js`, `fullSVG()` in `07b_chars.js`), Ellie included: `DRAWN` in

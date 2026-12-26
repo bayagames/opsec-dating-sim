@@ -239,6 +239,8 @@ function bakeFinish(reg){
 const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('opsec_lightmaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('lm');q.onsuccess=()=>{LMDB.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
  get(k){return new Promise(res=>{if(!LMDB.db)return res(null);try{const q=LMDB.db.transaction('lm').objectStore('lm').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
+/* a graphics card that dropped out half way hands back black pages. Never keep those, and never trust one kept before */
+const lmBlank=all=>{let n=0,k=0;for(const p of all.slice(0,all.length>>1))for(let i=0;i<p.length;i+=1604){n++;if(p[i]+p[i+1]+p[i+2]>6)k++}return k<n*.004};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
  return['v15',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
@@ -255,7 +257,7 @@ async function regionLM(reg,prog){
  if(window.__bakeOnly&&!window.__bakeOnly.includes(reg)){R.lmSkip=1;return false}
  if(!bakeOK())return false;
  await LMDB.open();const key=lmKey(reg),hit=window.__noLMCache||window.__near?null:await LMDB.get(key);
- if(hit&&hit.length===R.lm.pages*2){prog&&prog(1,true);lmApply(reg,hit);lmTouch(reg);return true}
+ if(hit&&hit.length===R.lm.pages*2&&!lmBlank(hit)){prog&&prog(1,true);lmApply(reg,hit);lmTouch(reg);return true}
  const L=G.lights[reg].map((l,i)=>i).filter(i=>!window.__near||window.__near.some(([x,z,d])=>Math.hypot(G.lights[reg][i][0]-x,G.lights[reg][i][2]-z)<d)),total=L.length+(G.sun&&G.sun[reg]?1:0)+(R.sky?1:0)+2;let done=0;
  try{bakeSetup(reg)}catch(e){console.error('bake failed',e);return false}
  let i=0,ok=true;
@@ -267,7 +269,7 @@ async function regionLM(reg,prog){
  if(G.sun&&G.sun[reg]){try{bakeSun(reg)}catch(e){console.error('sun bake failed',e)}bakeSync();done++;prog&&prog(done/total,false)}
  try{bakeBounce(reg)}catch(e){console.error('bounce failed',e)}bakeSync();done++;prog&&prog(done/total,false);
  if(R.sky&&!window.__noSky){try{bakeSky(reg)}catch(e){console.error('sky bake failed',e)}done++;prog&&prog(done/total,false)}
- {const px=bakeFinish(reg);if(!window.__near)LMDB.put(key,px)}
+ {const px=bakeFinish(reg);if(!window.__near&&!window.__noSky&&!lmBlank(px))LMDB.put(key,px)}
  if(G.bkCubeRT){G.bkCubeRT.dispose();G.bkCube=null}
  lmTouch(reg);if(window.__bkLog)console.log('# c '+G.lmRes.join(','));prog&&prog(1,false);return true;
 }
