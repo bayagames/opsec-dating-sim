@@ -68,6 +68,10 @@ function inspect(r){if(RAIL.ride!==r||covers(r.q.r)||!K())return;const f=Math.ma
 /* no ticket and no money: it costs you the evening, not your life */
 function walk(r){const k=K();if(!k)return;k.railfine=(k.railfine||0)+1;ECO.stat('fares');ECO.note(k.railfine>2?'They know your face now. They take your name, and it goes in a book':'They take your name and let you ride to the next stop','var(--coral)');if(k.railfine>2&&typeof COP!=='undefined'&&COP.heat)COP.heat(.6);k.tix.push({a:r.from.i,b:r.to.i,l:[r.q.r.i],x:Math.round(CT.t+600),n:r.to.n,f:0})}
 /* back on the platform you came from */
-async function off(r,why){if(RAIL.ride!==r)return;WD.active=false;await RAIL.fade(1);RAIL.off();const c=r.from;if(c===ATLAS.home&&W.mode==='home'){CTY.put(-176,141,0,CB.PLAT.T)}else{const F=frame(c),p=F.Q.pf[0],q=F.at(20,(p[0]+p[1])/2);await W.go(W.toMap(q[0],q[1])[0],W.toMap(q[0],q[1])[1],{raw:1,y:F.Q.y+HI+.3})}CT.t+=4;await RAIL.fade(0);WD.active=true;ECO.note(why,'var(--coral)')}
+/* put down on a platform, wherever that is */
+async function arrive(c){if(c===ATLAS.home){if(W.mode!=='home')await W.go(c.x,c.z,{raw:1,y:2});CTY.put(-176,141,0,CB.PLAT.T);return}const S=W.T.station(c);await W.go(S.x,S.z,{raw:1,y:W.E.base(S.x,S.z,60)+3,max:14000});await plat(c)}
+/* a clear bit of platform: not down the stairs, not in a bench */
+async function plat(c){{const S=W.T.station(c),M=W.toMap(WD.x,WD.z);if(GLOBE.dist(M[0],M[1],S.x,S.z)>.4)await W.go(S.x,S.z,{raw:1,y:W.E.base(S.x,S.z,60)+3,max:14000})}const F=frame(c),p=F.Q.pf[0],w=(p[0]+p[1])/2,y=F.Q.y+HI+W.oy;for(let i=0;i<40&&!(Math.abs(W.hs(...F.at(34,w),y+.8)-y)<.4);i++)await new Promise(r=>setTimeout(r,200));let b=null;for(const u of[34,42,50,-34,-42,-50,26,58,-58,20]){const q=F.at(u,w);if([[0,0],[1.6,0],[-1.6,0],[0,1.1],[0,-1.1]].every(d=>Math.abs(W.hs(q[0]+d[0],q[1]+d[1],y+.8)-y-0)<.35&&!W.hit(q[0]+d[0],q[1]+d[1],.3,y+.3,y+1.6))){b=q;break}}const q=b||F.at(20,w),M=W.toMap(q[0],q[1]);await W.go(M[0],M[1],{raw:1,y:y-W.oy+.05});return!!b}
+async function off(r,why){if(RAIL.ride!==r)return;WD.active=false;await RAIL.fade(1);RAIL.off();const c=r.from;if(c===ATLAS.home&&W.mode==='home'){CTY.put(-176,141,0,CB.PLAT.T)}else await plat(c);CT.t+=4;await RAIL.fade(0);WD.active=true;ECO.note(why,'var(--coral)')}
 W.PRE.push(()=>{crowd();bar()});
-return{open,sell,tix,covers,around,frame,crowd,cands,EX,plan,off}})();
+return{K:()=>K(),plat,arrive,open,sell,tix,covers,around,frame,crowd,cands,EX,plan,off}})();

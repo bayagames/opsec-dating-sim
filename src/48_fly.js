@@ -65,6 +65,8 @@ function sitIn(u,s){sit={id:u.id,x:s.x,z:s.z,s};WD.sitH=1.16;WD.yaw=Math.atan2(-
 function getUp(){if(!sit)return;const u=inn,s=sit;sit=null;WD.sitH=0;if(u){const A=u.m.t==='w'?(Math.abs(s.z)>1.45?Math.sign(s.z)*1.45:(s.z<0?-1:1)*1.45):0,w=outU(u,s.x+.2,u.m.fl,A);WD.x=w[0];WD.z=w[2];u.me=[s.x+.2,u.m.fl,A]}}
 /* you can't stay on it if you haven't paid for the next bit */
 function putOut(u){getUp();const o=u.o,s=u.v.st;let U,V;const g=W.T.gateAt(o,s),d=o.q.up?2.6:-3;U=g[0]+s.fu*d;V=g[1]+(o.q.up?s.fw*d:d);const p=W.T.half(o,s.sg,U,V),M=W.T.airXZ(o,p[0],p[1]),h=W.toHere(M[0],M[1]);WD.x=h[0];WD.z=h[1];WD.y=o.fy+.03+W.oy;WD.eye=WD.y+1.62;WD.vx=WD.vz=0;inn=null;LV.forEach(x=>{if(x===u)x.door=0});on('out',u)}
+/* a different save is being opened: none of this happened */
+function quit(){if(sit)getUp();ride=null;inn=null;W.ride=false;LV.length=0;UN.clear();HELD.clear();NR=[];CT.rate=1}
 /* the eye leans when the floor does */
 W.tilt=cam=>{const u=inn;if(!u||!u.p&&!u.r)return;const V=tQ||(tQ=[new T.Quaternion(),new T.Quaternion(),new T.Vector3(),new T.Vector3()]),h=cam.position.y-WD.y;V[2].set(-u.dz,0,u.dx);V[0].setFromAxisAngle(V[2],u.p);V[3].set(u.F[0],u.F[1],u.F[2]);V[1].setFromAxisAngle(V[3],u.r);cam.quaternion.premultiply(V[0]).premultiply(V[1]);cam.position.x+=u.U[0]*h;cam.position.z+=u.U[2]*h;cam.position.y+=(u.U[1]-1)*h};let tQ=null;
 /* ---------- floors and walls ---------- */
@@ -107,4 +109,4 @@ let rM=null;
 function hide(){LV.length=0;for(const p of POOL)p.g.visible=false;for(const k in VP)VP[k].forEach(g=>g.visible=false);for(const k in FARS){const f=FARS[k];f.body.count=f.tail.count=f.sh.count=0;f.body.visible=f.tail.visible=false}}
 W.PRE.push(dt=>{if(W.E&&W.R&&W.T&&W.T.airport)step(dt);else if(LV.length)hide()});
 W.onOrigin.push((dx,dz,dy)=>{for(const u of LV)if(u.n){u.n[0]-=dx;u.n[1]-=dy||0;u.n[2]-=dz;u.x-=dx;u.z-=dz}});
-return{get ride(){return ride},get in(){return inn},get units(){return LV},get near(){return NR},get sit(){return sit},up:()=>!!ride,here,dayOf,K,passFor,holds,onStand,boarding,okGate,cleared,stamped,next,skip,sitIn,getUp,putOut,leave,inU,outU,listen:(k,f)=>(EV[k]=EV[k]||[]).push(f),OPEN,SHUT,opens,find,hide,where}})();
+return{quit,get ride(){return ride},get in(){return inn},get units(){return LV},get near(){return NR},get sit(){return sit},up:()=>!!ride,here,dayOf,K,passFor,holds,onStand,boarding,okGate,cleared,stamped,next,skip,sitIn,getUp,putOut,leave,inU,outU,listen:(k,f)=>(EV[k]=EV[k]||[]).push(f),OPEN,SHUT,opens,find,hide,where}})();

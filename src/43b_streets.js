@@ -30,7 +30,7 @@ function put(c){const q=at(c.path,c.s,c),o=lane(c);return[q[0]-q[4]*o,q[1],q[2]+
 function spawnCar(first){const p=paths[Math.floor(R()*paths.length)];if(!p||p.k!=='road'&&p.w<9)return;const c=newCar(kindOf());c.path=p;c.dir=R()<.5?1:-1;c.s=R()*p.L;c.outer=R()<.5;c.k0=.8+.35*R();const q=put(c),d=hyp(q[0]-WD.x,q[2]-WD.z);if(d>300||d<(first?14:110)||!first&&d<190&&LIFE.inView(q[0],q[2],60))return;for(const o of CARSL)if(hyp(o.x-q[0],o.z-q[2])<13)return;c.x=q[0];c.y=q[1];c.z=q[2];c.yaw=Math.atan2(-q[3],-q[4]);c.v=p.fast?26:9;CARSL.push(c)}
 function drive(c,dt,lit){const p=c.path,fast=p.fast?29:p.k==='road'?19:p.w>16?13.5:8.6;let v0=fast*c.k0*(c.k==='bus'||c.k==='luton'?.85:1),end=c.dir>0?p.L-c.s:c.s;
  if(c.turn)v0=Math.min(v0,5.8);else if(end<34)v0=Math.min(v0,Math.max(5.5,end*.5));
- /* the one in front, somebody in the road, and you */const HL=W.mode==='home'?VEH.L:null;
+ /* the one in front, somebody in the road, and you */const HL=VEH.L;
  const hx=-Math.sin(c.yaw),hz=-Math.cos(c.yaw),L=c.S.L/2,see=(x,z,r)=>{const dx=x-c.x,dz=z-c.z,f=dx*hx+dz*hz;if(f<0||f>46)return;const s=Math.abs(dx*hz-dz*hx);if(s<c.S.W/2+r+f*.035)v0=Math.min(v0,Math.max(0,(f-L-r-2.6)*.62))};
  for(const o of CARSL)if(o!==c){const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz<2100){const same=Math.cos(o.yaw-c.yaw);if(same>-.35||c.turn)see(o.x,o.z,same>.8?o.S.L/2:1.1)}}
  if(HL)for(const o of HL){const dx=o.x-c.x,dz=o.z-c.z;if(dx*dx+dz*dz<2100)see(o.x,o.z,Math.cos(o.yaw-c.yaw)>.8?o.S.L/2:1.1)}
@@ -38,7 +38,7 @@ function drive(c,dt,lit){const p=c.path,fast=p.fast?29:p.k==='road'?19:p.w>16?13
  c.stuck=v0<.3?(c.stuck||0)+dt:0;if(c.stuck>14&&!LIFE.inView(c.x,c.z,30)||c.stuck>40){c.gone=1;return}
  const a=v0>c.v?2.6:c.v-v0>4?-8:-4;c.brk=v0<c.v-.6?1:0;c.v=a>0?Math.min(v0,c.v+a*dt):Math.max(v0,c.v+a*dt,0);c.s+=c.v*dt*c.dir;c.lit=lit;
  if(c.s>=p.L||c.s<=0){const J=joins(p,c.dir>0),opt=[];for(const[q,s]of J){if(q.w<9&&c.k!=='moped')continue;for(const d of[1,-1]){const room=d>0?q.L-s:s;if(room<22)continue;const e=at(q,s),f=(e[3]*hx+e[4]*hz)*d;if(f<-.5)continue;opt.push([q,s,d,(f>.7?3:1)*(q.w>16||q.k==='road'?1.4:1)])}}
-  if(!opt.length){if(HL&&VEH.adopt(c)){c.gone=1;return}if(LIFE.inView(c.x,c.z,25)&&hyp(c.x-WD.x,c.z-WD.z)<150){/* a dead end: round you go */c.dir=-c.dir;c.s=cl(c.s,.1,p.L-.1);c.turn=1}else{c.gone=1;return}}else{let w=opt.reduce((a,o)=>a+o[3],0)*R(),o=opt[0];for(const q of opt)if((w-=q[3])<=0){o=q;break}const e=at(o[0],o[1]),l=(hz*e[3]-hx*e[4])*o[2];c.path=o[0];c.s=cl(o[1]+o[2]*5,.1,o[0].L-.1);c.dir=o[2];c.i=0;c.turn=1;c.ind=Math.abs(l)>.5?(l>0?-1:1):0;c.outer=R()<.5}}
+  if(!opt.length){if(W.mode==='home'&&VEH.adopt(c)){c.gone=1;return}if(LIFE.inView(c.x,c.z,25)&&hyp(c.x-WD.x,c.z-WD.z)<150){/* a dead end: round you go */c.dir=-c.dir;c.s=cl(c.s,.1,p.L-.1);c.turn=1}else{c.gone=1;return}}else{let w=opt.reduce((a,o)=>a+o[3],0)*R(),o=opt[0];for(const q of opt)if((w-=q[3])<=0){o=q;break}const e=at(o[0],o[1]),l=(hz*e[3]-hx*e[4])*o[2];c.path=o[0];c.s=cl(o[1]+o[2]*5,.1,o[0].L-.1);c.dir=o[2];c.i=0;c.turn=1;c.ind=Math.abs(l)>.5?(l>0?-1:1):0;c.outer=R()<.5}}
  /* follow the lane by looking a little way up it */
  const ah=c.turn?5.5:4+c.v*.55,sv=c.s;c.s=cl(c.s+ah*c.dir,0,c.path.L);const q=put(c);c.s=sv;const want=Math.atan2(-(q[0]-c.x),-(q[2]-c.z)),dy=wr(want-c.yaw),me=put(c),off=hyp(me[0]-c.x,me[2]-c.z);
  const mt=(c.v+.4)/(c.S.L*.75)*dt;c.steer=cl(dy*1.4,-.6,.6);c.yaw=wr(c.yaw+cl(dy*Math.min(1,dt*5),-mt,mt));c.x+=-Math.sin(c.yaw)*c.v*dt;c.z+=-Math.cos(c.yaw)*c.v*dt;if(c.turn&&Math.abs(dy)<.12&&off<1.6){c.turn=0;c.ind=0}if(off>16){c.x=me[0];c.z=me[2];c.yaw=Math.atan2(-me[3],-me[4])}
@@ -74,7 +74,7 @@ W.HK.push((dt,D)=>{t+=dt;if(G.cam.position.y-(W.gy||0)>420){if(CARSL.length||PPL
  for(let i=CARSL.length-1;i>=0;i--){const c=CARSL[i];drive(c,dt,lit);if(c.gone||hyp(c.x-WD.x,c.z-WD.z)>330)CARSL.splice(i,1)}for(let i=PPL.length-1;i>=0;i--){const p=PPL[i];step(p,dt);if(p.gone||hyp(p.x-WD.x,p.z-WD.z)>165)PPL.splice(i,1)}apart();draw(dt);
  show([...CARSL,...PARK,...(W.wheels||[])]);lights(lit)});
 /* at home the old town's own traffic is drawn in the same go (34c_traffic.js) */
-function show(A){if(W.mode==='home')W.wheels0=A;else CARS.draw(A,G.cam.position,W.root)}
+function show(A){if(W.mode==='home')W.wheels0=A;else CARS.draw(A.concat(VEH.drawn()),G.cam.position,W.root)}
 (W.onOrigin=W.onOrigin||[]).push((dx,dz,dy)=>{for(const L of[CARSL,PPL,PARK])for(const c of L){c.x-=dx;c.z-=dz;c.y-=dy||0}});
 /* arriving somewhere: already busy */
 W.populate=()=>{CARSL.length=PPL.length=0;pathSig='';gather();side=W.C&&W.C.G.cars==='L'?-1:1;nearby();parked();const h=hour(),q=G.q==='low'?.4:G.q==='med'?.7:1,c=Math.min(CMAX*(.3+.7*day(h,WHEELS)),day(h,WHEELS)*busy()*46)*q*calm(),m=Math.min(PMAX*day(h,FOOT),day(h,FOOT)*busy()*190)*q*calm();for(let i=0;i<900&&CARSL.length<c;i++)spawnCar(1);for(let i=0;i<2600&&PPL.length<m;i++)spawnMan(1);for(let i=0;i<8;i++)apart()};

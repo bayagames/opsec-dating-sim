@@ -65,6 +65,8 @@ function tri(H,n,cs,x,z){const a0=x/cs,b0=z/cs,a=cl(Math.floor(a0),0,n-1),b=cl(M
 function soil0(x,z){const r=at0(x,z);if(!r||!r.H)return E?E.ground((x+ox)/1000,(z+oz)/1000):0;return tri(r.H,64,8,x+ox-r.i*TM,z+oz-r.j*TM)}
 const soil=(x,z)=>soil0(x,z)+oy;
 const pave=(r,x,z)=>r.pv&&r.pv[Math.floor((z+oz-r.j*TM)/4)*128+Math.floor((x+ox-r.i*TM)/4)]?.13:0;
+/* a made surface: tarmac, paving, or a deck */
+W.paved=(x,z,y)=>{const r=at0(x,z);if(!r||!r.H)return false;if(pave(r,x,z))return true;if(y===undefined)return false;const d=hs(x,z,y+1);return d>-1e8&&d>soil0(x,z)+oy+.05&&Math.abs(d-y)<1.2};
 function hAt(x,z){const r=at0(x,z);if(!r||!r.H)return null;const h=soil0(x,z);const w=r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM):-99;if(h<-1.1||w>-50&&h<w-1.15)return null;return h+pave(r,x,z)+oy}
 /* what else can be stood on: bridges, tunnels, platforms, anything a module adds */
 const FL=W.FL=[];
@@ -146,9 +148,9 @@ W.rebase=()=>{if(W.mode!=='world'||Math.abs(WD.x-8192)<6000&&Math.abs(WD.z)<6000
 const HO=()=>[ATLAS.home.x*1000,ATLAS.home.z*1000],HY=4.2,OUT=24000,IN=22500;
 const homeD=(X,Z)=>hyp(GLOBE.dX(X-ATLAS.home.x),Z-ATLAS.home.z)*1000;W.homeD=homeD;
 /* which region the land is hung in. At home it's drawn along with the old town */
-function mode(m,X,Z){if(W.mode===m)return[0,0,0];if(!W.mode){old={lt:CGL.U.landT.value,lr:CGL.U.landR.value.clone(),mt:CGL.U.lampT2.value,mr:CGL.U.lampR2.value.clone(),s:CGL.farScene.s,h:CGL.farScene.half}}W.mode=m;W.on=1;CGL.U.bendK.value=1/(2*6371000);CGL.fogK=.000022;lAt=mAt=nAt=[1e9,1e9];let d;
+function mode(m,X,Z){if(W.mode===m)return[0,0,0];if(!W.mode){old={lt:CGL.U.landT.value,lr:CGL.U.landR.value.clone(),mt:CGL.U.lampT2.value,mr:CGL.U.lampR2.value.clone(),s:CGL.farScene.s,h:CGL.farScene.half}}if(W.mode)for(const f of W.preMode||[])f(W.mode);W.mode=m;W.on=1;CGL.U.bendK.value=1/(2*6371000);CGL.fogK=.000022;lAt=mAt=nAt=[1e9,1e9];let d;
  if(m==='home'){COUNTRY.root.add(root);COUNTRY.cast.add(cast);COUNTRY.farc.add(farc);CGL.farScene.s=COUNTRY.farc;const[a,b]=HO();d=shift(a,b,-HY)}
- else{RT.add(root);castW.add(cast);farcW.add(farc);CGL.farScene.s=farcW;const[a,b]=grid0(X,Z);d=shift(a,b,0)}root.visible=true;CGL.redoFar();return d}
+ else{RT.add(root);castW.add(cast);farcW.add(farc);CGL.farScene.s=farcW;const[a,b]=grid0(X,Z);d=shift(a,b,0)}root.visible=true;CGL.redoFar();for(const f of W.onMode||[])f(m);return d}
 /* walking, driving or riding out of the one and into the other: nothing on screen changes but the numbers */
 function cross(){if(W.mode==='home'){if(hyp(WD.x,WD.z)<OUT)return;const[X,Z]=toMap(WD.x,WD.z);carry(mode('world',X,Z));WD.reg='world'}
  else if(W.mode==='world'){const[X,Z]=toMap(WD.x,WD.z),D=homeD(X,Z);if(D>60000)return;if(!CTY.ok){if(!W.hb){W.hb=1;CTY.build()}return}if(D>IN)return;carry(mode('home'));WD.reg='city'}else return;
@@ -163,7 +165,7 @@ async function go(X,Z,o){o=o||{};await start();const hm=homeD(X,Z)<IN;if(hm&&!CT
 /* you've been put down somewhere at home whose land isn't here yet: a short dark moment while it comes */
 const loaded=(x,z)=>{for(const[a,b]of[[0,0],[120,0],[-120,0],[0,120],[0,-120]]){const r=at0(x+a,z+b);if(!r||r.st!==4)return false}return true};
 W.fade=v=>new Promise(ok=>{let e=$('wfade');if(!e){e=document.createElement('div');e.id='wfade';e.style.cssText='position:fixed;inset:0;background:#0b0912;opacity:0;transition:opacity .35s;pointer-events:none;z-index:40';document.body.appendChild(e)}void e.offsetWidth;e.style.opacity=v;setTimeout(ok,v?20:360)});
-async function hold(){if(W.wait)return;W.wait=true;await W.fade(1);px=WD.x;pz=WD.z;py=(WD.y||0)+2;await settle({min:2600,max:14000});ready();const h=WD.reg==='city'?CTY.ground(WD.x,WD.z):hAt(WD.x,WD.z);if(h!==null&&!(typeof VEH!=='undefined'&&VEH.mine)&&Math.abs(h-WD.y)<2.5){WD.y=h;WD.eye=h+1.62}W.fade(0)}
+async function hold(){if(W.wait)return;W.wait=true;await W.fade(1);px=WD.x;pz=WD.z;py=(WD.y||0)+2;await settle({min:2600,max:14000});ready();const h=WD.reg==='city'?CTY.ground(WD.x,WD.z):hAt(WD.x,WD.z);if(h!==null&&!(typeof VEH!=='undefined'&&VEH.me)&&Math.abs(h-WD.y)<2.5){WD.y=h;WD.eye=h+1.62}W.fade(0)}
 /* the first time, from the loading screen */
 W.settle=async say=>{mode('home');px=WD.x;pz=WD.z;py=(WD.y||0)+2;await settle({min:4000,max:40000,say});ready()};
 function enter(){if(WD.reg==='city')mode('home');else{const[X,Z]=[W.X||ATLAS.home.x+40,W.Z||ATLAS.home.z];mode('world',X,Z)}}
