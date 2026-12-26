@@ -35,9 +35,9 @@ function knock(c,cb){const K=k();stopAll();WD.active=false;sfx('knock');const ou
   cb('open')})}
 /* ---------- caught: the end of this life ---------- */
 const HOW={street:'Taken in the street',held:'Taken in the street',home:'Taken at home',taken:'Taken at home'};
-function over(b){const K=k();K.t=CT.t;stopAll();WD.active=false;const L=COP.law();E.stat('arrests');const n=K.st,M=Math.round(n.made||0),day=Math.floor(K.t/1440)+1;
- const D1={how:HOW[b.how]||'Taken in',where:PLAY.place(),when:CT.wd()+' '+CT.hm(),day,name:K.name,hood:COP.hood()?1:0,no:2000+(Math.abs([...K.name+K.t].reduce((a,c)=>(a*33+c.charCodeAt(0))|0,5))%7999),ch:[...new Set([...b.ch,...b.st])].slice(0,6),ev:b.ev,made:M,jobs:(n.gigs||0)+(n.bounties||0)+(n.contracts||0),homes:Object.keys(K.homes).length};
- const R0=K.night?{}:META.city=META.city||{};D1.best=Math.max(R0.day||0,0);if(day>(R0.day||0))R0.day=day;if(M>(R0.made||0))R0.made=M;R0.over=(R0.over||0)+1;if(!K.night)saveMeta();
+function over(b){const K=k();K.t=CT.t;stopAll();WD.active=false;const L=COP.law();E.stat('arrests');const n=K.st,M=Math.round(n.made||0),day=CT.life;
+ const D1={how:HOW[b.how]||'Taken in',where:PLAY.place(),when:CT.wd()+' '+CT.hm(),day,cd:CT.day,name:K.name,hood:COP.hood()?1:0,no:2000+(Math.abs([...K.name+K.t].reduce((a,c)=>(a*33+c.charCodeAt(0))|0,5))%7999),ch:[...new Set([...b.ch,...b.st])].slice(0,6),ev:b.ev,made:M,jobs:(n.gigs||0)+(n.bounties||0)+(n.contracts||0),homes:Object.keys(K.homes).length};
+ const R0=K.night?{}:META.city=META.city||{};D1.best=R0.free||0;if(day>D1.best)R0.free=day;if(M>(R0.made||0))R0.made=M;R0.over=(R0.over||0)+1;if(!K.night)saveMeta();
  S.over=D1;PLAY.save(1);COP.calm(0);sfx('tapestop');const f=$('fade');f.classList.add('on');setTimeout(()=>{f.classList.remove('on');screen(D1)},900)}
 /* the photograph: a wall with heights on it, a slate, and whoever you are */
 const mug=o=>{let h='';for(let i=0;i<9;i++){const y=30+i*46;h+=`<path d="M0 ${y}H360" stroke="#33503f" stroke-width="${i%2?1.4:3}" opacity="${i%2?.4:.62}"/>${i%2?'':`<text x="14" y="${y-7}" font-size="19" fill="#2b4536" opacity=".85">${200-i*10}</text><text x="346" y="${y-7}" text-anchor="end" font-size="19" fill="#2b4536" opacity=".85">${200-i*10}</text>`}`}
@@ -50,7 +50,7 @@ const mug=o=>{let h='';for(let i=0;i<9;i++){const y=30+i*46;h+=`<path d="M0 ${y}
 const EVW={log:'A log',records:'Their records',router:'A router',camera:'A camera',bank:'The bank',witness:'A witness',delivery:'A delivery',plate:'Your number plate',device:'Your own computer',interview:'You, talking'};
 function screen(o){stopAll();let e=$('over');if(e)e.remove();S.inWorld=0;{const l=$('loading');if(l)l.classList.remove('on')}for(const id of['wanted','grab','pings']){const q=$(id);if(q)q.remove()}document.body.classList.remove('driving','talking');$('vn').classList.remove('on');
  const NT=S.city&&S.city.night,C1=NT?[{t:'night',n:'Before the train',p:'The con'}]:PLAY.cks().slice().reverse();e=document.createElement('div');e.id='over';e.setAttribute('role','dialog');e.setAttribute('aria-label','Game over');
- const age=c=>{if(NT)return'the same day';const d=o.day-1-Math.floor(c.t/1440);return d<=0?'the same day':d===1?'the day before':d+' days before'};
+ const age=c=>{if(NT)return'the same day';const d=(o.cd||o.day)-1-Math.floor(c.t/1440);return d<=0?'the same day':d===1?'the day before':d+' days before'};
  e.innerHTML=`<div class="ovph">${mug(o)}</div><div class="ovsh"><h1>Game over</h1><p class="ovl">${esc(o.how)}. ${esc(o.where)}, ${esc(o.when)}.</p>
  ${o.ch.length?`<h2>What they say you did</h2><ul>${o.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
  ${o.ev&&o.ev.length?`<h2>What gave you away</h2><dl>${o.ev.map(v=>`<div><dt>${EVW[v.k]||'Something'}</dt><dd>${esc(v.t)}</dd></div>`).join('')}</dl>`:'<h2>What gave you away</h2><p>They could see you, and then they could reach you. No computer was involved.</p>'}
