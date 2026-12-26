@@ -44,7 +44,7 @@ function ring(id,r,col,w){const T=G.T;if(things['o'+id])return things['o'+id];co
 const tell=()=>cur;
 /* ---------- the water ---------- */
 /* is that water, and how high is it? {y, k pond|lake|river|sea|marsh, d how deep} */
-function wet(x,z){for(const p of N.PONDS||[])if(Math.hypot((x-p.x)/p.rx,(z-p.z)/p.rz)<.96)return{y:p.y,k:'pond',d:1.2,p};const d=LAND.depth(x,z);if(d<.4)return null;const g=CTY.ground(x,z),y=LAND.level(x);if(g!==null&&g>y+.05)return null;return{y,k:x<LAND.DAMX+4?'lake':x>520?'sea':'river',d}}
+function wet(x,z){for(const p of N.PONDS||[])if(Math.hypot((x-p.x)/p.rx,(z-p.z)/p.rz)<.96)return{y:p.y,k:'pond',d:1.2,p};const d=LAND.depth(x,z);if(d<.4)return null;const g=CTY.ground(x,z),y=LAND.level(x,z);if(g!==null&&g>y+.05)return null;return{y,k:y===LAND.LAKE.y&&x<LAND.DAMX+4?'lake':x>520&&y<LAND.SEA+.3?'sea':'river',d}}
 const splash=(x,y,z,k)=>{for(let i=0;i<Math.round(5+k*9);i++)DRV.puff(x+(R()-.5)*.4*k,y+.05,z+(R()-.5)*.4*k,{vx:(R()-.5)*1.6*k,vy:1.2+R()*2.2*k,vz:(R()-.5)*1.6*k,r:.06+.08*k,g:.5*k,l:.5,m:.5,c:[.95,1,1.05],a:.55});plop(k)};
 /* ---------- small sounds ---------- */
 const snd=f=>{const c=wgAC();if(c)f(c,AU.world,c.currentTime)};
