@@ -149,7 +149,8 @@ T.flat=(X,Z,C)=>{let f=0;for(const c of C){if(c.port){f=Math.max(f,T.pad(c,X,Z,.
 const lev=(c,X,Z)=>{const dx=dX(X-c.x),dz=Z-c.z,d=hyp(dx,dz)/c.r;if(d>1.12)return-1;return 1-d+(gn(X/2.6,Z/2.6,c.i+700)*.15+gn(X/.95,Z/.95,c.i+701)*.05)*Math.min(1,d*2.4)};
 T.built=(X,Z,C)=>{let f=0;for(const c of C){if(c.port)continue;const d=lev(c,X,Z);if(d>0)f=Math.max(f,sm(d/.09))}return f};
 /* ---------- the station ---------- */
-const stn=lru(300,(k,c)=>{const P=planOf(c),R=c.rt.filter(r=>r.rail),n=Math.max(1,R.length),u=P.S*(c.p>8e5?1.5:.5),v=P.S*(c.p>8e5?1.5:c.p>2e5?1.5:.5),q=[u+(P.old?P.old*.55:0),v+(P.old?P.old*.4:0)],i=Math.round(q[0]/P.S-.5)+.5,j=Math.round(q[1]/P.S-.5)+.5,[X,Z]=toW(P,i*P.S,j*P.S);
+const stn=lru(300,(k,c)=>{const P=planOf(c),R=c.rt.filter(r=>r.rail),n=Math.max(1,R.length),u=P.S*(c.p>8e5?1.5:.5),v=P.S*(c.p>8e5?1.5:c.p>2e5?1.5:.5),q=[u+(P.old?P.old*.55:0),v+(P.old?P.old*.4:0)],g0=cl(.10+.045*P.big,.12,.24),dry=(X,Z)=>{let n=0;for(const[a,b]of[[0,0],[1,0],[-1,0],[.5,.25],[-.5,-.25],[0,-.35],[0,.35]])if(E.base(X+(P.cs*a-P.sn*b)*g0,Z+(P.sn*a+P.cs*b)*g0,250,[c])>1.4)n++;return n};
+ /* on the first side of town that isn't the harbour */let X=0,Z=0,bn=-1;for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1],[.2,1.6],[-1.6,.2],[.2,-1.6],[1.6,.2]]){const i=Math.round(q[0]*a/P.S-.5)+.5,j=Math.round(q[1]*b/P.S-.5)+.5,w=toW(P,i*P.S,j*P.S),k=dry(w[0],w[1]);if(k>bn){bn=k;X=w[0];Z=w[1];if(k===7)break}}
  return{x:X,z:Z,ax:P.cs,az:P.sn,g:cl(.10+.045*P.big,.12,.24),n,w:n*19+16,slot:r=>(Math.max(0,R.indexOf(r))-(n-1)/2)*.019,c}});
 const toW=(P,u,v)=>[P.c.x+u*P.cs-v*P.sn,P.c.z+u*P.sn+v*P.cs],toL=(P,X,Z)=>{const x=dX(X-P.c.x),z=Z-P.c.z;return[x*P.cs+z*P.sn,z*P.cs-x*P.sn]};T.toW=toW;T.toL=toL;T.station=c=>stn(c.i,c);
 const node=(P,i,j)=>{const a=P.org;if(!a)return[i*P.S,j*P.S];return[i*P.S+gn(i*.41+.3,j*.41,P.sd)*a,j*P.S+gn(i*.41,j*.41+.7,P.sd+1)*a]};

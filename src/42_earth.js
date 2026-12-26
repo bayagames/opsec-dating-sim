@@ -63,7 +63,9 @@ function grade(l,g,rail){const n=l.n,h=new Float32Array(n),u=new Float32Array(n)
  const RB=l.riv=[];if(l.k!=='lane'||l.n>2){let last=null,lx=1e9,lz=1e9,near_=[];for(let i=0;i<n;i++){if(Math.abs(l.x[i]-lx)+Math.abs(l.z[i]-lz)>1.5){lx=l.x[i];lz=l.z[i];near_=rivers(lx-.1,lz-.1,lx+.1,lz+.1,1.6)}for(const r of near_){const q=nearest(r,l.x[i],l.z[i],1);if(!q)continue;const ww=q.w/2+9;if(q.d<ww){w[i]=2;h[i]=Math.max(h[i],q.y+(rail?6.5:l.k==='lane'?2.6:5.5)+q.w*.006)}}}}
  if(rail&&l.r)for(let i=0;i<n;i++)if(u[i]>.55&&w[i]!==1){const m=l.s[i]<l.s[n-1]/2?l.r.a:l.r.b;if(m.p>16e4)h[i]=Math.max(h[i],h[i]+7.4*sm((u[i]-.55)/.3))}
  const U=h.slice(),L=h.slice();for(let i=1;i<n;i++){const d=(l.s[i]-l.s[i-1])*1000*g;U[i]=Math.max(U[i],U[i-1]-d);L[i]=Math.min(L[i],L[i-1]+d)}for(let i=n-2;i>=0;i--){const d=(l.s[i+1]-l.s[i])*1000*g;U[i]=Math.max(U[i],U[i+1]-d);L[i]=Math.min(L[i],L[i+1]+d)}
- for(let i=0;i<n;i++){const k=w[i]===2?1:.5;l.y[i]=mix(L[i],U[i],k)}/* and no sharp changes */for(let t=0;t<2;t++){let p=l.y[0];for(let i=1;i<n-1;i++){const q=l.y[i];l.y[i]=(p+q*2+l.y[i+1])/4;p=q}}
+ for(let i=0;i<n;i++){const k=w[i]===2?1:.5;l.y[i]=mix(L[i],U[i],k)}
+ /* but at either end it has to arrive at the height the town is, tunnels or no tunnels */if(l.r)for(const e of[0,1]){const c=e?l.r.b:l.r.a,fl=rail?T.station(c).g*1.5:.3,len=l.s[n-1],a=e?n-1:0;let q=0,m=0;for(let i=0;i<n;i++){const d=e?len-l.s[i]:l.s[i];if(d<fl){q+=h[i];m++}}if(!m){q=h[a];m=1}const p=q/m;for(let i=0;i<n;i++){const d=Math.max(0,(e?len-l.s[i]:l.s[i])-fl)*1000*g*1.15;if(l.y[i]>p+d)l.y[i]=p+d;else if(l.y[i]<p-d)l.y[i]=p-d}}
+ /* and no sharp changes */for(let t=0;t<2;t++){let p=l.y[0];for(let i=1;i<n-1;i++){const q=l.y[i];l.y[i]=(p+q*2+l.y[i+1])/4;p=q}}
  for(let i=0;i<n;i++)if(w[i]===2)l.y[i]=Math.max(l.y[i],h[i]-.6);
  for(let i=0;i<n;i++){const d=l.y[i]-h[i];l.f[i]=w[i]?1:d>6.5?1:d<-13?2:0;if(!l.f[i]&&u[i]>.55)l.f[i]=rail&&l.y[i]-base(l.x[i],l.z[i],250,near(l.x[i],l.z[i],1))>3?1:4}
  // long water: nobody built that
@@ -145,7 +147,7 @@ function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N
  const g=new Geo();if(L<6)rivs(g,L,X0,Z0,S,i,j);if(L<4)ways(g,L,X0,Z0,S,i,j,out,C);
  const grow=[];
  if(L<3)out.box=folk(g,L,X0,Z0,S,C);
- if(C.length)T.paint(g,L,X0,Z0,S,C,out,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),grow,tr);
+ if(C.length)T.paint(g,L,X0,Z0,S,C,out,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),grow,tr);if(C.length&&T.extra)T.extra(g,L,X0,Z0,S,C,out,tr);
  if(L<2){const t0=trees(L,X0,Z0,S,W0,FA,H,n,pa,lk,C,R),t=new Float32Array(t0.length+grow.length);t.set(t0);t.set(grow,t0.length);out.tree=t;if(tr)tr.push(t.buffer)}
  if(L===0&&R.RV.length){const w=out.wy=new Float32Array(65*65).fill(-99);for(let b=0;b<65;b++)for(let a=0;a<65;a++)w[b*65+a]=wlev(X0+a*.008,Z0+b*.008,R.RV);if(tr)tr.push(w.buffer)}
  if(L===0){out.H=new Float32Array(65*65);for(let b=0;b<65;b++)for(let a=0;a<65;a++)out.H[b*65+a]=H[(b+1)*n+a+1];if(tr)tr.push(out.H.buffer)}
