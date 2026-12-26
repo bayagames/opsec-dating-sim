@@ -18,10 +18,11 @@ function worldBG(k){const ak=bgArea(k);if(!(S&&S.inWorld&&G.ok)||!ak)return fals
 /* ---------- physics ---------- */
 function heightAt(reg,x,z,cy){const L=G.regions[reg].shash[Math.floor(x/4)+','+Math.floor(z/4)]||[];let best=-1e9;
  for(const s of L){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;let h=s.y;if(h===undefined){const t=s.ax==='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);h=s.ya+(s.yb-s.ya)*t}if(h<=cy+.62&&h>best)best=h}
- const A=G.regions[reg].hAt;if(A){const h=A(x,z);if(h!==null&&h<=cy+.62&&h>best)best=h}
+ const Hs=G.regions[reg].hs;if(Hs){const h=Hs(x,z,cy);if(h>best)best=h}const A=G.regions[reg].hAt;if(A){const h=A(x,z);if(h!==null&&h<=cy+.62&&h>best)best=h}
  return best>-1e9?best:null}
 function blockedAt(reg,x,z,y,r,ht){const H=G.regions[reg].hash,a=y+.4,b=y+(ht||WD.hgt||1.75);
  for(let gx=Math.floor((x-r)/4);gx<=Math.floor((x+r)/4);gx++)for(let gz=Math.floor((z-r)/4);gz<=Math.floor((z+r)/4);gz++){const L=H[gx+','+gz];if(!L)continue;for(const q of L){if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}}
+ if(G.regions[reg].hit&&G.regions[reg].hit(x,z,r,a,b))return true;
  if(gateClosedAt(reg,x,z,y,r))return true;
  for(const d of DYN){if(d.reg!==reg||!d.when())continue;const q=d.b;if(x+r>q[0]&&x-r<q[2]&&z+r>q[1]&&z-r<q[3]&&q[5]>a&&q[4]<b)return true}
  const h=heightAt(reg,x,z,y);if(h===null)return true;const st=G.regions[reg].steep;if(st&&h>y+.015&&st(x,z,h))return true;
@@ -269,7 +270,7 @@ const TODP=[
  {hz:[.98,.42,.22],zn:[.1,.1,.32],st:.2,fog:[.46,.3,.32],amb:[.46,.34,.36],sun:1.8,inside:1.1,day:.42,sky:[.86,.62,.66],sc:[1,.45,.2],sun1:.5,cv:.66,el:.16},
  {hz:[.075,.08,.15],zn:[.008,.012,.045],st:1,fog:[.085,.085,.15],amb:[.28,.3,.38],sun:1,inside:1,day:0,sky:[.036,.042,.07],sc:[.3,.34,.5],sun1:0,cv:.5},
  {hz:[.045,.05,.1],zn:[.005,.007,.028],st:1,fog:[.05,.05,.095],amb:[.22,.24,.32],sun:.85,inside:.95,day:0,sky:[.028,.034,.06],sc:[.3,.34,.5],sun1:0,cv:.38}];
-function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='city'||S&&S.city)return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
+function todNow(){if(TT.on)return wxTod(TODP[TITLESHOTS[TT.i].slot]);if(WD.reg==='world')return CGL.tod(WORLD.t());if(WD.reg==='city'||S&&S.city)return CGL.tod(CT.t);const own=['home','office'].includes(WD.reg);if(!S||!(own||['con','f13','station','train'].includes(WD.reg))||(S.day<1&&!own))return null;return wxTod(TODP[clamp(S.slot,0,5)])}
 function render(dt){
  wxTick(dt);
  const T=G.T,r=G.r,cv=G.cv,cam=G.cam;
@@ -325,7 +326,7 @@ function render(dt){
  updLights(dt);crowdTick(TOD,A&&A.out);camAnim();
  if(typeof trainTick==='function'&&!TT.on)trainTick(dt);
  updSprites(dt);if(!TT.on)updBeacon();else{for(const id of['wpG','wpP'])if($(id))$(id).style.display='none';if(G.beacon){G.beacon.visible=false;G.pinB.visible=false}}vfxTick();
- G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.revZOn=false;if(G.post)G.post.after()}
+ G.dtL=dt;WD.areaA=A;focusStep(dt);if(G.dof)G.dof.tick(dt);moodStep(dt);if(WD.reg==='city')CTY.frame(dt);else if(WD.reg==='world')WORLD.frame(dt);if(G.post)sunStep();if(QUALITY[G.q].std)wxStep();if(G.post)G.post.before();G.revZOn=G.revZ;try{if(G.composer)G.composer.render(dt);else r.render(G.scene,cam)}finally{G.revZOn=false;if(G.post)G.post.after()}
 }
 /* the story goal, in the world: a faint column of light over a place, or a small turning marker over a person. It fades
    as you arrive. A second, plain marker shows your own map pin. On screen, a small tag tracks whichever matters,
@@ -551,7 +552,7 @@ function loop(t){
  if(TT.on&&G.ok&&$('title').classList.contains('on')){const R=G.regions.con;if(G.baking||$('pgx'))return;if(G.baked&&R&&!R.lmTex&&!R.lmSkip){$('tfade').classList.add('on');if(!G.lmBusy)titleNeed();return}
   if($('gl').style.display==='none')$('gl').style.display='block';G.skip=(G.skip||0)+1;if(!window.__nr)render(dt);if(typeof adaptRes==='function')adaptRes(dt);return}
  if(!S||!S.inWorld||S.ending){vcShow(vcActive());return}
- if(!G.ok||G.baking||$('gl').style.display==='none')return;
+ if(!G.ok||G.baking||WORLD.wait||$('gl').style.display==='none')return;
  if(typeof padTick==='function')padTick(dt);if(G.ready&&!S.city){sigTick(dt);sneakTick(dt);pickTick(dt)}const live=worldLive();if(S.city)PLAY.tick(dt,live);
  if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
  if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function'&&!S.city)hauntTick(dt,live);

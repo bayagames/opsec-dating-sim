@@ -29,6 +29,7 @@ kind('oak',9.5,70,r=>CB.tree(0,0,9.5,{pit:false,w:4.3,n:52,c:[112,140,60]}));kin
 kind('birch',9,70,r=>CB.tree(0,0,9,{pit:false,w:1.95,n:30,c:[134,156,74],bark:'#e9e6dc'}));kind('pine',13,110,r=>pine(13,2.7,[92,118,82],r));kind('pine2',10.5,110,r=>pine(10.5,2.3,[84,116,88],r));
 kind('apple',4,60,r=>{CB.tree(0,0,4,{pit:false,w:1.65,n:24,c:[118,142,66]});for(let i=0;i<16;i++){const a=r()*6.28,q=1+r()*.6,y=GY+1.9+r()*1.5;const X=Math.cos(a)*q,Z=Math.sin(a)*q;KIT.lathe(CB.M,'pl',X,Z,[[.006,y-.045],[.036,y-.035],[.05,y],[.034,y+.036],[.004,y+.03]],7,i%4?'#c8341f':'#b8a03a',{r:.3})}});
 kind('palm',7.6,40,r=>palm(7.6,r));kind('poplar',14,40,r=>CB.tree(0,0,14,{pit:false,w:1.5,n:46,c:[110,138,64]}));kind('thorn',3.4,60,r=>CB.tree(0,0,3.4,{pit:false,w:1.7,n:22,c:[108,122,70]}));
+N.GROW={KIND,pine,palm,pictures:()=>{T=G.T;pictures()},depthI:m=>{T=G.T;return depthI(m)}};
 /* ---------- where they all are ---------- */
 const TR={x:[],y:[],z:[],k:[],s:[],a:[],c:[]},TG=new Map();const tgk=(x,z)=>Math.floor(x/32)*4096+Math.floor(z/32);
 function tree(x,z,k,s,o){const y=o&&o.y!==undefined?o.y:L.ground(x,z);if(y===null)return false;const i=TR.x.length,r=L.hs(Math.floor(x*7),Math.floor(z*7));TR.x.push(x);TR.y.push(y-.05);TR.z.push(z);TR.k.push(k);TR.s.push(s*(.84+.36*r));TR.a.push(r*40);TR.c.push(.84+.32*L.hs(Math.floor(x*5)+3,Math.floor(z*5)));const g=tgk(x,z);let a=TG.get(g);if(!a)TG.set(g,a=[]);a.push(i);const w=(k===8?.14:.24)*s;CB.BOX.push([x-w,z-w,x+w,z+w,y-1,y+KIND[k].h*s*.5]);return true}

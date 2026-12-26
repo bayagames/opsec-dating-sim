@@ -8,7 +8,7 @@
    Places are in kilometres: X east from 0 to 40,030 and round again, Z south from the equator (north is negative). Written as a
    function so that a worker can be given its text. */
 function globeOf(){
-const SEED=20480313,R0=40030,KD=111.195,W=1440,H=720,KM=R0/W;
+const SEED=20480313,R0=40030.208,KD=111.195,W=1440,H=720,KM=R0/W;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
 /* ---------- noise: whole numbers in, the same answer on every machine ---------- */
 const hash=(i,j,s)=>{let n=(Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul((s|0)+SEED,1442695041))|0;n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;n=Math.imul(n,2246822519);return(n^(n>>>13))>>>0};

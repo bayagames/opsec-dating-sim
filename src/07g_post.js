@@ -140,7 +140,7 @@ function cutLight(g,w,h){const T=G.T,b=g.userData.body,m=b.material,U=g.userData
 /* the lamps' share of that, once every time a person's light is worked out */
 function cutRim(o,reg,x,y,z,r,g,b){const u=o.userData;if(!u.lu)return;const d=lampDir(o,reg,x,y,z),k=1.5*d[3];u.lu.rimD.value.set(d[0],d[1],d[2]);u.lu.rimC.value.setRGB(r*k,g*k,b*k)}
 /* before the scene is drawn: the shadow map the sun's light needs, if there's any sun */
-function sunStep(){const Q=QUALITY[G.q],SU=G.sun&&G.sun[WD.reg],R=G.regions[WD.reg],TOD=todNow(),U=G.sunU;AIR.sun=null;if(WD.reg==='city'&&!TT.on)return CTY.sun();
+function sunStep(){const Q=QUALITY[G.q],SU=G.sun&&G.sun[WD.reg],R=G.regions[WD.reg],TOD=todNow(),U=G.sunU;AIR.sun=null;if(WD.reg==='city'&&!TT.on)return CTY.sun();if(WD.reg==='world')return WORLD.sun();
  if(!G.post||!SU||!TOD||TOD.sun1<.02||!R.lmTex||!R.sunSep||S&&S.hz){U.sunOn.value=0;U.sunS.value=0;return}
  const m=AIR.sun=depthFrom('sun',SU.d,WD.reg==='con'?56:42,Q.air>12?2048:1024);U.sunSM.value=m.rt.texture;U.sunSMm.value.copy(m.m);U.sunSMp.value.copy(m.p);U.sunSMf.value=m.f;U.sunOn.value=1;U.sunS.value=Math.min(1,TOD.sun1*1.15);U.sunFr.value=G.post.n||0}
 function airOf(A){return Object.assign({},AIRK[WD.reg]||AIRK.def,A&&A.air||null)}
