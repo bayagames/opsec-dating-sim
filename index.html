@@ -12744,7 +12744,7 @@ const GIS={
   P+=n*z*.0012;float R=clamp(.9+z*.11,.9,16.),rp=min(R/z*pk.y*.5,.34),g=fract(52.9829189*fract(dot(floor(v*res*.5)+fr*vec2(5.588238,3.71),vec2(.06711056,.00583715)))),h=fract(g*7.31+fr*.61803),vis=0.;vec3 gi=vec3(0.);
   for(int s=0;s<${n[0]};s++){float ph=(float(s)+g)*3.14159265/${n[0].toFixed(1)};vec2 o=vec2(cos(ph),sin(ph));vec3 sd=vec3(o,0.),od=sd-V*dot(sd,V),ax=cross(od,V),pn=n-ax*dot(n,ax)/max(dot(ax,ax),1e-5);float pl=length(pn),cn=clamp(dot(pn,V)/max(pl,1e-4),-1.,1.),N=sign(dot(od,pn))*acos(cn);uint oc=0u;vec2 asp=vec2(res.y/res.x,1.);
    for(int e=0;e<2;e++){float q=e==0?1.:-1.;for(int i=0;i<${n[1]};i++){float t=(float(i)+h)/${n[1].toFixed(1)};t=t*t*.92+.012;vec2 w=u+o*q*t*rp*asp;if(min(w.x,w.y)<=0.||max(w.x,w.y)>=1.)break;vec4 c=textureLod(tC,w,0.);if(c.a>1500.)continue;vec3 D=vp(w,c.a)-P;float l=length(D);if(l>R*2.2||l<1e-4)continue;vec3 F=D/l,B=normalize(D-V*(.22+z*.02+l*.25));
-     vec2 a=(q*-vec2(acos(clamp(dot(F,V),-1.,1.)),acos(clamp(dot(B,V),-1.,1.)))-N+1.5707963)/3.14159265;a=q>=0.?a.yx:a.xy;a=vec2(min(a.x,a.y),max(a.x,a.y));uint b=arc(a.x,a.y),nw=b&~oc;if(nw!=0u){float f=1.-smoothstep(R*1.1,R*2.2,l),k=cnt(nw)*.03125*f*clamp(dot(n,F),0.,1.);vec3 x=c.rgb;x/=1.+max(max(x.r,x.g),x.b)*.10;gi+=x*k;if(f>.35)oc|=b;}}}
+     vec2 a=(q*vec2(acos(clamp(dot(F,V),-1.,1.)),acos(clamp(dot(B,V),-1.,1.)))-N+1.5707963)/3.14159265;/* angles run from the eye, positive the way o points, and so does the surface's own */a=vec2(min(a.x,a.y),max(a.x,a.y));uint b=arc(a.x,a.y),nw=b&~oc;if(nw!=0u){float f=1.-smoothstep(R*1.1,R*2.2,l),k=cnt(nw)*.03125*f*clamp(dot(n,F),0.,1.);vec3 x=c.rgb;x/=1.+max(max(x.r,x.g),x.b)*.10;gi+=x*k;if(f>.35)oc|=b;}}}
    vis+=(1.-cnt(oc)*.03125);}
   gi/=${n[0].toFixed(1)};vis/=${n[0].toFixed(1)};float fa=smoothstep(900.,300.,z);gl_FragColor=vec4(gi*fa,mix(1.,vis,fa));if(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e4))gl_FragColor=vec4(0.,0.,0.,1.);}`,
  /* rub the grain out with the neighbours that lie at the same depth, then with the frames before */
@@ -27503,6 +27503,8 @@ vec3 leafy(vec3 P,vec3 n,vec3 V,vec3 al,float ao,float s,vec4 L){float nl=dot(n,
  vec3 E=skyE(n)*ao*mix(.35,1.,L.a)+gndC*(.5-.5*n.y)*1.6*(.3+.7*ao)+L.rgb*(.25+.35*ao)*(.7-.5*n.y)+dynE(P,n)+flashC*.4*ao+su*(clamp(nl*.86+.14,0.,1.)*mix(.55,1.05,ao));
  vec3 Tr=su*vec3(1.30,1.12,.30)*(.20*clamp(.5-nl*.5,0.,1.)*ao+.62*tw*tw*tw*tw*(.35+.65*ao));
  /* what a leaf passes on lands on the next one */E+=su*vec3(.30,.36,.10)*.34*ao;vec3 c=al*(E+Tr)*.3183;vec3 R=reflect(V,n);float F=.04+.5*pow(1.-clamp(dot(n,-V),0.,1.),5.);return c+(skyE(R)*.3183*.55*a2+su*min(ggx(n,-V,sunDir,.48),2.)*.8*a2)*F;}
+/* how open the ground under grass is. The blades shade it themselves, near you and a mile off alike, so what they do is a fixed share and only bigger things count beyond it */
+float grOp(vec3 P){return .88*smoothstep(.02,.40,giAt(P).a);}
 /* standing grass, h up the blade from the ground (0) to the tip (1), s how much sun gets there. Blades stand up, so a low sun lights them better than it lights the ground, and shines through them when you look towards it */
 vec3 leafL(vec3 P,vec3 V,vec3 al,float h,float s,float op){vec4 L=lampS(P,vec3(0.));float y=max(sunDir.y,0.),sd=sqrt(max(1.-y*y,0.)),tw=max(dot(V,sunDir),0.);vec3 up=vec3(0.,1.,0.),su=sunCol*s,
  E=skyE(up)*(.30+.62*h)*L.a*mix(1.,op,.8)+su*(y*(.30+.72*h)+sd*.17*h)+(L.rgb*(.35+.45*h)+dynE(P,up))+flashC*.5*h,Tr=su*h*(.10*sd+.50*tw*tw*tw*tw)*vec3(1.20,1.08,.42);
@@ -27730,7 +27732,7 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
  gw*=(1.-sa)*(1.-rk)*(1.-sn)*(1.-smoothstep(.08,.4,ub+q*.25))*step(seaY-.05,vP.y);
  vec3 c=vec3(0.);if(gw<.99)c=shade(vP,n,g,V,al,clamp(ro,.12,1.),0.,ao);
  if(gw>.01){/* what the tufts thin out into: their own light, at the height you'd see them at from here, with the clumps showing until they're too small to */
-  float cl=vm(vec3(p*1.7,5.))*.6+vm(vec3(p*.62,1.))*.4,k=smoothstep(.62,.12,sqrt(fp*min(length(dx),length(dy)))*1.4),h=mix(.30+.30*a.g/max(gm.g,.01)*.6,.70+(cl-.5)*1.5*k,smoothstep(8.,34.,dn));float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,g)/max(dot(g,sunDir),.03),1.):0.;c=mix(c,leafL(vP,V,al,clamp(h,.08,1.),s,giAt(vP).a*mix(ao,1.,far)),gw);}
+  float cl=vm(vec3(p*1.7,5.))*.6+vm(vec3(p*.62,1.))*.4,k=smoothstep(.62,.12,sqrt(fp*min(length(dx),length(dy)))*1.4),h=mix(.30+.30*a.g/max(gm.g,.01)*.6,.70+(cl-.5)*1.5*k,smoothstep(8.,34.,dn));float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,g)/max(dot(g,sunDir),.03),1.):0.;c=mix(c,leafL(vP,V,al,clamp(h,.08,1.),s,grOp(vP)*mix(ao,1.,far)),gw);}
  if(pd>.01){vec3 R=reflect(V,normalize(vec3((m3-.5)*.05,1.,(vm(vec3(p*2.,tm*.3))-.5)*.05)));float F=.03+.97*pow(1.-max(-V.y,0.),5.);c=mix(c,skyAt(R),clamp(F+.06,0.,1.)*pd);}
  gl_FragColor=vec4(haze(c+em,vP),1.);}`,
 /* open country. The corners say how much rock, sand, bare earth and leaf litter there is, and the rest is grass; the
@@ -30133,12 +30135,14 @@ const KIND=[];
 const kind=(n,h,cap,f)=>{KIND.push({n,h,cap,f});return KIND.length-1};
 /* a spruce: rings of boughs that sag and then lift at the tip, closer together and shorter as it goes up, with their undersides hung with twigs */
 function pine(h,w,c,r){const M=CB.M;M.cyl('sf:bark',0,GY-.3,0,h*.021,GY+h*.95,.02,8,'#5e4e42',{open:1,d:[0,1,0,0]});const n=17;
- for(let i=0;i<n;i++){const t=i/(n-1),y=GY+h*(.10+.86*Math.pow(t,.92)),rr=(w*Math.pow(1-t,.86)+.28)*(.86+.24*r()),m=i>n-4?4:i>n-9?6:8;for(let k=0;k<m;k++){const a=k/m*6.283+i*2.4+r()*.5,ca=Math.cos(a),sa=Math.sin(a),L=rr*(.82+.3*r()),sag=L*(.52-.46*t)*(.8+.4*r()),hw=L*.50,ro=(r()-.5)*.7,cr=Math.cos(ro),sr=Math.sin(ro),sh=.66+.40*t,wm=r()*.16-.08,cc=[c[0]*(1+wm),c[1],c[2]*(1-wm)].map(v=>Math.min(255,v*sh*(.88+.24*r())));
+ for(let i=0;i<n;i++){const t=i/(n-1),y=GY+h*(.10+.86*Math.pow(t,.92)),rr=(w*Math.pow(1-t,.86)+.28)*(.86+.24*r()),m=i>n-4?4:i>n-9?6:8;for(let k=0;k<m;k++){const a=k/m*6.283+i*2.4+r()*.5,ca=Math.cos(a),sa=Math.sin(a),L=rr*(.82+.3*r()),sag=L*(.52-.46*t)*(.8+.4*r()),hw=L*.50,ro=(r()-.5)*.7,cr=Math.cos(ro),sr=Math.sin(ro),sh=.86+.34*t,wm=r()*.16-.08,cc=[c[0]*(1+wm),c[1],c[2]*(1-wm)].map(v=>Math.min(255,v*sh*(.88+.24*r())));
    const at=(u,v)=>[ca*u*L-sa*v*hw*cr,y-sag*(1.75*u-1.05*u*u)+v*hw*sr-Math.abs(v)*hw*.22,sa*u*L+ca*v*hw*cr];
    const seg=(u0,u1,v0,v1)=>{const um=(u0+u1)/2,vm=(v0+v1)/2,ao=Math.min(1,.32+.62*Math.pow(um,1.2)+.22*t),nx=ca*(.55+.3*um)-sa*vm*.5,nz=sa*(.55+.3*um)+ca*vm*.5,ny=.72,l=Math.hypot(nx,ny,nz);M.q('cut:pine',at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1),[u0,(v0+1)/2,u1,(v1+1)/2],cc,[.15+.4*t+.3*um,r(),1,ao],[nx/l,ny/l,nz/l])};
    for(const[v0,v1]of[[-1,0],[0,1]]){seg(0,.5,v0,v1);seg(.5,1,v0,v1)}
    if(i<n-5&&k%2===0){/* what hangs below it */const q=.72*L,Y=y-sag*.35;M.q('cut:pine',[ca*.1*L,Y-hw*.55,sa*.1*L],[ca*q,Y-hw*.55-sag*.5,sa*q],[ca*q,Y+hw*.45-sag*.5,sa*q],[ca*.1*L,Y+hw*.45,sa*.1*L],[0,0,1,1],cc.map(v=>v*.8),[.3,r(),1,.32],[ca*.8,.35,sa*.8])}}}
- for(let k=0;k<3;k++){const a=k*1.05,ca=Math.cos(a)*.34,sa=Math.sin(a)*.34;M.q('cut:pine',[-ca,GY+h*.88,-sa],[ca,GY+h*.88,sa],[ca,GY+h*1.03,sa],[-ca,GY+h*1.03,-sa],[0,0,.9,1],c,[.6,.5,1,.9],[ca,.8,sa])}}
+ /* the leader: this year's shoot, straight up to a point, with last year's twigs round the foot of it */
+ for(let k=0;k<3;k++){const a=k*1.05,ca=Math.cos(a),sa=Math.sin(a),q=.30,y0=GY+h*.86,y1=GY+h*1.045;M.q('cut:pine',[-ca*q,y0,-sa*q],[ca*q,y0,sa*q],[ca*.015,y1,sa*.015],[-ca*.015,y1,-sa*.015],[.30,.30,.52,.70],c,[.6,.5,1,.9],[ca*.6,.7,sa*.6])}
+ for(let i=0;i<10;i++){const a=i*2.4,y=GY+h*(.84+.013*i),L=.46*(1-i*.07),ca=Math.cos(a),sa=Math.sin(a),q=.17;M.q('cut:pine',[-sa*q,y,ca*q],[sa*q,y,-ca*q],[ca*L+sa*q*.5,y+.10,sa*L-ca*q*.5],[ca*L-sa*q*.5,y+.10,sa*L+ca*q*.5],[.35,.2,.75,.8],c,[.6,.5,1,.85],[ca*.5,.8,sa*.5])}}
 /* one long leaf or frond, out from p along a, up at first and then over: two halves with a crease between them, so each catches the light its own way */
 function frond(tx,p,a,o){const M=CB.M,ca=Math.cos(a),sa=Math.sin(a),n=o.n||6,W=o.w,fold=o.fold===undefined?.35:o.fold;let q=p,vy=o.up,L=[];for(let k=0;k<=n;k++){L.push([q,vy]);const hh=Math.sqrt(Math.max(.04,1-Math.min(.96,vy*vy*.62))),l=o.l/n;q=[q[0]+ca*l*hh,q[1]+vy*l,q[2]+sa*l*hh];vy-=o.dr*(1+k*.12)}
  for(let k=0;k<n;k++){const[A,va]=L[k],[B]=L[k+1],t=k/n,t1=(k+1)/n,ao=(o.ao0||.45)+(1-(o.ao0||.45))*(k+.5)/n;for(const s of[-1,1]){const O=(P)=>[P[0]-sa*W*s,P[1]+W*fold,P[2]+ca*W*s],nl=[ca*-va*.55+sa*s*fold*1.2,1,sa*-va*.55-ca*s*fold*1.2],m=Math.hypot(...nl),cc=o.c.map(v=>v*(s>0?1.05:.95));

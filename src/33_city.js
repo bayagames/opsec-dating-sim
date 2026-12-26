@@ -76,6 +76,8 @@ vec3 leafy(vec3 P,vec3 n,vec3 V,vec3 al,float ao,float s,vec4 L){float nl=dot(n,
  vec3 E=skyE(n)*ao*mix(.35,1.,L.a)+gndC*(.5-.5*n.y)*1.6*(.3+.7*ao)+L.rgb*(.25+.35*ao)*(.7-.5*n.y)+dynE(P,n)+flashC*.4*ao+su*(clamp(nl*.86+.14,0.,1.)*mix(.55,1.05,ao));
  vec3 Tr=su*vec3(1.30,1.12,.30)*(.20*clamp(.5-nl*.5,0.,1.)*ao+.62*tw*tw*tw*tw*(.35+.65*ao));
  /* what a leaf passes on lands on the next one */E+=su*vec3(.30,.36,.10)*.34*ao;vec3 c=al*(E+Tr)*.3183;vec3 R=reflect(V,n);float F=.04+.5*pow(1.-clamp(dot(n,-V),0.,1.),5.);return c+(skyE(R)*.3183*.55*a2+su*min(ggx(n,-V,sunDir,.48),2.)*.8*a2)*F;}
+/* how open the ground under grass is. The blades shade it themselves, near you and a mile off alike, so what they do is a fixed share and only bigger things count beyond it */
+float grOp(vec3 P){return .88*smoothstep(.02,.40,giAt(P).a);}
 /* standing grass, h up the blade from the ground (0) to the tip (1), s how much sun gets there. Blades stand up, so a low sun lights them better than it lights the ground, and shines through them when you look towards it */
 vec3 leafL(vec3 P,vec3 V,vec3 al,float h,float s,float op){vec4 L=lampS(P,vec3(0.));float y=max(sunDir.y,0.),sd=sqrt(max(1.-y*y,0.)),tw=max(dot(V,sunDir),0.);vec3 up=vec3(0.,1.,0.),su=sunCol*s,
  E=skyE(up)*(.30+.62*h)*L.a*mix(1.,op,.8)+su*(y*(.30+.72*h)+sd*.17*h)+(L.rgb*(.35+.45*h)+dynE(P,up))+flashC*.5*h,Tr=su*h*(.10*sd+.50*tw*tw*tw*tw)*vec3(1.20,1.08,.42);
@@ -303,7 +305,7 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
  gw*=(1.-sa)*(1.-rk)*(1.-sn)*(1.-smoothstep(.08,.4,ub+q*.25))*step(seaY-.05,vP.y);
  vec3 c=vec3(0.);if(gw<.99)c=shade(vP,n,g,V,al,clamp(ro,.12,1.),0.,ao);
  if(gw>.01){/* what the tufts thin out into: their own light, at the height you'd see them at from here, with the clumps showing until they're too small to */
-  float cl=vm(vec3(p*1.7,5.))*.6+vm(vec3(p*.62,1.))*.4,k=smoothstep(.62,.12,sqrt(fp*min(length(dx),length(dy)))*1.4),h=mix(.30+.30*a.g/max(gm.g,.01)*.6,.70+(cl-.5)*1.5*k,smoothstep(8.,34.,dn));float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,g)/max(dot(g,sunDir),.03),1.):0.;c=mix(c,leafL(vP,V,al,clamp(h,.08,1.),s,giAt(vP).a*mix(ao,1.,far)),gw);}
+  float cl=vm(vec3(p*1.7,5.))*.6+vm(vec3(p*.62,1.))*.4,k=smoothstep(.62,.12,sqrt(fp*min(length(dx),length(dy)))*1.4),h=mix(.30+.30*a.g/max(gm.g,.01)*.6,.70+(cl-.5)*1.5*k,smoothstep(8.,34.,dn));float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,g)/max(dot(g,sunDir),.03),1.):0.;c=mix(c,leafL(vP,V,al,clamp(h,.08,1.),s,grOp(vP)*mix(ao,1.,far)),gw);}
  if(pd>.01){vec3 R=reflect(V,normalize(vec3((m3-.5)*.05,1.,(vm(vec3(p*2.,tm*.3))-.5)*.05)));float F=.03+.97*pow(1.-max(-V.y,0.),5.);c=mix(c,skyAt(R),clamp(F+.06,0.,1.)*pd);}
  gl_FragColor=vec4(haze(c+em,vP),1.);}`,
 /* open country. The corners say how much rock, sand, bare earth and leaf litter there is, and the rest is grass; the
