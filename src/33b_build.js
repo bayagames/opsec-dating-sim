@@ -77,11 +77,11 @@ function flatRoof(x0,z0,x1,z1,y,c,o){o=o||{};const p=o.par===undefined?.75:o.par
   if(r()<.5){const a=rng(x0+2,x1-5),b=rng(z0+2,z1-5);M.box('fc',a,y,b,a+3.2,y+2.5,b+3.6,c,{f:'nsew',s:1,d:[16,1,3,2.5]});M.flat('sf:concrete',a-.1,b-.1,a+3.3,b+3.7,y+2.5,'#777',[0,1,0,0])}
   if(r()<.4)D.rod('pl',[x0+1,y,z0+1],[x0+1,y+rng(3,6),z0+1],.03,'#555',{r:.4})}}
 /* ridge along x or z. Gable ends take the wall's own brick */
-function pitchRoof(x0,z0,x1,z1,y,ax,h,st,c,o){o=o||{};const e=o.eave===undefined?.35:o.eave,tile=o.tile||'sf:slate',tc=o.tc||'#4a4e58',dat=[0,1,0,0],k=1/2;
+function pitchRoof(x0,z0,x1,z1,y,ax,h,st,c,o){o=o||{};const e=o.eave===undefined?.35:o.eave,tile=o.tile||'sf:slate',tc=o.tc||'#4a4e58',dat=[0,1,0,0],k=1/2,gc=o.gc||(tile==='sf:cladding'?'sf:timber':'sf:brick');
  if(ax==='x'){const m=(z0+z1)/2,s=Math.hypot(h,(z1-z0)/2),dy=h/((z1-z0)/2)*e;M.q(tile,[x0-.1,y-dy,z1+e],[x1+.1,y-dy,z1+e],[x1+.1,y+h,m],[x0-.1,y+h,m],[x0*k,0,x1*k,s*k],tc,dat);M.q(tile,[x1+.1,y-dy,z0-e],[x0-.1,y-dy,z0-e],[x0-.1,y+h,m],[x1+.1,y+h,m],[-x1*k,0,-x0*k,s*k],tc,dat);
-  for(const[x,a,b]of[[x1,z1,z0],[x0,z0,z1]])M.tri('sf:brick',[x,y,a],[x,y,b],[x,y+h,m],[a/1.8,y/1.8,b/1.8,y/1.8,m/1.8,(y+h)/1.8],c,dat);D.box('pl',x0-.1,y+h-.05,m-.12,x1+.1,y+h+.1,m+.12,'#3a3c44',{r:.8});for(const z of[z1+e,z0-e])D.box('pl',x0,y-dy-.12,z-.06,x1,y-dy,z+.06,'#26272b',{r:.5,b:1})}
+  for(const[x,a,b]of[[x1,z1,z0],[x0,z0,z1]])M.tri(gc,[x,y,a],[x,y,b],[x,y+h,m],[a/1.8,y/1.8,b/1.8,y/1.8,m/1.8,(y+h)/1.8],c,dat);D.box('pl',x0-.1,y+h-.05,m-.12,x1+.1,y+h+.1,m+.12,'#3a3c44',{r:.8});for(const z of[z1+e,z0-e])D.box('pl',x0,y-dy-.12,z-.06,x1,y-dy,z+.06,'#26272b',{r:.5,b:1})}
  else{const m=(x0+x1)/2,s=Math.hypot(h,(x1-x0)/2),dy=h/((x1-x0)/2)*e;M.q(tile,[x1+e,y-dy,z1+.1],[x1+e,y-dy,z0-.1],[m,y+h,z0-.1],[m,y+h,z1+.1],[-z1*k,0,-z0*k,s*k],tc,dat);M.q(tile,[x0-e,y-dy,z0-.1],[x0-e,y-dy,z1+.1],[m,y+h,z1+.1],[m,y+h,z0-.1],[z0*k,0,z1*k,s*k],tc,dat);
-  for(const[z,a,b]of[[z1,x0,x1],[z0,x1,x0]])M.tri('sf:brick',[a,y,z],[b,y,z],[m,y+h,z],[a/1.8,y/1.8,b/1.8,y/1.8,m/1.8,(y+h)/1.8],c,dat);D.box('pl',m-.12,y+h-.05,z0-.1,m+.12,y+h+.1,z1+.1,'#3a3c44',{r:.8});for(const x of[x1+e,x0-e])D.box('pl',x-.06,y-dy-.12,z0,x+.06,y-dy,z1,'#26272b',{r:.5,b:1})}}
+  for(const[z,a,b]of[[z1,x0,x1],[z0,x1,x0]])M.tri(gc,[a,y,z],[b,y,z],[m,y+h,z],[a/1.8,y/1.8,b/1.8,y/1.8,m/1.8,(y+h)/1.8],c,dat);D.box('pl',m-.12,y+h-.05,z0-.1,m+.12,y+h+.1,z1+.1,'#3a3c44',{r:.8});for(const x of[x1+e,x0-e])D.box('pl',x-.06,y-dy-.12,z0,x+.06,y-dy,z1,'#26272b',{r:.5,b:1})}}
 function chimney(x,z,y,h,c){M.box('sf:brick',x-.45,y,z-.3,x+.45,y+h,z+.3,c,{d:[0,1,0,0]});D.box('pl',x-.52,y+h,z-.37,x+.52,y+h+.12,z+.37,'#9c948a',{r:.8});for(const a of[-.25,.05,.3])D.cyl('pl',x+a,y+h+.12,z,.1,y+h+.5,.085,7,'#a4583c',{r:.8})}
 /* ---------- buildings ---------- */
 const BRICK=['#8a4b38','#9c5b44','#7a3f33','#b08a62','#a8694a','#c3ab82','#6e4a40','#93705a'],REND=['#e4dac6','#d8c6a4','#c7d1d3','#e2c7b2','#b9c6b1','#efe8dc','#d5a78d','#aebccb','#e7d38f'],STONE=['#cabb9c','#bdb092','#d5cab0'];
@@ -129,11 +129,11 @@ function roller(F,u,w,h,c){const n=Math.round(h/.19),cc=CGL.hex(c||pick(['#6f7b8
 const LEAF=[[118,158,70],[134,164,82],[104,146,74],[156,160,76]];
 /* a tree: a trunk that forks, and a crown made of several heads of leaves, each lit as its own round shape. dat.w how open to the sky a spray is */
 let TN=0;
-function tree(x,z,h,o){o=o||{};const w=o.w||h*.32,y0=GY,tr=h*.026+.04,c=o.c||LEAF[Math.floor(r()*LEAF.length)],cy=h*.66,hh=h*.36,bk=o.bark||'#8a7a68',lean=[rng(-.2,.2),rng(-.2,.2)],n0=o.n||Math.round(13+h*1.1);
+function tree(x,z,h,o){o=o||{};const w=o.w||h*.32,y0=GY,tr=h*.026+.04,c=o.c||LEAF[Math.floor(r()*LEAF.length)],cy=h*.66,hh=h*.36,bk=o.bark||'#8a7a68',lean=[rng(-.2,.2),rng(-.2,.2)],n0=o.n||Math.round(13+h*1.1),bc=o.birch?'sf:birch':'sf:bark';
  /* its own dice, so that how it's drawn doesn't change what gets put down next to it */const sd=Math.floor(r()*1e6);for(let i=0;i<3+n0*10;i++)r();const q=seedR('tree'+sd+'.'+(o.n?0:TN++%40)),qn=(a,b)=>a+q()*(b-a);
- M.cyl('sf:bark',x,y0-.05,z,tr*1.9,y0+.3,tr*1.22,9,bk,{open:1,d:[0,1,0,0]});M.cyl('sf:bark',x,y0+.3,z,tr*1.22,y0+h*.62,tr*.5,8,bk,{open:1,d:[0,1,0,0]});
+ M.cyl(bc,x,y0-.05,z,tr*(o.birch?1.4:1.9),y0+.3,tr*1.22,9,bk,{open:1,d:[0,1,0,0]});M.cyl(bc,x,y0+.3,z,tr*1.22,y0+h*.62,tr*.5,8,bk,{open:1,d:[0,1,0,0]});
  const NL=Math.min(9,5+Math.round(h*.32)),LB=[],cx=x+lean[0],cz=z+lean[1],Y=y0+cy;for(let i=0;i<NL;i++){const v=1-(i+.5)/NL*1.62,e=Math.sqrt(Math.max(0,1-v*v)),a=i*2.4+qn(-.4,.4),k=qn(.44,.60);LB.push([cx+Math.cos(a)*e*w*k,Y+v*hh*k*1.05,cz+Math.sin(a)*e*w*k,w*qn(.44,.60),hh*qn(.40,.54)])}
- for(const b of LB){const l=Math.hypot(b[0]-x,b[2]-z),s=y0+h*qn(.30,.46);if(l>.15*w)M.rod('sf:bark',[x,s,z],[x+(b[0]-x)*.85,s+(b[1]-s)*.8,z+(b[2]-z)*.85],tr*qn(.24,.38),bk,{d:[0,.8,0,0]})}
+ for(const b of LB){const l=Math.hypot(b[0]-x,b[2]-z),s=y0+h*qn(.30,.46);if(l>.15*w)M.limb(bc,[x,s,z],[x+(b[0]-x)*.85,s+(b[1]-s)*.8,z+(b[2]-z)*.85],tr*qn(.34,.46),tr*.16,bk,{d:[0,.8,0,0]})}
  const n=Math.round(n0*2.7);let bx=0;for(let i=0;i<n;i++){const b=LB[i%NL],a=i*2.399+q()*.6,v=1-((Math.floor(i/NL)+.5)/Math.ceil(n/NL))*1.8,e=Math.sqrt(Math.max(0,1-v*v)),dx=Math.cos(a)*e,dz=Math.sin(a)*e,k=qn(.72,1.02),px=b[0]+dx*b[3]*k,py=b[1]+v*b[4]*k,pz=b[2]+dz*b[3]*k;
   /* how far out it is in the crown as a whole */const rx=(px-cx)/w,ry=(py-Y)/hh,rz=(pz-cz)/w,R=Math.sqrt(rx*rx+ry*ry+rz*rz);if(R<.34)continue;
   const s=w*qn(.25,.37),nx=dx*.72+rx*.45,ny=v*.72+ry*.45+.16,nz=dz*.72+rz*.45,l=Math.hypot(nx,ny,nz)||1;
