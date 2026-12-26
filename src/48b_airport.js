@@ -171,6 +171,16 @@ FLY.listen('tick',()=>{const r=FLY.ride,u=FLY.in;if(u&&u!==lastIn&&!r&&!(lastIn&
 FLY.listen('cruise',()=>{});
 FLY.listen('arrive',r=>{const k=K();if(!k)return;ECO.stat('flights');k.been=k.been||{};const n=r.to,first=!k.been[n.i];k.been[n.i]=Math.round(CT.t);k.km=(k.km||0)+Math.round(r.v.r.d);setTimeout(()=>{crew(`Welcome to ${n.c.n}. The time is ${lt(n,CT.t)}. Mind your head, mind the gap, mind your own business.`,'Captain');ECO.note(first?`${n.c.n}, ${n.C.n}. You have never been here before`:n.c.n,'var(--mint)')},500);bar(1)});
 FLY.listen('out',()=>STREET.bark('Cabin crew','This is as far as your ticket goes. Out you get.'));
+/* ---------- the voice in the ceiling ----------
+   Four notes and a sentence. It calls real flights off the same board; yours first. Between flights it has opinions. */
+const TAN=['Would the owner of a grey case with a yellow ribbon please go back and look at it.','Please keep your belongings with you. Yes, that one as well.','A child has been found at the fountain. The child says that you are the one who is lost.','The moving walkway is ending. It has been ending for some time.','This is a security announcement. There is no security announcement.','The time shown on the clock by the escalator is a matter for the clock.','Passengers are reminded that the quiet seating area is not a room.','Would whoever is playing the piano please learn the second half.'];
+let tnT=20,tnS=new Map(),tnN=0;
+function tannoy(dt){const w=FLY.here();if(!w||!w.in||FLY.in||FLY.ride||COP.w>0){tnT=Math.max(tnT,8);return}tnT-=dt;if(tnT>0)return;tnT=1.5;const q=w.q,me=mine(q.a),L=flights(q,26,0);let P=null;
+ for(const f of L){const g=f.t+f.late-CT.t,k=f.v.id+':'+Math.round(f.t),st=g<FLY.SHUT||g<0?3:g<14?2:g<FLY.opens(f.v)?1:0,o=tnS.get(k);tnS.set(k,st);if(o===undefined||st<=o||st===3)continue;const y=me&&me.v===f.v.id;if(!P||y||P.st<st&&!P.y)P={f,st,y}}
+ if(tnS.size>400)tnS=new Map([...tnS].slice(-200));let s='';
+ if(P){const f=P.f,g=f.st.n;s=P.st===2?(P.y?`Last call for flight ${f.no} to ${f.o.c.n}, gate ${g}. The person who is still in the shop: this means you.`:`Last call for flight ${f.no} to ${f.o.c.n}. Gate ${g}, and quickly.`):`Flight ${f.no} to ${f.o.c.n} is boarding at gate ${g}.`}
+ else if((tnN+=1.5)>75){tnN=0;s=TAN[Math.floor(h01(Math.floor(CT.t),q.a.i,88)*TAN.length)]}
+ if(!s)return;tnT=P&&P.y?22:38;if(P)tnN=0;if(typeof EARS!=='undefined'&&AC&&AC.state==='running')EARS.gong(q.a.c.C.i);setTimeout(()=>{const h=FLY.here();if(h&&h.q.a===q.a&&!FLY.in&&!$('ov').classList.contains('on'))STREET.bark('Announcement',s)},1500)}
 /* ---------- each frame ---------- */
-W.PRE.push(dt=>{const q=FLY.near[0];if(q&&W.T&&W.T.airport&&(q.d<6||FLY.ride)){signs(q);if(q.d<2.5)boards(q)}if(FLY.in)seatScreen();crowd(dt);bar()});
-return{open,desk,board,rows,airFor,toAir,toTown,nameOf,mine,tix,sell,flights,visitOf,wait,cafe,security,booth,lines,signs,boards,taken,booths,PP,lt,coach,atGate}})();
+W.PRE.push(dt=>{const q=FLY.near[0];if(q&&W.T&&W.T.airport&&(q.d<6||FLY.ride)){signs(q);if(q.d<2.5)boards(q)}if(FLY.in)seatScreen();crowd(dt);bar();tannoy(dt)});
+return{tannoy,open,desk,board,rows,airFor,toAir,toTown,nameOf,mine,tix,sell,flights,visitOf,wait,cafe,security,booth,lines,signs,boards,taken,booths,PP,lt,coach,atGate}})();

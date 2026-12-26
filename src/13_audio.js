@@ -53,6 +53,7 @@ function audioPlace(){
  if(S.ending)return(BG_AUD[CURBG]||['night',null]).slice();
  const vn=$('vn').classList.contains('on'),dimmed=$('bg').classList.contains('bg-dim');
  if(vn&&!dimmed&&CURBG&&BG_AUD[CURBG])return BG_AUD[CURBG].slice();
+ if(typeof EARS!=='undefined'){const e=EARS.place();if(e)return e}
  if(S.inWorld&&G.ok&&WD.area&&AREA_AUD[WD.area])return AREA_AUD[WD.area].slice();
  if(S.inWorld&&G.ok){const a=areaAt(WD.reg,WD.x,WD.z,WD.y);if(a&&AREA_AUD[a])return AREA_AUD[a].slice()}
  return(BG_AUD[CURBG]||['con','hum']).slice();
