@@ -24,7 +24,7 @@ function quit(){if(typeof FLY!=='undefined')FLY.quit();if(typeof RAIL!=='undefin
 const where=w=>{const c=ATLAS.country(w[0],w[1]),q=ATLAS.cities(w[0],w[1],60).map(q=>[q,G2.dist(w[0],w[1],q.x,q.z)]).sort((a,b)=>a[1]-b[1])[0];return(q?(q[1]<q[0].r?'In ':'Outside ')+q[0].n+(c?', ':''):'')+(c?c.n:q?'':'At sea, somehow')};
 const freight=v=>{const d=G2.dist(v.w[0],v.w[1],ATLAS.home.x,ATLAS.home.z),b=CARS.SPEC[v.k];return Math.round((45+d*.16)*(b.bike||b.kick?.4:b.moped?.6:1)/5)*5};
 /* outside your own front door by tomorrow */
-function ship(id){const v=K().veh.find(q=>q.id===id);if(!v||!v.w)return'It is not abroad';const f=freight(v),e=STREET.till(f,'40044719','Longbottom Freight');if(e)return e;const o=PLAY.mine[id];if(o){VEH.remove(o);delete PLAY.mine[id]}const d=TOWN.door(K().home,6);v.x=d.x;v.z=d.z;v.yaw=d.yaw;delete v.w;if(!VEH.away())PLAY.spawnCar(v);ECO.note('Longbottom will leave it outside yours. They say it like a favour','var(--mint)');PLAY.save();return''}
+function ship(id){const v=K().veh.find(q=>q.id===id);if(!v||!v.w)return'It is not abroad';const f=freight(v),e=STREET.till(f,'99999999','Longbottom Freight');if(e)return e;const o=PLAY.mine[id];if(o){VEH.remove(o);delete PLAY.mine[id]}const d=TOWN.door(K().home,6);v.x=d.x;v.z=d.z;v.yaw=d.yaw;delete v.w;if(!VEH.away())PLAY.spawnCar(v);ECO.note('Longbottom will leave it outside yours. They say it like a favour','var(--mint)');PLAY.save();return''}
 /* what's yours and close enough to matter, standing where you left it */
 let sT=0;
 function sync(dt){if((sT-=dt)>0||!K()||!CTY.ok||!S.inWorld)return;sT=1.1;const ab=VEH.away(),M=PLAY.mine;

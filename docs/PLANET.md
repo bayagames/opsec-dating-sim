@@ -13,20 +13,26 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 ## Files (each only knows the ones above it)
 | file | what |
 |---|---|
-| `40_globe.js` | `GLOBE` shape, height, climate: pure functions of a spot |
 | `tools/planet/world.js`, `shape.js`, `bake.js` | the drawing of the world, what weathers it, and what packs it small. Run by hand when the map is to change |
-| `tools/planet/lore.js`, `make.js` | groups, cultures, governments; then settles the land. Run by hand after the above; writes `41_atlas.js` |
-| `41_atlas.js`, `41b_atlas.js` | `ATLASD` the facts, packed (0.9 MB); `ATLAS` unpacked, with questions to ask it |
-| `42_lay.js` | `LAY` what stands where, worked out a square at a time: villages, roads, city streets, blocks, plots, fields |
-| `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the worker that does the sums |
-| `44_*` | ground, water, plants, by climate |
-| `45_*` | towns and cities: near ones built properly, far ones as walls with lit windows |
-| `46_*` | railways and trains |
-| `47_*` | airports |
-| `48_*` | airlines, the timetable, everything in the air, flying as a passenger |
-| `49_*` | rank, passports, borders, the map you're allowed to see |
+| `tools/planet/lore.js`, `make.js`, `fields.js`, `airports.js` | groups, cultures, governments; then settles the land; then finds room for airfields. Run by hand after the above; they write `41_atlas.js` and `41c_fields.js` |
+| `40_globe.js` | `GLOBE` shape, height, climate: pure functions of a spot |
+| `41_atlas.js`, `41b_atlas.js`, `41c_fields.js` | the facts, packed; `ATLAS` unpacked, with questions to ask it |
+| `42_earth.js` | the land a square at a time: ground, water, fields, roads, plants, and the map tiles |
+| `42b_town.js` | towns and cities: streets, blocks, plots, buildings, near and far |
+| `42c_ports.js` | stations |
+| `42d_air.js`, `42e_terminal.js` | airfields and what's inside a terminal |
+| `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
+| `43b_streets.js` | traffic and people in streets that nobody drew |
+| `43d_keep.js` | `KEEP` saving where you and your cars are, anywhere |
+| `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
+| `44b_deck.js` | what the world looks like from above the clouds |
+| `45_chart.js` | `CHART` the maps |
+| `47a_airways.js`, `47b_jets.js` | `WAYS` airlines and the timetable; `JETS` the aircraft |
+| `48_fly.js`, `48b_airport.js` | `FLY` everything in the air, and you in it; `PORT` everything you do at an airport |
+| `48c_ears.js`, `13d_world.js` | `EARS` what anywhere sounds like; the tunes and the air it uses |
+| `49_rank.js` | `RANK` floors, passports, borders, the map you're allowed to see |
 
-Everything in 40 to 42 is pure (no page, no drawing) so node can test it and a worker can run it.
+Everything in 40 to 42 is pure (no page, no drawing) so node can test it and a worker can run it. The timetables are too.
 
 ## The map of the world
 One flat map that joins up at the sides: X runs 0 to 40,030 km east and comes round again, Z is kilometres south of the equator.
@@ -42,9 +48,14 @@ One flat map that joins up at the sides: X runs 0 to 40,030 km east and comes ro
 Rain is worked out by blowing wind over that for a while, so deserts are where deserts would be: about one part in fifteen is dry.
 
 ## Where am I
-Game metres are home's own numbers (x east, z south, Central Station near 0,0)
-as long as you're within 24 km of home. Further out the numbers start again round x = 49152 and are moved along every few
-kilometres, so nothing shakes and nothing of home's answers by mistake. `WORLD.here(x,z)` gives map kilometres.
+Game metres are home's own numbers (x east, z south, Central Station near 0,0) as long as you're within 24 km of home. Further out
+the numbers start again round x = 8192 and are moved along every few kilometres, so nothing shakes and nothing of home's answers by
+mistake. `WORLD.toMap(x,z)` gives map kilometres, `WORLD.toHere(X,Z)` the other way. Home's own ground is 4.2 m below what the map
+says; abroad, 0 is the sea.
+
+Anything that has to outlive that (a save, a car you left in a field) is written down in map kilometres. Files that keep loose things
+in game metres join `WORLD.onOrigin` (the numbers have moved along by this much), `WORLD.preMode` and `WORLD.onMode` (home's
+numbers are about to change for the world's, or back). If you stop playing on a train or in the air, you've slept the rest of the way.
 
 ## Home
 Brannock is a poor port of 1.4 million on the east coast of Hesper. The old centre is one district of it: its streets carry on into
@@ -57,10 +68,30 @@ world; each has a timetable that is a pure function of the clock, so any train c
 ones near you are drawn there. You ride in real time or sleep through to a stop.
 
 ## Flights
-The same idea: every airline flies its routes at set hours; weather, demand, distance, politics and rank decide which exist and what
-they cost. Delays come from weather and are worked out the same way for everyone, so the departures board, the sky and the
-phone agree. Big airports, small airports, security, passport control, gates, boarding, seat, take-off, cruise you can skip, landing.
-Breaking into air traffic control is for later.
+The same idea as the trains: 1,435 airports in five sizes, an airline for nearly every country (big ones
+have two) and eight cheap ones nobody admits to using, and a timetable that is a pure function of the clock.
+What decides that a flight exists: how many people live at each end and how rich they are, distance, whether the two countries are on
+speaking terms, which airline is at home where, and what the aircraft can do (five made-up models, from the propeller-driven
+Wren 70 to the four-engined Albatross 500; the longest route is a little over 15,000 km). Fares follow the same things and how late you leave it. Bad weather at either
+end makes a flight late in the same way for everybody, so the departures board, the announcements, the sky and the phone agree.
+
+An airport is laid out by `T.airport(a)`: runways laid along the usual wind, taxiways, stands, halls, piers, desks and gates. The land,
+the aircraft, the crowd and the map all read that one plan. A stand is given to a flight for as long as it's on the ground, and the runway is
+shared out so that two aircraft never want it at once.
+
+Your day: a desk or a machine, security, passports if it's abroad, a gate, a door in a real aircraft, your own seat, the walk round
+the cabin, the seat-belt light, the climb through the weather, the towns going by below, and landing somewhere else. The clock
+runs as slowly as yours while you ride; you can sleep until it starts to come down.
+
+Breaking into air traffic control is for later. The planes don't crash until then.
+
+## Sound
+Each continent has a tune of its own and each climate its own air. Aircraft and trains you can hear are the ones that are there: they rise
+and fall as they pass, and lose their top end with distance. Airports announce their real flights, yours first.
+
+## Driving
+Any car goes anywhere there's ground. It stays where you leave it, on this side of a border or the other, and Longbottom Freight will
+bring it home for a price if you can't face going back.
 
 ## Rank: the House
 The whole world keeps one register of people, ten floors of it: Cellar, Scullery, Hall, Parlour, Landing, Gallery, Study, Terrace,
