@@ -140,7 +140,7 @@ E.wet=(X,Z)=>{const R=rasAt(Math.floor(X/TS),Math.floor(Z/TS));return R.RV.lengt
 E.wooded=(X,Z)=>{const c=looks(X,Z,.05,1)(0,0);return wood(X,Z,c[3])};
 E.fieldAt=(X,Z)=>{const i=Math.floor(X/PS),j=Math.floor(Z/PS),p=parishAt(i,j);return p?field(p,(X-i*PS)*1000,(Z-j*PS)*1000):null};
 /* ---------- a square, ready to draw ---------- */
-const TB={taiga:[4,4,3,4,2],forest:[0,0,1,2,0,3,1],farmland:[0,1,0,2,6],heath:[7,2,3,7],med:[12,9,3,12,0,7],steppe:[7,1,7],semidesert:[7,13,7],desert:[7,13],savanna:[8,8,7,8,1],monsoon:[1,5,10,0,11,14],jungle:[11,11,5,10,14,11],alpine:[4,7],wetland:[2,1,7],tundra:[7],ice:[4]};E.TB=TB;
+const TB={taiga:[4,4,3,4,2],forest:[0,0,1,2,0,3,1],farmland:[0,1,0,2,6],heath:[7,2,3,7],med:[12,9,3,12,0,7],steppe:[7,1,7],semidesert:[7,13,7],desert:[7,13],savanna:[8,8,7,8,15],monsoon:[1,5,10,0,11,14],jungle:[11,11,5,10,14,11],alpine:[4,7],wetland:[2,1,7],tundra:[7],ice:[4]};E.TB=TB;
 const CMN=[],cropMean=k=>CMN[k]||(CMN[k]=[0,1,2].map(c=>CROPC[k].reduce((s,v)=>s+v[c],0)/CROPC[k].length));
 function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N+3,cm=S/N*1000,H=new Float32Array(n*n),lk=looks(X0,Z0,S,L<2?8:L<5?12:16),C=near(X0+S/2,Z0+S/2,S*.71);let R=null,RB=null,g_=1;
  if(L===0){R=rasAt(i,j);H.set(R.H)}else{const RV=[];if(L<7){const step=S/TS,all=rivers(X0,Z0,X0+S,Z0+S,1.5+cm/500);for(const l of all){const i0=X0+dX(l.x[0]-X0)-l.x[0];for(let e=0;e<l.n-1;e+=L<3?1:L<5?2:4){const x=l.x[e]+i0;if(x>X0-1&&x<X0+S+1&&l.z[e]>Z0-1&&l.z[e]<Z0+S+1&&l.W[e]>cm*.12)RV.push(l,e)}}}
@@ -235,7 +235,7 @@ function trees(L,X0,Z0,S,W0,FA,H,n,pa,lk,C,R){const o=[],sp=L?15:7.4,N=Math.floo
  for(let b=0;b<N;b++)for(let a=0;a<N;a++){const h1=h01(i0+a,j0+b,601),h2=h01(i0+a,j0+b,602);const x=(a+.5+(h1-.5)*.86)*sp,z=(b+.5+(h2-.5)*.86)*sp,ga=Math.min(63,Math.floor(x/cm)),gb=Math.min(63,Math.floor(z/cm)),k=gb*M+ga,w=W0[k],f=FA[k],h3=h01(i0+a,j0+b,603);let kd=-1,s=1;
   if(w>.04&&h3<w*.86){kd=K[Math.floor(h01(i0+a,j0+b,604)*K.length)];s=.75+.5*h1}
   else if(f>.3&&pa){const e=field(pa,(X0-pa.pi*PS)*1000+x,(Z0-pa.pj*PS)*1000+z);if(e[1]<3.6&&h3<(hedge?.10:.035)){kd=hedge?K[Math.floor(h2*K.length)]:K[0];s=.8+.4*h1}else if(pa.cs===1&&e[0]>.45&&e[0]<.8&&!L&&e[1]>4&&(a+b)%1===0&&h3<.8){kd=12;s=.8+.2*h1}else if(pa.cs===3&&e[0]>.5&&e[1]>3&&!L&&h3<.7){kd=e[0]>.75?5:14;s=.6+.2*h1}}
-  else if(w<=.04&&f<.7&&h3<.010+TREE[b0?b0.k:'forest']*.05){kd=K[Math.floor(h2*K.length)];s=.6+.5*h1}
+  else if(w<=.04&&f<.7&&h3<(b0&&b0.k==='desert'?.012*sm((G.gn((X0+x/1000)/.7,(Z0+z/1000)/.7,611)-.22)/.2):.010+TREE[b0?b0.k:'forest']*.05)){kd=K[Math.floor(h2*K.length)];s=.6+.5*h1}
   if(kd<0)continue;const y=hAt(x,z);if(y<1.6)continue;const X=X0+x/1000,Z=Z0+z/1000;if(C.length&&(T.built(X,Z,C)>.35||T.open(X,Z,C)>.5))continue;if(w<=.04){const m=hm(X,Z);if(m&&HM.ours(m[0],m[1],0))continue}if(!L&&!clear(X,Z,4.5)||byHouse(x,z,4))continue;o.push(x,y-.08,z,kd,s*(L?1.15:1),h2*6.283,.84+.32*h3)}
  // hedges: bushes in a row
  if(hedge)for(let b=0;b<128;b++)for(let a=0;a<128;a++){const x=(a+.5)*4,z=(b+.5)*4,k=Math.floor(z/8)*M+Math.floor(x/8);if(FA[k]<.35||W0[k]>.3)continue;const u=(X0-pa.pi*PS)*1000+x,v=(Z0-pa.pj*PS)*1000+z,e=field(pa,u,v);if(e[1]>2.05||h01(i0+a,j0+b,606)<.12)continue;const y=hAt(x,z),X=X0+x/1000,Z=Z0+z/1000;if(y<1.6||!clear(X,Z,2.4)||byHouse(x,z,1)||C.length&&T.built(X,Z,C)>.35)continue;o.push(x,y-.12,z,15,.85+.3*h01(i0+a,j0+b,607),e[0]*6,.85+.25*h01(i0+a,j0+b,608))}

@@ -79,7 +79,7 @@ const READ=`uniform sampler2D skyT;
 vec3 skyAt(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(.5+sqrt(clamp(d.y,0.,1.))*159.)/256.),0.).rgb;}
 vec3 skyClr(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(160.5+sqrt(clamp(d.y,0.,1.))*95.)/256.),0.).rgb;}
 `;
-const U={skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
+const U={skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},wl:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
 const SW=512,SH=256,SR=160;let T=null,rt=null,rc=null,sc=null,cam=null,q=null,mClr=null,mCld=null,strip=0,lk='',lut=0;
 /* lumps for the clouds: round cells at three sizes, tiling, worked out once */
 function noise3(){const n=40,D=new Uint8Array(n*n*n*2),rnd=s=>{let x=s;return()=>{x=Math.imul(x^x>>>15,1|x);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296}},R=rnd(77);
@@ -89,7 +89,10 @@ function noise3(){const n=40,D=new Uint8Array(n*n*n*2),rnd=s=>{let x=s;return()=
  const t=new T.Data3DTexture(D,n,n,n);t.format=T.RGFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=t.wrapR=T.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 /* the clear sky in one direction, night and overcast included */
 const CLEAR=`uniform vec3 hN,zN,gry;uniform float gn,nk,alt,ovK;
-vec3 clearSky(vec3 d){float y=clamp(d.y,0.,1.);vec3 c=airL(alt,normalize(vec3(d.x,max(d.y,.001),d.z)),sunD)*gn+mix(zN,hN,pow(1.-y,3.))*nk;return mix(c,gry*(.72+.5*y),ovK);}
+vec3 clearSky(vec3 d){float y=clamp(d.y,0.,1.);vec3 c=airL(alt,normalize(vec3(d.x,max(d.y,.001),d.z)),sunD);
+ /* down a long path the blue is scattered out, but light that has bounced many times in the air fills it back in. One bounce alone leaves the horizon green */
+ float l=dot(c,vec3(.2126,.7152,.0722)),k=pow(1.-y,7.)*smoothstep(.02,.30,sunD.y);c=mix(c,l*vec3(.90,1.,1.17),k*.85);float gx=max(0.,c.g-.5*(c.r+c.b));c+=gx*vec3(.55,-.35,.55);
+ c=c*gn+mix(zN,hN,pow(1.-y,3.))*nk;return mix(c,gry*(.72+.5*y),ovK);}
 `;
 function init(){if(rt)return;T=G.T;for(const[k,v]of Object.entries({cldK:new T.Vector4(.6,4,1,0),cldO:new T.Vector2(),sunD:new T.Vector3(0,1,0),eyeW:new T.Vector3(),cSun:new T.Vector3(),cUp:new T.Vector3(),cDn:new T.Vector3(),gry:new T.Vector3(),hN:new T.Vector3(...N0),zN:new T.Vector3(...N1),hzU:new T.Vector3(),znU:new T.Vector3()}))U[k].value=v;U.shC.value=Array.from({length:9},()=>new T.Vector3());
  const pic=()=>new T.WebGLRenderTarget(SW,SH,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.ClampToEdgeWrapping});rt=pic();/* the clear sky is kept apart as well: a picture can't be read while it's being drawn */rc=pic();U.skyT.value=rt.texture;U.cn.value=noise3();U.rz.value=G.revZ?1:0;
@@ -115,11 +118,11 @@ const mix2=(a,b,t)=>a+(b-a)*t;
 /* the dome: the clear sky from the picture, and everything sharp drawn fresh. pal=1 is a painted sky, for the places that aren't really anywhere */
 function dome(){init();const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:Object.assign({hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},st:{value:1},sd:{value:new T.Vector3(.4,.5,.3)},sc:{value:new T.Color(1,.95,.85)},cv:{value:.5},ov:{value:0}},U),
  vertexShader:'varying vec3 vp;uniform float rz;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*(rz>.5?1e-7:.9999999);}',
- fragmentShader:`precision highp float;uniform vec3 hz,zn,sd,sc,sunD;uniform float t,st,cv,ov,pal,disc,nk,fr;varying vec3 vp;${READ}${CLD}${MARCH}
+ fragmentShader:`precision highp float;uniform vec3 hz,zn,sd,sc,sunD;uniform float t,st,cv,ov,pal,disc,nk,fr,wl;varying vec3 vp;${READ}${CLD}${MARCH}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*cn21(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
   void main(){vec3 d=normalize(vp),S=pal>.5?normalize(sd):sunD;float y=clamp(d.y,0.,1.),nt=pal>.5?st:nk;vec3 c=pal>.5?mix(hz,zn,pow(y,.5))+hz*.3*pow(max(1.-y,0.),9.):skyClr(d);float mu=dot(d,S);
-   if(nt>.02){vec2 q=vec2(atan(d.z,d.x)*60.,asin(clamp(d.y,-1.,1.))*60.);vec2 i=floor(q);float r=ch21(i);if(r>.88){vec2 o=fract(q)-.5-(vec2(ch21(i+7.),ch21(i+19.))-.5)*.7;o.x*=cos(asin(clamp(d.y,-1.,1.)));float b=pow(fract(r*91.7),5.);c+=nt*mix(vec3(.75,.85,1.),vec3(1.,.88,.7),ch21(i+3.))*smoothstep(.09+.07*b,0.,length(o))*(.22+1.1*b)*(.75+.25*sin(t*1.5+r*400.))*smoothstep(.03,.25,d.y);}
-    /* the far side of the galaxy, on a clear night */float mw=exp(-pow(dot(d,normalize(vec3(.62,.30,-.72)))*4.2,2.));c+=nt*vec3(.030,.030,.046)*mw*(.35+1.1*fb(d.xz*5.+d.y*3.))*smoothstep(.05,.5,d.y);
+   if(nt>.02){vec2 q=vec2(atan(d.z,d.x)*60.,asin(clamp(d.y,-1.,1.))*60.);vec2 i=floor(q);float r=ch21(i);if(r>.88-.10*wl*(1.-pal)){vec2 o=fract(q)-.5-(vec2(ch21(i+7.),ch21(i+19.))-.5)*.7;o.x*=cos(asin(clamp(d.y,-1.,1.)));float b=pow(fract(r*91.7),5.);c+=nt*mix(vec3(.75,.85,1.),vec3(1.,.88,.7),ch21(i+3.))*smoothstep(.09+.07*b,0.,length(o))*(.22+1.1*b)*(.75+.25*sin(t*1.5+r*400.))*smoothstep(.03,.25,d.y);}
+    /* the far side of the galaxy, on a clear night */float mw=exp(-pow(dot(d,normalize(vec3(.62,.30,-.72)))*4.2,2.));{float ga=dot(d,normalize(vec3(.62,.30,-.72))),f1=fb(d.xz*5.+d.y*3.),w1=wl*(1.-pal);c*=1.-.22*w1*nt*y;/* away from town lights: its bright middle, and the dust that cuts it in two */float du=smoothstep(.10,.0,abs(ga+.05*(f1-.5)*3.))*smoothstep(.35,.7,fb(d.zx*7.+d.y*4.+3.));c+=nt*mix(vec3(.030,.030,.046),vec3(.056,.050,.062),w1*f1)*mw*(.35+1.1*f1)*(1.+1.7*w1*(1.-.85*du))*smoothstep(.05,.5,d.y);}
     vec3 M=normalize(vec3(-.46,.5,-.55));float md=dot(d,M),mo=smoothstep(.99955,.99968,md);vec2 k=(d-M).xy*46.;c=mix(c,vec3(1.,.96,.86)*(.62+.5*fb(k*2.6+4.))*1.5,mo*nt);c+=vec3(.5,.54,.72)*(pow(max(md,0.),260.)*.24+pow(max(md,0.),18.)*.022)*nt;}
    /* the sun's own disc, darker at its rim, and the bright air close round it */
    if(pal<.5&&disc>0.){float r=acos(clamp(mu,-1.,1.)),k=smoothstep(.0105,.0092,r);c+=cSun*(k*9.*(.55+.45*sqrt(max(0.,1.-r*r*9500.)))+.22*exp(-r*42.)+.035*exp(-r*9.))*disc*(1.-ov);}else if(pal>.5)c+=sc*smoothstep(.99955,.9998,mu)*7.*(1.-st);

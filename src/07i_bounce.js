@@ -10,8 +10,8 @@
 const GIU={giT:{value:null},giZ:{value:null},giM:{value:null},giOn:{value:0},giFr:{value:0}};
 const GIL=`uniform sampler2D giT,giZ;uniform mat4 giM;uniform float giOn,giFr;
 vec4 giAt(vec3 P){if(giOn<.5)return vec4(0.,0.,0.,1.);vec4 c=giM*vec4(P,1.);vec2 u=c.xy/c.w*.5+.5;if(c.w<=0.||min(u.x,u.y)<=0.||max(u.x,u.y)>=1.)return vec4(0.,0.,0.,1.);float z=textureLod(giZ,u,0.).a,k=1.-smoothstep(.03,.09,abs(z-c.w)/c.w-.04/c.w);vec4 g=textureLod(giT,u,0.);if(!(g.a>=0.))return vec4(0.,0.,0.,1.);return mix(vec4(0.,0.,0.,.86),g,k);}
-float nearSh(vec3 P,vec3 n,vec3 to){if(giOn<.5)return 1.;float dn=length(P-cameraPosition);if(dn>150.)return 1.;float l=min(.30+dn*.045,3.4),bi=.006+dn*.0016;vec3 a=P+n*bi*1.6;vec4 c0=giM*vec4(a,1.),c1=giM*vec4(a+to*l,1.);if(c0.w<=0.||c1.w<=0.)return 1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+giFr*5.588238,vec2(.06711056,.00583715)))),th=.14+dn*.022;
- for(int i=0;i<9;i++){float k=(float(i)+j+.15)/9.;k*=mix(k,1.,.35);vec4 c=mix(c0,c1,k);vec2 u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<=0.||max(u.x,u.y)>=1.)return 1.;float d=c.w-textureLod(giZ,u,0.).a;if(d>bi*1.4&&d<th+bi)return smoothstep(110.,150.,dn);}return 1.;}
+float nearSh(vec3 P,vec3 n,vec3 to){if(giOn<.5)return 1.;float dn=length(P-cameraPosition);if(dn>150.)return 1.;float l=min(.30+dn*.045,3.4),bi=.006+dn*.0016;vec3 a=P+n*bi*1.6;vec4 c0=giM*vec4(a,1.),c1=giM*vec4(a+to*l,1.);if(c0.w<=0.||c1.w<=0.)return 1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+giFr*5.588238,vec2(.06711056,.00583715)))),th=.14+dn*.022,o=0.;/* what's thin, like a blade of grass, only crosses the way to the sun for one step of it, and takes that much of the light */
+ for(int i=0;i<9;i++){float k=(float(i)+j+.15)/9.;k*=mix(k,1.,.35);vec4 c=mix(c0,c1,k);vec2 u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<=0.||max(u.x,u.y)>=1.)break;float d=c.w-textureLod(giZ,u,0.).a;if(d>bi*1.4&&d<th+bi){o+=.36;if(o>=1.)break;}}return 1.-min(o,1.)*(1.-smoothstep(110.,150.,dn));}
 `;
 const GIS={
  /* one look round from every other pixel */
