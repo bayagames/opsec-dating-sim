@@ -11980,7 +11980,7 @@ const POST={
  mix:`uniform sampler2D tC,tA;uniform vec2 hs;varying vec2 v;
  void main(){vec4 c=texture2D(tC,v);vec3 x=clamp(c.rgb,0.,48.);if(!(x.r+x.g+x.b<200.))x=vec3(0.);float z=zAt(v);
   vec2 p=v*hs-.5,f=fract(p),b=(floor(p)+.5)/hs;vec4 s=vec4(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1)),u=b+o/hs;float q=mix(1.-f.x,f.x,o.x)*mix(1.-f.y,f.y,o.y)+.002,e=abs(zAt(u)-z)/max(z,.1);q/=1.+e*e*4000.;s+=texture2D(tA,u)*q;w+=q;}s/=w;
-  gl_FragColor=vec4(x*s.a+s.rgb,z);}`,
+  /* half floats stop at 65504, and from the air you can see further than that */gl_FragColor=vec4(x*s.a+s.rgb,min(z,6e4));}`,
  taa:`uniform sampler2D tC,tH;uniform mat4 pv;uniform vec3 cp;uniform vec2 res;uniform float reset,fb;varying vec2 v;
  vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 cy(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}
  vec3 tm(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 it(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.004);}
@@ -18940,7 +18940,8 @@ const WX={k:null,cloud:0,rain:0,wet:0,fog:0,mist:0,wind:[.4,.2],bolt:0,flash:0,n
 function wxKey(){if(TT.on)return TITLESHOTS[TT.i].wx||'clear';if(!S)return'clear';if(S.city)return PLAY.wx();if(S.hz)return'clear';if(S.epilogue)return'fair';const d=WXDAYS[clamp(S.day,0,8)]||WXDAYS[8];return d[clamp(S.slot,0,5)]}
 function wxNow(){return WX}
 function wxTick(dt){const k=wxKey(),W=WXK[k],e=WX.k===null||WX.k!==k&&(G.meterCut||WX.day!==(S&&S.day))||WX.tt!==(TT.on?TT.i:-1)?1:Math.min(1,dt*.35);WX.k=k;WX.day=S&&S.day;WX.tt=TT.on?TT.i:-1;
- for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]-WX[q])*e;for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;
+ /* up is how far above it you are, in an aircraft or on top of a mountain (44b_deck). Nothing falls on you up there */
+ const up=S&&S.city&&!TT.on?WX.up||0:0,f=Math.abs(up-(WX.up0||0))>.1?1:e;WX.up0=up;WX.deck=(WX.deck||0)+(W.cloud-(WX.deck||0))*e;for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]*(1-up*(q==='cloud'?.93:1))-WX[q])*(up>0?Math.max(f,Math.min(1,dt*2)):f);for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;
  // lightning: a flash or two, and the thunder a little after it
  WX.flash=Math.max(0,WX.flash-dt*(WX.flash>.5?9:3.2));if(W.bolt&&G.ok){WX.next-=dt;if(WX.next<=0){WX.next=11+Math.random()*22;const far=Math.random();WX.flash=1.1-far*.5;setTimeout(()=>{WX.flash=Math.max(WX.flash,.9-far*.4)},130+Math.random()*90);setTimeout(()=>{if(WX.k===k&&S&&S.inWorld)wxThunder(far)},500+far*2600)}}
  const U=G.wetU;if(U){U.wetK.value=WX.wet;U.rainK.value=WX.rain;U.wetT.value=performance.now()/1000%600;const A=WD.areaA;U.wetFar.value=A&&A.out?1:0}
@@ -26706,6 +26707,30 @@ vec3 haze(vec3 c,vec3 P){vec3 d=P-cameraPosition;float l=length(d);d/=max(l,.01)
 vec2 wetAt(vec3 P,vec3 n){if(wetC<.01||n.y<.3)return vec2(0.);float pu=smoothstep(1.02-.5*wetC,1.12-.5*wetC,vm(vec3(P.x,0.,P.z)*.36+3.)*.75+vm(vec3(P.x,0.,P.z)*1.5)*.35)*step(.97,n.y);return vec2(wetC*(n.y>.6?1.:.55),pu*wetC);}
 vec2 rip(vec2 p){vec2 s=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(k==0?3.1:4.3)+float(k)*17.,i=floor(q),f=fract(q)-.5;vec2 h=h22(i);float a=fract(tm*(.9+.5*h.x)+h.y*7.),r=a*.42;vec2 d=f-(h-.5)*.5;float l=length(d);s+=d/max(l,.01)*sin((l-r)*42.)*smoothstep(.09,0.,abs(l-r))*(1.-a);}return s;}
 `;
+/* ---- a town from the air, for the land far off (ed) and the roofs far off (ar) ---- */
+const AERIAL=`uniform vec2 orgC;
+float hq(vec2 i){vec3 q=fract(vec3(mod(i,4096.).xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+/* one building plot: x covered or not, y which one. l is metres within the block, B how big the block is */
+vec2 plotAt(vec2 l,vec2 B,vec2 bi,float pw,float dp){vec2 e=min(l,B-l);if(e.x<6.||e.y<6.)return vec2(0.);float r=step(B.y*.5,l.y),i=floor(l.x/pw),id=hq(bi*vec2(3.,5.)+vec2(i*17.+r*7.,i));float fx=l.x-i*pw,d=dp*(.7+.6*fract(id*31.));return vec2(e.y<6.+d&&min(fx,pw-fx)>.7*step(.45,fract(id*17.))&&id>.05?1.:0.,id);}
+/* a town as you'd see it from an aircraft: quarters that each lie their own way, blocks, roofs and the shade beside them, a park here and
+   there, and after dark the lamps along every street. w is metres on the map, so it stays put when the origin moves */
+vec3 aerial(vec2 w,vec3 tint,float nt,out vec3 em){float px=max(length(dFdx(w)),length(dFdy(w)));vec2 b=w+300.*(vec2(n21(w/830.),n21(w/830.+31.))-.5);vec2 Q=floor(b/1024.),o=b-(Q+.5)*1024.;float h1=hq(Q),h2=hq(Q+91.),h3=hq(Q+43.),th=(h1-.5)*1.5,c=cos(th),s=sin(th);vec2 l=vec2(o.x*c+o.y*s,o.y*c-o.x*s);
+ bool ind=h2>.88;vec2 B=ind?vec2(210.,150.):vec2(mix(92.,176.,h2),mix(62.,96.,h3));vec2 lb=l/B+64.,bi=floor(lb),bf=(lb-bi)*B;bi+=Q*vec2(37.,59.);float bh=hq(bi),e=min(min(bf.x,B.x-bf.x),min(bf.y,B.y-bf.y)),av=512.-max(abs(o.x),abs(o.y));
+ float dens=smoothstep(.3,.7,n21(w/2600.)*.75+h3*.25),pw=ind?52.:mix(20.,11.,h1)+dens*8.,dp=ind?58.:mix(11.,B.y*.5-7.,dens*.8);
+ vec3 warm=mix(vec3(.21,.105,.07),vec3(.30,.24,.17),smoothstep(.95,1.5,tint.r/max(tint.g,.01))),slate=vec3(.085,.09,.105),pale=vec3(.31,.30,.285);float mixr=.25+.6*fract(h1*7.);
+ vec3 mean=mix(slate,warm,mixr)*.75+pale*.2,yard=mix(mix(tint*.85,vec3(.10,.105,.085),.4),vec3(.12,.115,.105),clamp(dens*.9+(ind?.6:0.),0.,1.));vec3 col=mix(yard,mean,mix(.42,.72,dens))*(.82+.36*bh);
+ bool park=bh<.045&&!ind;if(park)col=tint*(.75+.5*n21(w/14.));
+ float k1=1.-smoothstep(3.,11.,px);if(k1>0.&&!park){vec2 a=plotAt(bf,B,bi,pw,dp);float r=fract(a.y*61.);vec3 rf=(ind?mix(pale,vec3(.15,.17,.19),r):r<mixr?warm:r<.86?slate*1.25:pale)*(.72+.56*fract(a.y*7.));
+  /* the ridge: one half of a pitched roof faces the sun and the other doesn't */vec2 sd=vec2(sunDir.x*c+sunDir.z*s,sunDir.z*c-sunDir.x*s);float ey=min(bf.y,B.y-bf.y)-6.,side=(ey<dp*.45?-1.:1.)*(bf.y<B.y*.5?1.:-1.);if(!ind&&r<.86)rf*=1.+.42*side*sd.y;
+  vec3 f=mix(yard*(.8+.4*fract(a.y*13.+bh)),rf,a.x);if(a.x<.5&&px<6.){vec2 q=plotAt(bf+sd/max(sunDir.y,.25)*(5.+8.*dens),B,bi,pw,dp);f*=1.-.5*q.x*day;}col=mix(col,f,k1);}
+ float hs=6.,sw=max(hs,px*.6),st=(1.-smoothstep(sw-px*.5,sw+px*.5+.5,e))*min(1.,hs*1.6/sw),ln0=abs(o.x)>abs(o.y)?Q.x+step(0.,o.x):Q.y+step(0.,o.y)+77.,mj=step(.52,hq(vec2(ln0,abs(o.x)>abs(o.y)?3.:9.))),aw=max(mix(6.,15.,mj),px*.7),ae=(1.-smoothstep(aw-px*.5,aw+px*.5+1.,av))*min(1.,mix(10.,26.,mj)/aw);/* and the big roads that go round and through it all */vec2 hw=w/4700.+13.;float hn=n21(hw),hy=abs(hn-.5)/max(length(vec2(n21(hw+vec2(.01,0.)),n21(hw+vec2(0.,.01)))-hn)*100./4700.,5e-5),hw2=max(17.,px*.7),he=(1.-smoothstep(hw2-px*.5,hw2+px*.5+2.,hy))*min(1.,30./hw2);col=mix(col,vec3(.062,.063,.067),st*.9);col=mix(col,vec3(.085,.085,.088),max(ae*mix(.6,.9,mj),he));
+ col*=.8+.4*n21(w/410.);
+ em=vec3(0.);if(nt>.02){vec3 lc=mix(vec3(1.,.55,.20),vec3(1.,.84,.62),step(.55,h2));bool vx=min(bf.x,B.x-bf.x)<min(bf.y,B.y-bf.y);float al2=(vx?bf.y:bf.x)/34.,sp=smoothstep(.30,.04,abs(fract(al2)-.5)),pk=1.-smoothstep(5.,16.,px);float ln=(1.-smoothstep(sw*.35,sw+px*.4,e))*min(1.,7./sw);
+  em+=lc*ln*mix(.42,sp*1.5,pk)*(park?0.:1.);float lv=(1.-smoothstep(aw*.3,aw+px*.4,av))*min(1.,mix(7.,20.,mj)/aw)*mix(.45,1.,mj);em+=vec3(1.,.66,.34)*(1.-smoothstep(hw2*.3,hw2+px*.4,hy))*min(1.,22./hw2)*.62;em+=mix(vec3(1.,.62,.28),vec3(1.,.9,.75),h3)*lv*mix(.8,1.4*smoothstep(.42,.08,abs(fract((abs(o.x)>abs(o.y)?o.y:o.x)/42.)-.5)),pk);
+  if(k1>0.&&!park){vec2 g=fract(bf/vec2(5.5,6.5))-.5;float id=hq(floor(bf/vec2(5.5,6.5))+bi*vec2(11.,3.));em+=mix(vec3(1.,.74,.42),vec3(.82,.9,1.),step(.8,fract(id*9.)))*step(ind?.985:.94,id)*smoothstep(.4,.1,length(g))*step(6.,e)*.9*k1;}
+  em+=vec3(1.,.72,.45)*.045*(.5+dens)*(park?.2:1.);em*=nt*(.55+.9*n21(w/1900.+5.));}
+ return col;}
+`;
 const VS=`attribute vec4 aC,aD;varying vec3 vP,vN;varying vec4 vC;varying vec2 vU;varying float vW;flat varying vec4 vD;uniform float tm,bendK;uniform vec2 windC;
 #ifdef EARTH
 attribute vec4 aF,aQ;varying vec4 vE,vF;flat varying vec4 vQ;
@@ -26825,7 +26850,8 @@ wa:`void main(){vec3 V=normalize(vP-cameraPosition),g=vec3(0.,1.,0.);float dn=le
  if(fo>0.)c=mix(c,vec3(.86,.9,.92)*(skyC*.9+sunCol*su*max(sunDir.y,.1)+L.rgb*.5)*.3183,clamp(fo,0.,1.)*.9);gl_FragColor=vec4(haze(c,vP),1.-glossK*.8*(1.-fo));}`,
 /* the ground anywhere on the planet. vE rock, sand, snow, town. vF how wooded and the colour of it from above. vC what grows (square roots), and how farmed.
    vU metres in the parish, vQ the parish: seed, turn, crops and shape of field, width of field. The same sums as in 42_earth.js */
-ed:`uniform sampler2D gA,gB,rA,rB,sA,sB;varying vec4 vE,vF;flat varying vec4 vQ;const vec3 CC[36]=vec3[36](vec3(0.34,0.27,0.09),vec3(0.14,0.2,0.045),vec3(0.2,0.14,0.08),vec3(0.12,0.19,0.05),vec3(0.45,0.38,0.05),vec3(0.16,0.22,0.055),vec3(0.17,0.17,0.07),vec3(0.3,0.24,0.11),vec3(0.12,0.15,0.05),vec3(0.26,0.18,0.11),vec3(0.36,0.29,0.12),vec3(0.15,0.17,0.06),vec3(0.11,0.21,0.05),vec3(0.15,0.24,0.06),vec3(0.08,0.13,0.07),vec3(0.13,0.22,0.05),vec3(0.24,0.23,0.08),vec3(0.1,0.19,0.05),vec3(0.09,0.17,0.04),vec3(0.12,0.19,0.05),vec3(0.18,0.13,0.07),vec3(0.07,0.14,0.03),vec3(0.16,0.2,0.06),vec3(0.1,0.16,0.04),vec3(0.3,0.23,0.12),vec3(0.24,0.19,0.09),vec3(0.34,0.25,0.14),vec3(0.2,0.18,0.08),vec3(0.28,0.2,0.11),vec3(0.15,0.17,0.06),vec3(0.38,0.3,0.11),vec3(0.3,0.25,0.1),vec3(0.17,0.21,0.06),vec3(0.24,0.17,0.1),vec3(0.42,0.35,0.13),vec3(0.14,0.2,0.05));
+ar:AERIAL+`void main(){vec3 g=vec3(0.,1.,0.),V=normalize(vP-cameraPosition),em;vec3 al=aerial(vP.xz+orgC,vC.rgb,lampK*.476,em);vec3 c=shade(vP,g,g,V,al,.85,0.,1.);gl_FragColor=vec4(haze(c+em,vP),1.);}`,
+ed:AERIAL+`uniform sampler2D gA,gB,rA,rB,sA,sB;varying vec4 vE,vF;flat varying vec4 vQ;const vec3 CC[36]=vec3[36](vec3(0.34,0.27,0.09),vec3(0.14,0.2,0.045),vec3(0.2,0.14,0.08),vec3(0.12,0.19,0.05),vec3(0.45,0.38,0.05),vec3(0.16,0.22,0.055),vec3(0.17,0.17,0.07),vec3(0.3,0.24,0.11),vec3(0.12,0.15,0.05),vec3(0.26,0.18,0.11),vec3(0.36,0.29,0.12),vec3(0.15,0.17,0.06),vec3(0.11,0.21,0.05),vec3(0.15,0.24,0.06),vec3(0.08,0.13,0.07),vec3(0.13,0.22,0.05),vec3(0.24,0.23,0.08),vec3(0.1,0.19,0.05),vec3(0.09,0.17,0.04),vec3(0.12,0.19,0.05),vec3(0.18,0.13,0.07),vec3(0.07,0.14,0.03),vec3(0.16,0.2,0.06),vec3(0.1,0.16,0.04),vec3(0.3,0.23,0.12),vec3(0.24,0.19,0.09),vec3(0.34,0.25,0.14),vec3(0.2,0.18,0.08),vec3(0.28,0.2,0.11),vec3(0.15,0.17,0.06),vec3(0.38,0.3,0.11),vec3(0.3,0.25,0.1),vec3(0.17,0.21,0.06),vec3(0.24,0.17,0.1),vec3(0.42,0.35,0.13),vec3(0.14,0.2,0.05));
 float ih(int x,int y,int s){uint h=uint(x)*0x27d4eb2du^uint(y)*0x165667b1u^uint(s)*0x1e3779b1u;h=(h^(h>>15))*0x05ebca6bu;h=(h^(h>>13))*0x42b2ae35u;return float(h^(h>>16))/4294967296.;}
 void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(vP-cameraPosition);vec2 p=vP.xz;
  float m2=vm(vec3(p*.063,4.)),m3=vm(vec3(p*.43,9.)),m1=vm(vec3(p*.0071,2.)),q=(m3-.5)*.5+(m2-.5)*.4,st=1.-g.y,far=smoothstep(10.,70.,dn);
@@ -26849,9 +26875,7 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
  if(rk>.01){vec3 w=abs(g);w=w*w*w;w/=w.x+w.y+w.z;float k=.21;vec4 rc=texture2D(rA,p*k)*w.y+texture2D(rA,vP.zy*k)*w.x+texture2D(rA,vP.xy*k)*w.z,rc2=texture2D(rA,p*k*.13)*w.y+texture2D(rA,vP.zy*k*.13)*w.x+texture2D(rA,vP.xy*k*.13)*w.z;vec3 rb=texture2D(rB,p*k).xyz*w.y+texture2D(rB,vP.zy*k).xyz*w.x+texture2D(rB,vP.xy*k).xyz*w.z;vec3 rm=max(textureLod(rA,vec2(.5),12.).rgb,vec3(.01));
   float ly=.86+.28*vm(vec3(vP.y*.23,p*.012));vec3 col=mix(rc.rgb,rc2.rgb*1.05,far*.7)*mix(vec3(1.),tint/max(dot(tint,vec3(.333)),.02),.45)*ly*.86;float f=smoothstep(-.1,.1,rk-.5+(rb.z-hB)*.25*(1.-far)+(rk-.5)*.6);al=mix(al,col,f);ro=mix(ro,.86,f);vec3 rn=normalize(g+vec3(rb.x*2.-1.,0.,rb.y*2.-1.)*.7*(1.-far*.6));n=normalize(mix(n,rn,f));ao=mix(ao,.75+.25*rb.z,f);}
  vec3 em=vec3(0.);
- if(ub>.02){float f=smoothstep(.12,.5,ub+q*.25),cb=vm(vec3(p*.031,8.));vec3 tc=mix(vec3(.062,.063,.066)*(.75+.5*vm(vec3(p*9.,3.))),mix(vec3(.125,.118,.108),tint*.8+.035,.35)*(.7+.6*cb),smoothstep(260.,900.,dn));al=mix(al,tc,f);ro=mix(ro,.85,f);n=normalize(mix(n,g,f*.8));ao=mix(ao,1.,f);
-  // the lights of a town from a long way off
-  float nt=lampK*.476,df=smoothstep(500.,1500.,dn);if(nt>.02&&df>0.){vec2 c2=p/34.;vec2 ci=floor(c2),cf=fract(c2)-.5;float h=h21(ci),sp=smoothstep(.34,.05,length(cf-(vec2(h,fract(h*7.))-.5)*.4)),av=1.-smoothstep(.3,1.2,max(fwidth(c2.x),fwidth(c2.y)));vec3 lc=mix(vec3(1.,.62,.28),vec3(1.,.86,.66),fract(h*13.));em=lc*f*nt*df*(mix(.10,sp*step(.35,h)*1.3,av)*(.55+.7*cb));}}
+ if(ub>.02){float f=smoothstep(.12,.5,ub+q*.25),cb=vm(vec3(p*.031,8.)),nt=lampK*.476,df=smoothstep(1100.,2300.,dn);vec3 tc=mix(vec3(.062,.063,.066)*(.75+.5*vm(vec3(p*9.,3.))),mix(vec3(.125,.118,.108),tint*.8+.035,.35)*(.7+.6*cb),smoothstep(260.,900.,dn));if(df>0.){vec3 le;tc=mix(tc,aerial(p+orgC,tint,nt,le),df);em=le*f*df;}al=mix(al,tc,f);ro=mix(ro,.85,f);n=normalize(mix(n,g,f*.8));ao=mix(ao,1.,f);}
  if(sn>.01){al=mix(al,vec3(.80,.85,.92)*(.92+.1*m3),sn);ro=mix(ro,.62,sn);n=normalize(mix(n,normalize(g+vec3(q*.12,0.,(m2-.5)*.12)),sn));ao=mix(ao,1.,sn);pd*=1.-sn;}
  if(vP.y<.0)al*=exp(vP.y*.16);vec2 wt=wetAt(vP,g);if(wt.x>0.){al*=mix(1.,.62,wt.x*(1.-sn));ro=mix(ro,.45,wt.x*.6);}
  vec3 c=shade(vP,n,g,V,al,clamp(ro,.12,1.),0.,ao);if(pd>.01){vec3 R=reflect(V,normalize(vec3((m3-.5)*.05,1.,(vm(vec3(p*2.,tm*.3))-.5)*.05)));float F=.03+.97*pow(1.-max(-V.y,0.),5.);c=mix(c,skyAt(R),clamp(F+.06,0.,1.)*pd);}
@@ -27051,7 +27075,7 @@ car:`flat varying vec4 vS;varying vec3 vL;void main(){vec3 g=normalize(vN),V=nor
 let ready=false;
 function init(){if(ready)return;T=G.T;ready=true;const u=v=>({value:v});
  Object.assign(U,{skyC:u(v3(1,1,1)),hzC:u(v3()),znC:u(v3()),gndC:u(v3()),sunDir:G.skyU.dir,sunCol:u(v3()),sunTn:u(v3()),day:u(1),tm:u(0),wetC:G.wetU.wetK,rainC:G.wetU.rainK,glossK:G.glossU,flashC:u(0),lampK:u(1),fogP:u(new T.Vector4(.0021,0,.02,0)),occ:u(new T.Vector4(.3,.3,.9,.3)),windC:u(new T.Vector2(.4,.2)),bendK:u(0),
-  cabS:u(new T.Vector4(0,1,0,0)),cabW:u(new T.Vector4(1.8,4.3,.1,.4)),cabX:u(v3()),cabL:u(v3()),dynT:u(null),dynM:u(new T.Matrix4()),dynP:u(v3()),dynF:u(1),dynOn:u(0),lampT:u(null),lampR:u(new T.Vector4(0,0,1,1)),lampT2:u(null),lampR2:u(new T.Vector4(0,0,1,1)),landT:u(null),landR:u(new T.Vector4(0,0,1,1)),cropT:u(null),cropR:u(new T.Vector4(0,0,1,1)),cloudK:u(0),sunFT:u(null),sunFm:u(new T.Matrix4()),sunFp:u(v3()),sunFf:u(1),sunFon:u(0),lampOn:u(new Float32Array(10).fill(0)),
+  cabS:u(new T.Vector4(0,1,0,0)),cabW:u(new T.Vector4(1.8,4.3,.1,.4)),cabX:u(v3()),cabL:u(v3()),dynT:u(null),dynM:u(new T.Matrix4()),dynP:u(v3()),dynF:u(1),dynOn:u(0),lampT:u(null),lampR:u(new T.Vector4(0,0,1,1)),lampT2:u(null),lampR2:u(new T.Vector4(0,0,1,1)),landT:u(null),landR:u(new T.Vector4(0,0,1,1)),cropT:u(null),cropR:u(new T.Vector4(0,0,1,1)),orgC:u(new T.Vector2()),cloudK:u(0),sunFT:u(null),sunFm:u(new T.Matrix4()),sunFp:u(v3()),sunFf:u(1),sunFon:u(0),lampOn:u(new Float32Array(10).fill(0)),
   dlP:u(Array.from({length:6},()=>new T.Vector4())),dlD:u(Array.from({length:6},()=>new T.Vector4(0,0,0,-2))),dlC:u(Array.from({length:6},()=>v3()))},G.sunU)}
 const tex2=(c,o)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.wrapS=t.wrapT=o&&o.rep?T.RepeatWrapping:T.ClampToEdgeWrapping;return t};
 const TX={};const setTex=(k,t)=>{TX[k]=t;for(const q in M)if(M[q].userData.tk===k)M[q].uniforms.map.value=t};
@@ -30195,7 +30219,7 @@ function crowdMesh(MAX){let PM;const T=G.T;crowdAtlas();const g=new T.InstancedB
  const own={map:{value:CRD.tex},cell:{value:new T.Vector4(CRD.cw,CRD.ch,CRD.cols,CRD.n36)},ttp:{value:0},eyeP:{value:new T.Vector3()}},U=Object.assign({},CGL.U,own);
  /* a0: x y z facing. a1: sprite, flip, how far fallen, walking (0..1) + phase */
  const vs=sun=>`attribute vec4 a0,a1;uniform vec4 cell;uniform float ttp;uniform vec3 eyeP;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform vec3 sdir;
- void main(){vec3 p=a0.xyz;vec2 v=${sun?'normalize(sdir.xz+1e-4)':'normalize(cameraPosition.xz-p.xz+1e-4)'};vec2 ve=normalize(eyeP.xz-p.xz+1e-4);vec3 r=vec3(v.y,0.,-v.x);float back=dot(${sun?'ve':'v'},vec2(sin(a0.w),cos(a0.w)))<-.12?(a1.x>71.5?4.:cell.w):0.,c=floor(a1.x)+back,wk=floor(a1.w),ph=fract(a1.w)*6.283,st=step(a1.z,-.5),py=position.y*mix(1.,.636,st),pt=mix(position.y,.364+position.y*.636,st);/* sitting: from the hips up */
+ void main(){vec3 p=a0.xyz;vec2 v=${sun?'normalize(sdir.xz+1e-4)':'normalize(cameraPosition.xz-p.xz+1e-4)'};vec2 ve=normalize(eyeP.xz-p.xz+1e-4);vec3 r=vec3(v.y,0.,-v.x);float back=dot(${sun?'ve':'v'},vec2(sin(a0.w),cos(a0.w)))<-.12?(a1.x>71.5?4.:cell.w):0.,c=floor(a1.x)+back,wk=floor(a1.w),ph=fract(a1.w)*6.283,st=step(a1.z,-.5),lo=a1.z<-1.5?.49:.364,py=position.y*mix(1.,1.-lo,st),pt=mix(position.y,lo+position.y*(1.-lo),st);/* sitting: from the hips up, or in a deep seat with arms from the waist */
   float s=wk*.01,bob=abs(sin(ttp*5.6+ph))*.035*s,sw=sin(ttp*5.6+ph)*.03*s+sin(ttp*.9+ph)*.006*position.y,f=max(a1.z,0.);
   vec3 up=vec3(0.,cos(f),0.)+r*sin(f)*a1.y;vec3 rr=r*cos(f)-vec3(0.,sin(f),0.)*a1.y;vec3 w=p+rr*(position.x*${SPW.toFixed(3)}+sw*position.y)*a1.y+up*py*${SPM.toFixed(3)}+vec3(0.,bob-.012+.16*sin(f),0.);
   vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-pt)*cell.y);vP=w;vX=position.x;vY=position.y;vR=r;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
@@ -39125,7 +39149,7 @@ T.paint=(g,L,X0,Z0,S,C,out,yAt,tr,tr0)=>{if(!C.length)return;const Q=blocks(X0,Z
   const o=get(q),st=o.st,mx=dX(o.X-X0)*1000,mz=(o.Z-Z0)*1000;let hy=L<2?null:yAt(mx,mz);const y=(x,z)=>hy!==null?hy:yAt(mx+x,mz+z);
   if(L>=3){/* from far off: what is tall, and a lump for the rest */const H=o.B.map(b=>b.no?0:b.kind==='wonder'||b.kind==='lm'?90:b.kind==='tower'||b.kind==='flats'?b.fl*b.fh:0);let keep=null;if(L>3){/* further still: the tallest of each neighbourhood stand for the rest */const big2=new Map();o.B.forEach((b,i)=>{if(H[i]<(L===4?55:110))return;const c=L===4?Math.floor(b.x/140)*99+Math.floor(b.z/140):b.x<0?1:0,q=big2.get(c);if(q===undefined||H[q]<H[i])big2.set(c,i)});keep=new Set(big2.values())}
    o.B.forEach((b,i)=>{if(L===3?H[i]<44:!keep.has(i))return;T.emit(g,{...b,x:mx+b.x,z:mz+b.z,y:hy-2},3)});
-   if(L===3)for(const k of o.G){let n=0,h=0;for(const b of o.B)if(b.fl){n++;h+=b.fl*b.fh}if(!n||o.z==='homes'||o.z==='packed')continue;h=h/n*.92;if(h>34)h=18;const c=o.B[(k.a*3+k.b*5)%o.B.length],q2=k.q.map(p=>[mx+p[0]*.985,hy,mz+p[1]*.985]);if(o.near&&!o.free((k.q[0][0]+k.q[2][0])/2,(k.q[0][1]+k.q[2][1])/2,30))continue;const up=p=>[p[0],hy+h,p[2]];for(let e=0;e<4;e++){const a=q2[e],b=q2[(e+1)&3],l=hyp(b[0]-a[0],b[2]-a[2]);g.q('fc',[b[0],b[1]-3,b[2]],[a[0],a[1]-3,a[2]],up(a),up(b),[0,0,Math.round(l/3),Math.max(1,Math.round(h/3))],c.c||'#b9b6ae',[c.wk||3,3,3,3])}g.q('pl',up(q2[3]),up(q2[2]),up(q2[1]),up(q2[0]),[.9,0,.9,0],st.rf==='f'?'#8a8278':pk(st.rc,.3),D2,[0,1,0])}continue}
+   if(L===3)for(const k of o.G){let n=0,h=0;for(const b of o.B)if(b.fl){n++;h+=b.fl*b.fh}if(!n||o.z==='homes'||o.z==='packed')continue;h=h/n*.92;if(h>34)h=18;const c=o.B[(k.a*3+k.b*5)%o.B.length],q2=k.q.map(p=>[mx+p[0]*.985,hy,mz+p[1]*.985]);if(o.near&&!o.free((k.q[0][0]+k.q[2][0])/2,(k.q[0][1]+k.q[2][1])/2,30))continue;const up=p=>[p[0],hy+h,p[2]];for(let e=0;e<4;e++){const a=q2[e],b=q2[(e+1)&3],l=hyp(b[0]-a[0],b[2]-a[2]);g.q('fc',[b[0],b[1]-3,b[2]],[a[0],a[1]-3,a[2]],up(a),up(b),[0,0,Math.round(l/3),Math.max(1,Math.round(h/3))],c.c||'#b9b6ae',[c.wk||3,3,3,3])}g.q('ar',up(q2[3]),up(q2[2]),up(q2[1]),up(q2[0]),[.9,0,.9,0],'#7f8a5a',D2,[0,1,0])}continue}
   for(const b of o.B){if(b.no)continue;let yb;if(L)yb=y(b.x,b.z);else{const s=Math.sin(b.yaw),c=Math.cos(b.yaw),w=b.w/2,d=b.d/2;yb=1e9;for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]])yb=Math.min(yb,y(b.x+c*u*w+s*v*d,b.z-s*u*w+c*v*d))}if(!L)g.D=sub(mx+b.x,mz+b.z);T.emit(g,{...b,x:mx+b.x,z:mz+b.z,y:yb+.13},L,box)}
   if(o.sta)stadium(g,mx,y(0,0),mz,L,st,box);
   if(L===2){for(const k of o.G)if(k.park||k.gr==='gr'){const p=k.q.map(v=>[mx+v[0],hy+.6,mz+v[1]]);void p}}
@@ -39491,7 +39515,7 @@ const src=()=>[globeOf,atlasOf,earthOf,townOf,ticketMachine,portsOf,aeroOf,termO
 async function start(){if(state)return start.p;state=1;return start.p=(async()=>{await WORLDDATA.load();T=G.T;CGL.init();E=earthOf(GLOBE,ATLAS);TW=termOf(GLOBE,ATLAS,E,aeroOf(GLOBE,ATLAS,E,portsOf(GLOBE,ATLAS,E,townOf(GLOBE,ATLAS,E))));E.use(TW,HOME);W.E=E;W.T=TW;E.day=W.season();const{shapes,...D}=ATLASD;void shapes;delete D.nums;
  const n=cl((navigator.hardwareConcurrency||4)-1,1,4);try{const u=URL.createObjectURL(new Blob([src()],{type:'text/javascript'}));await Promise.all(Array.from({length:n},()=>new Promise((ok,no)=>{const w=new Worker(u);w.n=0;w.onerror=e=>no(e);w.onmessage=e=>{const m=e.data;if(m.ready){w.onerror=null;wk.push(w);return ok()}w.n--;busy--;got(m)};w.postMessage({D,shapes:WORLDDATA.shapes,nums:WORLDDATA.nums,day:E.day})})))}catch(e){console.warn('no workers, so the land is made between frames',e)}
  region0();state=2})()}
-function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(r.map){if(m.err)console.error('map',r.map,m.err);r.ok(m.err?null:m.o);return}if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
+function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(r.map){if(m.err)console.error('map',r.map,m.err);r.ok(m.err?null:m.o);return}if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}if(r.st!==1){if(need.length)send();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
 W.season=()=>{const d=typeof S!=='undefined'&&S&&S.day||3;return 288+d};
 /* ---------- the region ---------- */
 let RT=null,castW=null,farcW=null;
@@ -39509,13 +39533,13 @@ const dist=r=>{const x=r.i*r.S-ox,z=r.j*r.S-oz,dx=Math.max(x-px,px-x-r.S,0),dz=M
 function cover(L,i,j,out){const r=get(L,i,j),d=dist(r);if(d>hor)return true;if(L&&d<CUT[L]*r.S*qk){const a=[];let ok=true;for(let b=0;b<2;b++)for(let c=0;c<2;c++)if(!cover(L-1,i*2+c,j*2+b,a))ok=false;if(ok){for(const q of a)out.push(q);return true}if(r.st<1&&d<r.S)ask(r,d);if(r.st===4){out.push(r);return true}return false}
  if(r.st===4){out.push(r);return true}ask(r,d);/* not here yet: smaller ones will do if they are */
  if(L){const a=[];for(let b=0;b<2;b++)for(let c=0;c<2;c++){const q=rec.get(key(L-1,i*2+c,j*2+b));if(!q||q.st!==4)return false;q.at=now;a.push(q)}for(const q of a)out.push(q);return true}return false}
-const ask=(r,d)=>{if(r.st===3&&performance.now()-r.bad>8000)r.st=0;if(r.st)return;r.pr=d/r.S-(r.L?0:.3)+(r.L>6?-1:0);need.push(r)};
+const ask=(r,d)=>{if(r.st===3&&performance.now()-r.bad>8000)r.st=0;if(r.st)return;r.pr=d/r.S-(r.L?0:.3)+(r.L>6?-1:0);/* two parts of the plan can want the same square */if(r.nq!==now){r.nq=now;need.push(r)}};
 function plan(){now=performance.now();need=[];const LM=LMAX,S9=TM*2**LM,i0=Math.floor((px+ox)/S9),j0=Math.floor((pz+oz)/S9),out=[];let ok=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!cover(LM,i0+i,j0+j,out))ok=false;W.full=ok&&!need.length;
  if(out.length){const S2=new Set(out);for(const r of shown)if(!S2.has(r)){r.g.visible=false;if(r.cs)r.cs.visible=r.cf.visible=false}for(const r of out)if(!r.g.visible){r.g.visible=true;if(r.cs){r.cs.visible=r.L===0;r.cf.visible=true}CGL.redoFar()}shown=out}
  need.sort((a,b)=>a.pr-b.pr);send();
  if(rec.size>520){const a=[...rec.values()].filter(r=>now-r.at>9000&&r.st!==1).sort((x,y)=>x.at-y.at);for(const r of a.slice(0,rec.size-420))drop(r)}}
 function send(){if(!wk.length){/* no workers: one at a time, here */const r=need.shift();if(r){r.st=2;try{r.o=E.square(r.L,r.i,r.j,null);done.push(r)}catch(e){console.error(e);r.st=3;r.bad=performance.now()}}return}
- while(need.length){let w=null;for(const q of wk)if(q.n<2&&(!w||q.n<w.n))w=q;if(!w)break;const r=need.shift();r.st=1;const id=++rid;wait.set(id,r);w.n++;busy++;w.postMessage({id,L:r.L,i:r.i,j:r.j})}}
+ while(need.length){let w=null;for(const q of wk)if(q.n<2&&(!w||q.n<w.n))w=q;if(!w)break;const r=need.shift();if(r.st)continue;r.st=1;const id=++rid;wait.set(id,r);w.n++;busy++;w.postMessage({id,L:r.L,i:r.i,j:r.j})}}
 /* a square of the map (45_chart.js). The land under your feet goes first */
 W.chart=(L,i,j)=>new Promise(ok=>{const go=()=>{if(!wk.length){try{ok(E.chart(L,i,j,null))}catch(e){console.error(e);ok(null)}return}let w=null;for(const q of wk)if(!w||q.n<w.n)w=q;if(w.n>1){setTimeout(go,60);return}const id=++rid;wait.set(id,{map:[L,i,j],ok});w.n++;busy++;w.postMessage({id,map:1,L,i,j})};go()});
 function drop(r){if(r.g){root.remove(r.g);if(r.cs){cast.remove(r.cs);farc.remove(r.cf)}r.g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()});CGL.roots.delete(r.g)}rec.delete(r.k)}
@@ -39658,7 +39682,7 @@ W.frame=dt=>{if(W.mode!=='world')enter();const D=CGL.tod(W.t()),su=G.sun.world||
 W.tick=(dt,D)=>{if(WD.reg==='city'&&W.mode!=='home')enter();const c=G.cam.position;cross();W.rebase();if(!loaded(WD.x,WD.z)&&!W.ride&&(WD.y||0)<900)hold();px=c.x;pz=c.z;py=c.y;pump(5);if((tk-=dt)<0){tk=.18;horizon();plan()}if((tn-=dt)<0){tn=.5;W.near()}
  if(hyp(px-lAt[0],pz-lAt[1])>420)landTex();if(CGL.lit>.01&&hyp(px-mAt[0],pz-mAt[1])>90)lampTex();if(hyp(px-nAt[0],pz-nAt[1])>9){nAt=[px,pz];nearTrees()}
  const dd=G.q==='low'?110:G.q==='med'?165:230;for(const r of shown)if(r.sub)for(const s of r.sub){const v=hyp(s[2]+r.g.position.x-px,s[3]+r.g.position.z-pz)<dd+64&&py-r.hi<260;if(s[0].visible!==v)s[0].visible=s[1].visible=v}
- const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
+ {const o=toMap(0,0),P=131072,m=v=>((v*1000%P)+P)%P;CGL.U.orgC.value.set(m(o[0]),m(o[1]))}const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
 W.onOrigin=[()=>COUNTRY.regrass()];
 /* how high the river stands over a spot, in the metres in use, or a long way down */
 W.rivAt=(x,z)=>{const r=at0(x,z);return r&&r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM)+oy:-99};
@@ -39881,6 +39905,41 @@ W.pre=dt=>{if(!W.mode||W.wait||WD.reg!=='world'&&WD.reg!=='city'||(WD.reg==='cit
 (W.onOrigin=W.onOrigin||[]).push((dx,dz,dy)=>{for(const u of LV)for(const c of u.C||[]){c.x-=dx;c.z-=dz;c.y-=dy||0}});
 return{in:null,here:null,ends,stand,pose,nextArr,line,at,board,path,fare,company,plat,local,pt,skip,fade,on,listen:(k,f)=>(LS2[k]=LS2[k]||[]).push(f),get ride(){return ride},get units(){return LV},get lines(){return NR},off}})();
 
+/* ============ THE CLOUDS, FROM ABOVE ============ */
+/* Weather only goes up so far. Climb through it and there's a minute of nothing but white, and then it's a fine day, with
+   the weather you left lying underneath you as far as you can see. WX.up says how far out of it you are (0 on the ground,
+   1 on top), and the weather itself (09f) takes the rain and the grey away by that much. How much cloud there is below
+   is whatever the sky was doing when you left: a few puffs on a fair day, a white floor in a storm. */
+(()=>{const W=WORLD,{hyp}={hyp:Math.hypot},CELL=5200,WRAP=256,PER=CELL*WRAP,A=520;let M=null,U=null,base=2700,dx=0,dz=0;
+const cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const NOISE=`uniform vec2 off;uniform vec3 eye;uniform float cov,op,top0,oct;
+float hc(vec2 p,float w){p=mod(p,w);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 nd(vec2 p,float w){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=hc(i,w),b=hc(i+vec2(1.,0.),w),c=hc(i+vec2(0.,1.),w),e=hc(i+1.,w);return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
+vec2 hc2(vec2 p){p=mod(p,${WRAP.toFixed(1)});vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+/* a heap: the tallest of the round tops nearby, and which way it falls away */
+vec3 puff(vec2 p){vec2 i=floor(p-.5);vec3 b=vec3(0.);for(int k=0;k<4;k++){vec2 g=i+vec2(float(k&1),float(k>>1)),h=hc2(g),d=p-g-.5-(h-.5)*.7;float r=.62+.38*h.x,q=1.-dot(d,d)/(r*r);if(q>0.){float s=sqrt(q)*r;if(s>b.x)b=vec3(s,-d/max(sqrt(q)*r,.22));}}return b;}
+/* height 0..1 and its slope, per cell. Wide swells first, then heaps on heaps. Every step turns the grid by a bit over 26 degrees and still comes round on itself */
+vec3 cloudH(vec2 m,float n,float px){vec2 p=m/${CELL.toFixed(1)};vec3 r=nd(p,${WRAP.toFixed(1)});r=vec3(r.x*r.x*(3.-2.*r.x),r.yz*6.*r.x*(1.-r.x))*.5;float a=.34,s=1.;mat2 M=mat2(1.);for(float k=1.;k<7.;k++){if(k>=n)break;M=mat2(2.,1.,-1.,2.)*M;s*=2.236;float f=smoothstep(.55,.18,px*s);vec3 v=puff(M*p+k*3.);float w=a*f*mix(.35,1.,clamp(r.x*2.,0.,1.));r+=vec3(v.x,v.yz*M)*w;r.x+=a*.5*(1.-f)*.6;a*=.47;}return r;}
+`;
+function make(){const T=G.T,R=92,S=G.q==='low'?96:160,P=[0,0,0],I=[];for(let i=0;i<R;i++){const r=90*Math.pow(3700,i/(R-1));for(let j=0;j<S;j++){const a=(j+(i&1)*.5)/S*Math.PI*2;P.push(Math.cos(a)*r,0,Math.sin(a)*r)}}for(let j=0;j<S;j++)I.push(0,1+(j+1)%S,1+j);for(let i=0;i<R-1;i++)for(let j=0;j<S;j++){const a=1+i*S+j,b=1+i*S+(j+1)%S,c=a+S,d=b+S;I.push(a,b,c,b,d,c)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);
+ U=Object.assign({},CGL.U,{off:{value:new T.Vector2()},eye:{value:new T.Vector3()},cov:{value:0},op:{value:0},top0:{value:0},oct:{value:6}});
+ const m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:true,side:T.DoubleSide,vertexShader:NOISE+`varying vec3 vP;varying vec2 vM;void main(){vec3 p=vec3(position.x+eye.x,top0,position.z+eye.z);vM=off+position.xz;float l=length(position.xz);p.y+=(cloudH(vM,4.,0.).x-.5)*${A.toFixed(1)}*smoothstep(60000.,9000.,l);vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ fragmentShader:`precision highp float;varying vec3 vP;varying vec2 vM;${CGL.LIB()}${NOISE}void main(){float l=distance(vP,cameraPosition),up=max(abs(cameraPosition.y-vP.y),40.);float px=l*.0011*max(1.,l/up*.5)/${CELL.toFixed(1)};vec3 h=cloudH(vM,oct,px);
+ float th=mix(.98,.22,cov),al=mix(smoothstep(th,th+.13,h.x),1.,smoothstep(.8,.95,cov));if(al*op<.3)discard;
+ vec3 n=normalize(vec3(-h.y,${(CELL/A/1.5).toFixed(2)},-h.z).xyz);
+ /* whatever stands between this and the sun */
+ vec2 sd=sunDir.xz/max(sunDir.y,.16);float hs=cloudH(vM+sd*150.,3.,px).x,hs2=cloudH(vM+sd*420.,2.,px).x,sh=1.-.62*smoothstep(.02,.3,max(hs-h.x-.1,hs2-h.x-.28));
+ float deep=smoothstep(.16,.66,h.x),nl=clamp((dot(n,sunDir)+.3)/1.3,0.,1.);
+ vec3 E=(skyC*vec3(.86,.95,1.12)*(.62+.38*n.y)+hzC*.4)*mix(.6,1.1,deep)+sunCol*nl*sh*1.05*mix(.7,1.05,deep)+sunTn*pow(max(dot(normalize(vP-cameraPosition),sunDir),0.),8.)*day*.5+flashC*(.4+.6*h.x);
+ gl_FragColor=vec4(haze(E*.95*.3183,vP),al*op);}`});
+ M=new T.Mesh(g,m);M.frustumCulled=false;M.matrixAutoUpdate=false;M.userData.noAO=1;M.renderOrder=3;W.root.add(M)}
+W.HK.push(dt=>{const c=G.cam.position,alt=c.y-W.oy,want=2700+Math.max(0,(W.gy||0)-W.oy-900);if(alt<1500&&!M){WX.up=0;base=want;return}
+ base+=(want-base)*(G.meterCut||alt<base-800?1:Math.min(1,dt*.12));const cv=cl(WX.deck||0,0,1),h=alt-base;WX.up=sm(-160,170,h);const thick=sm(.6,.95,cv)*sm(-420,-120,h)*(1-sm(60,330,h));if(thick>0)CGL.fogK+=.03*thick;
+ dx=(dx+WX.wind[0]*dt*3)%PER;dz=(dz+WX.wind[1]*dt*3)%PER;const on=h>-60&&cv>.08;if(!on){if(M)M.visible=false;return}if(!M)make();if(M.parent!==W.root)W.root.add(M);
+ M.visible=true;const m=W.toMap(c.x,c.z);U.off.value.set((((m[0]*1000+dx)%PER)+PER)%PER,(((m[1]*1000+dz)%PER)+PER)%PER);U.eye.value.copy(c);U.cov.value=cv;U.op.value=sm(-60,220,h);U.top0.value=base+W.oy;U.oct.value=G.q==='low'?4:6});
+W.deck=()=>({base,up:WX.up,cov:WX.deck,on:!!(M&&M.visible)})})();
+
 /* ============ THE MAP ============
    Every map in the game is cut from these: square tiles, 512 dots across, from half a kilometre to a quarter of the way round the planet. A worker
    gives the colour of the ground and the lines (E.chart in 42_earth.js); this draws them, keeps the last few, and fits them together. */
@@ -40017,12 +40076,17 @@ function flag(C,k){const id=C.i+':'+(k||0);let a=lines.get(id);if(a)return a;con
 const CHEAP=['Sardine','Tuppence','Magpie','Elbow','Biscuit','Hoppit','Pigeon','Wahey'],CL=['#ff5a2b','#ffd21f','#0fa3b1','#e5277e','#6bbf3b','#7b3ff2','#ef4136','#00a86b'];
 function cheap(i){const id='c'+i;let a=lines.get(id);if(a)return a;const r=G2.rngOf('cheap'+i);const c=CL[i],w=dark(c)?WHITE:'#1b1f2a';a={id,n:CHEAP[i],code:code(CHEAP[i],r),C:null,cls:0,liv:i%2?{b:c,t:c,s:w,y:c,k:1}:{b:WHITE,t:c,s:c,y:c,k:2},seat:c,late:.3};lines.set(id,a);return a}
 /* ---------- the network ---------- */
-const CAP=[0,3,9,14,22,36],KN=[0,2,5,9,18,34],ASK=[0,2,2,4,6,9],REACH=[0,1000,2600,7000,20000,20000];let N=null;
+const CAP=[0,3,9,14,22,34],KN=[0,2,5,9,15,24],ASK=[0,2,2,4,6,9],REACH=[0,1000,2600,7000,20000,20000];let N=null;
 function net(){if(N)return N;const L=ATLAS.AIR,n=L.length,R0=G2.R0,X=new Float64Array(n),Z=new Float64Array(n),S=new Uint8Array(n),C=new Int16Array(n),K=[],P=new Float64Array(n),rk=new Uint8Array(n),ct={},cid=new Uint8Array(n),top=[],tw=[];let m=0;L.forEach((a,i)=>{X[i]=a.x;Z[i]=a.z;S[i]=a.s;C[i]=a.c.C.i;P[i]=Math.sqrt(CAP[a.s])*(.55+.6*a.c.C.rich);rk[i]=a.c.C.rank;const c=a.c.C.c;if(ct[c]===undefined)ct[c]=m++;cid[i]=ct[c];top.push([]);tw.push([])});
  const put=(i,j,w)=>{const t=top[i],q=tw[i],k=KN[S[i]];if(t.length===k&&q[k-1]>=w)return;let e=t.length;while(e&&q[e-1]<w)e--;t.splice(e,0,j);q.splice(e,0,w);if(t.length>k){t.length=k;q.length=k}};
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let dx=Math.abs(X[i]-X[j]);if(dx>R0/2)dx=R0-dx;const dz=Z[i]-Z[j],lo=REACH[Math.min(S[i],S[j])];if(dx>lo||dz>lo||dz<-lo)continue;const d=hyp(dx,dz);if(d<150||d>lo)continue;const same=C[i]===C[j];if(S[i]+S[j]<3)continue;const w=P[i]*P[j]*(d<260?.5:1)/(1+Math.pow(d/(S[i]>3&&S[j]>3?4600:2200),1.35))*(same?3.2:cid[i]===cid[j]?1.35:1)*(same?1:Math.exp(-.13*Math.abs(rk[i]-rk[j])))*(.8+.4*h01(i,j,71));put(i,j,w);put(j,i,w)}
  const E=new Map();for(let i=0;i<n;i++)top[i].forEach((j,r)=>{const a=Math.min(i,j),b=Math.max(i,j),k=a*n+b;if(E.has(k))return;if(r<ASK[S[i]]||top[j].includes(i))E.set(k,[a,b,tw[i][r]])});
  for(let i=0;i<n;i++)if(!top[i].length){/* somewhere has to have you */let b=-1,bd=1e9;for(let j=0;j<n;j++){if(S[j]<3)continue;const d=G2.dist(X[i],Z[i],X[j],Z[j]);if(d>150&&d<bd){bd=d;b=j}}if(b>=0)E.set(Math.min(i,b)*n+Math.max(i,b),[Math.min(i,b),Math.max(i,b),1])}
+ /* the long way: the great airports to each other over the sea, and every big one to at least one of them. Once a day, overnight, on the big aircraft */
+ {const B=[],lh=(i,want,near)=>{const o=[],pc=new Map();for(const j of B){if(j===i||S[j]<5)continue;const d=G2.dist(X[i],Z[i],X[j],Z[j]);if(d<near||d>15400||cid[i]===cid[j]&&d<5200)continue;o.push([j,P[j]*Math.exp(-.1*Math.abs(rk[i]-rk[j]))*(.5+h01(Math.min(i,j),Math.max(i,j),91))/(1+d/8000)])}o.sort((x,y)=>y[1]-x[1]);let k=0;for(const[j]of o){if(k>=want)break;const c=pc.get(cid[j])||0;if(c>=2)continue;pc.set(cid[j],c+1);k++;const a=Math.min(i,j),b=Math.max(i,j);if(!E.has(a*n+b))E.set(a*n+b,[a,b,0])}};
+  for(let i=0;i<n;i++)if(S[i]>4)B.push(i);for(const i of B)lh(i,5,3600);for(let i=0;i<n;i++)if(S[i]===4)lh(i,1,2400)}
+ /* and nowhere that you can't get to: any handful of airports that only fly to each other get one flight out, from the biggest of them */
+ {const pa=new Int32Array(n).map((_,i)=>i),root=i=>{while(pa[i]!==i)i=pa[i]=pa[pa[i]];return i};for(const[a,b]of E.values())pa[root(a)]=root(b);const G9=new Map();for(let i=0;i<n;i++){const r=root(i);if(!G9.has(r))G9.set(r,[]);G9.get(r).push(i)}const Q=[...G9.values()].sort((a,b)=>b.length-a.length),M=Q[0];for(const g of Q.slice(1)){const i=g.reduce((a,b)=>S[b]>S[a]?b:a);let b=-1,bd=1e9;for(const j of M){if(S[j]<2||S[i]<2&&S[j]<3)continue;const d=G2.dist(X[i],Z[i],X[j],Z[j]);if(d>120&&d<bd){bd=d;b=j}}if(b>=0){const x=Math.min(i,b),y=Math.max(i,b);E.set(x*n+y,[x,y,1])}}}
  const sum=new Float64Array(n);for(const[a,b,w]of E.values()){sum[a]+=w;sum[b]+=w}
  const RT=L.map(()=>[]),A=[];for(const[a,b,w]of E.values()){const f=Math.max(1,Math.round(Math.min(CAP[S[a]]*w/sum[a],CAP[S[b]]*w/sum[b])*1.12)),i=A.length,x=L[a],y=L[b],d=G2.dist(x.x,x.z,y.x,y.z),h=h01(a,b,72),h2=h01(a,b,73),lo=Math.min(x.s,y.s),same=x.c.C===y.c.C,m=lo>3&&(d>3800||d>1300&&h2<.2)?(h01(a,b,74)<.36&&lo>4?'albatross':'heron'):lo<2||lo<3&&d<1300&&h2<.75||d<420&&h2<.4?'wren':h01(a,b,75)<.5-(x.c.C.rich+y.c.C.rich)*.36?'tern':'kestrel';
   const al=m!=='heron'&&m!=='albatross'&&h<.26&&d<3200?cheap(Math.floor(h*4e3)%8):same?flag(x.c.C,x.s>2&&h>.7?1:0):flag((h<.64)===(x.s>=y.s)?x.c.C:y.c.C,0);
@@ -40064,8 +40128,12 @@ function day(a,e){const id=a.i+':'+e;let S=DAYS.get(id);if(S)return S;net();cons
    What comes back is who has to wait: the one that hasn't left yet, or the later of two that haven't */
 const PG={};
 function trail(P,a,b){const T=[];for(let x=a;x<=b;x+=2){pose(P,x,PG);T.push(PG.u,PG.v,Math.cos(PG.h),Math.sin(PG.h))}return T}
-const segs=(ax,ay,bx,by,cx,cy,dx,dy)=>{/* how far apart two lines are */const pt=(px,py,x0,y0,x1,y1)=>{const vx=x1-x0,vy=y1-y0,l=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((px-x0)*vx+(py-y0)*vy)/l));return hyp(px-x0-vx*t,py-y0-vy*t)},cr=(x0,y0,x1,y1,x2,y2)=>(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0);if(cr(ax,ay,bx,by,cx,cy)*cr(ax,ay,bx,by,dx,dy)<0&&cr(cx,cy,dx,dy,ax,ay)*cr(cx,cy,dx,dy,bx,by)<0)return 0;return Math.min(pt(ax,ay,cx,cy,dx,dy),pt(bx,by,cx,cy,dx,dy),pt(cx,cy,ax,ay,bx,by),pt(dx,dy,ax,ay,bx,by))};
-function touch(m,A,i,n,B,j){const x=A[i],y=A[i+1],c=A[i+2],s=A[i+3],X=B[j],Y=B[j+1],C=B[j+2],Z=B[j+3],r=Math.max(m.L-m.xr,m.sp/2)+Math.max(n.L-n.xr,n.sp/2)+11;if((x-X)*(x-X)+(y-Y)*(y-Y)>r*r)return false;const b=m.L-m.xr,w=m.sp/2,D=n.L-n.xr,W=n.sp/2,p=[[x+c*m.xr,y+s*m.xr,x-c*b,y-s*b],[x-s*w,y+c*w,x+s*w,y-c*w]],q=[[X+C*n.xr,Y+Z*n.xr,X-C*D,Y-Z*D],[X-Z*W,Y+C*W,X+Z*W,Y-C*W]];for(const g of p)for(const h of q)if(segs(...g,...h)<11)return true;return false}
+/* how far a point is from a line, squared */
+const pl=(px,py,x0,y0,x1,y1)=>{const vx=x1-x0,vy=y1-y0;let t=((px-x0)*vx+(py-y0)*vy)/(vx*vx+vy*vy||1);t=t<0?0:t>1?1:t;const a=px-x0-vx*t,b=py-y0-vy*t;return a*a+b*b},cr=(x0,y0,x1,y1,x2,y2)=>(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0),GAP2=121;
+const near2=(ax,ay,bx,by,cx,cy,dx,dy)=>cr(ax,ay,bx,by,cx,cy)*cr(ax,ay,bx,by,dx,dy)<0&&cr(cx,cy,dx,dy,ax,ay)*cr(cx,cy,dx,dy,bx,by)<0||pl(ax,ay,cx,cy,dx,dy)<GAP2||pl(bx,by,cx,cy,dx,dy)<GAP2||pl(cx,cy,ax,ay,bx,by)<GAP2||pl(dx,dy,ax,ay,bx,by)<GAP2;
+function touch(m,A,i,n,B,j){const x=A[i],y=A[i+1],X=B[j],Y=B[j+1],b=m.L-m.xr,w=m.sp/2,D=n.L-n.xr,W=n.sp/2,r=(b>w?b:w)+(D>W?D:W)+11,ux=x-X,uy=y-Y;if(ux*ux+uy*uy>r*r)return false;const c=A[i+2],s=A[i+3],C=B[j+2],Z=B[j+3],
+  a0=x+c*m.xr,a1=y+s*m.xr,a2=x-c*b,a3=y-s*b,b0=x-s*w,b1=y+c*w,b2=x+s*w,b3=y-c*w,c0=X+C*n.xr,c1=Y+Z*n.xr,c2=X-C*D,c3=Y-Z*D,d0=X-Z*W,d1=Y+C*W,d2=X+Z*W,d3=Y-C*W;
+ return near2(a0,a1,a2,a3,c0,c1,c2,c3)||near2(a0,a1,a2,a3,d0,d1,d2,d3)||near2(b0,b1,b2,b3,c0,c1,c2,c3)||near2(b0,b1,b2,b3,d0,d1,d2,d3)}
 /* everybody's day: who goes when. Sets how late each one is in and out, and gives back the ones there wasn't room for */
 const SEP=[[30,20],[32,30]];/* after one in / out, how long before the next in / out */
 const trails=v=>{v.gd=trail(v.dp.P,0,v.dp.up+2);v.ga=trail(v.ap.P,v.ap.td+6,v.ap.T)};
@@ -40073,14 +40141,14 @@ function control(L,alt,aim){const M=[],bad=[];for(const v of L){if(!v.gd)trails(
  M.sort((a,b)=>a.r-b.r);const N=M.length;if(!N)return bad;let g=0,gi=0;for(let i=0;i<N;i++){const d=mod(M[i].r-M[(i+N-1)%N].r,DAY)||DAY;if(d>g){g=d;gi=i}}
  const put=[],dif=(a,b)=>{const d=mod(a-b,DAY);return d>DAY/2?d-DAY:d},meet=(x,tx,y,ty)=>{/* start of x, start of y */let d=dif(ty+y.o,tx+x.o);if(d<0){const z=x;x=y;y=z;d=-d}if(d>=x.n*2)return false;const i0=Math.round(d/2);for(let j=0;j<y.n&&i0+j<x.n;j++)if(touch(x.m,x.g,(i0+j)*4,y.m,y.g,j*4))return true;return false};
  /* the first moment from d on that'll do, or nothing */
- const slot=(x,d,top)=>{const v=x.v;for(;d<=top;d+=3){const t=x.r+d;let no=0;for(const y of put)if(y.rw===x.rw){const q=dif(t,y.at);if(q>=0?q<SEP[y.k][x.k]:-q<SEP[x.k][y.k]){no=1;break}}if(no)continue;for(const y of put){if(y.v===v||y.v.st.sg!==v.st.sg)continue;if(meet(x,t,y,y.at)){no=1;break}}if(!no)return d}return-1};
+ const slot=(x,d,top)=>{const v=x.v;let lb=null;for(;d<=top;d+=3){const t=x.r+d;let no=0;for(const y of put)if(y.rw===x.rw){const q=dif(t,y.at);if(q>=0?q<SEP[y.k][x.k]:-q<SEP[x.k][y.k]){no=1;break}}if(no||lb&&meet(x,t,lb,lb.at))continue;/* whoever was in the way a moment ago probably still is */for(const y of put){if(y===lb||y.v===v||y.v.st.sg!==v.st.sg)continue;if(meet(x,t,y,y.at)){no=1;lb=y;break}}if(!no)return d}return-1};
  const set=(x,d)=>{const v=x.v;x.at=x.r+d;if(x.k){v.lo=d;v.po=1}else{v.li=d;v.pi=1}put.push(x)},off=x=>{const i=put.indexOf(x);if(i>=0)put.splice(i,1);if(x.k)x.v.po=0;else x.v.pi=0},two=new Map();for(const x of M){let q=two.get(x.v);if(!q)two.set(x.v,q=[]);q[x.k]=x}
  const base=x=>x.k&&x.v.pi?Math.max(0,x.v.li+30-x.v.len):0,late=x=>!x.k&&x.v.po?Math.min(200,x.v.len+x.v.lo-30):base(x)+200;
  /* nothing. Somewhere else, then: another gate, off another lane */const again=(v,n,mx)=>{const q=two.get(v),was=v.st,keep=[v.dp,v.ap,v.gd,v.ga];for(const y of q)off(y);for(const s of[v.st,...alt(v,n)]){if(s!==v.st){v.st=s;aim(v);trails(v)}q[1].g=v.gd;q[1].n=v.gd.length/4;q[1].o=-v.dp.tl;q[1].r=mod(v.A+v.len+v.dp.tl,DAY);q[1].rw=v.dp.rw;q[0].g=v.ga;q[0].n=v.ga.length/4;q[0].r=mod(v.A-v.ap.T+v.ap.td,DAY);q[0].rw=v.ap.rw;const a=slot(q[0],0,mx);if(a<0)continue;set(q[0],a);const b=slot(q[1],base(q[1]),base(q[1])+mx);if(b<0){off(q[0]);continue}set(q[1],b);return true}v.st=was;[v.dp,v.ap,v.gd,v.ga]=keep;return false};
  for(let i=0;i<N;i++){const x=M[(gi+i)%N],v=x.v;if(v.no||(x.k?v.po:v.pi))continue;const d=slot(x,base(x),late(x));if(d>=0){set(x,d);continue}
   if(!again(v,7,200)){v.no=1;bad.push(v)}}
  /* and a second go for the ones that missed out, once everybody else is settled: any gate, however late. The routes that only go once a day pick first */
- return bad.sort((x,y)=>x.r.f-y.r.f).filter(v=>{v.no=0;return!again(v,40,440)})}
+ return bad.sort((x,y)=>x.r.f-y.r.f).filter(v=>{v.no=0;return!again(v,16,440)})}
 /* the other end of a flight that leaves at t: the visit it turns into there, if that airport found room for it */
 function far(f,t){const r=f.r,a=f.to,T2=t+legs(r).D,w=wind(a,T2),q=S=>S.L.find(v=>v.r===r&&v.in.leg===f.leg&&mod(v.in.k,r.f)===mod(f.k,r.f));const S=day(a,w),v=q(S);return v?{S,v}:null}
 /* everything going from (or coming to) an airport in the next while */
@@ -40420,7 +40488,7 @@ const AF=new Map();function aff(o,sg){const k=o.a.i+':'+sg+':'+W.org().join();le
 /* gaps between the booths, in half coordinates */
 function booths(o,sg){const Q=o.q,o2=[];if(o.s===3){const W1=Q.Dk,n=Math.min(5,Math.max(2,Math.floor(W1/7.6))),p=W1/n;for(let i=0;i<n-1;i++)o2.push({u:-12,w:Q.Dt+Q.Dk/2-W1/2+(i+1)*p,c:Q.Dt+Q.Dk/2-W1/2+(i+.5)*p})}else if(o.dbl&&sg<0){const W1=38,n=5,p=W1/n;for(let i=0;i<n-1;i++)o2.push({u:-W1/2+(i+1)*p,w:Q.Dt,c:-W1/2+(i+.5)*p})}return o2}
 const MAXP=420,PP=[];let PM=null,tt=0;const V=1.32;
-function push(x,y,z,a,k,f,sit,vn,ph){if(PP.length>=MAXP)return;const d=hyp(x-WD.x,z-WD.z);if(d<.6&&Math.abs(y-WD.y)<1.5)return;PP.push([x,y,z,a,k,f,sit?-1:0,vn,ph])}
+function push(x,y,z,a,k,f,sit,vn,ph){if(PP.length>=MAXP)return;const d=hyp(x-WD.x,z-WD.z);if(d<.6&&Math.abs(y-WD.y)<1.5)return;PP.push([x,y,z,a,k,f,sit?-sit:0,vn,ph])}
 const rnd=(a,b,c)=>h01(a,b,c);
 /* a route through the building for one lane: points in half coordinates */
 const RT=new Map();
@@ -40446,7 +40514,7 @@ function staff(o,Q,sg,A,y,mu,mw,st){const I=o.in,nr=(a,b,d)=>Math.abs(mu-a)<(d||
  if(o.s>2){const kw=Q.Wk/2;for(const a of o.s===3?[-kw+18,kw-18,40]:[-Q.Wt*.275,Q.Wt*.275,-40,40]){const b=Q.Dt+(o.s===3&&Math.abs(a)<Q.Wt/2?1.6:2.2);P(a+.2,b-1.5,0,1,Math.round(Math.abs(a))+9)}
   for(const g of st){if(!g.nx||g.go2>75||g.s.sg!==sg)continue;const s=g.s,p=W.T.gateAt(o,s);P(p[0]+s.fu*.75-s.fw*3.1,p[1]+s.fw*.75+s.fu*3.1,s.fu,s.fw,s.n*3+1)}}}
 /* people who got there early */
-function waiting(q,o,Q,sg,A,y,mu,mw,st,lo){const put=(a,b,fu,fw,h,sit)=>{const p=A(a,b);push(p[0],y+(sit?.44:0),p[1],A.d(fu,fw),Math.floor(h*997)%CROWDN,h*31%1<.5?1:-1,sit,0,h)};
+function waiting(q,o,Q,sg,A,y,mu,mw,st,lo){const put=(a,b,fu,fw,h,sit)=>{const p=A(a,b);push(p[0],y+(sit?.42:0),p[1],A.d(fu,fw),Math.floor(h*997)%CROWDN,h*31%1<.5?1:-1,sit,0,h)};
  for(const g of st){if(!g.nx||g.s.sg!==sg)continue;const s=g.s,p=W.T.gateAt(o,s);if(Math.abs(p[0]-mu)>95||Math.abs(p[1]-mw)>95)continue;const go=g.go2,f=g.nx,id=f.v.r.i*7+s.n,op=FLY.opens(f.v),want=(go>110?.12:go>60?.12+.5*(110-go)/50:go>op?.62:cl((go-FLY.SHUT-4)/(op-8),0,1)*.62)*(o.s<3?.7:1);
   if(Q.up){const ru=-s.fw,rw=s.fu,rot=s.fu!==0;let n=0;for(const b of[5.6,10.4])for(const a of rot?[1.9]:[2.1,4.9])for(let k=0;k<5;k++){const h=rnd(id,n++,17);if(h*1.6>want*lo+.0)continue;const e=k&1?-1:1,x0=p[0]+s.fu*a+ru*b,w0=p[1]+s.fw*a+rw*b;if(rot)put(x0+e*.28,w0+(rw>0?3.1:0)-(k*.62+.3),e,0,h,1);else put(x0+k*.62+.3,w0+e*.28,0,e,h,1)}
    /* the line, shuffling */if(g.v&&go<FLY.opens(g.v)&&go>FLY.SHUT+1&&g.up>9){const n=Math.round(cl((go-FLY.SHUT)/12,0,1)*(o.s>4?11:8)*lo),tau=1.7,t0=tt/tau+s.n*.3,n0=Math.floor(t0),fr=t0-n0,R=[[.2,0],[1.3,-.3],[2.5,-1],[2.5,-14]];let L=[0];for(let i=1;i<4;i++)L.push(L[i-1]+hyp(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));for(let i=0;i<n;i++){const d=(i+1-fr)*.86,r=along({P:R,D:L},d);const pu=p[0]+s.fu*r[0]+ru*r[1],pw=p[1]+s.fw*r[0]+rw*r[1],P2=A(pu,pw),h=rnd(id+3,n0+i,18);push(P2[0],y,P2[1],A.d(-(s.fu*r[2]+ru*r[3]),-(s.fw*r[2]+rw*r[3])),Math.floor(h*997)%CROWDN,h*31%1<.5?1:-1,0,.35,h)}}}}
@@ -40461,7 +40529,7 @@ function walkOut(q,o,st){for(const g of st){if(!g.v)continue;const u=FLY.units.f
 const load=u=>cl(.35+.6*h01(u.v?u.v.r.i:1,u.v?u.v.out.k||0:0,23),.3,.92);
 const taken=(u,s)=>{const v=u.v||{r:{i:1},out:{}},i='ABCDEFGHJK'.indexOf(s.l);return((s.c?i:Math.round((s.z+9)/.48))+s.row)%2===0&&h01(v.r.i*31+s.row,i,(v.out.k||0)+40)<load(u)};
 function aboard(u,me,lo){const m=u.m,r=FLY.ride===null?null:FLY.ride.u===u?FLY.ride:null,tk=r?r.tk:FLY.passFor(u),a=Math.atan2(u.dx,u.dz);let part=1;if(!r&&u.st==='on')part=u.go<FLY.opens(u.v)?cl((FLY.opens(u.v)-2-u.go)/(FLY.opens(u.v)-10),0,1):0,part=Math.max(part,u.up<9?cl((8-u.up)/6,0,1):0);
- if(u.door||me){const p=FLY.outU(u,-m.d+.72,m.fl,-(m.wr-.62));push(p[0],p[1],p[2],a-Math.PI*.9+(m.t==='w'?0:0),(u.a?u.a.i:3)*5%CROWDN,1,0,0,.3)}if(!me)return;let n=0;const mz=FLY.sit;for(const s of J.seats(m)){if(!taken(u,s))continue;const h=h01(s.row,s.l.charCodeAt(0),(u.v?u.v.r.i:0)+61);if(h>part||lo<.6&&h>.5)continue;if(tk&&s.row===tk.s.row&&Math.abs(s.z-seatZ(m,tk.s))<.62)continue;if(mz&&Math.abs(s.x-mz.x)<.5&&Math.abs(s.z-mz.z)<.62)continue;const p=FLY.outU(u,s.x+.02,m.fl+.42,s.z);push(p[0],p[1],p[2],a,Math.floor(h*9973)%CROWDN,h*31%1<.5?1:-1,1,0,h);if(++n>150)break}}
+ if(u.door||me){const p=FLY.outU(u,-m.d+.72,m.fl,-(m.wr-.62));push(p[0],p[1],p[2],a-Math.PI*.9+(m.t==='w'?0:0),(u.a?u.a.i:3)*5%CROWDN,1,0,0,.3)}if(!me)return;let n=0;const mz=FLY.sit;for(const s of J.seats(m)){if(!taken(u,s))continue;const h=h01(s.row,s.l.charCodeAt(0),(u.v?u.v.r.i:0)+61);if(h>part||lo<.6&&h>.5)continue;if(tk&&s.row===tk.s.row&&Math.abs(s.z-seatZ(m,tk.s))<.62)continue;if(mz&&Math.abs(s.x-mz.x)<.5&&Math.abs(s.z-mz.z)<.62)continue;const p=FLY.outU(u,s.x+.02,m.fl+.42,s.z);push(p[0],p[1],p[2],a,Math.floor(h*9973)%CROWDN,h*31%1<.5?1:-1,2,0,h);if(++n>150)break}}
 const seatZ=(m,s)=>{const q=J.seats(m).find(x=>x.row===s.row&&x.l===s.l);return q?q.z:9};
 /* nobody stands inside anybody. Whoever's walking gives way, a little sooner than they have to, so it's a step to one side and not a jump */
 const RG=new Map();function room(){const D=1.05;for(let it=0;it<2;it++){RG.clear();PP.forEach((p,i)=>{const k=Math.floor(p[0]/D)*8192+Math.floor(p[2]/D);const L=RG.get(k);if(L)L.push(i);else RG.set(k,[i])});for(let i=0;i<PP.length;i++){const p=PP[i],gx=Math.floor(p[0]/D),gz=Math.floor(p[2]/D);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const L=RG.get((gx+a)*8192+gz+b);if(L)for(const j of L){if(j<=i)continue;const q=PP[j],mp=p[7]>0,mq=q[7]>0;if(!mp&&!mq||Math.abs(p[1]-q[1])>1.2)continue;let dx=q[0]-p[0],dz=q[2]-p[2],d=hyp(dx,dz);if(d>=D)continue;if(d<.02){dx=Math.cos(p[3]);dz=-Math.sin(p[3]);d=1}const s=(D-d)*(d===1?.9:1)/d*(mp&&mq?.5:1);if(mp){p[0]-=dx*s;p[2]-=dz*s}if(mq){q[0]+=dx*s;q[2]+=dz*s}}}}}}

@@ -13,7 +13,7 @@ const src=()=>[globeOf,atlasOf,earthOf,townOf,ticketMachine,portsOf,aeroOf,termO
 async function start(){if(state)return start.p;state=1;return start.p=(async()=>{await WORLDDATA.load();T=G.T;CGL.init();E=earthOf(GLOBE,ATLAS);TW=termOf(GLOBE,ATLAS,E,aeroOf(GLOBE,ATLAS,E,portsOf(GLOBE,ATLAS,E,townOf(GLOBE,ATLAS,E))));E.use(TW,HOME);W.E=E;W.T=TW;E.day=W.season();const{shapes,...D}=ATLASD;void shapes;delete D.nums;
  const n=cl((navigator.hardwareConcurrency||4)-1,1,4);try{const u=URL.createObjectURL(new Blob([src()],{type:'text/javascript'}));await Promise.all(Array.from({length:n},()=>new Promise((ok,no)=>{const w=new Worker(u);w.n=0;w.onerror=e=>no(e);w.onmessage=e=>{const m=e.data;if(m.ready){w.onerror=null;wk.push(w);return ok()}w.n--;busy--;got(m)};w.postMessage({D,shapes:WORLDDATA.shapes,nums:WORLDDATA.nums,day:E.day})})))}catch(e){console.warn('no workers, so the land is made between frames',e)}
  region0();state=2})()}
-function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(r.map){if(m.err)console.error('map',r.map,m.err);r.ok(m.err?null:m.o);return}if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
+function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(r.map){if(m.err)console.error('map',r.map,m.err);r.ok(m.err?null:m.o);return}if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}if(r.st!==1){if(need.length)send();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
 W.season=()=>{const d=typeof S!=='undefined'&&S&&S.day||3;return 288+d};
 /* ---------- the region ---------- */
 let RT=null,castW=null,farcW=null;
@@ -31,13 +31,13 @@ const dist=r=>{const x=r.i*r.S-ox,z=r.j*r.S-oz,dx=Math.max(x-px,px-x-r.S,0),dz=M
 function cover(L,i,j,out){const r=get(L,i,j),d=dist(r);if(d>hor)return true;if(L&&d<CUT[L]*r.S*qk){const a=[];let ok=true;for(let b=0;b<2;b++)for(let c=0;c<2;c++)if(!cover(L-1,i*2+c,j*2+b,a))ok=false;if(ok){for(const q of a)out.push(q);return true}if(r.st<1&&d<r.S)ask(r,d);if(r.st===4){out.push(r);return true}return false}
  if(r.st===4){out.push(r);return true}ask(r,d);/* not here yet: smaller ones will do if they are */
  if(L){const a=[];for(let b=0;b<2;b++)for(let c=0;c<2;c++){const q=rec.get(key(L-1,i*2+c,j*2+b));if(!q||q.st!==4)return false;q.at=now;a.push(q)}for(const q of a)out.push(q);return true}return false}
-const ask=(r,d)=>{if(r.st===3&&performance.now()-r.bad>8000)r.st=0;if(r.st)return;r.pr=d/r.S-(r.L?0:.3)+(r.L>6?-1:0);need.push(r)};
+const ask=(r,d)=>{if(r.st===3&&performance.now()-r.bad>8000)r.st=0;if(r.st)return;r.pr=d/r.S-(r.L?0:.3)+(r.L>6?-1:0);/* two parts of the plan can want the same square */if(r.nq!==now){r.nq=now;need.push(r)}};
 function plan(){now=performance.now();need=[];const LM=LMAX,S9=TM*2**LM,i0=Math.floor((px+ox)/S9),j0=Math.floor((pz+oz)/S9),out=[];let ok=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(!cover(LM,i0+i,j0+j,out))ok=false;W.full=ok&&!need.length;
  if(out.length){const S2=new Set(out);for(const r of shown)if(!S2.has(r)){r.g.visible=false;if(r.cs)r.cs.visible=r.cf.visible=false}for(const r of out)if(!r.g.visible){r.g.visible=true;if(r.cs){r.cs.visible=r.L===0;r.cf.visible=true}CGL.redoFar()}shown=out}
  need.sort((a,b)=>a.pr-b.pr);send();
  if(rec.size>520){const a=[...rec.values()].filter(r=>now-r.at>9000&&r.st!==1).sort((x,y)=>x.at-y.at);for(const r of a.slice(0,rec.size-420))drop(r)}}
 function send(){if(!wk.length){/* no workers: one at a time, here */const r=need.shift();if(r){r.st=2;try{r.o=E.square(r.L,r.i,r.j,null);done.push(r)}catch(e){console.error(e);r.st=3;r.bad=performance.now()}}return}
- while(need.length){let w=null;for(const q of wk)if(q.n<2&&(!w||q.n<w.n))w=q;if(!w)break;const r=need.shift();r.st=1;const id=++rid;wait.set(id,r);w.n++;busy++;w.postMessage({id,L:r.L,i:r.i,j:r.j})}}
+ while(need.length){let w=null;for(const q of wk)if(q.n<2&&(!w||q.n<w.n))w=q;if(!w)break;const r=need.shift();if(r.st)continue;r.st=1;const id=++rid;wait.set(id,r);w.n++;busy++;w.postMessage({id,L:r.L,i:r.i,j:r.j})}}
 /* a square of the map (45_chart.js). The land under your feet goes first */
 W.chart=(L,i,j)=>new Promise(ok=>{const go=()=>{if(!wk.length){try{ok(E.chart(L,i,j,null))}catch(e){console.error(e);ok(null)}return}let w=null;for(const q of wk)if(!w||q.n<w.n)w=q;if(w.n>1){setTimeout(go,60);return}const id=++rid;wait.set(id,{map:[L,i,j],ok});w.n++;busy++;w.postMessage({id,map:1,L,i,j})};go()});
 function drop(r){if(r.g){root.remove(r.g);if(r.cs){cast.remove(r.cs);farc.remove(r.cf)}r.g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()});CGL.roots.delete(r.g)}rec.delete(r.k)}
@@ -180,7 +180,7 @@ W.frame=dt=>{if(W.mode!=='world')enter();const D=CGL.tod(W.t()),su=G.sun.world||
 W.tick=(dt,D)=>{if(WD.reg==='city'&&W.mode!=='home')enter();const c=G.cam.position;cross();W.rebase();if(!loaded(WD.x,WD.z)&&!W.ride&&(WD.y||0)<900)hold();px=c.x;pz=c.z;py=c.y;pump(5);if((tk-=dt)<0){tk=.18;horizon();plan()}if((tn-=dt)<0){tn=.5;W.near()}
  if(hyp(px-lAt[0],pz-lAt[1])>420)landTex();if(CGL.lit>.01&&hyp(px-mAt[0],pz-mAt[1])>90)lampTex();if(hyp(px-nAt[0],pz-nAt[1])>9){nAt=[px,pz];nearTrees()}
  const dd=G.q==='low'?110:G.q==='med'?165:230;for(const r of shown)if(r.sub)for(const s of r.sub){const v=hyp(s[2]+r.g.position.x-px,s[3]+r.g.position.z-pz)<dd+64&&py-r.hi<260;if(s[0].visible!==v)s[0].visible=s[1].visible=v}
- const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
+ {const o=toMap(0,0),P=131072,m=v=>((v*1000%P)+P)%P;CGL.U.orgC.value.set(m(o[0]),m(o[1]))}const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
 W.onOrigin=[()=>COUNTRY.regrass()];
 /* how high the river stands over a spot, in the metres in use, or a long way down */
 W.rivAt=(x,z)=>{const r=at0(x,z);return r&&r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM)+oy:-99};

@@ -28,7 +28,8 @@ const WX={k:null,cloud:0,rain:0,wet:0,fog:0,mist:0,wind:[.4,.2],bolt:0,flash:0,n
 function wxKey(){if(TT.on)return TITLESHOTS[TT.i].wx||'clear';if(!S)return'clear';if(S.city)return PLAY.wx();if(S.hz)return'clear';if(S.epilogue)return'fair';const d=WXDAYS[clamp(S.day,0,8)]||WXDAYS[8];return d[clamp(S.slot,0,5)]}
 function wxNow(){return WX}
 function wxTick(dt){const k=wxKey(),W=WXK[k],e=WX.k===null||WX.k!==k&&(G.meterCut||WX.day!==(S&&S.day))||WX.tt!==(TT.on?TT.i:-1)?1:Math.min(1,dt*.35);WX.k=k;WX.day=S&&S.day;WX.tt=TT.on?TT.i:-1;
- for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]-WX[q])*e;for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;
+ /* up is how far above it you are, in an aircraft or on top of a mountain (44b_deck). Nothing falls on you up there */
+ const up=S&&S.city&&!TT.on?WX.up||0:0,f=Math.abs(up-(WX.up0||0))>.1?1:e;WX.up0=up;WX.deck=(WX.deck||0)+(W.cloud-(WX.deck||0))*e;for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]*(1-up*(q==='cloud'?.93:1))-WX[q])*(up>0?Math.max(f,Math.min(1,dt*2)):f);for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;
  // lightning: a flash or two, and the thunder a little after it
  WX.flash=Math.max(0,WX.flash-dt*(WX.flash>.5?9:3.2));if(W.bolt&&G.ok){WX.next-=dt;if(WX.next<=0){WX.next=11+Math.random()*22;const far=Math.random();WX.flash=1.1-far*.5;setTimeout(()=>{WX.flash=Math.max(WX.flash,.9-far*.4)},130+Math.random()*90);setTimeout(()=>{if(WX.k===k&&S&&S.inWorld)wxThunder(far)},500+far*2600)}}
  const U=G.wetU;if(U){U.wetK.value=WX.wet;U.rainK.value=WX.rain;U.wetT.value=performance.now()/1000%600;const A=WD.areaA;U.wetFar.value=A&&A.out?1:0}

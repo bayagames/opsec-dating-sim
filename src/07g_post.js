@@ -52,7 +52,7 @@ const POST={
  mix:`uniform sampler2D tC,tA;uniform vec2 hs;varying vec2 v;
  void main(){vec4 c=texture2D(tC,v);vec3 x=clamp(c.rgb,0.,48.);if(!(x.r+x.g+x.b<200.))x=vec3(0.);float z=zAt(v);
   vec2 p=v*hs-.5,f=fract(p),b=(floor(p)+.5)/hs;vec4 s=vec4(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1)),u=b+o/hs;float q=mix(1.-f.x,f.x,o.x)*mix(1.-f.y,f.y,o.y)+.002,e=abs(zAt(u)-z)/max(z,.1);q/=1.+e*e*4000.;s+=texture2D(tA,u)*q;w+=q;}s/=w;
-  gl_FragColor=vec4(x*s.a+s.rgb,z);}`,
+  /* half floats stop at 65504, and from the air you can see further than that */gl_FragColor=vec4(x*s.a+s.rgb,min(z,6e4));}`,
  taa:`uniform sampler2D tC,tH;uniform mat4 pv;uniform vec3 cp;uniform vec2 res;uniform float reset,fb;varying vec2 v;
  vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 cy(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}
  vec3 tm(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}vec3 it(vec3 c){return c/max(1.-max(c.r,max(c.g,c.b)),.004);}
