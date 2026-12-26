@@ -12376,14 +12376,14 @@ function artTextures(){
      3. focus     a lens that can blur what isn't being looked at: conversations, cutscenes, photo mode
    The people are flat cut-outs, so their shadows come from a capsule standing where they stand: soft at the head,
    sharp at the feet, falling away from the strongest light in the room. */
-const AIRN=12,CAPN=8;
+const AIRN=12,CAPN=12;
 const POST={
  // rebuild a pixel's place in the world from its depth (jit: this frame's nudge, taken back out)
  lib:`uniform sampler2D tD;uniform mat4 cw;uniform vec2 pk,jit,nf;
  float zAt(vec2 u){return nf.x*nf.y/(texture2D(tD,u).r*(nf.y-nf.x)+nf.x);}
  vec3 rayV(vec2 u){return vec3((u*2.-1.+jit)/pk,-1.);}
  float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`,
- air:`uniform vec3 cp,sunD,sunC,mistC;uniform vec4 lp[${AIRN}],lc[${AIRN}],ca[${CAPN}],cb[${CAPN}];uniform float dens,fr,mist,mistY,mistH,sunK,sunS,capS,maxD,t;uniform int nl,nc,steps;uniform sampler2D sm;uniform mat4 smM;uniform vec3 smP;uniform float smF;varying vec2 v;
+ air:`uniform vec3 cp,sunD,sunC,mistC;uniform vec4 lp[${AIRN}],lc[${AIRN}],ca[${CAPN}],cb[${CAPN*3}];uniform float dens,fr,mist,mistY,mistH,sunK,sunS,capS,maxD,t;uniform int nl,nc,steps;uniform sampler2D sm;uniform mat4 smM;uniform vec3 smP;uniform float smF;varying vec2 v;
  uniform sampler2D sunFT;uniform mat4 sunFm,sunFm2;uniform vec3 sunFp,sunFp2,sunFd,sunFd2;uniform float sunFf,sunFf2,wide;
  /* near you the fine map, further off the two that cover the district (33_city) */
  float sunAt(vec3 p){vec4 c=smM*vec4(p,1.);vec2 u=c.xy*.5+.5;if(!(u.x<0.||u.x>1.||u.y<0.||u.y>1.))return texture2D(sm,u).r*smF>dot(smP-p,sunD)-.12?1.:0.;if(wide<.5)return 1.;
@@ -12405,15 +12405,14 @@ const POST={
   // sunlight: march towards what you see, asking the shadow map at every step
   if(sunK>0.){float g=dot(d,sunD),ph=.16+1.7*pow(max(g*.5+.5,0.),6.),acc=0.,N=float(steps),pw=wide>.5?2.:1.,x0=0.;/* out of doors the steps lengthen as they go, so a few of them reach three hundred metres */for(int i=0;i<24;i++){if(i>=steps)break;float x1=Dm*pow((float(i)+1.)/N,pw),x=mix(x0,x1,j);acc+=sunAt(cp+d*x)*(x1-x0)*(wide>.5?exp(-x*.0035):1.);x0=x1;}S+=sunC*(acc*ph*sunK);}
   // mist: thicker near the ground, in slow drifts
-  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
+  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));if(wide>.5||mistH>2.9){vec3 g=cp+d*min(D,180.);e*=.35+1.3*vn(vec3(g.x*.013+t*.012,g.y*.03,g.z*.013+t*.008));}/* and in banks, further off */float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
   // people's shadows
   if(capS>0.&&D<26.&&nc>0){vec3 nx=dFdx(P),ny=dFdy(P),n=normalize(cross(nx,ny));if(dot(n,d)>0.)n=-n;float sh=1.;
    for(int i=0;i<${CAPN};i++){if(i>=nc)break;vec3 b=ca[i].xyz;vec2 o=P.xz-b.xz;float r=length(o),H=ca[i].w;if(r>5.5||P.y<b.y-3.||P.y>b.y+H*1.1)continue;
     // not on their own flat picture
     float self=smoothstep(.5,.62,r)+step(P.y,b.y+.06);if(self<=0.)continue;self=min(self,1.);
     vec3 A=b+vec3(0.,.12,0.),B=b+vec3(0.,H-.16,0.);float f=1.-smoothstep(3.2,5.5,r);
-    vec3 ld=cb[i].xyz;float k=cb[i].w,nd=smoothstep(.02,.3,dot(n,ld));
-    if(k>0.&&nd>0.)sh*=1.-k*nd*f*self*(1.-cap(P+n*.03,ld,A,B,.19,3.2));
+    for(int q=0;q<3;q++){vec4 lb=cb[i*3+q];if(lb.w<=0.)continue;vec3 ld=normalize(lb.xyz-P);float nd=smoothstep(.02,.3,dot(n,ld));if(nd>0.)sh*=1.-lb.w*nd*f*self*(1.-cap(P+n*.03,ld,A,B,.19,3.2));}
     // in the sun they throw their own outline along the ground (cutLight); this is for whatever stands upright behind them
     if(sunK>0.&&abs(n.y)<.7){float ns=smoothstep(.02,.25,dot(n,sunD));if(ns>0.){float c=1.-cap(P+n*.03,sunD,A,B,.19,9.);if(c>0.)sh*=1.-.6*sunS*ns*c*self*sunAt(P+n*.12);}}
    }
@@ -12495,9 +12494,12 @@ function airLamps(dt){const reg=WD.reg,cam=G.cam.position,A=AIR;A.t-=dt;
 function lampDir(o,reg,x,y,z){const u=o.userData;if(u.sd&&Math.abs(u.sx-x)+Math.abs(u.sz-z)<.25)return u.sd;u.sx=x;u.sz=z;let X=0,Y=0,Z=0,s=0;
  for(const l of G.lights[reg]||[]){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d=Math.hypot(dx,dy,dz),R=l[6]*LOOK.reach;if(d>=R||dy<.2)continue;let f=(1-d/R)*(1-d/R)*l[7];if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));f*=f;X+=dx/d*f;Y+=dy/d*f;Z+=dz/d*f;s+=f}
  if(!s)return u.sd=[0,1,0,0];const m=Math.hypot(X,Y,Z)||1,k=m/s;Y=Math.max(Y,m*.35);const n=Math.hypot(X,Y,Z);return u.sd=[X/n,Y/n,Z/n,Math.min(.7,.95*k*k)]}
+/* the three lamps that matter most to somebody standing there, and how much of the light on them each one is */
+function lampTop(o,reg,x,y,z){const u=o.userData;if(u.tl&&Math.abs(u.tx-x)+Math.abs(u.tz-z)<.12)return u.tl;u.tx=x;u.tz=z;const c=[];let s=0;for(const l of G.lights[reg]||[]){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d=Math.hypot(dx,dy,dz),R=l[6]*LOOK.reach;if(d>=R||dy<.2)continue;let f=(1-d/R)*(1-d/R)*l[7];if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));s+=f;c.push([f,l])}
+ c.sort((a,b)=>b[0]-a[0]);return u.tl=[0,1,2].map(i=>c[i]&&c[i][0]>s*.06?[c[i][1][0],c[i][1][1],c[i][1][2],Math.min(.78,1.25*c[i][0]/s+.10)]:[0,0,0,0])}
 /* per place: how thick the air is, on top of the time of day and the weather. dens lights up round lamps, sun lights up
    in shafts, mist lies on the ground */
-const AIRK={def:{dens:.04,sun:.0022},home:{dens:.03,sun:.02},office:{dens:.014,sun:.007},station:{dens:.04,sun:.0085},train:{dens:.015,sun:.004},under:{dens:.16,sun:0},f13:{dens:.05,sun:.004},con:{dens:.03,sun:.0024}};
+const AIRK={def:{dens:.04,sun:.0022},home:{dens:.03,sun:.02},office:{dens:.014,sun:.007},station:{dens:.04,sun:.0085},train:{dens:.015,sun:.004},under:{dens:.16,sun:0,dim:1.6},f13:{dens:.05,sun:.004},con:{dens:.03,sun:.0024}};
 /* is a point in the sun? (four looks at the shadow map; everything past its edge counts as lit) */
 const SUNPT=`uniform sampler2D sunSM;uniform mat4 sunSMm;uniform vec3 sunSMp,sunDir;uniform float sunSMf,sunOn,sunS;
  float sunPt(vec3 p){if(sunOn<.5)return 0.;vec4 c=sunSMm*vec4(p,1.);if(max(abs(c.x),abs(c.y))>.98)return 1.;vec2 u=c.xy*.5+.5;float d=dot(sunSMp-p,sunDir)-.14,s=0.;for(int i=0;i<4;i++)s+=texture2D(sunSM,u+(vec2(float(i&1),float(i>>1))-.5)*.0012).r*sunSMf>d?.25:0.;return s;}
@@ -12526,7 +12528,7 @@ function postPass(Q){
  const T=G.T,vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(fs,u)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});
  const U=(...a)=>{const o={};for(let i=0;i<a.length;i+=2)o[a[i]]={value:a[i+1]};return o},v2=()=>new T.Vector2(),v3=()=>new T.Vector3(),v4=()=>new T.Vector4(),m4=()=>new T.Matrix4();
  const rec=U('tD',null,'cw',m4(),'pk',v2(),'jit',v2(),'nf',v2(),'cp',v3()),arr=(n)=>Array.from({length:n},v4);
- const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
+ const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN*3),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
  const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null,'tB',null,'le',v4(),'bs',v2())),lumM=M(POST.lum,U('tC',null,'px',v2())),blr=M(POST.blr,U('tC',null,'px',v2())),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9,'skW',0));
  const ho={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter},rt=()=>new T.WebGLRenderTarget(8,8,ho),hf=rt(),full=rt(),b0=rt(),b1=rt();const one=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});let h0=rt(),h1=rt(),e0=one(),e1=one(),w=8,h=8,n=0,age=0;
  const gi=Q.ao?bouncePass(Q):null;const mesh=new T.Mesh(new T.PlaneGeometry(2,2),copy),sc=new T.Scene(),cam=new T.Camera(),pv=m4(),inv=m4(),lastP=v3(),lastQ=new T.Quaternion();mesh.frustumCulled=false;sc.add(mesh);
@@ -12565,10 +12567,11 @@ function airSet(u,n,Q){const T=G.T,A=WD.areaA,K=airOf(A),R=G.regions[WD.reg],TOD
  const SU=G.sun&&G.sun[WD.reg],sun=SU&&TOD&&(R.lmTex||R.hAt)?TOD.sun1*(WX?1-WX.cloud:1):0;
  const m=AIR.sun;if(sun>.02&&m){u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(lin(TOD.sc[0]),lin(TOD.sc[1]),lin(TOD.sc[2])).multiplyScalar(SU.k);u.sunK.value=K.sun*sun;u.sunS.value=Math.min(1,sun*1.2)}else u.sunK.value=u.sunS.value=0;
  u.wide.value=R.hAt&&CGL.U.sunFon.value>.5?1:0;u.maxD.value=u.wide.value?320:out?60:46;if(out)u.sunK.value*=.32;if(R.hAt&&TOD.sunC){const c=TOD.sunC;u.sunC.value.set(c[0],c[1],c[2]).multiplyScalar(.42);/* a low sun has more air to show itself in */u.sunK.value*=.55+.9*(1-Math.min(1,Math.max(0,TOD.sd[1]*2.6)))+(WX?WX.fog*1.6:0)}
+ /* what's in the air where there's little else (44c_air.js) */const land=!!R.hAt,AY=typeof AIRY!=='undefined'?AIRY:null;if(AY){AY.set(u,dt,A,K,TOD,WX,L,land);if(land&&u.sunK.value>0)u.sunK.value*=1+AY.shaft*3.2;else if(land&&AY.moon>.02&&m){/* moonlight comes through the trees too */u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(.10,.13,.20);u.sunK.value=K.sun*4*AY.moon;u.sunS.value=0}}
  // mist
- const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)*(1);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);if(R.hAt&&TOD.A){const s=CGL.U.skyC.value,q=TOD.sunC;/* mist is lit from every side at once: by the whole sky, and by the sun */u.mistC.value.set(s.x*.27+q[0]*.045,s.y*.27+q[1]*.045,s.z*.27+q[2]*.045)}
+ const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)+(AY?land?AY.m:out?0:.010*AY.st.few*(K.mist?0:1)*(K.dim||0):0);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=AY&&land?AY.y:K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=AY&&land?AY.h:K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);if(R.hAt&&TOD.A){const s=CGL.U.skyC.value,q=TOD.sunC;/* mist is lit from every side at once: by the whole sky, and by the sun */u.mistC.value.set(s.x*.27+q[0]*.045,s.y*.27+q[1]*.045,s.z*.27+q[2]*.045)}
  // people nearby
- let c=0;const cx=G.cam.position.x,cz=G.cam.position.z,add=(o,x,y,z,H)=>{if(c>=CAPN)return;const d=lampDir(o,WD.reg,x,y+1.2,z);u.ca.value[c].set(x,y,z,H);u.cb.value[c].set(d[0],d[1],d[2],d[3]*(out&&TOD?1-TOD.day*.85:1));c++};
+ let c=0;const cx=G.cam.position.x,cz=G.cam.position.z,add=(o,x,y,z,H)=>{if(c>=CAPN)return;const d=lampTop(o,WD.reg,x,y+1.2,z),q=R.hAt&&NL.U.nlOn.value?0:out&&TOD?1-TOD.day*.85:1;u.ca.value[c].set(x,y,z,H);for(let i=0;i<3;i++)u.cb.value[c*3+i].set(d[i][0],d[i][1],d[i][2],d[i][3]*q);c++};
  const C=[];for(const q of WCH)if(q.obj&&q.obj.visible&&!q.sit)C.push([q.obj.position,q.obj,1.65*PSC*(typeof hScale==='function'?hScale(q.id):1)]);for(const q of WD.npcs)if(q.obj&&q.obj.visible)C.push([q.obj.position,q.obj,1.7*PSC]);
  for(const q of C)q.push(Math.hypot(q[0].x-cx,q[0].z-cz));C.sort((a,b)=>a[3]-b[3]);for(const q of C){if(q[3]>22||c>=CAPN)break;add(q[1],q[0].x,q[0].y,q[0].z,q[2])}
  u.nc.value=c}
@@ -12664,7 +12667,7 @@ const READ=`uniform sampler2D skyT;
 vec3 skyAt(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(.5+sqrt(clamp(d.y,0.,1.))*159.)/256.),0.).rgb;}
 vec3 skyClr(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(160.5+sqrt(clamp(d.y,0.,1.))*95.)/256.),0.).rgb;}
 `;
-const U={skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},wl:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
+const U={aur:{value:0},skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},wl:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
 const SW=512,SH=256,SR=160;let T=null,rt=null,rc=null,sc=null,cam=null,q=null,mClr=null,mCld=null,strip=0,lk='',lut=0;
 /* lumps for the clouds: round cells at three sizes, tiling, worked out once */
 function noise3(){const n=40,D=new Uint8Array(n*n*n*2),rnd=s=>{let x=s;return()=>{x=Math.imul(x^x>>>15,1|x);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296}},R=rnd(77);
@@ -12692,7 +12695,7 @@ function rows(m,a,b,rt0){const rt=rt0||rcOr();const r=G.r,o=r.getRenderTarget(),
 const wnd=[0,0];
 function frame(D,o){init();const A=at(D),c=G.cam.position,Q=QUALITY[G.q],cut=G.meterCut,cv=cl(D.cloud||0,0,1),v=(u,a,k)=>u.value.set(a[0]*(k||1),a[1]*(k||1),a[2]*(k||1));
  U.sunD.value.set(...A.S).normalize();U.gn.value=A.gn;U.nk.value=A.nk;U.fr.value=(U.fr.value+1)%64;U.alt.value=A.alt;U.ovK.value=sm(.55,1,cv)*.96;v(U.gry,A.cE,1/PI);U.t.value=performance.now()/1000%3600;U.cT.value=U.t.value;U.disc.value=1;U.pal.value=0;
- const w=WX.wind||[1,0];wnd[0]-=(w[0]*4+3)*(o.dt||0);wnd[1]-=(w[1]*4+1.2)*(o.dt||0);const og=o.org||[0,0];U.cldO.value.set(((((og[0]+wnd[0])*.00058)%1024)+1024)%1024,((((og[1]+wnd[1])*.00058)%1024)+1024)%1024);U.eyeW.value.set(c.x,o.y||0,c.z);
+ const w=WX.wind||[1,0];wnd[0]-=(w[0]*4+3)*(o.dt||0);wnd[1]-=(w[1]*4+1.2)*(o.dt||0);const og=o.org||[0,0];U.cldO.value.set(((((og[0]+wnd[0])*.00058)%1024)+1024)%1024,((((og[1]+wnd[1])*.00058)%1024)+1024)%1024);U.eyeW.value.set(c.x,o.y||0,c.z);{const q=typeof AIRY!=='undefined'&&AIRY.st.aur||0;U.aur.value+=(q-U.aur.value)*(cut?1:.02)}
  /* how much of the sky: a fine day has a quarter of it full of heaps, a dull one nearly all */
  const amt=cl(.10+.95*Math.pow(cv,1.35),0,1.05);U.cldK.value.set(.71-.50*amt,mix2(4.6,3.2,cv),o.puffs===undefined?1:o.puffs,cv);U.cN.value=Q.air>12?60:Q.air?28:14;U.cL.value=Q.air>12?5:3;U.cHi.value=(1-cv*.7)*.75;
  v(U.cSun,A.sc,1-.55*cv);const nf=A.nk*.6;v(U.cUp,A.up.map((q,i)=>q*(.95)+N0[i]*nf*.5),1/PI);v(U.cDn,A.up.map((q,i)=>q*.42+A.sun[i]*Math.max(A.S[1],0)*.10+N0[i]*nf*[1.5,1.15,.7][i]),1/PI);
@@ -12703,11 +12706,15 @@ const mix2=(a,b,t)=>a+(b-a)*t;
 /* the dome: the clear sky from the picture, and everything sharp drawn fresh. pal=1 is a painted sky, for the places that aren't really anywhere */
 function dome(){init();const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:Object.assign({hz:{value:new T.Color(.1,.06,.16)},zn:{value:new T.Color(.012,.012,.05)},st:{value:1},sd:{value:new T.Vector3(.4,.5,.3)},sc:{value:new T.Color(1,.95,.85)},cv:{value:.5},ov:{value:0}},U),
  vertexShader:'varying vec3 vp;uniform float rz;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*(rz>.5?1e-7:.9999999);}',
- fragmentShader:`precision highp float;uniform vec3 hz,zn,sd,sc,sunD;uniform float t,st,cv,ov,pal,disc,nk,fr,wl;varying vec3 vp;${READ}${CLD}${MARCH}
+ fragmentShader:`precision highp float;uniform vec3 hz,zn,sd,sc,sunD;uniform float t,st,cv,ov,pal,disc,nk,fr,wl,aur;varying vec3 vp;${READ}${CLD}${MARCH}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*cn21(p);p=mat2(1.6,1.2,-1.2,1.6)*p+vec2(3.1,1.7);a*=.5;}return s;}
   void main(){vec3 d=normalize(vp),S=pal>.5?normalize(sd):sunD;float y=clamp(d.y,0.,1.),nt=pal>.5?st:nk;vec3 c=pal>.5?mix(hz,zn,pow(y,.5))+hz*.3*pow(max(1.-y,0.),9.):skyClr(d);float mu=dot(d,S);
    if(nt>.02){vec2 q=vec2(atan(d.z,d.x)*60.,asin(clamp(d.y,-1.,1.))*60.);vec2 i=floor(q);float r=ch21(i);if(r>.88-.10*wl*(1.-pal)){vec2 o=fract(q)-.5-(vec2(ch21(i+7.),ch21(i+19.))-.5)*.7;o.x*=cos(asin(clamp(d.y,-1.,1.)));float b=pow(fract(r*91.7),5.);c+=nt*mix(vec3(.75,.85,1.),vec3(1.,.88,.7),ch21(i+3.))*smoothstep(.09+.07*b,0.,length(o))*(.22+1.1*b)*(.75+.25*sin(t*1.5+r*400.))*smoothstep(.03,.25,d.y);}
     /* the far side of the galaxy, on a clear night */float mw=exp(-pow(dot(d,normalize(vec3(.62,.30,-.72)))*4.2,2.));{float ga=dot(d,normalize(vec3(.62,.30,-.72))),f1=fb(d.xz*5.+d.y*3.),w1=wl*(1.-pal);c*=1.-.22*w1*nt*y;/* away from town lights: its bright middle, and the dust that cuts it in two */float du=smoothstep(.10,.0,abs(ga+.05*(f1-.5)*3.))*smoothstep(.35,.7,fb(d.zx*7.+d.y*4.+3.));c+=nt*mix(vec3(.030,.030,.046),vec3(.056,.050,.062),w1*f1)*mw*(.35+1.1*f1)*(1.+1.7*w1*(1.-.85*du))*smoothstep(.05,.5,d.y);}
+    /* the aurora: curtains that hang along slow folds, green at the hem and rose higher up */if(aur>.01&&d.y>.03){vec2 p=d.xz/(d.y+.20);float az=atan(d.z,d.x);vec3 A=vec3(0.);for(int i=0;i<3;i++){float fi=float(i);/* each curtain is a line on the plan, drawn seven times one above another, so that it hangs */for(int k=0;k<7;k++){float h=float(k)/6.,z=1.-.42*h;vec2 u=p*z*(.30+.07*fi)+vec2(t*.008+fi*7.3,fi*3.1-t*.005);float f=cn21(u)*.75+cn21(u*2.1+4.)*.25-.48-.03*fi,ln=exp(-f*f*(900.-500.*h)),ray=.35+.65*cn21(vec2(dot(u,vec2(37.,29.)),t*.5+fi*5.));
+      A+=ln*ray*mix(vec3(.05,.36,.15),vec3(.24,.07,.27),smoothstep(.25,1.,h))*exp(-h*1.5)*(.6+.4*sin(t*.19+f*9.+fi*2.+az*2.));}}
+     float w=smoothstep(.04,.18,d.y)*smoothstep(1.,.45,d.y);c+=nt*aur*A*w*.42;}
+    /* and now and then a star comes down */{float n=floor(t/11.),f=fract(t/11.)*11.;if(f<.7&&wl>.5&&pal<.5){float a=ch21(vec2(n,3.))*6.28;vec3 A=normalize(vec3(cos(a),.55+.5*ch21(vec2(n,5.)),sin(a))),B=normalize(cross(A,vec3(ch21(vec2(n,7.))-.5,-1.,.3))),q=d-A;float x=dot(q,B)-f*.42,y=length(q-B*dot(q,B));c+=nt*vec3(.9,.95,1.)*1.3*exp(-y*y*9.e5)*smoothstep(-.16,0.,x)*step(x,0.)*smoothstep(.7,.35,f);}}
     vec3 M=normalize(vec3(-.46,.5,-.55));float md=dot(d,M),mo=smoothstep(.99955,.99968,md);vec2 k=(d-M).xy*46.;c=mix(c,vec3(1.,.96,.86)*(.62+.5*fb(k*2.6+4.))*1.5,mo*nt);c+=vec3(.5,.54,.72)*(pow(max(md,0.),260.)*.24+pow(max(md,0.),18.)*.022)*nt;}
    /* the sun's own disc, darker at its rim, and the bright air close round it */
    if(pal<.5&&disc>0.){float r=acos(clamp(mu,-1.,1.)),k=smoothstep(.0105,.0092,r);c+=cSun*(k*9.*(.55+.45*sqrt(max(0.,1.-r*r*9500.)))+.22*exp(-r*42.)+.035*exp(-r*9.))*disc*(1.-ov);}else if(pal>.5)c+=sc*smoothstep(.99955,.9998,mu)*7.*(1.-st);
@@ -19530,7 +19537,23 @@ function crowdMesh(){const T=G.T;if(CRD.mesh)return;crowdAtlas();
  const sun=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:head+`varying vec3 vP;varying float vL;void main(){float face,bob;vec3 p=spot(face,bob);vec2 d=-normalize(sunDir.xz),v=normalize(cameraPosition.xz-p.xz+1e-4);float back=dot(v,vec2(sin(face),cos(face)))<-.12?cell.w:0.,c=a2.x+back,H=${SPM.toFixed(3)}*length(sunDir.xz)/max(sunDir.y,.15);
    vec3 w=p+vec3(d.x,0.,d.y)*(position.y*H-.05)+vec3(d.y,0.,-d.x)*(position.x*${SPW.toFixed(3)}*.85*a2.z)+vec3(0.,.026,0.);vP=w;vL=position.y;vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;vC=vec3(a2.w);gl_Position=projectionMatrix*m;}`,
   fragmentShader:`uniform sampler2D map;uniform float fogNear,fogFar;${SUNPT}varying vec2 vU;varying vec3 vC,vP;varying float vD,vL;void main(){float a=texture2D(map,vU,vL*2.6).a*.64*sunS*vC.r*(1.-.35*vL)*(1.-smoothstep(fogNear,fogFar,vD));if(a<.01)discard;a*=sunPt(vP);gl_FragColor=vec4(0.,0.,.01,a);}`});Object.assign(U,G.sunU,{sunDir:G.skyU.dir,sunCol:G.skyU.sun});
+ /* and indoors, the same outline thrown by each of the three lamps that light them most: long and soft from a lamp across the room, short under one overhead */
+ const LG=new T.InstancedBufferGeometry(),lp=[],li=[];for(let i=0;i<9;i++){lp.push(-.5,i/8,0,.5,i/8,0);if(i<8)li.push(i*2,i*2+1,i*2+3,i*2,i*2+3,i*2+2)}LG.setAttribute('position',new T.Float32BufferAttribute(lp,3));LG.setIndex(li);for(const[k,z]of[['a0',4],['a1',4],['a2',4],['a4',2],['aL',4]]){const q=new T.InstancedBufferAttribute(new Float32Array(CRLN*3*z),z);q.setUsage(T.DynamicDrawUsage);LG.setAttribute(k,q)}LG.instanceCount=0;
+ const lamp=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:head.replace('attribute vec4 a0,a1,a2,a3;','attribute vec4 a0,a1,a2,aL;')+`varying float vL;void main(){float face,bob;vec3 p=spot(face,bob);vec2 v=p.xz-aL.xz;float l=length(v);v=l>.02?v/l:vec2(0.,1.);float h=max(aL.y-p.y,.6),y=position.y*${SPM.toFixed(3)},k=y/max(h-y,h*.30),len=max(l*k,y*.17);len=3.4*(1.-exp(-len/3.4));
+   float c=a2.x+(dot(-v,vec2(sin(face),cos(face)))<-.12?cell.w:0.);vec3 w=p+vec3(v.x,0.,v.y)*(len-.05)+vec3(v.y,0.,-v.x)*(position.x*${SPW.toFixed(3)}*a2.z*min(1.+k*.6,1.8))+vec3(0.,.027,0.);
+   vL=position.y;vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-position.y)*cell.y);vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;vC=vec3(a2.w*aL.w*(1.-smoothstep(15.,20.,distance(cameraPosition,p))));vSh=min(len,3.);gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform sampler2D map;uniform float fogNear,fogFar;varying vec2 vU;varying vec3 vC;varying float vD,vL,vSh;void main(){float a=texture2D(map,vU,1.2+vL*(1.6+vSh)).a*vC.r*(1.-.55*vL)*(1.-smoothstep(fogNear,fogFar,vD));if(a<.01)discard;gl_FragColor=vec4(0.,0.,.01,a);}`});
+ CRD.lamp=mk(LG,lamp,1);
  CRD.mesh=mk(quad(false),body,0);CRD.shade=mk(quad(true),shade,1);CRD.sun=mk(quad(false),sun,1)}
+/* which lamps those are. Looked up a few times a second for the people nearest the camera; a lamp fades out before another takes its place */
+const CRLN=80,CRLG={reg:null,g:null,at:0,L:[]};
+function crowdLamps(reg,k){const c=G.cam.position,M=CRD.lamp,g=M.geometry,at=g.attributes,A0=CRD.a0.array,A1=CRD.a1.array,A2=CRD.a2.array,O=CRD.a4.array,t=CRD.u.t.value,now=performance.now();
+ if(CRLG.reg!==reg||CRLG.src!==G.lights[reg]){CRLG.reg=reg;CRLG.src=G.lights[reg];const m=CRLG.g=new Map();for(const l of G.lights[reg]||[]){const R=Math.min(14,l[6]*LOOK.reach);for(let x=Math.floor((l[0]-R)/6);x<=Math.floor((l[0]+R)/6);x++)for(let z=Math.floor((l[2]-R)/6);z<=Math.floor((l[2]+R)/6);z++){const q=x*4096+z;let a=m.get(q);if(!a)m.set(q,a=[]);a.push(l)}}CRLG.at=0}
+ if(now-CRLG.at>220||CRLG.key!==CRD.key){CRLG.at=now;CRLG.key=CRD.key;const N=[];for(let i=0;i<CRD.n;i++){const j=i*4;if(!A2[j+3])continue;let x=A0[j],z=A0[j+2];const v=A1[j+2];if(v>0){const dx=A1[j]-x,dz=A1[j+1]-z,L=Math.max(.5,Math.hypot(dx,dz)),u=(t*v/L+A1[j+3]*2)%2;let q=u<1?u:2-u;q=q*.65+q*q*(3-2*q)*.35;x+=dx*q;z+=dz*q}const d=Math.hypot(x-c.x,z-c.z);if(d<20&&Math.abs(A0[j+1]-c.y)<7)N.push([d,i,x,z])}N.sort((a,b)=>a[0]-b[0]);
+  let n=0;for(let a=0;a<N.length&&a<CRLN;a++){const[,i,x,z]=N[a],y=A0[i*4+1],C=[];let s=0;for(const l of CRLG.g.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){const dx=l[0]-x,dy=l[1]-y-1,dz=l[2]-z,d=Math.hypot(dx,dy,dz),R=l[6]*LOOK.reach;if(d>=R||dy<.3||dy>9)continue;let f=(1-d/R)*(1-d/R)*l[7];if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));s+=f;C.push([f,l])}
+   C.sort((p,q)=>q[0]-p[0]);const f4=C[3]?C[3][0]:0;for(let q=0;q<3&&q<C.length;q++){const[f,l]=C[q],w=Math.min(.62,.17+.75*f/s)*Math.min(1,(1-f4/f)*5+.35)*k;const e=n*4;at.aL.array.set([l[0],l[1],l[2],w],e);for(let b=0;b<4;b++){at.a0.array[e+b]=A0[i*4+b];at.a1.array[e+b]=A1[i*4+b];at.a2.array[e+b]=A2[i*4+b]}CRLG.L[n++]=i}}
+  CRLG.L.length=n;g.instanceCount=n;for(const q of['a0','a1','a2','aL'])at[q].needsUpdate=true}
+ const B=at.a4.array;for(let n=0;n<CRLG.L.length;n++){const i=CRLG.L[n];B[n*2]=O[i*2];B[n*2+1]=O[i*2+1]}at.a4.needsUpdate=true;M.visible=CRLG.L.length>0}
 /* ---- who stands where ---- */
 function crowdFill(key,reg,day,slot){CRD.key=key;const r=seedR('crowd:'+key);r();r();let n=0;const A0=CRD.a0.array,A1=CRD.a1.array,A2=CRD.a2.array,A3=CRD.a3.array,dens=(G.q==='low'?.4:G.q==='medium'?.75:1)*(CRW_WEEK[day]===undefined?.35:CRW_WEEK[day]);
  const busy=[];for(const c of WCH)if(c.reg===reg&&c.when&&S&&(()=>{try{return c.when()}catch(e){return false}})())busy.push([c.x,c.z,c.y||0,1.7]);for(const i of INTS)if(i.reg===reg)busy.push([i.x,i.z,i.y||0,1.1]);for(const p of WD.npcs)if(p.reg===reg)busy.push([p.hx,p.hz,p.y||0,1]);
@@ -19572,10 +19595,10 @@ function crowdApart(dt){const n=CRD.n,A0=CRD.a0.array,A1=CRD.a1.array,A2=CRD.a2.
 /* every frame: right people for the hour, lit by the place's own light and the sky */
 function crowdTick(TOD,out){if(!G.ok||window.__nocrowd)return;const title=TT.on,reg=WD.reg;if(!title&&!S)return;
  const day=title?2:clamp(S.day,0,8),slot=title?TITLESHOTS[TT.i].slot:clamp(S.slot,0,5),off=!title&&(S.hz||S.day<1&&reg==='con');
- if(off||!['con','station','f13'].includes(reg)){if(CRD.mesh)CRD.mesh.visible=CRD.shade.visible=CRD.sun.visible=false;return}
+ if(off||!['con','station','f13'].includes(reg)){if(CRD.mesh)CRD.mesh.visible=CRD.shade.visible=CRD.sun.visible=CRD.lamp.visible=false;return}
  crowdMesh();const key=reg+':'+day+':'+slot+':'+G.q+(wxRain()?':w':'')+(title?':t'+TT.i:'')+(!title&&S.day===1?':'+[f('d1_badge'),f('d1_open'),f('d1_checkin')].filter(Boolean).length:'');
  if(key!==CRD.key)crowdFill(key,reg,day,slot);
- CRD.mesh.visible=CRD.shade.visible=CRD.n>0;CRD.sun.visible=CRD.n>0&&G.sunU.sunOn.value>0;const u=CRD.u;u.t.value=(performance.now()/1000)%36000;u.fogColor.value.copy(G.fog.color);u.fogNear.value=G.fog.near;u.fogFar.value=G.fog.far;u.px.value.set(WD.x,WD.y,WD.z);if(title||cutOn())u.px.value.set(0,-99,0);const dtA=Math.min(.1,(performance.now()-(CRD.at||0))/1000);CRD.at=performance.now();crowdApart(dtA);u.tk.value.set(-Math.sin(WD.yaw),-Math.cos(WD.yaw),talkClear()?1:0);
+ CRD.mesh.visible=CRD.shade.visible=CRD.n>0;CRD.sun.visible=CRD.n>0&&G.sunU.sunOn.value>0;const u=CRD.u;u.t.value=(performance.now()/1000)%36000;u.fogColor.value.copy(G.fog.color);u.fogNear.value=G.fog.near;u.fogFar.value=G.fog.far;u.px.value.set(WD.x,WD.y,WD.z);if(title||cutOn())u.px.value.set(0,-99,0);const dtA=Math.min(.1,(performance.now()-(CRD.at||0))/1000);CRD.at=performance.now();crowdApart(dtA);u.tk.value.set(-Math.sin(WD.yaw),-Math.cos(WD.yaw),talkClear()?1:0);if(CRD.n)crowdLamps(reg,out&&TOD?1-TOD.day*.85:1);else CRD.lamp.visible=false;
  const hk=G.hemi.intensity/Math.PI;u.amb.value.copy(G.hemi.color).multiplyScalar(hk*.72).addScalar(.035);u.sky.value.copy(G.skyU.col.value).multiplyScalar(.16)}
 
 /* ============ WEATHER ============ */
@@ -27471,8 +27494,8 @@ float cldS(vec3 p){if(cloudK<.01)return 1.;return 1.-cloudK*smoothstep(.34,.85,c
 float sunAll(vec3 p,vec3 n){float nl=dot(n,sunDir);if(nl<=0.||sunCol.r+sunCol.g+sunCol.b<.002)return 0.;float s=sunLive(p,n,farSun(p,n,nl)*nl);s=s>0.?s*dynSh(p,n,nl)*cldS(p):0.;return s>.004?s*nearSh(p,n,sunDir):0.;}
 vec4 lampS(vec3 p,vec3 n){vec2 q=p.xz+n.xz*1.1;vec4 c=town(p.xz)?textureLod(lampT,(q-lampR.xy)*lampR.zw,0.):textureLod(lampT2,(q-lampR2.xy)*lampR2.zw,0.);return vec4(c.rgb*c.rgb*(6.*lampK),c.a);}
 /* headlights, blue lights, a torch: a handful of moving lamps */
-vec3 dynE(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){float R=dlP[i].w;if(R<=0.)continue;vec3 d=dlP[i].xyz-p;float l=length(d);if(l>R)continue;d/=l;float f=1.-l/R;f*=f;f*=clamp(dot(n,d)*.8+.2,0.,1.);if(dlD[i].w>-1.)f*=smoothstep(dlD[i].w,mix(dlD[i].w,1.,.55),dot(-d,dlD[i].xyz));s+=dlC[i]*f;}return s;}
 float ggx(vec3 n,vec3 v,vec3 l,float r){vec3 h=normalize(l+v);float a=r*r,a2=a*a,nh=max(dot(n,h),0.),nl=max(dot(n,l),0.),nv=max(dot(n,v),.05),k=(r+1.)*(r+1.)/8.,d=nh*nh*(a2-1.)+1.;return a2/(3.1416*d*d)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));}
+${NLGL}vec3 dynE(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){float R=dlP[i].w;if(R<=0.)continue;vec3 d=dlP[i].xyz-p;float l=length(d);if(l>R)continue;d/=l;float f=1.-l/R;f*=f;f*=clamp(dot(n,d)*.8+.2,0.,1.);if(dlD[i].w>-1.)f*=smoothstep(dlD[i].w,mix(dlD[i].w,1.,.55),dot(-d,dlD[i].xyz));if(f>.004)f*=dynS(i,p,n);s+=dlC[i]*f;}return s;}
 /* the colour of grass, from the river meadows up to the tops */
 vec3 turf(vec2 p,float y,float m3){float m1=vm(vec3(p*.011,1.)),m2=vm(vec3(p*.063,4.)),ds=smoothstep(.05,.4,(y-22.)/160.);vec3 t=mix(vec3(.105,.170,.036),vec3(.255,.225,.085),smoothstep(.42,.86,m1*.55+m2*.30+m3*.2));return mix(t,mix(vec3(.150,.128,.062),vec3(.165,.085,.128),smoothstep(.5,.68,m2*.6+m3*.45)*.8),ds*smoothstep(.25,.6,m1*.4+m2*.6+ds*.35))*(.82+.36*m3);}
 /* no field is one green. Damp hollows are cool and deep, high dry ground is straw, and it changes over a couple of hundred metres, then over a stone's throw, then from tussock to tussock */
@@ -27481,7 +27504,7 @@ vec3 gtone(vec2 p,float m3){float a=vm(vec3(p*.0047,2.)),b=vm(vec3(p*.019+3.,4.)
 vec3 upE(vec3 P,vec3 g,float py,float sv){float k=.5-.5*g.y;if(k<.02)return vec3(0.);float s=0.;if(sunFon>.5&&sunCol.r+sunCol.g>.01){vec2 f=g.xz/max(length(g.xz),.05);float r=(.5+1.7*dith(1.))*clamp(py*.8,.9,16.)+.3;vec2 q=P.xz+f*r+vec2(-f.y,f.x)*(dith(2.)-.5)*r*1.6;float y=town(q)?0.:landH(q);s=farSun(vec3(q.x,y+.05,q.y),vec3(0.,1.,0.),1.)*cldS(P);}return gndA*(sunCol*max(sunDir.y,.03)*s+(shC[0]+shC[1])*.8*sv)*k;}
 /* n bent normal, g true normal, V from the eye */
 vec3 shade(vec3 P,vec3 n,vec3 g,vec3 V,vec3 alb,float ro,float me,float ao){
- vec4 L=lampS(P,g);float py=P.y-gh(P),hi=smoothstep(0.,26.,py),sv=mix(L.a,1.,hi)*(g.y<-.5?.45:1.);if(py<-.25)sv=max(sv,.62);float lv=py<6.5?1.:exp(-(py-6.5)*.26);
+ vec4 L=lampS(P,g);L.rgb=max(L.rgb-lampCut(P,g),0.);float py=P.y-gh(P),hi=smoothstep(0.,26.,py),sv=mix(L.a,1.,hi)*(g.y<-.5?.45:1.);if(py<-.25)sv=max(sv,.62);float lv=py<6.5?1.:exp(-(py-6.5)*.26);
  vec3 lm=L.rgb*lv*(n.y>0.?mix(.55,1.,n.y):mix(.55,.14,-n.y)),ld=vec3(0.,1.,0.);
  /* the lamps are a map of light on the ground. The way it gets brighter is the way to the lamp, and that's enough to give brick its courses and wet stone its streaks */
  if(lampK>.02&&L.r+L.g>.01){float q0=dot(L.rgb,vec3(.4,.5,.1));vec2 gd=vec2(dot(lampS(P+vec3(1.6,0.,0.),g).rgb,vec3(.4,.5,.1)),dot(lampS(P+vec3(0.,0.,1.6),g).rgb,vec3(.4,.5,.1)))-q0;ld=normalize(vec3(gd.x,q0*.42,gd.y)+vec3(0.,1e-4,0.));lm*=clamp(.42+dot(n,ld)*.95,.06,1.5);}
@@ -27499,14 +27522,14 @@ vec3 shade(vec3 P,vec3 n,vec3 g,vec3 V,vec3 alb,float ro,float me,float ao){
  return c;}
 /* a crown of leaves. n which way that part of the crown faces, ao how far in among the others it is, s how much sun reaches it. Leaves pass light on: the far side of a tree glows, and
    the whole of it does when the sun is behind */
-vec3 leafy(vec3 P,vec3 n,vec3 V,vec3 al,float ao,float s,vec4 L){float nl=dot(n,sunDir),tw=max(dot(V,sunDir),0.),a2=ao*ao;vec3 su=sunCol*s;
+vec3 leafy(vec3 P,vec3 n,vec3 V,vec3 al,float ao,float s,vec4 L){L.rgb=max(L.rgb-lampCut(P,vec3(0.)),0.);float nl=dot(n,sunDir),tw=max(dot(V,sunDir),0.),a2=ao*ao;vec3 su=sunCol*s;
  vec3 E=skyE(n)*ao*mix(.35,1.,L.a)+gndC*(.5-.5*n.y)*1.6*(.3+.7*ao)+L.rgb*(.25+.35*ao)*(.7-.5*n.y)+dynE(P,n)+flashC*.4*ao+su*(clamp(nl*.86+.14,0.,1.)*mix(.55,1.05,ao));
  vec3 Tr=su*vec3(1.30,1.12,.30)*(.20*clamp(.5-nl*.5,0.,1.)*ao+.62*tw*tw*tw*tw*(.35+.65*ao));
  /* what a leaf passes on lands on the next one */E+=su*vec3(.30,.36,.10)*.34*ao;vec3 c=al*(E+Tr)*.3183;vec3 R=reflect(V,n);float F=.04+.5*pow(1.-clamp(dot(n,-V),0.,1.),5.);return c+(skyE(R)*.3183*.55*a2+su*min(ggx(n,-V,sunDir,.48),2.)*.8*a2)*F;}
 /* how open the ground under grass is. The blades shade it themselves, near you and a mile off alike, so what they do is a fixed share and only bigger things count beyond it */
 float grOp(vec3 P){return .88*smoothstep(.02,.40,giAt(P).a);}
 /* standing grass, h up the blade from the ground (0) to the tip (1), s how much sun gets there. Blades stand up, so a low sun lights them better than it lights the ground, and shines through them when you look towards it */
-vec3 leafL(vec3 P,vec3 V,vec3 al,float h,float s,float op){vec4 L=lampS(P,vec3(0.));float y=max(sunDir.y,0.),sd=sqrt(max(1.-y*y,0.)),tw=max(dot(V,sunDir),0.);vec3 up=vec3(0.,1.,0.),su=sunCol*s,
+vec3 leafL(vec3 P,vec3 V,vec3 al,float h,float s,float op){vec4 L=lampS(P,vec3(0.));L.rgb=max(L.rgb-lampCut(P,vec3(0.)),0.);float y=max(sunDir.y,0.),sd=sqrt(max(1.-y*y,0.)),tw=max(dot(V,sunDir),0.);vec3 up=vec3(0.,1.,0.),su=sunCol*s,
  E=skyE(up)*(.30+.62*h)*L.a*mix(1.,op,.8)+su*(y*(.30+.72*h)+sd*.17*h)+(L.rgb*(.35+.45*h)+dynE(P,up))+flashC*.5*h,Tr=su*h*(.10*sd+.50*tw*tw*tw*tw)*vec3(1.20,1.08,.42);
  float gz=pow(1.-clamp(-V.y,0.,1.),4.);return al*(E+Tr)*.3183+skyE(vec3(V.x*.6,.8,V.z*.6))*.3183*.030*gz*h*L.a;}
 /* the air between you and it. Clean air takes the blue out of what's behind it and puts the sky's own light in, thinning with height; fog is grey, lies low and takes everything */
@@ -27929,7 +27952,7 @@ car:`flat varying vec4 vS;varying vec3 vL;void main(){vec3 g=normalize(vN),V=nor
 /* ---------- setting up ---------- */
 let ready=false;
 function init(){if(ready)return;T=G.T;ready=true;GIU.giM.value=GIU.giM.value||new T.Matrix4();WMIR.U.refM.value=WMIR.U.refM.value||new T.Matrix4();const u=v=>({value:v});
- Object.assign(U,{skyC:u(v3(1,1,1)),hzC:u(v3()),znC:u(v3()),gndC:u(v3()),sunDir:G.skyU.dir,sunCol:u(v3()),sunTn:u(v3()),day:u(1),tm:u(0),wetC:G.wetU.wetK,rainC:G.wetU.rainK,glossK:G.glossU,flashC:u(0),lampK:u(1),fogP:u(new T.Vector4(.0021,0,.02,0)),occ:u(new T.Vector4(.3,.3,.9,.3)),windC:u(new T.Vector2(.4,.2)),bendK:u(0),
+ NL.init();Object.assign(U,NL.U,{skyC:u(v3(1,1,1)),hzC:u(v3()),znC:u(v3()),gndC:u(v3()),sunDir:G.skyU.dir,sunCol:u(v3()),sunTn:u(v3()),day:u(1),tm:u(0),wetC:G.wetU.wetK,rainC:G.wetU.rainK,glossK:G.glossU,flashC:u(0),lampK:u(1),fogP:u(new T.Vector4(.0021,0,.02,0)),occ:u(new T.Vector4(.3,.3,.9,.3)),windC:u(new T.Vector2(.4,.2)),bendK:u(0),
   cabS:u(new T.Vector4(0,1,0,0)),cabW:u(new T.Vector4(1.8,4.3,.1,.4)),cabX:u(v3()),cabL:u(v3()),dynT:u(null),dynM:u(new T.Matrix4()),dynP:u(v3()),dynF:u(1),dynOn:u(0),lampT:u(null),lampR:u(new T.Vector4(0,0,1,1)),lampT2:u(null),lampR2:u(new T.Vector4(0,0,1,1)),landT:u(null),landR:u(new T.Vector4(0,0,1,1)),cropT:u(null),cropR:u(new T.Vector4(0,0,1,1)),orgC:u(new T.Vector2()),cloudK:u(0),sunFT:u(null),sunFm:u(new T.Matrix4()),sunFp:u(v3()),sunFf:u(1),sunFd:u(v3(0,1,0)),sunFm2:u(new T.Matrix4()),sunFp2:u(v3()),sunFd2:u(v3(0,1,0)),sunFf2:u(0),gndA:u(v3(.25,.24,.21)),sunFon:u(0),seaY:u(0),lampOn:u(new Float32Array(10).fill(0)),
   dlP:u(Array.from({length:6},()=>new T.Vector4())),dlD:u(Array.from({length:6},()=>new T.Vector4(0,0,0,-2))),dlC:u(Array.from({length:6},()=>v3()))},G.sunU,GIU,WMIR.U);for(const k of['skyT','cldK','cldO','shC'])U[k]=ATMO.U[k]}
 const tex2=(c,o)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.wrapS=t.wrapT=o&&o.rep?T.RepeatWrapping:T.ClampToEdgeWrapping;return t};
@@ -28014,9 +28037,11 @@ function tod(m){m=((m%1440)+1440)%1440;const q=Math.round(m*4)/4,wk=Math.round(W
 /* ---------- lamps ---------- */
 /* a lamp: {x,y,z,r reach,c [r,g,b],k strength,g group}. The map is drawn again when a group goes out */
 const LAMPS=[],GRP=new Float32Array(10).fill(1);let lampCv=null,skyV=null,MAPB=null,lampDirty=false;
-function lampMap(b){if(b)MAPB=b;const{x0,z0,x1,z1,m}=MAPB,w=Math.round((x1-x0)/m),h=Math.round((z1-z0)/m),A=new Float32Array(w*h*3);
+function lampMap(b,tops){if(b)MAPB=b;const{x0,z0,x1,z1,m}=MAPB,w=Math.round((x1-x0)/m),h=Math.round((z1-z0)/m),A=new Float32Array(w*h*3);
+ /* what stands on each metre of ground, so that no lamp shines through a building */if(tops){const H=MAPB.H=new Float32Array(w*h);for(const t of tops){if(t[4]<2.5)continue;const a=Math.max(0,Math.ceil((t[0]-x0)/m-.5)),c=Math.min(w-1,Math.floor((t[2]-x0)/m-.5)),e=Math.max(0,Math.ceil((t[1]-z0)/m-.5)),f=Math.min(h-1,Math.floor((t[3]-z0)/m-.5));for(let j=e;j<=f;j++)for(let i=a;i<=c;i++)if(t[4]>H[j*w+i])H[j*w+i]=t[4]}}
+ const H=MAPB.H,clear=(l,x,z)=>{if(!H)return 1;const dx=x-l.x,dz=z-l.z,d=Math.hypot(dx,dz),y=l.y===undefined?2.4:l.y;for(let s=1.2;s<d-1.2;s+=1){const k=s/d,a=Math.floor((l.x+dx*k-x0)/m),b=Math.floor((l.z+dz*k-z0)/m);if(a>=0&&b>=0&&a<w&&b<h&&H[b*w+a]>y*(1-k)+1.2)return 0}return 1};
  for(const l of LAMPS){const k=l.k*(l.g===undefined?1:GRP[l.g])*(l.off?0:1);if(k<=0)continue;const R=l.r,a=Math.max(0,Math.floor((l.x-R-x0)/m)),c=Math.min(w-1,Math.ceil((l.x+R-x0)/m)),e=Math.max(0,Math.floor((l.z-R-z0)/m)),f=Math.min(h-1,Math.ceil((l.z+R-z0)/m));
-  for(let j=e;j<=f;j++){const dz=(j+.5)*m+z0-l.z;for(let i=a;i<=c;i++){const dx=(i+.5)*m+x0-l.x;let d=Math.hypot(dx,dz)/R;if(d>=1)continue;let v=(1-d)*(1-d)*k;if(l.box){const q=l.box;v=k*Math.max(0,1-Math.max(0,Math.max(q[0]-l.x-dx,l.x+dx-q[2],q[1]-l.z-dz,l.z+dz-q[3]))/R);v*=v/k}const o=(j*w+i)*3;A[o]+=l.c[0]*v;A[o+1]+=l.c[1]*v;A[o+2]+=l.c[2]*v}}}
+  for(let j=e;j<=f;j++){const dz=(j+.5)*m+z0-l.z;for(let i=a;i<=c;i++){const dx=(i+.5)*m+x0-l.x;let d=Math.hypot(dx,dz)/R;if(d>=1)continue;let v=(1-d)*(1-d)*k;if(!l.box&&!clear(l,l.x+dx,l.z+dz))continue;if(l.box){const q=l.box;v=k*Math.max(0,1-Math.max(0,Math.max(q[0]-l.x-dx,l.x+dx-q[2],q[1]-l.z-dz,l.z+dz-q[3]))/R);v*=v/k}const o=(j*w+i)*3;A[o]+=l.c[0]*v;A[o+1]+=l.c[1]*v;A[o+2]+=l.c[2]*v}}}
  const D=lampCv&&lampCv.length===w*h*4?lampCv:(lampCv=new Uint8Array(w*h*4));for(let i=0,n=w*h;i<n;i++){D[i*4]=Math.min(255,Math.sqrt(A[i*3]/6)*255);D[i*4+1]=Math.min(255,Math.sqrt(A[i*3+1]/6)*255);D[i*4+2]=Math.min(255,Math.sqrt(A[i*3+2]/6)*255);D[i*4+3]=skyV?skyV[i]:255}
  if(U.lampT.value)U.lampT.value.dispose();const t=new T.DataTexture(D,w,h,T.RGBAFormat,T.UnsignedByteType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.lampT.value=t;U.lampR.value.set(x0,z0,1/(x1-x0),1/(z1-z0));lampDirty=false}
 /* the same for the country, once and more coarsely. sky(x,z) is how much of the sky gets through, 0 to 1 */
@@ -28044,7 +28069,7 @@ function farShadow(d){const cp=G.cam.position,r=G.r,now=performance.now();if(!fa
 let dynRT=null,dynMt=null;const dyn={s:null,mats:null};
 /* depth as the sun sees it, for instances */
 function dynMat(){if(dynMt)return dynMt;dynMt=new T.ShaderMaterial({uniforms:{cp:{value:v3()},sd:{value:v3()},far:{value:1}},side:T.DoubleSide,vertexShader:'varying vec3 wp;void main(){wp=(instanceMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',fragmentShader:'uniform vec3 cp,sd;uniform float far;varying vec3 wp;void main(){gl_FragColor=vec4(dot(cp-wp,sd)/far,0.,0.,1.);}'});return dynMt}
-function dynShadow(d,at){if(!dyn.s||!dyn.s.children.some(c=>c.visible&&(c.count===undefined||c.count>0))){U.dynOn.value=0;return}const r=G.r,res=G.q==='low'?512:QUALITY[G.q].air>12?2048:1024;if(!dynRT||dynRT.width!==res){if(dynRT)dynRT.dispose();dynRT=new T.WebGLRenderTarget(res,res,{type:T.HalfFloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});dyn.c=new T.OrthographicCamera(-1,1,1,-1,.1,1)}
+function dynShadow(d,at){if(NL.U.nlOn.value)return;if(!dyn.s||!dyn.s.children.some(c=>c.visible&&(c.count===undefined||c.count>0))){U.dynOn.value=0;return}const r=G.r,res=G.q==='low'?512:QUALITY[G.q].air>12?2048:1024;if(!dynRT||dynRT.width!==res){if(dynRT)dynRT.dispose();dynRT=new T.WebGLRenderTarget(res,res,{type:T.HalfFloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});dyn.c=new T.OrthographicCamera(-1,1,1,-1,.1,1)}
  const h=34,D=v3(...d).normalize(),st=h*2/res,cam=dyn.c,far=170;const c=v3(at[0],at[2]||0,at[1]);cam.left=cam.bottom=-h;cam.right=cam.top=h;cam.far=far;cam.up.set(0,1,0);cam.position.copy(c).addScaledVector(D,80);cam.lookAt(c);cam.updateMatrixWorld(true);
  // move in whole texels so edges don't crawl
  const q=c.clone().applyMatrix4(cam.matrixWorldInverse),e=cam.matrixWorld.elements,sx=Math.round((e[12]*e[0]+e[13]*e[1]+e[14]*e[2])/st)*st-(e[12]*e[0]+e[13]*e[1]+e[14]*e[2]),sy=Math.round((e[12]*e[4]+e[13]*e[5]+e[14]*e[6])/st)*st-(e[12]*e[4]+e[13]*e[5]+e[14]*e[6]);cam.position.x+=e[0]*sx+e[4]*sy;cam.position.y+=e[1]*sx+e[5]*sy;cam.position.z+=e[2]*sx+e[6]*sy;cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
@@ -28064,9 +28089,62 @@ function frame(dt,D){const e=G.meterCut?1:Math.min(1,dt*3),L=(c,k)=>c.map(v=>lin
  const fg=API.fogK!==undefined?API.fogK+.0045*WX.fog*WX.fog+.00002*gl:.00058+.0052*WX.fog+.0006*gl;U.fogP.value.set(fg,.00010*(1+1.6*WX.cloud*.4),API.fogK!==undefined?.0006:.012,0);
  for(let i=0;i<10;i++)U.lampOn.value[i]=GRP[i]*LK;
  const lit=1-Math.min(1,Math.max(0,(D.day*(1-.32*WX.cloud)-.26)/.22));LK=lit;U.lampK.value=lit*2.1;if(lampDirty)lampMap();
- DL.sort((a,b)=>(b.pri||0)-(a.pri||0));for(let i=0;i<6;i++){const q=DL[i],P=U.dlP.value[i];if(!q){P.w=0;continue}P.set(q.p[0],q.p[1],q.p[2],q.r);if(q.d)U.dlD.value[i].set(q.d[0],q.d[1],q.d[2],q.cos);else U.dlD.value[i].set(0,0,0,-2);U.dlC.value[i].set(q.c[0],q.c[1],q.c[2])}DL.length=0}
+ DL.sort((a,b)=>(b.pri||0)-(a.pri||0));{const w=WORLD.mode==='world';NL.frame(dt,D.sun1<.05?LK:0,w?WORLD.LL:LAMPS,GRP,dyn.s,[dynMat(),...(dyn.mats||[])],w?(x,z)=>WORLD.soil(x,z)||0:(x,z)=>TOWN.out(x,z)?LAND.soil(x,z)||0:0,DL)}for(let i=0;i<6;i++){const q=DL[i],P=U.dlP.value[i];if(!q){P.w=0;continue}P.set(q.p[0],q.p[1],q.p[2],q.r);if(q.d)U.dlD.value[i].set(q.d[0],q.d[1],q.d[2],q.cos);else U.dlD.value[i].set(0,0,0,-2);U.dlC.value[i].set(q.c[0],q.c[1],q.c[2])}DL.length=0}
 let LK=1;
 const API={redoFar(){FMAP[0].k=FMAP[1].k=''},COV,covAt,cover,init,mat,Geo,U,LAMPS,GRP,DL,tod,tileOf,lampMap,lampMap2,skyMap,farShadow,farScene,dyn,dynMat,dynShadow,frame,setTex,tex2,requal,hex,LIB,VS,roots,TX,relamp(){lampDirty=true},cutTex,get lit(){return LK},Buf};return API})();
+
+/* ============ EVERY LAMP THROWS SHADOWS ============
+   The map of lamplight (33_city.js) says how bright the ground is, from above, and knows nothing about what stands in the way. So the nearest twenty lamps and shop windows each get a picture of
+   what's in front of them, and wherever something is, that lamp's share of the light is taken off again. Nothing is ever brighter for it: a lamp gives what it always gave, less its shadows.
+   Headlights, blue lights and the lamps in a train do the same. All the pictures are one texture of twenty-four squares, which takes over the one that people's shadows in the sun use by day
+   (dynT): there are only sixteen to go round */
+const NLN=20,NLD=4,NLX=6,NLY=4,NLS=512,NLF=40,TAN_L=2.3,TAN_W=1.9,TAN_S=.85;
+const NLGL=`uniform vec4 nlP[${NLN}],nlC[${NLN}],nlD[${NLN}],nlQ[6];uniform float nlOn;
+/* how much of a light gets through. z how far along the way it faces, s where that lands on its picture (-1..1), w how big the light is over how wide the picture is.
+   A shadow is sharp where it starts and softer the further it falls */
+float nlSh(float id,float z,vec2 s,float w,float jt){float e=max(abs(s.x),abs(s.y));if(id<0.||z<.35||e>.97)return 1.;vec2 tl=vec2(mod(id,${NLX}.),floor(id/${NLX}.+.01)),b=s*.5+.5,k=vec2(1./${NLX}.,1./${NLY}.);float d=(z-.045)/${NLF}.,B=0.,n=0.,R=clamp(w/z*2.,.006,.035);
+ for(int i=0;i<4;i++){float a=jt+float(i)*1.571,r=R*(.35+.65*float(i)*.3333);float h=textureLod(dynT,(tl+clamp(b+vec2(cos(a),sin(a))*r,.004,.996))*k,0.).r;if(h<d){B+=h;n+=1.;}}if(n<.5)return 1.;
+ B=B/n*${NLF}.;float rr=clamp(w*(z-B)/max(B*z,.05),.0016,R),g=0.;for(int i=0;i<7;i++){float a=jt+.6+float(i)*2.4,r=sqrt((float(i)+.5)/7.)*rr;g+=textureLod(dynT,(tl+clamp(b+vec2(cos(a),sin(a))*r,.004,.996))*k,0.).r>d?1.:0.;}return mix(g/7.,1.,smoothstep(.88,.97,e));}
+float nlJ(){return fract(52.9829189*fract(dot(gl_FragCoord.xy+sunFr*5.59,vec2(.06711056,.00583715))))*6.2832;}
+/* what the lamps would have given P, facing n, if nothing stood in the way. nlP where a lamp is and how far it reaches on the map, nlC its light there and its square, nlD which way a window
+   faces and half its width (0: a lamp, which shines down) */
+vec3 lampCut(vec3 P,vec3 n){vec3 s=vec3(0.);if(nlOn<.01)return s;vec2 mq=P.xz+n.xz*1.1;float jt=nlJ();
+ for(int i=0;i<${NLN};i++){vec4 L=nlP[i];if(L.w<=0.)continue;float m=1.-length(L.xz-mq)/L.w;if(m<=.02)continue;vec4 D=nlD[i];vec3 o=P-L.xyz;float l=length(o),sh;
+  if(D.z>0.){vec3 N=vec3(D.x,0.,D.y);float z=dot(o,N);if(z<.05)continue;o+=n*(.05+.02*z);z=dot(o,N);sh=nlSh(nlC[i].w,z,vec2(dot(o,vec3(-D.y,0.,D.x)),o.y)/(max(z,.01)*${TAN_W}),min(D.z,1.6)*.16,jt);}
+  else{o+=n*((.03+.022*l)*(1.-.85*abs(n.y)));float z=-o.y;sh=nlSh(nlC[i].w,z,vec2(o.x,-o.z)/(max(z,.01)*${TAN_L}),.05,jt);}
+  s+=nlC[i].rgb*(m*m*(1.-sh));}
+ return s*.92;}
+/* and the same for the lamps that move. nlQ: which way it points and its square */
+float dynS(int i,vec3 P,vec3 n){vec4 Q=nlQ[i];if(nlOn<.01||Q.w<0.)return 1.;vec3 o=P-dlP[i].xyz;float l=length(o);o+=n*(.03+.012*l);
+ if(dlD[i].w>-1.){vec3 N=Q.xyz,X=normalize(vec3(-N.z,0.,N.x)),Y=cross(X,N);float z=dot(o,N);return nlSh(Q.w,z,vec2(dot(o,X),dot(o,Y))/(max(z,.01)*${TAN_S}),.05,nlJ());}
+ float z=-o.y;return nlSh(Q.w,z,vec2(o.x,-o.z)/(max(z,.01)*${TAN_L}),.05,nlJ());}
+`;
+const NL=(()=>{let T=null,rt=null,cam=null,t=0;const cur=[],tiles=new Array(NLN).fill(null),mov=[];const U={nlP:{value:[]},nlC:{value:[]},nlD:{value:[]},nlQ:{value:[]},nlOn:{value:0}};let up=null,sd=null;
+function init(){T=G.T;for(let i=0;i<NLN;i++){U.nlP.value.push(new T.Vector4());U.nlC.value.push(new T.Vector4(0,0,0,-1));U.nlD.value.push(new T.Vector4());}for(let i=0;i<6;i++)U.nlQ.value.push(new T.Vector4(0,0,0,-1));sd=new T.Vector3();up=new T.Vector3()}
+const FL={n:[0,1],s:[0,-1],e:[1,0],w:[-1,0]};
+/* the lamps worth having as lights of their own: how much of your view each can matter to */
+function pick(list,grp,x,y,z,fx,fz){const c=[];for(const l of list){const k=l.k*(l.g===undefined?1:grp[l.g])*(l.off?0:1);if(k<.5||l.y===undefined&&!l.sh)continue;const dx=l.x-x,dz=l.z-z,d=Math.hypot(dx,dz);if(d>95)continue;const a=(dx*fx+dz*fz)/(d||1);c.push([k*l.r*(l.p?1.5:l.sh?1.35:1)/(5+d)*(a>-.1||d<l.r*1.3?1:.35),l,d])}c.sort((a,b)=>b[0]-a[0]);return c.slice(0,NLN)}
+/* one light's picture of what stands in front of it. d: the way it faces; none is straight down */
+function draw(i,x,y,z,d,tan,dyn,sets){const r=G.r;if(!rt){rt=new T.WebGLRenderTarget(NLX*NLS,NLY*NLS,{type:T.HalfFloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});cam=new T.PerspectiveCamera(90,1,.35,NLF)}
+ cam.fov=2*Math.atan(tan)*180/Math.PI;cam.near=d?.06:.45;cam.updateProjectionMatrix();cam.position.set(x,y,z);if(d){cam.up.set(0,1,0);cam.lookAt(x+d[0],y+d[1],z+d[2]);sd.set(-d[0],-d[1],-d[2])}else{cam.up.set(0,0,-1);cam.lookAt(x,y-1,z);sd.set(0,1,0)}cam.updateMatrixWorld(true);
+ for(const m of sets){const u=m.uniforms;u.cp.value.copy(cam.position);u.sd.value.copy(sd);u.far.value=NLF;if(u.lpt)u.lpt.value.set(x,y,z,1)}
+ const ac=r.autoClear,cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha(),o=r.getRenderTarget(),rz=G.revZOn;G.revZOn=false;const X=(i%NLX)*NLS,Y=Math.floor(i/NLX)*NLS;rt.viewport.set(X,Y,NLS,NLS);rt.scissor.set(X,Y,NLS,NLS);rt.scissorTest=true;r.setRenderTarget(rt);r.setClearColor(0xffffff,1);r.autoClear=false;r.clear();r.render(castScene(WD.reg,1),cam);if(dyn)r.render(dyn,cam);r.setRenderTarget(o);r.setClearColor(cc,ca);r.autoClear=ac;G.revZOn=rz;for(const m of sets)if(m.uniforms.lpt)m.uniforms.lpt.value.w=0}
+const shot=(q,dyn,sets)=>{const l=q.l;if(l.sh){const f=FL[l.sh.d]||FL.n,o=l.sh.o-.12;draw(q.tile,l.x-f[0]*o,q.y,l.z-f[1]*o,[f[0],0,f[1]],TAN_W,dyn,sets)}else draw(q.tile,l.x,q.y,l.z,null,TAN_L,dyn,sets);q.at=performance.now()};
+/* LK how much the lamps are on, 0 to 1. floor(x,z) how high the ground is. DL the lamps that move, most important first */
+function frame(dt,LK,list,grp,dyn,mats,floor,DL){if(!T)return;const Q=QUALITY[G.q],on=LK>.02&&Q.ao&&list;U.nlOn.value=on?1:0;for(const q of U.nlQ.value)q.w=-1;if(!on){off();return}
+ const c=G.cam.position,e=G.cam.matrixWorld.elements,cut=G.meterCut;t-=dt;if(t<=0||cut){t=.25;const w=new Map(pick(list,grp,c.x,c.y,c.z,-e[8],-e[10]).map(q=>[q[1],q[2]]));for(const q of cur){q.on=w.has(q.l);if(q.on){q.d=w.get(q.l);w.delete(q.l)}}
+  for(const[l,d]of w){if(cur.length>=NLN){const i=cur.findIndex(q=>!q.on&&(q.k<.03||cut));if(i<0)continue;tiles[cur[i].tile]=null;cur.splice(i,1)}const i=tiles.indexOf(null);if(i<0)break;const g=floor(l.x,l.z)||0,q={l,d,k:cut?1:0,on:true,tile:i,at:0,g,y:l.y===undefined?g+(l.sh?1.55:2.4):l.y};tiles[i]=q;cur.push(q)}}
+ const sets=[bakeMats().sdep,...(mats||[])].filter(m=>m&&m.uniforms&&m.uniforms.cp);let n=cut?NLN:2;for(const q of cur.slice().sort((a,b)=>a.d-b.d))if(!q.at&&n>0){shot(q,dyn,sets);n--}
+ /* whatever moves under the nearest few is drawn again, one lamp a frame */if(n>0){const s=cur.filter(q=>q.d<30).sort((a,b)=>a.at-b.at)[0];if(s)shot(s,dyn,sets)}
+ /* and the lamps that move themselves, one a frame: they're drawn from where they are, so there's a square each and no more than four */
+ {const D=(DL||[]).slice(0,6);let b=-1,ba=1e18;for(let i=0;i<NLD&&i<D.length;i++){const m=mov[i]||(mov[i]={at:0});if(m.at<ba){ba=m.at;b=i}const q=D[i],d=q.d;m.ok=m.at&&m.has===!!d;U.nlQ.value[i].set(d?d[0]:0,d?d[1]:-1,d?d[2]:0,m.ok?NLN+i:-1);if(d){const l=Math.hypot(...d)||1;U.nlQ.value[i].x/=l;U.nlQ.value[i].y/=l;U.nlQ.value[i].z/=l}}
+  for(let i=0;i<NLD&&i<D.length;i++)if(cut||i===b){const q=D[i],m=mov[i];draw(NLN+i,q.p[0],q.p[1],q.p[2],q.d||null,q.d?TAN_S:TAN_L,dyn,sets);m.at=performance.now();m.has=!!q.d;U.nlQ.value[i].w=NLN+i}for(let i=D.length;i<mov.length;i++)mov[i].at=0}
+ for(let i=0;i<NLN;i++){const q=cur[i],P=U.nlP.value[i];if(!q){P.w=0;continue}q.k+=((q.on?1:0)-q.k)*Math.min(1,dt*3.5);if(cut)q.k=q.on?1:0;const l=q.l,g=l.g===undefined?1:grp[l.g],k=l.k*g*(l.off?0:1)*q.k*(q.at?1:0),C=U.nlC.value[i],D=U.nlD.value[i];if(q.k<.004||k<=0){P.w=0;continue}
+  const s=k*LK*2.1;C.set(l.c[0]*s,l.c[1]*s,l.c[2]*s,q.tile);
+  if(l.sh){const f=FL[l.sh.d]||FL.n;P.set(l.x,q.y,l.z,l.r);D.set(f[0],f[1],l.sh.w/2,0)}else{P.set(l.x,q.y,l.z,l.r);D.set(0,0,0,0)}}
+ if(rt){CGL.U.dynT.value=rt.texture;CGL.U.dynOn.value=0}}
+function off(){cur.length=0;tiles.fill(null);mov.length=0;U.nlOn.value=0;t=0}
+return{init,U,frame,cur,off,get rt(){return rt}}})();
 
 /* ============ THE CITY: HOW THINGS ARE BUILT ============
    The parts everything out here is made from: walls with real windows, shop fronts, front doors, roofs, trees, lamps,
@@ -28131,7 +28209,7 @@ function shopFront(F,u0,u1,h,s,o){o=o||{};const w=u1-u0,c=CGL.hex(s.c),dk=mix(c,
  for(let u=u0+w/2-sw/2+.5;u<u0+w/2+sw/2;u+=1.5){F.box(D,'pl',u-.012,h-.02,.28,u+.012,h+.22,.3,'#222',{r:.4});F.box(D,'em',u-.09,h+.16,.24,u+.09,h+.23,.5,'#ffe2b0',{r:.4,b:1,d:[1,0,5,0]})}
  const aw=o.awn===undefined?r()<.38:o.awn;if(aw){const y=h-fh-.02,a2=lt?'#ffffff':'#f2ead8',n=Math.round((w-.3)/.42);for(let i=0;i<n;i++){const a=u0+.15+(w-.3)*i/n,b=u0+.15+(w-.3)*(i+1)/n,cc=i%2?a2:c;D.q('pl:t:2',F.p(a,y-.62,1.35),F.p(b,y-.62,1.35),F.p(b,y,.12),F.p(a,y,.12),[.8,0,.8,0],cc);F.q(D,'pl:x:2',a,y-.84,b,y-.62,1.35,[.8,0,.8,0],cc)}}
  else if(r()<.45){const u=r()<.5?u0+.2:u1-.2,ic=icon(o.ic||['tag','bread','chip','tag','tag','glass','cup','tag','tag','tag','tag'][k],css(c),fg);F.box(D,'pl',u-.015,h+.52,.02,u+.015,h+.56,.86,'#26262a',{r:.4,b:1});if(ic)for(const s2 of[1,-1]){const a=F.p(u+.02*s2,h-.12,s2>0?.82:.22),b=F.p(u+.02*s2,h-.12,s2>0?.22:.82);D.q('sg:sign',a,b,[b[0],h+.48,b[2]],[a[0],h+.48,a[2]],ic,'#ffffff',[.8,0,0,0])}}
- F.lamp(u0+w/2,1.4,{r:5.5+w*.3,c:k===2?[.7,.85,1]:k===5?[1,.5,.25]:[1,.76,.48],k:.9});
+ F.lamp(u0+w/2,1.4,{sh:{d:F.d,w:w-.4,h:Math.max(1.6,ph-.5),o:1.3},y:GY+.45+(ph-.5)/2,r:5.5+w*.3,c:k===2?[.7,.85,1]:k===5?[1,.5,.25]:[1,.76,.48],k:.9});
  // the way in
  const dp=F.p(u0+dl+dw/2,0,.9);SHOPS.push({n:s.n,k,x:dp[0],z:dp[2],d:F.d});if(o.place)o.place.at=[dp[0],dp[2]];return sd}
 /* a house's front door, with its step, its lamp and usually a camera bell */
@@ -28810,7 +28888,7 @@ async function build2(say){state=1;const T=G.T,t0=performance.now();CGL.init();i
  const all=Object.values(CITYPLAN.CH);for(let i=0;i<all.length;i++){const c=all[i],m=c.m.group(),d=c.d.group();for(const g of[m,d])for(const o of g.children){o.geometry.computeBoundingSphere();o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.x-b.min.x<400){c.x0=Math.min(c.x0,b.min.x);c.x1=Math.max(c.x1,b.max.x);c.z0=Math.min(c.z0,b.min.z);c.z1=Math.max(c.z1,b.max.z)}}
   addCast(m,1);addCast(d,0);root.add(m,d);chunks.push({x0:c.x0,z0:c.z0,x1:c.x1,z1:c.z1,m,d,id:c.id,o:c.o});if(performance.now()-t>28){if(say)say('Unpacking bricks',.74+.14*i/all.length);await next();t=performance.now()}}
  const F=CITYPLAN.far;for(const g of[F.m.group(),F.d.group(),F.x2.group()]){root.add(g);if(g.children.length)addCast(g,0)}
- if(say)say('Measuring the sky',.9);await next();const B={x0:-480,z0:-360,x1:480,z1:390,m:1};CGL.skyMap(B,topAt);await next();if(say)say('Switching on the lamps',.94);CGL.lampMap(B);await next();if(say)say('Planting the avenues',.96);{const a=performance.now();COUNTRY.plant();tm.woods=performance.now()-a}await next();
+ if(say)say('Measuring the sky',.9);await next();const B={x0:-480,z0:-360,x1:480,z1:390,m:1};CGL.skyMap(B,topAt);await next();if(say)say('Switching on the lamps',.94);CGL.lampMap(B,CB.TOP);await next();if(say)say('Planting the avenues',.96);{const a=performance.now();COUNTRY.plant();tm.woods=performance.now()-a}await next();
  // what you can bump into, and what you can stand on
  const hash={},shash={};for(const q of CB.BOX){for(let i=Math.floor(q[0]/4);i<=Math.floor(q[2]/4);i++)for(let j=Math.floor(q[1]/4);j<=Math.floor(q[3]/4);j++){const k=i+','+j;(hash[k]||(hash[k]=[])).push(q)}}for(const s of CB.FLOOR)for(let i=Math.floor(s.x0/4);i<=Math.floor(s.x1/4);i++)for(let j=Math.floor(s.z0/4);j<=Math.floor(s.z1/4);j++){const k=i+','+j;(shash[k]||(shash[k]=[])).push(s)}
  R=G.regions.city={groups:{},obj:root,hash,shash,hAt:ground,hit:(x,z,r,a,b)=>WORLD.mode==='home'&&WORLD.hit(x,z,r,a,b),hs:(x,z,cy)=>WORLD.mode==='home'?WORLD.hs(x,z,cy):-1e9,steep:(x,z,h)=>{if(!TOWN.out(x,z))return false;const y=LAND.soil(x,z);if(y===null||h>y+.03)return false;const g=LAND.slope(x,z);return g[0]*g[0]+g[1]*g[1]>1.05},fog:[.6,.66,.76],fr:[160,1500],amb:[.6,.62,.7],day:1,sunSep:1,lmSkip:1,streetY:0,mOn:true,cast,castG:cast};G.zones.city=[];G.boxes.city=[];G.walls.city=[];G.lights.city=[];G.scene.add(root);CGL.farScene.s=farc;lampList();
@@ -31218,8 +31296,8 @@ function peopleMesh(){PM=crowdMesh(MAX);CTY.R.obj.add(PM)}
 function crowdMesh(MAX){let PM;const T=G.T;crowdAtlas();const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0]),3));g.setIndex([0,1,2,0,2,3]);const at={};for(const k of['a0','a1']){at[k]=new T.InstancedBufferAttribute(new Float32Array(MAX*4),4);at[k].usage=T.DynamicDrawUsage;g.setAttribute(k,at[k])}g.instanceCount=0;
  const own={map:{value:CRD.tex},cell:{value:new T.Vector4(CRD.cw,CRD.ch,CRD.cols,CRD.n36)},ttp:{value:0},eyeP:{value:new T.Vector3()}},U=Object.assign({},CGL.U,own);
  /* a0: x y z facing. a1: sprite, flip, how far fallen, walking (0..1) + phase */
- const vs=sun=>`attribute vec4 a0,a1;uniform vec4 cell;uniform float ttp;uniform vec3 eyeP;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform vec3 sdir;
- void main(){vec3 p=a0.xyz;vec2 v=${sun?'normalize(sdir.xz+1e-4)':'normalize(cameraPosition.xz-p.xz+1e-4)'};vec2 ve=normalize(eyeP.xz-p.xz+1e-4);vec3 r=vec3(v.y,0.,-v.x);float back=dot(${sun?'ve':'v'},vec2(sin(a0.w),cos(a0.w)))<-.12?(a1.x>71.5?4.:cell.w):0.,c=floor(a1.x)+back,wk=floor(a1.w),ph=fract(a1.w)*6.283,st=step(a1.z,-.5),lo=a1.z<-1.5?.49:.364,py=position.y*mix(1.,1.-lo,st),pt=mix(position.y,lo+position.y*(1.-lo),st);/* sitting: from the hips up, or in a deep seat with arms from the waist */
+ const vs=sun=>`attribute vec4 a0,a1;uniform vec4 cell;uniform float ttp;uniform vec3 eyeP;varying vec2 vU;varying vec3 vP;varying float vX,vY;varying vec3 vR;uniform vec3 sdir;${sun?'uniform vec4 lpt;':''}
+ void main(){vec3 p=a0.xyz;vec2 v=${sun?'normalize((lpt.w>.5?lpt.xz-p.xz:sdir.xz)+1e-4)':'normalize(cameraPosition.xz-p.xz+1e-4)'};vec2 ve=normalize(eyeP.xz-p.xz+1e-4);vec3 r=vec3(v.y,0.,-v.x);float back=dot(${sun?'ve':'v'},vec2(sin(a0.w),cos(a0.w)))<-.12?(a1.x>71.5?4.:cell.w):0.,c=floor(a1.x)+back,wk=floor(a1.w),ph=fract(a1.w)*6.283,st=step(a1.z,-.5),lo=a1.z<-1.5?.49:.364,py=position.y*mix(1.,1.-lo,st),pt=mix(position.y,lo+position.y*(1.-lo),st);/* sitting: from the hips up, or in a deep seat with arms from the waist */
   float s=wk*.01,bob=abs(sin(ttp*5.6+ph))*.035*s,sw=sin(ttp*5.6+ph)*.03*s+sin(ttp*.9+ph)*.006*position.y,f=max(a1.z,0.);
   vec3 up=vec3(0.,cos(f),0.)+r*sin(f)*a1.y;vec3 rr=r*cos(f)-vec3(0.,sin(f),0.)*a1.y;vec3 w=p+rr*(position.x*${SPW.toFixed(3)}+sw*position.y)*a1.y+up*py*${SPM.toFixed(3)}+vec3(0.,bob-.012+.16*sin(f),0.);
   vU=vec2((mod(c,cell.z)+position.x+.5)*cell.x,1.-(floor(c/cell.z)+1.-pt)*cell.y);vP=w;vX=position.x;vY=position.y;vR=r;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
@@ -31229,7 +31307,7 @@ function crowdMesh(MAX){let PM;const T=G.T;crowdAtlas();const g=new T.InstancedB
   gl_FragColor=vec4(haze(c.rgb*E*.3183,vP),1.);}`,side:T.DoubleSide});
  PM=new T.Mesh(g,m);PM.at=at;PM.own=own;PM.frustumCulled=false;PM.userData.noAO=1;PM.matrixAutoUpdate=false;
  // their shadows
- const d=new T.ShaderMaterial({uniforms:{...own,cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs(1),fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(d);const sh=new T.Mesh(g,d);sh.frustumCulled=false;sh.matrixAutoUpdate=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);PM.sh=sh;return PM}
+ const d=new T.ShaderMaterial({uniforms:{...own,lpt:{value:new T.Vector4()},cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs(1),fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(d);const sh=new T.Mesh(g,d);sh.frustumCulled=false;sh.matrixAutoUpdate=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);PM.sh=sh;return PM}
 function person(o){const p={id:seq++,x:0,z:0,y:GY,s:Math.floor(R()*CROWDN),f:R()<.5?-1:1,a:0,v:1.15+R()*.5,ph:R()*.98,st:'walk',t:0,fall:0,tx:0,tz:0,cool:0,vn:0,...o};PP.push(p);return p}
 const inView=(x,z,m)=>{const c=G.cam.position,e=G.cam.matrixWorld.elements,dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<m)return true;return(-e[8]*dx-e[10]*dz)/(d*Math.hypot(e[8],e[10])||1)>.35};
 const crowded=(x,z)=>{for(const p of PP)if(Math.abs(p.x-x)<1.1&&Math.abs(p.z-z)<1.1)return true;return false};
@@ -32657,7 +32735,7 @@ A.cut=(id,o,j)=>{if(ALL[id])return ALL[id];const T=G.T,cv=document.createElement
  const g=new T.PlaneGeometry(CWM,CHM);g.translate(0,CHM/2-OY,0);const U=Object.assign({},CGL.U,{map:{value:tx}}),vs='varying vec2 vU;varying vec3 vP;varying vec3 vR;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vR=normalize((modelMatrix*vec4(1.,0.,0.,0.)).xyz);gl_Position=projectionMatrix*viewMatrix*w;}';
  const mat=new T.ShaderMaterial({uniforms:U,side:T.DoubleSide,vertexShader:vs,fragmentShader:`precision highp float;varying vec2 vU;varying vec3 vP,vR;uniform sampler2D map;${CGL.LIB()}void main(){vec4 c=texture2D(map,vU);if(c.a<.5)discard;vec4 L=lampS(vP,vec3(0.));vec3 V=normalize(cameraPosition-vP),n=normalize(vec3(V.x,.55,V.z)+vR*(vU.x-.5)*1.6);float s=sunCol.r>.002?sunLive(vP,sunDir,farSun(vP,sunDir,1.)):0.,nl=clamp(dot(n,sunDir)*.75+.35,0.,1.);vec3 E=(skyC*.76+hzC*.4)*mix(L.a*L.a,L.a,.7)+gndC*.3+L.rgb*.62+dynE(vP,n)*.8+sunCol*s*nl*.62+flashC*.5;gl_FragColor=vec4(haze(c.rgb*E*.3183,vP),1.);}`});
  const M=new T.Mesh(g,mat);M.matrixAutoUpdate=false;M.frustumCulled=false;M.userData={noAO:1,cls:'cutout'};N.root.add(M);
- const dm=new T.ShaderMaterial({uniforms:{map:{value:tx},cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs,fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(dm);const sh=new T.Mesh(g,dm);sh.matrixAutoUpdate=false;sh.frustumCulled=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);
+ const dm=new T.ShaderMaterial({uniforms:{map:{value:tx},lpt:{value:new T.Vector4()},cp:{value:new T.Vector3()},sd:{value:new T.Vector3()},far:{value:1},sunDir:CGL.U.sunDir},side:T.DoubleSide,vertexShader:vs.replace('void main(){','uniform vec4 lpt;void main(){').replace('vP=w.xyz;','if(lpt.w>.5){vec3 b=modelMatrix[3].xyz;vec2 f=normalize(lpt.xz-b.xz+1e-4);w.xyz=b+vec3(f.y,0.,-f.x)*dot(modelMatrix[0].xyz*position.x+modelMatrix[1].xyz*position.y,normalize(modelMatrix[0].xyz*vec3(1.,0.,1.)))+vec3(0.,w.y-b.y,0.);}vP=w.xyz;'),fragmentShader:'uniform sampler2D map;uniform vec3 cp,sd;uniform float far;varying vec2 vU;varying vec3 vP;void main(){if(texture2D(map,vU).a<.5)discard;gl_FragColor=vec4(dot(cp-vP,sd)/far+.0012,0.,0.,1.);}'});(CGL.dyn.mats=CGL.dyn.mats||[]).push(dm);const sh=new T.Mesh(g,dm);sh.matrixAutoUpdate=false;sh.frustumCulled=false;(CGL.dyn.s=CGL.dyn.s||new T.Scene()).add(sh);
  const e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),v=new T.Vector3(),sc=new T.Vector3(),K=new T.Matrix4(),Z=new T.Matrix4();
  const it={g:null,p:[0,0,0],r:[0,0,0],s:1,hide:1,far:1e9,vis:true,ms:[M,sh],im:{array:new Float32Array(16)},redraw(o2,j2){Object.assign(o,o2);draw(c,o,j2||j,img.complete&&img.naturalWidth?img:null,skin);tx.needsUpdate=true},tick(){const cp=G.cam.position,yaw=atan2(cp.x-it.p[0],cp.z-it.p[2]),roll=(it.r[2]||0)+(it.r[0]||0)*(it.rx===undefined?1:it.rx),pv=o.pivot||0;e.set(0,yaw,roll,'YXZ');q.setFromEuler(e);K.compose(v.set(it.p[0],it.p[1]+pv,it.p[2]),q,sc.setScalar(it.s||1));if(pv)K.multiply(Z.makeTranslation(0,-pv,0));M.matrix.copy(K);sh.matrix.copy(K);M.matrixWorldNeedsUpdate=sh.matrixWorldNeedsUpdate=true}};
  M.visible=sh.visible=false;it.vis=false;N.MOV.push(it);return ALL[id]=it};
@@ -40682,7 +40760,7 @@ function landTex(){if(!lt){lt=new T.DataTexture(new Float32Array(LN*LN),LN,LN,T.
  const D=lt.image.data,x0=Math.round(px/256)*256-LN*LC/2,z0=Math.round(pz/256)*256-LN*LC/2;D.fill(oy);for(const r of shown){if(r.L>3)continue;const cs=r.S/r.N,gx=r.i*r.S-ox-x0,gz=r.j*r.S-oz-z0,a0=Math.max(0,Math.ceil(gx/LC-.5)),a1=Math.min(LN-1,Math.floor((gx+r.S)/LC-.5)),b0=Math.max(0,Math.ceil(gz/LC-.5)),b1=Math.min(LN-1,Math.floor((gz+r.S)/LC-.5));if(a1<a0||b1<b0)continue;const P=r.P,M=r.N+1;for(let b=b0;b<=b1;b++){const v=((b+.5)*LC-gz)/cs,j=Math.min(r.N-1,Math.floor(v)),f=v-j;for(let a=a0;a<=a1;a++){const u=((a+.5)*LC-gx)/cs,i=Math.min(r.N-1,Math.floor(u)),e=u-i,q=(j*M+i)*3+1;D[b*LN+a]=(P[q]*(1-e)+P[q+3]*e)*(1-f)+(P[q+M*3]*(1-e)+P[q+M*3+3]*e)*f+oy}}}
  lt.needsUpdate=true;CGL.U.landT.value=lt;CGL.U.landR.value.set(x0,z0,1/(LN*LC),1/(LN*LC));lAt=[px,pz]}
 const LK=W.LK=[];/* lamps other modules put up: [x,y,z,reach,r,g,b,strength] */
-function lampTex(){if(!lm){lm=new T.DataTexture(new Uint8Array(MN*MN*4),MN,MN,T.RGBAFormat,T.UnsignedByteType);lm.magFilter=lm.minFilter=T.LinearFilter}const w=MN*MC,x0=Math.round(px/32)*32-w/2,z0=Math.round(pz/32)*32-w/2,A=new Float32Array(MN*MN*3),L=G.lights.world;L.length=0;const put=(x,y,z,R2,r,g,b,k,own)=>{if(x<x0-R2||x>x0+w+R2||z<z0-R2||z>z0+w+R2)return;if(!own)L.push([x,y,z,r,g,b,R2*.8,k*.8,1]);const a=Math.max(1,Math.floor((x-R2-x0)/MC)),c=Math.min(MN-2,Math.ceil((x+R2-x0)/MC)),e=Math.max(1,Math.floor((z-R2-z0)/MC)),f=Math.min(MN-2,Math.ceil((z+R2-z0)/MC));for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const d=hyp((i+.5)*MC+x0-x,(j+.5)*MC+z0-z)/R2;if(d>=1)continue;const v=(1-d)*(1-d)*k,o=(j*MN+i)*3;A[o]+=r*v;A[o+1]+=g*v;A[o+2]+=b*v}};
+function lampTex(){if(!lm){lm=new T.DataTexture(new Uint8Array(MN*MN*4),MN,MN,T.RGBAFormat,T.UnsignedByteType);lm.magFilter=lm.minFilter=T.LinearFilter}const w=MN*MC,x0=Math.round(px/32)*32-w/2,z0=Math.round(pz/32)*32-w/2,A=new Float32Array(MN*MN*3),L=G.lights.world;L.length=0;const LL=W.LL=[],was=W.LLk||new Map(),now=W.LLk=new Map();/* the same lamp is the same thing from one time to the next */const put=(x,y,z,R2,r,g,b,k,own)=>{if(x<x0-R2||x>x0+w+R2||z<z0-R2||z>z0+w+R2)return;if(!own){L.push([x,y,z,r,g,b,R2*.8,k*.8,1]);const q=Math.round(x*4)+','+Math.round(z*4),o=was.get(q)||{x,y,z,r:R2,c:[r,g,b],k,p:1};now.set(q,o);LL.push(o)}const a=Math.max(1,Math.floor((x-R2-x0)/MC)),c=Math.min(MN-2,Math.ceil((x+R2-x0)/MC)),e=Math.max(1,Math.floor((z-R2-z0)/MC)),f=Math.min(MN-2,Math.ceil((z+R2-z0)/MC));for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const d=hyp((i+.5)*MC+x0-x,(j+.5)*MC+z0-z)/R2;if(d>=1)continue;const v=(1-d)*(1-d)*k,o=(j*MN+i)*3;A[o]+=r*v;A[o+1]+=g*v;A[o+2]+=b*v}};
  /* the lamps of anything built by hand out here */if(W.mode==='home')for(const l of CGL.LAMPS){const k=l.off?0:(l.g===undefined?1:CGL.GRP[l.g])*l.k;if(k>0&&!(Math.abs(l.x)<430&&l.z>-310&&l.z<340))put(l.x,l.y,l.z,l.r,l.c[0],l.c[1],l.c[2],k,1)}
  for(const r of shown)if(r.lamp){const X=r.i*TM-ox,Z=r.j*TM-oz;for(let k=0;k<r.lamp.length;k+=4)r.lamp[k+3]?put(r.lamp[k]+X,r.lamp[k+1]+oy,r.lamp[k+2]+Z,19,1,.80,.52,1.9):put(r.lamp[k]+X,r.lamp[k+1]+oy,r.lamp[k+2]+Z,13,1,.70,.38,1.45)}for(const q of LK)put(...q);
  const D=lm.image.data;for(let i=0,n=MN*MN;i<n;i++){for(let c=0;c<3;c++){const v=A[i*3+c];D[i*4+c]=v?Math.min(255,Math.sqrt(v/6)*255):0}D[i*4+3]=255}lm.needsUpdate=true;CGL.U.lampT2.value=lm;CGL.U.lampR2.value.set(x0,z0,1/w,1/w);mAt=[px,pz]}
@@ -40695,7 +40773,7 @@ W.SHOPW=['Bakery','Books','Café','Pharmacy','Optics','Hardware','Tailor','Barbe
 /* ---------- going there ---------- */
 W.X=0;W.Z=0;const toMap=(x,z)=>[GLOBE.wrap((x+ox)/1000),(z+oz)/1000],toHere=(X,Z)=>[GLOBE.dX(X-(ox+8192)/1000)*1000+8192,Z*1000-oz];W.toMap=toMap;W.toHere=toHere;W.org=()=>[ox,oz];
 /* measure from somewhere else. Everything drawn moves; whoever listens is told by how much */
-function shift(a,b,y){if(a===ox&&b===oz&&y===oy)return[0,0,0];const d=[a-ox,b-oz,oy-y];ox=a;oz=b;oy=y;for(const r of rec.values())if(r.g){const x=r.i*r.S-ox,z=r.j*r.S-oz;place(r.g,x,z);if(r.cs){place(r.cs,x,z);place(r.cf,x,z)}}for(const f of W.onOrigin||[])f(d[0],d[1],d[2]);lAt=mAt=nAt=[1e9,1e9];CGL.redoFar();return d}
+function shift(a,b,y){if(a===ox&&b===oz&&y===oy)return[0,0,0];const d=[a-ox,b-oz,oy-y];ox=a;oz=b;oy=y;for(const r of rec.values())if(r.g){const x=r.i*r.S-ox,z=r.j*r.S-oz;place(r.g,x,z);if(r.cs){place(r.cs,x,z);place(r.cf,x,z)}}for(const f of W.onOrigin||[])f(d[0],d[1],d[2]);lAt=mAt=nAt=[1e9,1e9];W.LLk=null;W.LL=[];NL.off();CGL.redoFar();return d}
 const grid0=(X,Z)=>[Math.round((GLOBE.wrap(X)*1000-8192)/4096)*4096,Math.round(Z*1000/4096)*4096];
 function origin(X,Z){const[a,b]=grid0(X,Z);return shift(a,b,0)}
 /* you, and the eye you're looking through, go along with it */
@@ -41041,6 +41119,59 @@ W.HK.push(dt=>{const c=G.cam.position,alt=c.y-W.oy,want=2700+Math.max(0,(W.gy||0
  dx=(dx+WX.wind[0]*dt*3)%PER;dz=(dz+WX.wind[1]*dt*3)%PER;const on=h>-60&&cv>.08;if(!on){if(M)M.visible=false;return}if(!M)make();if(M.parent!==W.root)W.root.add(M);
  M.visible=true;const m=W.toMap(c.x,c.z);U.off.value.set((((m[0]*1000+dx)%PER)+PER)%PER,(((m[1]*1000+dz)%PER)+PER)%PER);U.eye.value.copy(c);U.cov.value=cv;U.op.value=sm(-60,220,h);U.top0.value=base+W.oy;U.oct.value=G.q==='low'?4:6});
 W.deck=()=>({base,up:WX.up,cov:WX.deck,on:!!(M&&M.visible)})})();
+
+/* ============ THE AIR, WHERE THERE'S NOTHING ELSE TO LOOK AT ============
+   A street has its lamps. A field at night, a wood at noon and a store room with one bulb have very little, and what makes those places is what's in the air: mist that runs downhill and lies in
+   the valleys, light coming through trees in shafts, pollen and dust where the light catches them, fireflies on warm nights, leaves coming down, and in the far north and south the aurora.
+   None of it lights anything up. AIRY.set is asked once a frame by the haze (07g_post.js), and says how much of each */
+const AIRY=(()=>{const cl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};let T=null,P=null,I=null,t=0,g0=0,gy=0,gh=4,at=null,st={wild:0,wood:0,dry:0,snow:0,mist:0,lat:0,sea:0,on:0,town:0};
+const N=900,BOX=[26,9,26];
+const pic=['varying float vk;varying float vb;varying vec3 vP;varying float vr;',
+ `float a=1.;vec2 q=gl_PointCoord-.5;float d=length(q);`];
+function mesh(){T=G.T;const g=new T.BufferGeometry(),s=new Float32Array(N*4),R=seedR('air');for(let i=0;i<N*4;i++)s[i]=R();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(N*3),3));g.setAttribute('seed',new T.Float32BufferAttribute(s,4));
+ const own={k:{value:new T.Vector4()},px:{value:1},lt:{value:0},wy:{value:0},wd:{value:new T.Vector2()}};
+ /* k: how many of the points are pollen, fireflies, leaves; each a share from 0 to 1. They live in a box that goes round with you, and one that leaves by one side comes in by the other */
+ const box=`attribute vec4 seed;uniform vec4 k;uniform float px,lt,wy;uniform vec2 wd;${pic[0]}vec3 wrap(vec3 p,vec3 b){return cameraPosition+mod(p-cameraPosition+b*.5,b)-b*.5;}`;
+ const m=new T.ShaderMaterial({uniforms:Object.assign({},CGL.U,own),transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+  vertexShader:box+`uniform sampler2D landT;uniform vec4 landR;uniform float home;
+  float gr(vec2 p){return abs(p.x)<472.&&p.y>-352.&&p.y<384.&&home>.5?0.:texture2D(landT,(p-landR.xy)*landR.zw).r;}
+  void main(){float i=seed.w,t=lt;vec3 p;float s;vr=seed.x*6.28+t*(.6+seed.y);vb=1.;
+   if(i<.40){vk=0.;p=wrap(seed.xyz*vec3(26.,9.,26.)+vec3(wd.x*t*.35+sin(t*.31+seed.y*40.)*.7,sin(t*.23+seed.x*50.)*.5-t*.02,wd.y*t*.35+cos(t*.27+seed.z*40.)*.7),vec3(26.,9.,26.));s=.011+.010*seed.y;vb=i/.40<k.x?1.:0.;}
+   else if(i<.82){vk=1.;p=wrap(seed.xyz*vec3(44.,1.,44.)+vec3(sin(t*.21+seed.y*60.)*1.6,0.,cos(t*.17+seed.x*60.)*1.6),vec3(44.,1.,44.));p.y=gr(p.xz)+.7+seed.y*2.9+sin(t*.7+seed.z*30.)*.25;float f=fract(t*(.16+.12*seed.x)+seed.z*7.);vb=(i-.40)/.42<k.y?smoothstep(0.,.12,f)*smoothstep(.55,.22,f):0.;s=.115;}
+   else{vk=2.;float f=fract(t*(.055+.03*seed.x)+seed.y);p=wrap(vec3(seed.x*36.+wd.x*f*6.+sin(t*1.3+seed.z*30.)*.6,0.,seed.z*36.+wd.y*f*6.+cos(t*1.1+seed.x*30.)*.6),vec3(36.,1.,36.));float g=gr(p.xz);p.y=g+7.5*(1.-f);vb=(i-.82)/.18<k.z?smoothstep(0.,.06,f)*smoothstep(1.,.97,f):0.;s=.075+.03*seed.y;}
+   vP=p;vec4 q=viewMatrix*vec4(p,1.);gl_Position=vb>0.?projectionMatrix*q:vec4(2.,2.,2.,1.);gl_PointSize=clamp(s*px/max(-q.z,.3),vk<.5?1.4:vk<1.5?4.:1.,vk<.5?9.:40.);vb*=smoothstep(.5,1.6,-q.z);}`,
+  fragmentShader:`precision highp float;${pic[0]}${CGL.LIB()}
+  void main(){${pic[1]}vec3 V=normalize(vP-cameraPosition),c;
+   if(vk<.5){a=smoothstep(.5,.1,d);float mu=max(dot(V,sunDir),0.),s=sunAll(vP,sunDir);c=sunCol*s*(.05+.55*mu*mu*mu*mu*mu*mu)*.3183+skyC*.010;gl_FragColor=vec4(c*a*vb,a*vb*.12);}
+   else if(vk<1.5){a=exp(-d*d*60.)+.22*exp(-d*d*11.)*step(d,.5);gl_FragColor=vec4(haze(vec3(.62,.95,.16)*1.15,vP)*a*vb*smoothstep(.5,.4,d),0.);}
+   else{float cs=cos(vr),sn=sin(vr);q=mat2(cs,sn,-sn,cs)*q;float tw=.25+.75*abs(sin(vr*1.7));float e=length(vec2(q.x*2.1/tw,q.y+q.x*q.x*.8));if(e>.46)discard;float s=sunAll(vP,sunDir);c=mix(vec3(.20,.17,.04),vec3(.28,.11,.03),fract(vr*.159))*(skyC*.9+sunCol*s*.7+lampS(vP,vec3(0.)).rgb*.6)*.3183;gl_FragColor=vec4(haze(c,vP)*vb,vb);}}`});
+ P=new T.Points(g,m);P.own=own;P.mat=m;m.uniforms.home={value:1};
+ /* the same specks for indoors, lit by the nearest lamps the haze already knows about */
+ const mi=new T.ShaderMaterial({uniforms:Object.assign({lp:{value:[]},lc:{value:[]},nl:{value:0},am:{value:new T.Vector3()}},own),transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+  vertexShader:box+`uniform vec4 lp[12],lc[12];uniform int nl;uniform vec3 am;varying vec3 vl;
+  void main(){float i=seed.w,t=lt;vk=0.;vr=0.;vec3 b=vec3(9.,4.5,9.),p=wrap(seed.xyz*b+vec3(sin(t*.21+seed.y*40.)*.5,sin(t*.17+seed.x*50.)*.4+t*.008,cos(t*.19+seed.z*40.)*.5),b);vP=p;vl=am*.35;
+   for(int j=0;j<12;j++){if(j>=nl)break;vec3 o=lp[j].xyz-p;float l=length(o),R=lp[j].w,f=max(1.-l/R,0.);f*=f;if(lc[j].w>.5)f*=.08+2.4*smoothstep(.62,.92,o.y/max(l,.05));vl+=lc[j].rgb*f/(1.+.12*l*l);}
+   vb=i<k.x?.55+.45*sin(t*.9+seed.x*40.):0.;vec4 q=viewMatrix*vec4(p,1.);gl_Position=vb>0.?projectionMatrix*q:vec4(2.,2.,2.,1.);gl_PointSize=clamp((.006+.006*seed.y)*px/max(-q.z,.3),1.3,6.);vb*=smoothstep(.35,1.1,-q.z)*smoothstep(5.5,3.5,length(q.xyz));}`,
+  fragmentShader:`precision highp float;varying vec3 vl;${pic[0]}void main(){${pic[1]}a=smoothstep(.5,.1,d);gl_FragColor=vec4(min(vl*.11,vec3(.5))*a*vb,a*vb*.05);}`});
+ I=new T.Points(g,mi);for(const q of[P,I]){q.frustumCulled=false;q.userData.noAO=1;q.renderOrder=5;q.matrixAutoUpdate=false;q.visible=false;G.scene.add(q)}}
+/* the lie of the land round here: mist fills the low ground first */
+function look(c){const world=WORLD.mode==='world',soil=world?(x,z)=>WORLD.soil(x,z):(x,z)=>TOWN.out(x,z)?LAND.soil(x,z):0,H=[];for(const r of[25,70,150])for(let i=0;i<6;i++){const a=i*1.047+r,h=soil(c.x+Math.cos(a)*r,c.z+Math.sin(a)*r);if(h!==null&&h!==undefined&&isFinite(h))H.push(h)}H.sort((a,b)=>a-b);if(H.length){g0=H[Math.floor(H.length*.2)];gh=cl((H[H.length-1]-H[0])*.16+3,3,16)}
+ const w=world?!WORLD.city:TOWN.out(c.x,c.z),s=world||w?WORLD.stuff(c.x,c.z):null,wood=s?s.wd:0;st.wild=w?1:0;st.wood=wood;st.sea=w&&(world?WORLD.hAt(c.x,c.z):LAND.soil(c.x,c.z))===null?1:0;st.dry=s&&!st.sea?cl(s.sa*1.2,0,1):0;st.town=s?cl(s.ub*1.3,0,1):0;st.snow=s?s.sn:0;st.lat=Math.abs((world?WORLD.Z:ATLAS.home.z)/111.2)}
+/* u the haze's settings, K this place's own, out whether it's under the sky, land whether it's the open world, sunK how much of the sun is in the haze */
+function set(u,dt,A,K,D,W,L,land){if(!G.cam)return;const c=G.cam.position,cut=G.meterCut,e=cut?1:Math.min(1,dt*.7);if(!P){if(!CGL.U.skyC)return;mesh()}
+ const U=P.own;U.lt.value=performance.now()/1000%3000;U.px.value=(G.post&&G.post.h||G.r.domElement.height)*.5*G.cam.projectionMatrix.elements[5];const wn=W&&W.wind||[.4,.2];U.wd.value.set(wn[0],wn[1]);
+ P.visible=false;I.visible=false;st.aur=0;
+ if(land){if((t-=dt)<0||cut||!at){t=.6;at=1;look(c)}const h=(CT.t%1440)/60,dawn=Math.max(sm(3.6,5.4,h)*sm(9.2,6.6,h),0),night=Math.max(sm(20.6,22.5,h),sm(5,3.5,h)),dusk=sm(18.6,20.2,h)*sm(22.6,21,h),rain=W?W.rain:0,wet=W?W.wet:0;
+  /* cold clear air lets the mist settle; wind, sand and a town full of warm brick don't */const q=(dawn+.42*night+.50*dusk)*(1+.5*wet)*(1-.9*st.dry)*(st.wild?1:.22)*cl(1.35-Math.hypot(...wn)*.22,.25,1);
+  st.mist+=(q-st.mist)*e;st.on+=(cl(q*3+.3,0,1)*(1-.9*st.dry)*(st.wild?1:.10)*(1-.6*st.town)-st.on)*e;gy+=(g0-gy)*(cut?1:Math.min(1,dt*.35));AIRY.y=gy-.5;AIRY.h=gh;AIRY.m=(.0125*Math.min(1,dawn*1.2)+.0060*Math.max(night,dusk*1.1)+.0010*st.wood)*(.35+.65*Math.min(1,st.mist*1.6))*st.on;
+  AIRY.shaft=st.wild*(.35+.9*st.wood)*(1-.6*rain);AIRY.moon=D&&D.moon&&D.day<.05?st.wild*(1-(W?W.cloud:0)):0;
+  const warm=!st.sea&&st.lat<56&&st.snow<.2&&!st.dry,k=U.k.value,up=c.y-gy<60,to=(a,b)=>a+(b-a)*e;k.x=to(k.x,up&&!st.sea?D.day*(st.wild?.55+.45*st.wood:.22)*(1-rain):0);k.y=to(k.y,up&&warm?Math.max(night,sm(20.2,21.4,h))*(1-sm(0,.15,rain))*st.wild*(.45+.55*st.wood):0);k.z=to(k.z,up&&!st.dry?sm(.25,.6,st.wood)*(.25+.35*Math.min(1,Math.hypot(...wn)/2.5)):0);
+  P.mat.uniforms.home.value=WORLD.mode==='world'?0:1;P.visible=k.x+k.y+k.z>.02&&QUALITY[G.q].air>0;st.aur=st.wild*(1-(W?W.cloud:0))*sm(56,64,st.lat);return}
+ at=null;AIRY.shaft=0;AIRY.moon=0;AIRY.m=0;
+ /* indoors: how much lamplight gets to where you are. Little of it, and the dust is what you see it by */
+ let s=0;for(const q of L){const l=q.l,d=Math.hypot(l[0]-c.x,l[1]-c.y,l[2]-c.z);const f=Math.max(0,1-d/l[6]);s+=f*f*l[7]*q.k}st.few=(st.few===undefined||cut)?1-sm(.25,1.5,s):st.few+((1-sm(.25,1.5,s))-st.few)*e;st.lum=s;const out=A&&A.out;
+ const m=I.material.uniforms;m.lp.value=u.lp.value;m.lc.value=u.lc.value;m.nl.value=u.nl.value;const f=G.fog.color;m.am.value.set(f.r,f.g,f.b);U.k.value.x=out?0:.30+.70*st.few;I.visible=!out&&QUALITY[G.q].air>0&&!(S&&S.hz)}
+return{set,st,y:0,h:3,m:0,shaft:0,moon:0,get P(){return P},get I(){return I}}})();
 
 /* ============ THE MAP ============
    Every map in the game is cut from these: square tiles, 512 dots across, from half a kilometre to a quarter of the way round the planet. A worker

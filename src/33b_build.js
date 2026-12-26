@@ -61,7 +61,7 @@ function shopFront(F,u0,u1,h,s,o){o=o||{};const w=u1-u0,c=CGL.hex(s.c),dk=mix(c,
  for(let u=u0+w/2-sw/2+.5;u<u0+w/2+sw/2;u+=1.5){F.box(D,'pl',u-.012,h-.02,.28,u+.012,h+.22,.3,'#222',{r:.4});F.box(D,'em',u-.09,h+.16,.24,u+.09,h+.23,.5,'#ffe2b0',{r:.4,b:1,d:[1,0,5,0]})}
  const aw=o.awn===undefined?r()<.38:o.awn;if(aw){const y=h-fh-.02,a2=lt?'#ffffff':'#f2ead8',n=Math.round((w-.3)/.42);for(let i=0;i<n;i++){const a=u0+.15+(w-.3)*i/n,b=u0+.15+(w-.3)*(i+1)/n,cc=i%2?a2:c;D.q('pl:t:2',F.p(a,y-.62,1.35),F.p(b,y-.62,1.35),F.p(b,y,.12),F.p(a,y,.12),[.8,0,.8,0],cc);F.q(D,'pl:x:2',a,y-.84,b,y-.62,1.35,[.8,0,.8,0],cc)}}
  else if(r()<.45){const u=r()<.5?u0+.2:u1-.2,ic=icon(o.ic||['tag','bread','chip','tag','tag','glass','cup','tag','tag','tag','tag'][k],css(c),fg);F.box(D,'pl',u-.015,h+.52,.02,u+.015,h+.56,.86,'#26262a',{r:.4,b:1});if(ic)for(const s2 of[1,-1]){const a=F.p(u+.02*s2,h-.12,s2>0?.82:.22),b=F.p(u+.02*s2,h-.12,s2>0?.22:.82);D.q('sg:sign',a,b,[b[0],h+.48,b[2]],[a[0],h+.48,a[2]],ic,'#ffffff',[.8,0,0,0])}}
- F.lamp(u0+w/2,1.4,{r:5.5+w*.3,c:k===2?[.7,.85,1]:k===5?[1,.5,.25]:[1,.76,.48],k:.9});
+ F.lamp(u0+w/2,1.4,{sh:{d:F.d,w:w-.4,h:Math.max(1.6,ph-.5),o:1.3},y:GY+.45+(ph-.5)/2,r:5.5+w*.3,c:k===2?[.7,.85,1]:k===5?[1,.5,.25]:[1,.76,.48],k:.9});
  // the way in
  const dp=F.p(u0+dl+dw/2,0,.9);SHOPS.push({n:s.n,k,x:dp[0],z:dp[2],d:F.d});if(o.place)o.place.at=[dp[0],dp[2]];return sd}
 /* a house's front door, with its step, its lamp and usually a camera bell */

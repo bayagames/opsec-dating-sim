@@ -9,14 +9,14 @@
      3. focus     a lens that can blur what isn't being looked at: conversations, cutscenes, photo mode
    The people are flat cut-outs, so their shadows come from a capsule standing where they stand: soft at the head,
    sharp at the feet, falling away from the strongest light in the room. */
-const AIRN=12,CAPN=8;
+const AIRN=12,CAPN=12;
 const POST={
  // rebuild a pixel's place in the world from its depth (jit: this frame's nudge, taken back out)
  lib:`uniform sampler2D tD;uniform mat4 cw;uniform vec2 pk,jit,nf;
  float zAt(vec2 u){return nf.x*nf.y/(texture2D(tD,u).r*(nf.y-nf.x)+nf.x);}
  vec3 rayV(vec2 u){return vec3((u*2.-1.+jit)/pk,-1.);}
  float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`,
- air:`uniform vec3 cp,sunD,sunC,mistC;uniform vec4 lp[${AIRN}],lc[${AIRN}],ca[${CAPN}],cb[${CAPN}];uniform float dens,fr,mist,mistY,mistH,sunK,sunS,capS,maxD,t;uniform int nl,nc,steps;uniform sampler2D sm;uniform mat4 smM;uniform vec3 smP;uniform float smF;varying vec2 v;
+ air:`uniform vec3 cp,sunD,sunC,mistC;uniform vec4 lp[${AIRN}],lc[${AIRN}],ca[${CAPN}],cb[${CAPN*3}];uniform float dens,fr,mist,mistY,mistH,sunK,sunS,capS,maxD,t;uniform int nl,nc,steps;uniform sampler2D sm;uniform mat4 smM;uniform vec3 smP;uniform float smF;varying vec2 v;
  uniform sampler2D sunFT;uniform mat4 sunFm,sunFm2;uniform vec3 sunFp,sunFp2,sunFd,sunFd2;uniform float sunFf,sunFf2,wide;
  /* near you the fine map, further off the two that cover the district (33_city) */
  float sunAt(vec3 p){vec4 c=smM*vec4(p,1.);vec2 u=c.xy*.5+.5;if(!(u.x<0.||u.x>1.||u.y<0.||u.y>1.))return texture2D(sm,u).r*smF>dot(smP-p,sunD)-.12?1.:0.;if(wide<.5)return 1.;
@@ -38,15 +38,14 @@ const POST={
   // sunlight: march towards what you see, asking the shadow map at every step
   if(sunK>0.){float g=dot(d,sunD),ph=.16+1.7*pow(max(g*.5+.5,0.),6.),acc=0.,N=float(steps),pw=wide>.5?2.:1.,x0=0.;/* out of doors the steps lengthen as they go, so a few of them reach three hundred metres */for(int i=0;i<24;i++){if(i>=steps)break;float x1=Dm*pow((float(i)+1.)/N,pw),x=mix(x0,x1,j);acc+=sunAt(cp+d*x)*(x1-x0)*(wide>.5?exp(-x*.0035):1.);x0=x1;}S+=sunC*(acc*ph*sunK);}
   // mist: thicker near the ground, in slow drifts
-  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
+  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));if(wide>.5||mistH>2.9){vec3 g=cp+d*min(D,180.);e*=.35+1.3*vn(vec3(g.x*.013+t*.012,g.y*.03,g.z*.013+t*.008));}/* and in banks, further off */float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
   // people's shadows
   if(capS>0.&&D<26.&&nc>0){vec3 nx=dFdx(P),ny=dFdy(P),n=normalize(cross(nx,ny));if(dot(n,d)>0.)n=-n;float sh=1.;
    for(int i=0;i<${CAPN};i++){if(i>=nc)break;vec3 b=ca[i].xyz;vec2 o=P.xz-b.xz;float r=length(o),H=ca[i].w;if(r>5.5||P.y<b.y-3.||P.y>b.y+H*1.1)continue;
     // not on their own flat picture
     float self=smoothstep(.5,.62,r)+step(P.y,b.y+.06);if(self<=0.)continue;self=min(self,1.);
     vec3 A=b+vec3(0.,.12,0.),B=b+vec3(0.,H-.16,0.);float f=1.-smoothstep(3.2,5.5,r);
-    vec3 ld=cb[i].xyz;float k=cb[i].w,nd=smoothstep(.02,.3,dot(n,ld));
-    if(k>0.&&nd>0.)sh*=1.-k*nd*f*self*(1.-cap(P+n*.03,ld,A,B,.19,3.2));
+    for(int q=0;q<3;q++){vec4 lb=cb[i*3+q];if(lb.w<=0.)continue;vec3 ld=normalize(lb.xyz-P);float nd=smoothstep(.02,.3,dot(n,ld));if(nd>0.)sh*=1.-lb.w*nd*f*self*(1.-cap(P+n*.03,ld,A,B,.19,3.2));}
     // in the sun they throw their own outline along the ground (cutLight); this is for whatever stands upright behind them
     if(sunK>0.&&abs(n.y)<.7){float ns=smoothstep(.02,.25,dot(n,sunD));if(ns>0.){float c=1.-cap(P+n*.03,sunD,A,B,.19,9.);if(c>0.)sh*=1.-.6*sunS*ns*c*self*sunAt(P+n*.12);}}
    }
@@ -128,9 +127,12 @@ function airLamps(dt){const reg=WD.reg,cam=G.cam.position,A=AIR;A.t-=dt;
 function lampDir(o,reg,x,y,z){const u=o.userData;if(u.sd&&Math.abs(u.sx-x)+Math.abs(u.sz-z)<.25)return u.sd;u.sx=x;u.sz=z;let X=0,Y=0,Z=0,s=0;
  for(const l of G.lights[reg]||[]){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d=Math.hypot(dx,dy,dz),R=l[6]*LOOK.reach;if(d>=R||dy<.2)continue;let f=(1-d/R)*(1-d/R)*l[7];if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));f*=f;X+=dx/d*f;Y+=dy/d*f;Z+=dz/d*f;s+=f}
  if(!s)return u.sd=[0,1,0,0];const m=Math.hypot(X,Y,Z)||1,k=m/s;Y=Math.max(Y,m*.35);const n=Math.hypot(X,Y,Z);return u.sd=[X/n,Y/n,Z/n,Math.min(.7,.95*k*k)]}
+/* the three lamps that matter most to somebody standing there, and how much of the light on them each one is */
+function lampTop(o,reg,x,y,z){const u=o.userData;if(u.tl&&Math.abs(u.tx-x)+Math.abs(u.tz-z)<.12)return u.tl;u.tx=x;u.tz=z;const c=[];let s=0;for(const l of G.lights[reg]||[]){const dx=l[0]-x,dy=l[1]-y,dz=l[2]-z,d=Math.hypot(dx,dy,dz),R=l[6]*LOOK.reach;if(d>=R||dy<.2)continue;let f=(1-d/R)*(1-d/R)*l[7];if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));s+=f;c.push([f,l])}
+ c.sort((a,b)=>b[0]-a[0]);return u.tl=[0,1,2].map(i=>c[i]&&c[i][0]>s*.06?[c[i][1][0],c[i][1][1],c[i][1][2],Math.min(.78,1.25*c[i][0]/s+.10)]:[0,0,0,0])}
 /* per place: how thick the air is, on top of the time of day and the weather. dens lights up round lamps, sun lights up
    in shafts, mist lies on the ground */
-const AIRK={def:{dens:.04,sun:.0022},home:{dens:.03,sun:.02},office:{dens:.014,sun:.007},station:{dens:.04,sun:.0085},train:{dens:.015,sun:.004},under:{dens:.16,sun:0},f13:{dens:.05,sun:.004},con:{dens:.03,sun:.0024}};
+const AIRK={def:{dens:.04,sun:.0022},home:{dens:.03,sun:.02},office:{dens:.014,sun:.007},station:{dens:.04,sun:.0085},train:{dens:.015,sun:.004},under:{dens:.16,sun:0,dim:1.6},f13:{dens:.05,sun:.004},con:{dens:.03,sun:.0024}};
 /* is a point in the sun? (four looks at the shadow map; everything past its edge counts as lit) */
 const SUNPT=`uniform sampler2D sunSM;uniform mat4 sunSMm;uniform vec3 sunSMp,sunDir;uniform float sunSMf,sunOn,sunS;
  float sunPt(vec3 p){if(sunOn<.5)return 0.;vec4 c=sunSMm*vec4(p,1.);if(max(abs(c.x),abs(c.y))>.98)return 1.;vec2 u=c.xy*.5+.5;float d=dot(sunSMp-p,sunDir)-.14,s=0.;for(int i=0;i<4;i++)s+=texture2D(sunSM,u+(vec2(float(i&1),float(i>>1))-.5)*.0012).r*sunSMf>d?.25:0.;return s;}
@@ -159,7 +161,7 @@ function postPass(Q){
  const T=G.T,vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(fs,u)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});
  const U=(...a)=>{const o={};for(let i=0;i<a.length;i+=2)o[a[i]]={value:a[i+1]};return o},v2=()=>new T.Vector2(),v3=()=>new T.Vector3(),v4=()=>new T.Vector4(),m4=()=>new T.Matrix4();
  const rec=U('tD',null,'cw',m4(),'pk',v2(),'jit',v2(),'nf',v2(),'cp',v3()),arr=(n)=>Array.from({length:n},v4);
- const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
+ const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN*3),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
  const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null,'tB',null,'le',v4(),'bs',v2())),lumM=M(POST.lum,U('tC',null,'px',v2())),blr=M(POST.blr,U('tC',null,'px',v2())),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9,'skW',0));
  const ho={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter},rt=()=>new T.WebGLRenderTarget(8,8,ho),hf=rt(),full=rt(),b0=rt(),b1=rt();const one=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});let h0=rt(),h1=rt(),e0=one(),e1=one(),w=8,h=8,n=0,age=0;
  const gi=Q.ao?bouncePass(Q):null;const mesh=new T.Mesh(new T.PlaneGeometry(2,2),copy),sc=new T.Scene(),cam=new T.Camera(),pv=m4(),inv=m4(),lastP=v3(),lastQ=new T.Quaternion();mesh.frustumCulled=false;sc.add(mesh);
@@ -198,10 +200,11 @@ function airSet(u,n,Q){const T=G.T,A=WD.areaA,K=airOf(A),R=G.regions[WD.reg],TOD
  const SU=G.sun&&G.sun[WD.reg],sun=SU&&TOD&&(R.lmTex||R.hAt)?TOD.sun1*(WX?1-WX.cloud:1):0;
  const m=AIR.sun;if(sun>.02&&m){u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(lin(TOD.sc[0]),lin(TOD.sc[1]),lin(TOD.sc[2])).multiplyScalar(SU.k);u.sunK.value=K.sun*sun;u.sunS.value=Math.min(1,sun*1.2)}else u.sunK.value=u.sunS.value=0;
  u.wide.value=R.hAt&&CGL.U.sunFon.value>.5?1:0;u.maxD.value=u.wide.value?320:out?60:46;if(out)u.sunK.value*=.32;if(R.hAt&&TOD.sunC){const c=TOD.sunC;u.sunC.value.set(c[0],c[1],c[2]).multiplyScalar(.42);/* a low sun has more air to show itself in */u.sunK.value*=.55+.9*(1-Math.min(1,Math.max(0,TOD.sd[1]*2.6)))+(WX?WX.fog*1.6:0)}
+ /* what's in the air where there's little else (44c_air.js) */const land=!!R.hAt,AY=typeof AIRY!=='undefined'?AIRY:null;if(AY){AY.set(u,dt,A,K,TOD,WX,L,land);if(land&&u.sunK.value>0)u.sunK.value*=1+AY.shaft*3.2;else if(land&&AY.moon>.02&&m){/* moonlight comes through the trees too */u.sm.value=m.rt.texture;u.smM.value.copy(m.m);u.smP.value.copy(m.p);u.smF.value=m.f;u.sunD.value.copy(m.d);u.sunC.value.set(.10,.13,.20);u.sunK.value=K.sun*4*AY.moon;u.sunS.value=0}}
  // mist
- const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)*(1);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);if(R.hAt&&TOD.A){const s=CGL.U.skyC.value,q=TOD.sunC;/* mist is lit from every side at once: by the whole sky, and by the sun */u.mistC.value.set(s.x*.27+q[0]*.045,s.y*.27+q[1]*.045,s.z*.27+q[2]*.045)}
+ const mi=(out?(WX?WX.mist:0)+(TOD?(1-TOD.day)*.006:.004):0)+(K.mist||0)+(AY?land?AY.m:out?0:.010*AY.st.few*(K.mist?0:1)*(K.dim||0):0);AIR.m=AIR.m===undefined||G.meterCut?mi:AIR.m+(mi-AIR.m)*Math.min(1,dt*1.2);u.mist.value=AIR.m;u.mistY.value=AY&&land?AY.y:K.mistY!==undefined?K.mistY:out?(R.streetY||0):WD.y;u.mistH.value=AY&&land?AY.h:K.mistH||2.2;const f=G.fog.color,sk=G.skyU.col.value;u.mistC.value.set(f.r+sk.r*.12,f.g+sk.g*.12,f.b+sk.b*.12);if(R.hAt&&TOD.A){const s=CGL.U.skyC.value,q=TOD.sunC;/* mist is lit from every side at once: by the whole sky, and by the sun */u.mistC.value.set(s.x*.27+q[0]*.045,s.y*.27+q[1]*.045,s.z*.27+q[2]*.045)}
  // people nearby
- let c=0;const cx=G.cam.position.x,cz=G.cam.position.z,add=(o,x,y,z,H)=>{if(c>=CAPN)return;const d=lampDir(o,WD.reg,x,y+1.2,z);u.ca.value[c].set(x,y,z,H);u.cb.value[c].set(d[0],d[1],d[2],d[3]*(out&&TOD?1-TOD.day*.85:1));c++};
+ let c=0;const cx=G.cam.position.x,cz=G.cam.position.z,add=(o,x,y,z,H)=>{if(c>=CAPN)return;const d=lampTop(o,WD.reg,x,y+1.2,z),q=R.hAt&&NL.U.nlOn.value?0:out&&TOD?1-TOD.day*.85:1;u.ca.value[c].set(x,y,z,H);for(let i=0;i<3;i++)u.cb.value[c*3+i].set(d[i][0],d[i][1],d[i][2],d[i][3]*q);c++};
  const C=[];for(const q of WCH)if(q.obj&&q.obj.visible&&!q.sit)C.push([q.obj.position,q.obj,1.65*PSC*(typeof hScale==='function'?hScale(q.id):1)]);for(const q of WD.npcs)if(q.obj&&q.obj.visible)C.push([q.obj.position,q.obj,1.7*PSC]);
  for(const q of C)q.push(Math.hypot(q[0].x-cx,q[0].z-cz));C.sort((a,b)=>a[3]-b[3]);for(const q of C){if(q[3]>22||c>=CAPN)break;add(q[1],q[0].x,q[0].y,q[0].z,q[2])}
  u.nc.value=c}
