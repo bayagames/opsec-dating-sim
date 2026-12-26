@@ -267,7 +267,7 @@ function riverside(){const W=(x0,x1,top)=>{const m=(x0+x1)/2;into(Math.max(-459,
  let x=-472;for(const v of[...V.filter(v=>v.br),{x:472,w:-2*PV}]){const a=v.x-v.w/2-PV,b=v.x+v.w/2+PV;for(let u=x;u<a-.01;){const e=Math.min(a,Math.floor(u/120+1)*120);W(u,e,GY);u=e}if(b>a)W(a,b,-.3);x=b}
  for(let i=0;i<8;i++){const x0=i?V[i-1].x+V[i-1].w/2+PV:-470,x1=V[i].x-V[i].w/2-PV;if(x1-x0<4)continue;into((x0+x1)/2,-20,'emb'+i);bank(x0,x1,-1);into((x0+x1)/2,60.5,'embs'+i);bank(x0,x1,1)}
  for(const v of V)if(v.br||0)bridge(v);
- far.m.q('wa',[-472,RIV.y,RIV.z1+.2],[472,RIV.y,RIV.z1+.2],[472,RIV.y,RIV.z0-.2],[-472,RIV.y,RIV.z0-.2],[0,0,1,1],'#ffffff',[0,0,0,0],[0,1,0])}
+ {const y=RIV.y+.07;/* just over the planet's own river */far.m.q('wa',[-486,y,RIV.z1+.2],[472,y,RIV.z1+.2],[472,y,RIV.z0-.2],[-486,y,RIV.z0-.2],[0,0,1,1],'#ffffff',[0,0,0,0],[0,1,0])}}
 function bank(x0,x1,s){const z=s<0?RIV.z0:RIV.z1,M=B.M,D=B.D,o=z-s*0;D.box('sf:ashlar',x0,GY,z-(s<0?.45:-.0),x1,GY+.28,z+(s<0?0:.45),'#b5aa92',{d:[0,1,0,0]});const rz=z+s*.22*(1);B.fence(x0,rz,x1,rz,'rail',1.35);const n=Math.floor((x1-x0)/30);for(let i=0;i<n;i++){const x=x0+15+i*30;D.box('pl',x-.5,GY,z+s*.9-.0,x+.5,GY+.02,z+s*.9+.01,'#999');}
  // moored boats
  if(B.r()<.75){const x=(x0+x1)/2+B.rng(-20,20),bz=z-s*3.6;boat(x,bz)}}

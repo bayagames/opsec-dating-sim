@@ -99,7 +99,7 @@ function depthFrom(slot,dir,half,res,gl){
  M.key=key;M.at.copy(P);M.d.set(...dir).normalize();const back=half*1.6+30,far=back*2;M.f=far;M.p.copy(P).addScaledVector(M.d,back);
  const cam=new T.OrthographicCamera(-half,half,half,-half,.1,far);cam.position.copy(M.p);cam.up.set(0,1,0);if(Math.abs(M.d.y)>.95)cam.up.set(0,0,1);cam.lookAt(P);cam.updateMatrixWorld(true);cam.updateProjectionMatrix();
  M.m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
- const u=bakeMats().sdep.uniforms;u.cp.value.copy(M.p);u.sd.value.copy(M.d);u.far.value=far;
+ M.p.copy(P);/* depth is counted from the middle, where half precision is finest */const u=bakeMats().sdep.uniforms;u.cp.value.copy(M.p);u.sd.value.copy(M.d);u.far.value=far;
  const ac=r.autoClear,cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha(),o=r.getRenderTarget(),rz=G.revZOn;G.revZOn=false;
  r.setRenderTarget(M.rt);r.setClearColor(0xffffff,1);r.autoClear=true;r.clear();r.render(castScene(reg,gl),cam);r.setRenderTarget(o);r.setClearColor(cc,ca);r.autoClear=ac;G.revZOn=rz;return M}
 /* which lamps light the haze: the ones that matter most from here, eased in and out as you move */

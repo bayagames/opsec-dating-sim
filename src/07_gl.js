@@ -318,7 +318,7 @@ function setQuality(q){
    // ...and since it can't see them, keep it off them: wherever the picture is well in front of what the AO buffer saw,
    // that's a person (or a leaf) with furniture behind them, and the furniture's shadows don't belong on their face
    if(G.revZ){const bm=ao.blendMaterial,U=bm.uniforms;U.dM={value:null};U.dA={value:null};U.nr={value:G.cam.near};
-    bm.fragmentShader='uniform float intensity,nr;uniform sampler2D tDiffuse,dM,dA;varying vec2 vUv;void main(){vec4 x=texture2D(tDiffuse,vUv);float m=nr/max(texture2D(dM,vUv).r,1e-5),a=nr/max(texture2D(dA,vUv).r,1e-5);gl_FragColor=vec4(mix(vec3(1.),x.rgb,intensity*(1.-smoothstep(.1,.35,a-m))),x.a);}';bm.needsUpdate=true;
+    bm.fragmentShader='uniform float intensity,nr;uniform sampler2D tDiffuse,dM,dA;varying vec2 vUv;void main(){vec4 x=texture2D(tDiffuse,vUv);float m=nr/max(texture2D(dM,vUv).r,1e-5),a=nr/max(texture2D(dA,vUv).r,1e-5);gl_FragColor=vec4(mix(vec3(1.),x.rgb,intensity*(1.-smoothstep(.1,.35,a-m))*(1.-smoothstep(35.,90.,m))),x.a);}';/* a metre is less than a pixel far off, and all it finds there is rounding: stripes on every hillside */bm.needsUpdate=true;
     const rr=ao.render.bind(ao);ao.render=(r,wb,rb,...q)=>{U.dM.value=rb.depthTexture;U.dA.value=ao.depthTexture;rr(r,wb,rb,...q)}}
    const ss=ao.setSize.bind(ao);ao.setSize=(w,h)=>ss(Math.max(1,w>>1),Math.max(1,h>>1));c.addPass(ao);G.gtao=ao}catch(e){console.warn(e);G.gtao=null}}
   // light in the air, people's shadows, temporal anti-aliasing and focus (07g_post.js); it also lets nothing invalid through
