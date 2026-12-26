@@ -51,22 +51,25 @@ float cldMap(vec2 w){vec2 q=w*.00058+cldO;float c=cnP(q)*.56+cnP(q*2.+vec2(9.,3.
 `;
 const MARCH=`uniform highp sampler3D cn;uniform vec3 eyeW,cSun,cUp,cDn;uniform float cT,cHi;uniform int cN,cL;
 /* how much cloud at a point: round heaps on a flat base, their sides eaten into by smaller and smaller lumps */
-float cden(vec3 p,float h,float fine){float c=cldMap(p.xz);if(c<=0.)return 0.;/* wider than they're tall, and domed: they come up steeply at the sides and are round on top */float s=clamp(c*.75,0.,1.),top=mix(.07,1.,1.-(1.-s)*(1.-s)*(1.-s*.4)),z=h/top;if(z>=1.)return 0.;float v=min(1.,h*11.)*min(1.,1.35*(1.-z*z*z));
- vec2 m=p.xz*.00058+cldO;vec3 q=vec3(m.x,p.y*.00062+cT*.0003,m.y);float n=texture(cn,q).r;if(fine>0.){vec2 e=texture(cn,q*vec3(4.,3.7,4.)).rg;n=n*.62+e.r*.26+e.g*.12;if(fine>1.)n+=(texture(cn,q*vec3(13.,11.,13.)).g-.5)*.10;}
- float d=min(1.,c*2.1)*v-(1.-n)*mix(.98,.62,min(1.,c))*(.72+.5*min(z,1.))*(1.-.45*cldK.w);return clamp(d*2.3,0.,1.);}
+float cden(vec3 p,float h,float fine){if(h<=0.||h>=1.)return 0.;if(cldMap(p.xz)<=-.45)return 0.;vec2 m=p.xz*.00058+cldO;vec3 q=vec3(m.x,p.y*.00058+cT*.0003,m.y);/* walls that billow */vec2 w=vec2(texture(cn,q*1.31+.21).r,texture(cn,q.zxy*1.17+.57).r)-.5;float c=cldMap(p.xz+w*(330.+420.*h));if(c<=.02)return 0.;c=min(c,1.);
+ 
+ /* a heap: flat underneath, round on top, as tall as there's cloud to hold it up; then big soft lumps push it out and in, more towards the top */
+ float n=texture(cn,q*.74).r*.62+texture(cn,q*1.63+vec3(.37,.11,.73)).r*.38,top=.10+.86*sqrt(c),d=(top-h)*1.5*min(1.,c*5.)+(n-.62)*(.75+.55*h)-.10;d=min(d,h*9.+(n-.5)*.4);if(d<=0.)return 0.;d*=2.1;
+ if(fine>0.){vec2 e=texture(cn,q*vec3(5.,4.7,5.)).rg;float k=1.-(e.r*.55+e.g*.45);if(fine>1.)k=k*.70+(1.-texture(cn,q*vec3(16.,14.,16.)).g)*.30;d-=k*mix(.75,.34,h)*(1.-min(d,1.))*(1.-.4*cldK.w);}
+ return clamp(d*1.5,0.,1.);}
 float dAt(vec3 d,float t,float f){float y=eyeW.y+d.y*t+t*t/12.72e6;return cden(vec3(eyeW.x+d.x*t,y,eyeW.z+d.z*t),(y-1150.)/1250.,f);}
 /* rgb light, a how much gets past */
 vec4 clouds(vec3 d,float j){if(d.y<.004||cldK.z<=0.)return vec4(0.,0.,0.,1.);const float B=1150.,H=1250.,RE=6.36e6;float b=RE*d.y,h0=B-eyeW.y,h1=h0+H;if(h0<60.)return vec4(0.,0.,0.,1.);
- float a0=(2.*RE*h0+h0*h0)/(b+sqrt(b*b+2.*RE*h0+h0*h0)),a1=(2.*RE*h1+h1*h1)/(b+sqrt(b*b+2.*RE*h1+h1*h1));a1=min(a1,a0+7000.);float st=(a1-a0)/15.,fs=st*.2,t=a0+st*j,mu=dot(d,sunD);vec3 L=vec3(0.);float T=1.,tw=0.,w0=0.,ms=0.;bool on=false;
+ float a0=(2.*RE*h0+h0*h0)/(b+sqrt(b*b+2.*RE*h0+h0*h0)),a1=(2.*RE*h1+h1*h1)/(b+sqrt(b*b+2.*RE*h1+h1*h1));a1=min(a1,a0+7000.);float st=(a1-a0)/float(cN>40?24:15),fs=st*(cN>40?.26:.2),t=a0+st*j,mu=dot(d,sunD);vec3 L=vec3(0.);float T=1.,tw=0.,w0=0.,ms=0.;bool on=false;
  /* light goes mostly straight on through a cloud, which is why its edges burn when the sun is behind it */
  float p1=.0795775*.36/pow(1.64-1.6*mu,1.5),p2=.0795775*.91/pow(1.09+.6*mu,1.5),ph=mix(p2,min(p1,1.6),.55),near=smoothstep(14000.,3500.,a0);
  /* long strides through clear air. On meeting a cloud, close in on exactly where it starts, then small steps for as long as it lasts */
  for(int i=0;i<64;i++){if(i>=cN||T<.02||t>a1)break;vec3 p=vec3(eyeW.x+d.x*t,0.,eyeW.z+d.z*t);float y=eyeW.y+d.y*t+t*t/(2.*RE),h=(y-B)/H;p.y=y;
-  if(!on){if(cden(p,h,1.)>0.){on=true;ms=0.;float lo=max(t-st,a0),hi=t;for(int k=0;k<5;k++){float m=(lo+hi)*.5;if(dAt(d,m,1.+near)>0.)hi=m;else lo=m;}t=hi+fs*(.25+.5*j);}else t+=st;continue;}
+  if(!on){if(cden(p,h,0.)>0.){on=true;ms=0.;float lo=max(t-st,a0),hi=t;for(int k=0;k<5;k++){float m=(lo+hi)*.5;if(dAt(d,m,0.)>0.)hi=m;else lo=m;}t=hi+fs*(.25+.5*j);}else t+=st;continue;}
   float de=cden(p,h,1.+near);if(de>.003){ms=0.;float od=0.,s0=42.;for(int k=0;k<5;k++){if(k>=cL)break;vec3 q=p+sunD*s0*(1.1+.9*float(k));od+=cden(q,(q.y-B)/H,k<2?1.:0.)*s0*1.7;s0*=1.9;}
    /* light that has bounced about inside: each bounce spreads it more and dims it less */
    float o=od*.036,pw=1.-.62*exp(-de*7.)*(1.-.7*max(mu,0.));vec3 S=cSun*(ph*exp(-o)+mix(.0796,ph,.35)*.62*exp(-o*.30)+.0796*.40*exp(-o*.075))*pw*2.1;vec3 A=mix(cDn,cUp,clamp(h*1.3+.02,0.,1.))*(.50+.34*h+.16*(1.-de));float e=exp(-de*fs*.020);L+=(S+A)*(1.-e)*T;tw+=t*(1.-e)*T;w0+=(1.-e)*T;T*=e;}
-  else if(++ms>5.)on=false;t+=fs;}
+  else if(++ms>7.)on=false;t+=fs;}
  float far=w0>0.?tw/w0:a0,f=exp(-pow(far/38000.,1.3));return vec4(L*f*cldK.z,mix(1.,T,f*cldK.z));}
 /* ice, very high up, in combed streaks */
 float cirrus(vec3 d){if(d.y<.02)return 0.;vec2 p=d.xz/(d.y+.10)*.9+cldO*.007;p=mat2(.82,.57,-.57,.82)*p;vec2 w=vec2(cn21(p*1.1+3.),cn21(p*1.1+17.))-.5;float a=cn21(p*vec2(1.1,5.5)+w*3.4)*.5+cn21(p*vec2(2.6,14.)+w*6.)*.3+cn21(p*vec2(6.,34.)+w*11.)*.2,m=smoothstep(.42,.75,cn21(p*.55+31.));return smoothstep(.40,.86,a)*m*smoothstep(.02,.22,d.y);}
@@ -103,7 +106,7 @@ function frame(D,o){init();const A=at(D),c=G.cam.position,Q=QUALITY[G.q],cut=G.m
  U.sunD.value.set(...A.S).normalize();U.gn.value=A.gn;U.nk.value=A.nk;U.fr.value=(U.fr.value+1)%64;U.alt.value=A.alt;U.ovK.value=sm(.55,1,cv)*.96;v(U.gry,A.cE,1/PI);U.t.value=performance.now()/1000%3600;U.cT.value=U.t.value;U.disc.value=1;U.pal.value=0;
  const w=WX.wind||[1,0];wnd[0]-=(w[0]*4+3)*(o.dt||0);wnd[1]-=(w[1]*4+1.2)*(o.dt||0);const og=o.org||[0,0];U.cldO.value.set(((((og[0]+wnd[0])*.00058)%1024)+1024)%1024,((((og[1]+wnd[1])*.00058)%1024)+1024)%1024);U.eyeW.value.set(c.x,o.y||0,c.z);
  /* how much of the sky: a fine day has a quarter of it full of heaps, a dull one nearly all */
- const amt=cl(.16+cv*1.02,0,1.05);U.cldK.value.set(.735-.52*amt,mix2(4.6,3.2,cv),o.puffs===undefined?1:o.puffs,cv);U.cN.value=Q.air>12?46:Q.air?28:14;U.cL.value=Q.air>12?5:3;U.cHi.value=(1-cv*.7)*.75;
+ const amt=cl(.10+.95*Math.pow(cv,1.35),0,1.05);U.cldK.value.set(.71-.50*amt,mix2(4.6,3.2,cv),o.puffs===undefined?1:o.puffs,cv);U.cN.value=Q.air>12?60:Q.air?28:14;U.cL.value=Q.air>12?5:3;U.cHi.value=(1-cv*.7)*.75;
  v(U.cSun,A.sc,1-.55*cv);const nf=A.nk*.6;v(U.cUp,A.up.map((q,i)=>q*(.95)+N0[i]*nf*.5),1/PI);v(U.cDn,A.up.map((q,i)=>q*.42+A.sun[i]*Math.max(A.S[1],0)*.10+N0[i]*nf*[1.5,1.15,.7][i]),1/PI);
  A.sh.forEach((s,i)=>U.shC.value[i].set(s[0],s[1],s[2]));
  if(lk!==A.k||cut){lk=A.k;rows(mClr,SR,SH);rows(mClr,SR,SH,rc)}
