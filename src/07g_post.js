@@ -169,6 +169,7 @@ function postPass(Q){
    {const m=met.uniforms,K=WD.areaA&&WD.areaA.ex||{};m.tC.value=h1.texture;m.tP.value=e0.texture;m.k.value=G.meterCut||!P.met?1:1-Math.exp(-Math.min(.25,G.dtL||.016)*1.9);P.met=1;{const D=WD.areaA&&WD.areaA.out&&todNow();m.key.value=(K.key||LOOK.key*(D?.72+.72*D.day:WD.reg==='home'?eveK():1))*(S&&S.hz?.35:1)}m.lo.value=LOOK.exLo;m.hi.value=S&&S.hz?1:K.hi||LOOK.exHi;draw(r,met,e1);const q=e0;e0=e1;e1=q}
    copy.uniforms.tC.value=h1.texture;copy.uniforms.tE.value=e0.texture;draw(r,copy,wb);const q=h0;h0=h1;h1=q;r.autoClear=ac},
   dispose(){for(const x of[hf,full,h0,h1,e0,e1,air,mixM,taa,copy,met])x.dispose();mesh.geometry.dispose()}};
+ /* the place was measured from somewhere else a moment ago: the last picture still fits */P.shift=d=>{pv.multiply(m4().makeTranslation(d[0],d[1],d[2]))};
  P.exp=()=>{const b=new Uint16Array(4);G.r.readRenderTargetPixels(e0,0,0,1,1,b);return T.DataUtils?T.DataUtils.fromHalfFloat(b[0]):b[0]};return P}
 /* at home the evening looks like evening: lamps, corners left dark */
 const eveK=()=>{const t=todNow();return t?.62+.38*Math.min(1,t.day*2.4):1};

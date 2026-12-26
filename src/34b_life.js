@@ -40,16 +40,6 @@ function poster(x,s,i){const[bg,fg,ac]=LOOKS[s.k]||LOOKS.night;x.fillStyle=bg;x.
 let CK=null;
 function hands(){const T=G.T,C=CITYPLAN.CLOCKS;if(!C.length)return;if(!CK){const g=new T.PlaneGeometry(1,1);g.translate(0,.5,0);CK=new T.InstancedMesh(g,CGL.mat('pl:h:2'),C.length*2);const n=4;const c=new Uint8Array(n*4),d=new Float32Array(n*4),uv=new Float32Array(n*2);for(let i=0;i<n;i++){c[i*4]=c[i*4+1]=20;c[i*4+2]=24;c[i*4+3]=255;uv[i*2]=.5}g.setAttribute('aC',new T.BufferAttribute(c,4,true));g.setAttribute('aD',new T.BufferAttribute(d,4));g.setAttribute('uv',new T.BufferAttribute(uv,2));CK.frustumCulled=false;CK.matrixAutoUpdate=false;CTY.R.obj.add(CK)}
  const M=new T.Matrix4(),A=new T.Matrix4(),D={n:Math.PI,s:0,e:Math.PI/2,w:-Math.PI/2};C.forEach((c,i)=>{const mn=CT.min%60,hr=CT.min/60;[[hr/12,.5,.09],[mn/60,.78,.06]].forEach(([f,l,w],q)=>{M.makeRotationY(D[c.d]||0);A.makeRotationZ(-f*Math.PI*2);M.multiply(A);A.makeScale(c.R*w,c.R*l,1);M.multiply(A);M.setPosition(c.p[0]+(c.d==='e'?.02:c.d==='w'?-.02:0)*(q+1),c.p[1],c.p[2]+(c.d==='s'?.02:c.d==='n'?-.02:0)*(q+1));CK.setMatrixAt(i*2+q,M)})});CK.instanceMatrix.needsUpdate=true}
-/* ---------- trains over the viaduct ---------- */
-const TRN={o:null,x:0,v:0,on:0,wait:0,dir:1,next:20};
-function trainMesh(){const T=G.T,g=new CGL.Geo(),n=4,L=19.4,y=0;for(let i=0;i<n;i++){const x0=i*(L+.7),x1=x0+L,D=i===n-1,F=i===0;g.box('pl',x0,.55,-1.4,x1,3.5,1.4,'#e8e4da',{r:.35,m:.1,f:'nsewtb'});g.box('pl',x0+.05,3.5,-1.15,x1-.05,3.85,1.15,'#c9c5bb',{r:.5,f:'nsewt'});g.box('pl',x0-.005,.8,-1.415,x1+.005,1.35,1.415,'#1f6f6a',{r:.35,f:'nsew'});g.box('pl',x0+.2,0,-1.1,x1-.2,.6,1.1,'#1b1c1f',{r:.8,f:'nsewb'});
-  for(const s of[-1,1]){g.box('pl',x0+1,1.75,s*1.41-.01,x1-1,2.85,s*1.41+.01,'#101318',{r:.08,f:'ns'});g.box('em',x0+1.05,1.8,s*1.425-.004,x1-1.05,2.8,s*1.425+.004,'#ffdca0',{f:'ns',d:[1,0,.85,0]});for(let u=x0+1;u<x1-.5;u+=1.9)g.box('pl',u-.07,1.7,s*1.44-.01,u+.07,2.9,s*1.44+.01,'#e8e4da',{r:.35});for(const u of[x0+4.4,x1-5.8])g.box('pl',u,.7,s*1.435-.01,u+1.4,3.2,s*1.435+.01,'#1f6f6a',{r:.35})}
-  for(const e of[F?x0:0,D?x1:0])if(e||F&&i===0&&e===x0){const k=e===x0?-1:1;g.box('pl',e+k*.0-.02,1.9,-1.1,e+k*.03+.02,3.1,1.1,'#101318',{r:.08,f:'ewns'});for(const z of[-.9,.9])g.box('em',e+k*.02-.02,1,z-.14,e+k*.05+.02,1.25,z+.14,k<0?'#fff6e0':'#ff2a1a',{f:'ew',d:[0,0,6,0]})}}
- const o=g.group();o.visible=false;for(const c of o.children){c.frustumCulled=false}TRN.L=n*(L+.7);CTY.R.obj.add(o);TRN.o=o;o.position.set(-600,TOWN.RAIL.y+.12,147.4)}
-function trains(dt){const q=TRN;if(!q.on){if((q.next-=dt)<0&&ST.trains!==null){q.on=1;q.dir=q.at?-1:1;q.at=q.dir>0?1:0;q.x=q.dir>0?-562:553;q.v=q.dir>0?22:1;q.wait=0;q.st=0;q.o.visible=true}return}
- // slows for the station, waits, goes on
- const stop=q.dir>0?-215:-235+TRN.L,d=(stop-q.x)*q.dir;if(!q.st){const vm=Math.sqrt(Math.max(.2,2*1.1*Math.max(0,d)));q.v=Math.min(Math.min(24,q.v+1.1*dt),vm);if(d<.4){q.st=1;q.wait=14;q.v=0}}else if(q.wait>0)q.wait-=dt;else{const e=q.dir>0?553-q.x:1e3;q.v=Math.min(Math.min(24,q.v+1.1*dt),Math.sqrt(Math.max(.02,2*.8*Math.max(0,e-.05))))}
- q.x+=q.v*q.dir*dt;q.o.position.x=q.x;q.o.position.z=q.dir>0?147.4:152.6;q.o.scale.x=q.dir>0?-1:-1;q.o.position.x=q.dir>0?q.x:q.x;q.o.updateMatrix();q.o.updateMatrixWorld(true);if(q.dir<0&&q.x<-562){q.on=0;q.o.visible=false;q.next=60+R()*50}else if(q.dir>0&&q.x>552.9){q.on=0;q.next=34+R()*20}}
 /* ---------- the people ---------- */
 const MAX=380,PP=[],PL=[];let PM=null,LK=null,seq=1,spT=0;
 /* where the pavements join up. Each stretch has two ends: 2i and 2i+1 */
@@ -136,8 +126,8 @@ const eyes=(x,z,r0)=>{const r=typeof RISE!=='undefined'&&RISE.has('soft')?r0*.67
 function sight(ax,ay,az,bx,by,bz){const oa=TOWN.out(ax,az),ob=TOWN.out(bx,bz);if(oa&&!(ay>40))ay+=CTY.ground(ax,az)||0;if(ob)by+=CTY.ground(bx,bz)||0;const hill=oa||ob;const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/1.1);for(let i=1;i<n;i++){const f=i/n,x=ax+(bx-ax)*f,y=ay+(by-ay)*f,z=az+(bz-az)*f,sl=hill&&TOWN.out(x,z)?LAND.soil(x,z):null;if(sl!==null&&y<sl)return false;const L=CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(L)for(const q of L)if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]&&y<q[5]&&y>q[4]&&!q[6])return false}return true}
 /* ---------- each frame ---------- */
 let hT=0,rT=0,sT=0;
-function start(){if(on)return;on=true;lensMesh();trainMesh();peopleMesh();links();readHosts();hands();CTY.TK.push(tick)}
+function start(){if(on)return;on=true;lensMesh();peopleMesh();links();readHosts();hands();CTY.TK.push(tick)}
 /* you've just arrived somewhere: fill the streets straight away */
 function arriveAt(){PP.length=0;for(const q of CB.PROPS)q.who=null;seed(1);seats();keepers();for(let i=0;i<14;i++)apart(.05)}
-function tick(dt){t+=dt;if((rT-=dt)<0){rT=2;readHosts()}if((hT-=dt)<0){hT=1;hands()}lenses(dt);trains(dt);if((sT-=dt)<0){sT=.35;seed(0);seats();keepers()}step(dt);apart(dt);drawPeople()}
-return{crowdMesh,start,tick,phase,readHosts,JM,ST,PP,person,scare,knock,flee,eyes,sight,arriveAt,boxAt,TRN,inView,walkTo,busy,ends:null,n:0,get on(){return on},get t(){return t},set t(v){t=v}}})();
+function tick(dt){t+=dt;if((rT-=dt)<0){rT=2;readHosts()}if((hT-=dt)<0){hT=1;hands()}lenses(dt);if((sT-=dt)<0){sT=.35;seed(0);seats();keepers()}step(dt);apart(dt);drawPeople()}
+return{crowdMesh,start,tick,phase,readHosts,JM,ST,PP,person,scare,knock,flee,eyes,sight,arriveAt,boxAt,inView,walkTo,busy,ends:null,n:0,get on(){return on},get t(){return t},set t(v){t=v}}})();

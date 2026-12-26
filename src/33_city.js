@@ -60,7 +60,7 @@ vec3 haze(vec3 c,vec3 P){vec3 d=P-cameraPosition;float l=length(d);d/=max(l,.01)
 vec2 wetAt(vec3 P,vec3 n){if(wetC<.01||n.y<.3)return vec2(0.);float pu=smoothstep(1.02-.5*wetC,1.12-.5*wetC,vm(vec3(P.x,0.,P.z)*.36+3.)*.75+vm(vec3(P.x,0.,P.z)*1.5)*.35)*step(.97,n.y);return vec2(wetC*(n.y>.6?1.:.55),pu*wetC);}
 vec2 rip(vec2 p){vec2 s=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(k==0?3.1:4.3)+float(k)*17.,i=floor(q),f=fract(q)-.5;vec2 h=h22(i);float a=fract(tm*(.9+.5*h.x)+h.y*7.),r=a*.42;vec2 d=f-(h-.5)*.5;float l=length(d);s+=d/max(l,.01)*sin((l-r)*42.)*smoothstep(.09,0.,abs(l-r))*(1.-a);}return s;}
 `;
-const VS=`attribute vec4 aC,aD;varying vec3 vP,vN;varying vec4 vC;varying vec2 vU;flat varying vec4 vD;uniform float tm,bendK;uniform vec2 windC;
+const VS=`attribute vec4 aC,aD;varying vec3 vP,vN;varying vec4 vC;varying vec2 vU;varying float vW;flat varying vec4 vD;uniform float tm,bendK;uniform vec2 windC;
 #ifdef EARTH
 attribute vec4 aF,aQ;varying vec4 vE,vF;flat varying vec4 vQ;
 #endif
@@ -73,7 +73,7 @@ void main(){vec3 p=position,n=normal;
 #else
  vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);
 #endif
- vU=uv;vD=aD;
+ vU=uv;vD=aD;vW=aD.w;/* how ragged the ground is here: this one has to run smoothly from one side to the other */
 #ifdef EARTH
  vE=aD;vF=aF;vQ=aQ;
 #endif
@@ -96,7 +96,7 @@ p.xz+=windC*k*(sin(tm*1.3+o.x*.35+o.z*.3)*.5+sin(tm*2.9+aD.y*6.3+o.y)*.35)*.09;p
  vC.rgb*=instanceColor;
 #endif
  vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;vN=mat3(modelMatrix)*n;if(bendK>0.){vec2 e=w.xz-cameraPosition.xz;w.y-=bendK*dot(e,e);}gl_Position=projectionMatrix*viewMatrix*w;}`;
-const HEAD=`varying vec3 vP,vN;varying vec4 vC;varying vec2 vU;flat varying vec4 vD;
+const HEAD=`varying vec3 vP,vN;varying vec4 vC;varying vec2 vU;varying float vW;flat varying vec4 vD;
 `;
 /* bend a normal by a texture's slope, using the way the texture lies on the wall */
 const BEND=`vec3 bend(vec3 g,vec2 s,vec2 uv){vec3 t=vec3(s,sqrt(max(0.,1.-dot(s,s))));vec3 q0=dFdx(vP),q1=dFdy(vP);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 a=cross(q1,g),b=cross(g,q0),X=a*s0.x+b*s1.x,Y=a*s0.y+b*s1.y;float d=max(dot(X,X),dot(Y,Y));d=d>0.?inversesqrt(d):0.;return normalize(X*d*t.x+Y*d*t.y+g*t.z);}
@@ -105,7 +105,7 @@ const FS={
 /* a painted surface: road, paving, brick, grass. dat.x road wear, dat.y how much the vertex colour replaces its own */
 sf:`uniform sampler2D sfA,sfB;uniform float kd;${BEND}
 void main(){vec3 g=normalize(vN)*(gl_FrontFacing?1.:-1.),V=normalize(vP-cameraPosition);float dn=length(vP-cameraPosition);vec4 a=texture2D(sfA,vU),b=texture2D(sfB,vU);
- if(vD.w>0.){float q=vm(vP*vec3(1.7,1.,1.7))*.42+vm(vP*vec3(7.,1.,7.)+5.)*.26+b.a*.46;if(q<vD.w*.92+.04)discard;}
+ if(vW>0.){float q=vm(vP*vec3(1.7,1.,1.7))*.42+vm(vP*vec3(7.,1.,7.)+5.)*.26+b.a*.46;if(q<vW*.92+.04)discard;}
  if(vD.z>0.){vec2 q=vec2(vU.x*.8-vU.y*.6,vU.x*.6+vU.y*.8)*.57+.37;float k=smoothstep(.3,.7,vm(vP*vec3(.8,1.,.8)+3.));a=mix(a,texture2D(sfA,q),k);b=mix(b,texture2D(sfB,q),k);a.rgb=mix(a.rgb,textureLod(sfA,vec2(.5),12.).rgb,.75*smoothstep(30.,110.,dn))*(.8+.4*vm(vP*vec3(.37,1.,.37)));}
  float mc=vm(vP*.21)*.6+vm(vP*.83+7.)*.4;a.rgb*=.8+.4*mc;a.a+=(mc-.5)*.16;vec3 al=a.rgb;if(vD.y>0.){vec3 m=textureLod(sfA,vec2(.5),12.).rgb;al=mix(al,al/max(m,vec3(.01))*vC.rgb,vD.y);}else al*=vC.rgb;
  if(g.y>.9&&kd>.5){float m4=vm(vec3(vP.xz*.047,11.)),m5=vm(vec3(vP.xz*.013,3.)),m6=vm(vec3(vP.xz*.37,21.));al*=(.74+.52*mix(m4,m5,.4))*mix(vec3(1.06,1.,.90),vec3(.95,1.,1.05),m5);
@@ -338,7 +338,7 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
  if(S>=20){// a shop's window: the whole pane is one cell
   float k=float(S-20);vec2 p=f*sz;float on=step(h21(vec2(sd,5.)),occ.z)*.95+.05;vec3 r=shop(vec3(p.x,p.y+.45,0.),vt,vec3(sz.x,sz.y+.75,7.),k,sd,on,vC.rgb,dayE);
   vec3 n=normalize(g+vec3(0.,1.,0.)*(n21(p*.6+sd)-.5)*.02),R=reflect(V,n);float F=.06+.05*day+.89*pow(1.-clamp(vt.z,0.,1.),5.);col=r*(1.-F)*.93+envR(R,vP,LS.rgb)*F*(.3+.7*LS.a);float su=sunAll(vP,g);if(su>0.)col+=sunCol*su*min(ggx(n,-V,sunDir,.1),8.)*.25;gl_FragColor=vec4(haze(col,vP),1.);return;}
- vec4 op,fr,wl;sty(S,op,fr,wl);float nr=1.-smoothstep(.1,.32,max(w.x,w.y));float win=cv(f.x,op.x,op.z,w.x)*cv(f.y,op.y,op.w,w.y);if(op.x>1.)win=0.;
+ vec4 op,fr,wl;sty(S,op,fr,wl);float nr=1.-smoothstep(.1,.32,max(w.x,w.y));float win=cv(f.x,op.x,op.z,w.x)*cv(f.y,op.y,op.w,w.y);if(op.x>1.||id.y<0.)win=0.;
  vec3 glass=vec3(0.),wall=vec3(0.);
  if(win>0.){vec2 p=f*sz,a=op.xy*sz,b=op.zw*sz,q=p+vt.xy/vt.z*fr.x*nr;bool ins=q.x>a.x&&q.x<b.x&&q.y>a.y&&q.y<b.y;
   if(!ins&&nr>.02){// the side of the hole

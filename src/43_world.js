@@ -2,21 +2,23 @@
    Anywhere on the planet, live. Workers work out squares of land (42_earth.js, 42b_town.js), near ones small and exact, far ones big and
    rough, out to where the Earth curves away; this file draws them, plants them, lights them, and lets you walk on them.
 
-   The region is called 'world'. Its metres are measured from an origin that moves along with you in steps of 4,096, because a number good
+   Within twenty kilometres of home the region is still 'city', in the metres the old town was built in, and all this is drawn round it.
+   Past that the region is called 'world'. Its metres are measured from an origin that moves along with you in steps of 4,096, because a number good
    enough for a kilometre is not good enough for a planet. WORLD.X and WORLD.Z say where you are on the map, in kilometres. */
 const WORLD=(()=>{
-let T=null,E=null,TW=null,R=null,root=null,cast=null,farc=null,state=0,ox=0,oz=0,wk=[],busy=0,rid=0;const cl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot,TS=.512,TM=512,LMAX=9;
+let T=null,E=null,TW=null,R=null,root=null,cast=null,farc=null,state=0,ox=0,oz=0,oy=0,wk=[],busy=0,rid=0;const cl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot,TS=.512,TM=512,LMAX=9;
 const rec=new Map(),wait=new Map(),done=[];let need=[],shown=[],now=0;const HK=[],W={HK};
 /* ---------- the workers ---------- */
-const src=()=>[globeOf,atlasOf,earthOf,townOf,portsOf].map(f=>f.toString()).join('\n')+`\nlet E=null;const D0=()=>{};onmessage=e=>{const m=e.data;if(m.D){const G=globeOf();G.load(G.unpack(m.shapes));const A=atlasOf(G,m.D).read(m.nums);E=earthOf(G,A);const T=portsOf(G,A,E,townOf(G,A,E));E.use(T);E.day=m.day;postMessage({ready:1});return}const tr=[];try{const t=performance.now(),o=E.square(m.L,m.i,m.j,tr);o.ms=performance.now()-t;postMessage({id:m.id,o},[...new Set(tr)])}catch(x){postMessage({id:m.id,err:String(x&&x.stack||x)})}};`;
-async function start(){if(state)return start.p;state=1;return start.p=(async()=>{await WORLDDATA.load();T=G.T;CGL.init();E=earthOf(GLOBE,ATLAS);TW=portsOf(GLOBE,ATLAS,E,townOf(GLOBE,ATLAS,E));E.use(TW);W.E=E;W.T=TW;E.day=W.season();const{shapes,...D}=ATLASD;void shapes;delete D.nums;
+const src=()=>[globeOf,atlasOf,earthOf,townOf,ticketMachine,portsOf,homeOf].map(f=>f.toString()).join('\n')+`\nlet E=null;const D0=()=>{};onmessage=e=>{const m=e.data;if(m.D){const G=globeOf();G.load(G.unpack(m.shapes));const A=atlasOf(G,m.D).read(m.nums);E=earthOf(G,A);const T=portsOf(G,A,E,townOf(G,A,E));E.use(T,homeOf());E.day=m.day;postMessage({ready:1});return}const tr=[];try{const t=performance.now(),o=m.map?E.chart(m.L,m.i,m.j,tr):E.square(m.L,m.i,m.j,tr);o.ms=performance.now()-t;postMessage({id:m.id,o},[...new Set(tr)])}catch(x){postMessage({id:m.id,err:String(x&&x.stack||x)})}};`;
+async function start(){if(state)return start.p;state=1;return start.p=(async()=>{await WORLDDATA.load();T=G.T;CGL.init();E=earthOf(GLOBE,ATLAS);TW=portsOf(GLOBE,ATLAS,E,townOf(GLOBE,ATLAS,E));E.use(TW,HOME);W.E=E;W.T=TW;E.day=W.season();const{shapes,...D}=ATLASD;void shapes;delete D.nums;
  const n=cl((navigator.hardwareConcurrency||4)-1,1,4);try{const u=URL.createObjectURL(new Blob([src()],{type:'text/javascript'}));await Promise.all(Array.from({length:n},()=>new Promise((ok,no)=>{const w=new Worker(u);w.n=0;w.onerror=e=>no(e);w.onmessage=e=>{const m=e.data;if(m.ready){w.onerror=null;wk.push(w);return ok()}w.n--;busy--;got(m)};w.postMessage({D,shapes:WORLDDATA.shapes,nums:WORLDDATA.nums,day:E.day})})))}catch(e){console.warn('no workers, so the land is made between frames',e)}
  region0();state=2})()}
-function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
+function got(m){const r=wait.get(m.id);wait.delete(m.id);if(!r)return;if(r.map){if(m.err)console.error('map',r.map,m.err);r.ok(m.err?null:m.o);return}if(m.err){console.error('square',r.L,r.i,r.j,m.err);r.st=3;r.bad=performance.now();return}r.st=2;r.o=m.o;done.push(r);if(need.length)send()}
 W.season=()=>{const d=typeof S!=='undefined'&&S&&S.day||3;return 288+d};
 /* ---------- the region ---------- */
-function region0(){root=new T.Group();root.name='world';root.visible=false;cast=new T.Scene();farc=new T.Scene();cast.matrixWorldAutoUpdate=false;farc.matrixWorldAutoUpdate=false;
- R=G.regions.world={groups:{},obj:root,hash:{},shash:{},hAt,hs,hit,steep,fog:[.6,.66,.76],fr:[160,1500],amb:[.6,.62,.7],day:1,sunSep:1,lmSkip:1,streetY:0,mOn:true,cast,castG:cast};for(const k of['zones','boxes','walls','lights'])G[k].world=[];G.scene.add(root);
+let RT=null,castW=null,farcW=null;
+function region0(){RT=new T.Group();RT.name='world';RT.visible=false;root=new T.Group();RT.add(root);castW=new T.Scene();farcW=new T.Scene();castW.matrixWorldAutoUpdate=false;farcW.matrixWorldAutoUpdate=false;cast=new T.Group();farc=new T.Group();for(const g of[root,cast,farc])g.matrixAutoUpdate=false;castW.add(cast);farcW.add(farc);
+ R=G.regions.world={groups:{},obj:RT,hash:{},shash:{},hAt,hs,hit,steep,fog:[.6,.66,.76],fr:[160,1500],amb:[.6,.62,.7],day:1,sunSep:1,lmSkip:1,streetY:0,mOn:true,cast:castW,castG:castW};for(const k of['zones','boxes','walls','lights'])G[k].world=[];G.scene.add(RT);
  AREAS.world={reg:'world',r:[-1e7,-1e7,1e7,1e7],y0:-1e4,y1:1e5,sp:[8192,0,0,0],n:'',out:1,hide:1,fr:[160,1500],wb:.2,ex:{hi:2.1},city:'w'};FAR.world=460000;LOOK.env.world=.7;AIRK.world={dens:.016,sun:.0014,mistY:-1,mistH:2.6};
  grow();signs()}
 /* ---------- squares: kept, asked for, dropped ---------- */
@@ -36,13 +38,15 @@ function plan(){now=performance.now();need=[];const LM=LMAX,S9=TM*2**LM,i0=Math.
  if(rec.size>520){const a=[...rec.values()].filter(r=>now-r.at>9000&&r.st!==1).sort((x,y)=>x.at-y.at);for(const r of a.slice(0,rec.size-420))drop(r)}}
 function send(){if(!wk.length){/* no workers: one at a time, here */const r=need.shift();if(r){r.st=2;try{r.o=E.square(r.L,r.i,r.j,null);done.push(r)}catch(e){console.error(e);r.st=3;r.bad=performance.now()}}return}
  while(need.length){let w=null;for(const q of wk)if(q.n<2&&(!w||q.n<w.n))w=q;if(!w)break;const r=need.shift();r.st=1;const id=++rid;wait.set(id,r);w.n++;busy++;w.postMessage({id,L:r.L,i:r.i,j:r.j})}}
+/* a square of the map (45_chart.js). The land under your feet goes first */
+W.chart=(L,i,j)=>new Promise(ok=>{const go=()=>{if(!wk.length){try{ok(E.chart(L,i,j,null))}catch(e){console.error(e);ok(null)}return}let w=null;for(const q of wk)if(!w||q.n<w.n)w=q;if(w.n>1){setTimeout(go,60);return}const id=++rid;wait.set(id,{map:[L,i,j],ok});w.n++;busy++;w.postMessage({id,map:1,L,i,j})};go()});
 function drop(r){if(r.g){root.remove(r.g);if(r.cs){cast.remove(r.cs);farc.remove(r.cf)}r.g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose()});CGL.roots.delete(r.g)}rec.delete(r.k)}
 /* ---------- making one drawable ---------- */
 const ba=(a,n,nm)=>new T.BufferAttribute(a,n,nm);
 function geo(q){const g=new T.BufferGeometry();g.setAttribute('position',ba(q.p,3));g.setAttribute('normal',ba(q.n,4,true));g.setAttribute('uv',ba(q.u,2));g.setAttribute('aC',ba(q.k,4,true));g.setAttribute('aD',ba(q.d,4));g.setIndex(ba(q.i,1));return g}
 const NOAO={cut:1,gl:1,mk:1,sg:1,wa:1,scr:1,bm:1},NOSH={mk:1,gl:1,wa:1,sg:1,scr:1,em:1};
 function meshes(o,into,sph,cs,cf,lay){for(const k in o){const m=new T.Mesh(geo(o[k]),CGL.mat(k)),c=k.split(':')[0];m.geometry.boundingSphere=sph;m.matrixAutoUpdate=false;m.userData.cls=c;if(NOAO[c])m.userData.noAO=1;if(c==='gl')m.renderOrder=3;into.add(m);if(cs&&!NOSH[c]){const a=new T.Mesh(m.geometry,bakeMats().sdep);a.matrixAutoUpdate=false;cs.add(a);if(cf&&!lay){const b=new T.Mesh(m.geometry,bakeMats().sdep);b.matrixAutoUpdate=false;cf.add(b)}}}}
-const place=(o,x,z)=>{o.position.set(x,0,z);o.updateMatrix();o.updateMatrixWorld(true)};
+const place=(o,x,z)=>{o.position.set(x,oy,z);o.updateMatrix();o.updateMatrixWorld(true)};
 function build(r){const o=r.o,g=new T.Group(),S=r.S;g.matrixAutoUpdate=false;const h=Math.max(o.hi-o.lo,60)+(r.L>5?0:r.L>2?260:120),sph=new T.Sphere(new T.Vector3(S/2,(o.lo+o.hi)/2,S/2),hyp(S*.7072,h)+(r.L>4?S*S*2e-7:8));r.lo=o.lo;r.hi=o.hi;
  const e=new T.BufferGeometry();e.setAttribute('position',ba(o.P,3));e.setAttribute('normal',ba(o.NN,4,true));e.setAttribute('uv',ba(o.U,2));e.setAttribute('aC',ba(o.K,4,true));e.setAttribute('aD',ba(o.D,4,true));e.setAttribute('aF',ba(o.F,4,true));e.setAttribute('aQ',ba(o.Q,4));e.setIndex(ba(o.I,1));e.boundingSphere=sph;const tm=new T.Mesh(e,CGL.mat('ed'));tm.matrixAutoUpdate=false;tm.userData.cls='ed';if(r.L>2)tm.userData.noAO=1;g.add(tm);
  let cs=null,cf=null;if(r.L<2){cs=new T.Group();cf=new T.Group();for(const q of[cs,cf]){q.matrixAutoUpdate=false;const a=new T.Mesh(e,bakeMats().sdep);a.matrixAutoUpdate=false;q.add(a)}}
@@ -50,29 +54,41 @@ function build(r){const o=r.o,g=new T.Group(),S=r.S;g.matrixAutoUpdate=false;con
  if(o.lo<.35)g.add(water(o,S));
  if(o.sub){r.sub=[];for(const[k,q]of o.sub){const s=new T.Group();s.matrixAutoUpdate=false;const c=[((k>>2)+.5)*128,((k&3)+.5)*128],sp=new T.Sphere(new T.Vector3(c[0],(o.lo+o.hi)/2,c[1]),110+(o.hi-o.lo)/2);const sc=new T.Group();sc.matrixAutoUpdate=false;meshes(q,s,sp,sc,null,1);cs.add(sc);g.add(s);r.sub.push([s,sc,...c])}}
  if(o.tree&&o.tree.length)trees(r,o.tree,g,cf,sph);
- if(o.box&&r.L===0)r.box=bins(o.box);if(r.L===0){r.H=o.H;r.wy=o.wy;r.pv=o.pv;r.deck=o.deck&&o.deck.length?decks(o.deck):null;r.lamp=o.lamp;r.way=o.way}r.P=o.P;r.N=o.N;r.tree=r.L===0?o.tree:null;r.ms=o.ms;
- r.g=g;r.cs=cs;r.cf=cf;g.visible=false;place(g,r.i*S-ox,r.j*S-oz);if(cs){cs.visible=cf.visible=false;place(cs,g.position.x,g.position.z);place(cf,g.position.x,g.position.z);cast.add(cs);farc.add(cf)}root.add(g);CGL.roots.add(g);r.o=null;r.st=4;for(const f of W.onSquare||[])f(r,o)}
+ if(o.box&&r.L===0)r.box=bins(o.box);if(r.L===0){r.H=o.H;r.wy=o.wy;r.kd=[o.K,o.D,o.F];r.pv=o.pv;r.deck=o.deck&&o.deck.length?decks(o.deck):null;r.lamp=o.lamp;r.way=o.way}r.P=o.P;r.N=o.N;r.tree=r.L===0?o.tree:null;r.ms=o.ms;
+ r.g=g;r.cs=cs;r.cf=cf;g.visible=false;place(g,r.i*S-ox,r.j*S-oz);if(cs){cs.visible=cf.visible=false;place(cs,g.position.x,g.position.z);place(cf,g.position.x,g.position.z);cast.add(cs);farc.add(cf)}root.add(g);CGL.roots.add(g);r.o=null;r.st=4;if(!r.L&&Math.abs(r.i*S-ox+S/2-px)<S/2+40&&Math.abs(r.j*S-oz+S/2-pz)<S/2+40)COUNTRY.regrass();for(const f of W.onSquare||[])f(r,o)}
 /* the sea over a square: how deep it is goes along at the corners */
 function water(o,S){const n=o.N>32?32:16,k=o.N/n,M=n+1,P=new Float32Array(M*M*3),U2=new Float32Array(M*M*2),N=new Int8Array(M*M*4),C=new Uint8Array(M*M*4).fill(255),D=new Float32Array(M*M*4),I=[];for(let b=0;b<M;b++)for(let a=0;a<M;a++){const i=b*M+a,s=(b*k*(o.N+1)+a*k)*3;P[i*3]=a*S/n;P[i*3+2]=b*S/n;U2[i*2]=Math.max(0,-o.P[s+1]);N[i*4+1]=127;D[i*4]=-3;if(a<n&&b<n){let dry=true;for(let y=0;y<=k&&dry;y++)for(let x=0;x<=k;x++)if(o.P[((b*k+y)*(o.N+1)+a*k+x)*3+1]<.3){dry=false;break}if(!dry)I.push(i,i+M,i+1,i+1,i+M,i+M+1)}}
  const g=new T.BufferGeometry();g.setAttribute('position',ba(P,3));g.setAttribute('normal',ba(N,4,true));g.setAttribute('uv',ba(U2,2));g.setAttribute('aC',ba(C,4,true));g.setAttribute('aD',ba(D,4));g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(S/2,0,S/2),S*.75+S*S*2e-7);const m=new T.Mesh(g,CGL.mat('wa'));m.matrixAutoUpdate=false;m.userData={cls:'wa',noAO:1};return m}
 /* ---------- walking on it ---------- */
 const at0=(x,z)=>rec.get(key(0,Math.floor((x+ox)/TM),Math.floor((z+oz)/TM)));
 function tri(H,n,cs,x,z){const a0=x/cs,b0=z/cs,a=cl(Math.floor(a0),0,n-1),b=cl(Math.floor(b0),0,n-1),u=a0-a,v=b0-b,M=n+1,q=b*M+a;return u+v<1?H[q]+(H[q+1]-H[q])*u+(H[q+M]-H[q])*v:H[q+M+1]+(H[q+M]-H[q+M+1])*(1-u)+(H[q+1]-H[q+M+1])*(1-v)}
-function soil(x,z){const r=at0(x,z);if(!r||!r.H)return E?E.ground((x+ox)/1000,(z+oz)/1000):0;return tri(r.H,64,8,x+ox-r.i*TM,z+oz-r.j*TM)}
+function soil0(x,z){const r=at0(x,z);if(!r||!r.H)return E?E.ground((x+ox)/1000,(z+oz)/1000):0;return tri(r.H,64,8,x+ox-r.i*TM,z+oz-r.j*TM)}
+const soil=(x,z)=>soil0(x,z)+oy;
 const pave=(r,x,z)=>r.pv&&r.pv[Math.floor((z+oz-r.j*TM)/4)*128+Math.floor((x+ox-r.i*TM)/4)]?.13:0;
-function hAt(x,z){const r=at0(x,z);if(!r||!r.H)return null;const h=soil(x,z);const w=r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM):-99;if(h<-1.1||w>-50&&h<w-1.15)return null;return h+pave(r,x,z)}
+function hAt(x,z){const r=at0(x,z);if(!r||!r.H)return null;const h=soil0(x,z);const w=r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM):-99;if(h<-1.1||w>-50&&h<w-1.15)return null;return h+pave(r,x,z)+oy}
 /* what else can be stood on: bridges, tunnels, platforms, anything a module adds */
 const FL=W.FL=[];
 function decks(D){const m=new Map();for(let k=0;k<D.length;k+=8){const x0=Math.min(D[k],D[k+3])-D[k+6],x1=Math.max(D[k],D[k+3])+D[k+6],z0=Math.min(D[k+2],D[k+5])-D[k+6],z1=Math.max(D[k+2],D[k+5])+D[k+6];for(let i=Math.floor(x0/32);i<=Math.floor(x1/32);i++)for(let j=Math.floor(z0/32);j<=Math.floor(z1/32);j++){const q=i*64+j;let a=m.get(q);if(!a)m.set(q,a=[]);a.push(k)}}return{D,m}}
-function hs(x,z,cy){let best=-1e9;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const r=rec.get(key(0,Math.floor((x+ox)/TM)+a,Math.floor((z+oz)/TM)+b));if(!r||!r.deck)continue;const u=x+ox-r.i*TM,v=z+oz-r.j*TM;if(u<-20||v<-20||u>TM+20||v>TM+20)continue;const L=r.deck.m.get(Math.floor(u/32)*64+Math.floor(v/32));if(L)for(const k of L){const D=r.deck.D,dx=D[k+3]-D[k],dz=D[k+5]-D[k+2],q=dx*dx+dz*dz||1,t=((u-D[k])*dx+(v-D[k+2])*dz)/q;if(t<-.03||t>1.03)continue;const e=Math.abs((u-D[k])*dz-(v-D[k+2])*dx)/Math.sqrt(q);if(e>D[k+6])continue;const h=D[k+1]+(D[k+4]-D[k+1])*t;if(h<=cy+.62&&h>best)best=h}}
+function hs(x,z,cy){let best=-1e9;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const r=rec.get(key(0,Math.floor((x+ox)/TM)+a,Math.floor((z+oz)/TM)+b));if(!r||!r.deck)continue;const u=x+ox-r.i*TM,v=z+oz-r.j*TM;if(u<-20||v<-20||u>TM+20||v>TM+20)continue;const L=r.deck.m.get(Math.floor(u/32)*64+Math.floor(v/32));if(L)for(const k of L){const D=r.deck.D,dx=D[k+3]-D[k],dz=D[k+5]-D[k+2],q=dx*dx+dz*dz||1,t=((u-D[k])*dx+(v-D[k+2])*dz)/q;if(t<-.03||t>1.03)continue;const e=Math.abs((u-D[k])*dz-(v-D[k+2])*dx)/Math.sqrt(q);if(e>D[k+6])continue;const h=D[k+1]+(D[k+4]-D[k+1])*t+oy;if(h<=cy+.62&&h>best)best=h}}
  for(const f of FL){const h=f(x,z,cy);if(h!==null&&h<=cy+.62&&h>best)best=h}return best}
 /* solid things: boxes at any angle, by the 16 metres they touch */
 function bins(B){const m=new Map(),n=B.length/8;for(let i=0;i<n;i++){const k=i*8,r=hyp(B[k+4],B[k+5]);for(let a=Math.floor((B[k]-r)/16);a<=Math.floor((B[k]+r)/16);a++)for(let b=Math.floor((B[k+1]-r)/16);b<=Math.floor((B[k+1]+r)/16);b++){const q=(a+8)*128+b+8;let l=m.get(q);if(!l)m.set(q,l=[]);l.push(k)}}return{B,m}}
 const HIT=W.HIT=[];
-function hit(x,z,r,a,b){for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=rec.get(key(0,Math.floor((x+ox)/TM)+i,Math.floor((z+oz)/TM)+j));if(!q)continue;const u=x+ox-q.i*TM,v=z+oz-q.j*TM;if(u<-80||v<-80||u>TM+80||v>TM+80)continue;if(q.box){const L=q.box.m.get((Math.floor(u/16)+8)*128+Math.floor(v/16)+8);if(L)for(const k of L){const B=q.box.B;if(B[k+7]<a||B[k+6]>b)continue;const dx=u-B[k],dz=v-B[k+1],c=B[k+2],s=B[k+3];if(Math.abs(dx*c+dz*s)<B[k+4]+r&&Math.abs(-dx*s+dz*c)<B[k+5]+r)return true}}
+function hit(x,z,r,a,b){const a1=a,b1=b;a-=oy;b-=oy;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=rec.get(key(0,Math.floor((x+ox)/TM)+i,Math.floor((z+oz)/TM)+j));if(!q)continue;const u=x+ox-q.i*TM,v=z+oz-q.j*TM;if(u<-80||v<-80||u>TM+80||v>TM+80)continue;if(q.box){const L=q.box.m.get((Math.floor(u/16)+8)*128+Math.floor(v/16)+8);if(L)for(const k of L){const B=q.box.B;if(B[k+7]<a||B[k+6]>b)continue;const dx=u-B[k],dz=v-B[k+1],c=B[k+2],s=B[k+3];if(Math.abs(dx*c+dz*s)<B[k+4]+r&&Math.abs(-dx*s+dz*c)<B[k+5]+r)return true}}
   if(q.tg){const L=q.tg.get(Math.floor(u/16)*64+Math.floor(v/16));if(L)for(const k of L){const t=q.tree,w=(t[k+3]===15?.8:.24)*t[k+4]+r;if(Math.abs(u-t[k])<w&&Math.abs(v-t[k+2])<w&&(t[k+3]!==15||a<t[k+1]+1.6))return true}}}
- for(const f of HIT)if(f(x,z,r,a,b))return true;return false}
+ for(const f of HIT)if(f(x,z,r,a1,b1))return true;return false}
 const steep=(x,z,h)=>{const y=soil(x,z);if(h>y+.2)return false;const a=soil(x+1.5,z)-soil(x-1.5,z),b=soil(x,z+1.5)-soil(x,z-1.5);return a*a+b*b>10.5};
+/* ---------- what home asks about its own ground, in its own metres, whether or not it's on screen ---------- */
+const hX=x=>ATLAS.home.x+x/1000,hZ=z=>ATLAS.home.z+z/1000;
+W.homeSoil=(x,z)=>W.mode==='home'?soil(x,z):E.ground(hX(x),hZ(z))-HY;
+W.homeWater=(x,z)=>{if(W.mode==='home'){const r=at0(x,z);if(r&&r.H)return r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM)-HY:-99}const w=E.wet(hX(x),hZ(z));return w>-50?w-HY:-99};
+W.homeGround=(x,z)=>{if(W.mode==='home'){const r=at0(x,z);if(r&&r.H)return hAt(x,z)}const h=W.homeSoil(x,z),w=W.homeWater(x,z);return h<-HY-1.1||w>-50&&h<w-1.15?null:h};
+/* what the ground is made of at a spot: its colour, and how much of it is field, rock, sand, snow, town and wood, 0 to 1 */
+W.stuff=(x,z)=>{const r=at0(x,z);if(!r||!r.kd)return null;const u=cl((x+ox-r.i*TM)/8,0,63.999),v=cl((z+oz-r.j*TM)/8,0,63.999),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,q=(j*65+i)*4,K=r.kd,o=[];for(const A of K)for(let e=0;e<4;e++)o.push(((A[q+e]*(1-f)+A[q+4+e]*f)*(1-g)+(A[q+260+e]*(1-f)+A[q+264+e]*f)*g)/255);return{c:[o[0]*o[0],o[1]*o[1],o[2]*o[2]],fa:o[3],rk:o[4],sa:o[5],sn:o[6],ub:o[7],wd:o[8],r}};
+W.homeWood=(x,z)=>{if(W.mode==='home'){const s=W.stuff(x,z);if(s)return s.wd}return E.wooded(hX(x),hZ(z))};
+/* which crop is in this field: 0 none, 1 corn, 2 something yellow, 3 ploughed, 4 grass, 5 rows of green */
+W.cropAt=(x,z)=>{const s=W.stuff(x,z);if(!s||s.fa<.4)return 0;const f=E.fieldAt((x+ox)/1000,(z+oz)/1000);if(!f)return 0;if(f[1]<1.2)return 4;return[1,4,3,5,2,4][Math.floor(f[0]*5.999)]};W.homeCrop=(x,z)=>W.mode==='home'?W.cropAt(x,z):0;
+W.homeWeigh=(x,z)=>{const s=W.mode==='home'?W.stuff(x,z):null;return s?[s.rk,s.sa,0,s.wd]:[0,0,0,0]};
 /* ---------- what grows: a real one near you, a picture of the same one further off ---------- */
 let GR=null;const NK=16;
 function grow(){const Q=COUNTRY.GROW,r=G.r,KS=[];Q.pictures();if(!CGL.TX.leaf)CB.pictures();const tr=(h,o)=>()=>CB.tree(0,0,h,{pit:false,...o}),GY=CB.GY;
@@ -97,17 +113,18 @@ function trees(r,A,g,cf,sph){const n=A.length/7,b=new T.InstancedInterleavedBuff
  if(r.L===0){const t=r.tg=new Map();for(let k=0;k<A.length;k+=7){const c=Math.floor(A[k]/16)*64+Math.floor(A[k+2]/16);let l=t.get(c);if(!l)t.set(c,l=[]);l.push(k)}}}
 let nAt=[1e9,1e9];
 function nearTrees(){const RR=G.q==='low'?40:G.q==='med'?62:84,n=GR.near.map(()=>0),L=[],M=new T.Matrix4(),e=new T.Euler(),q=new T.Quaternion(),v=new T.Vector3(),s=new T.Vector3();if(py-(soil(px,pz)||0)<260)for(const r of shown){if(r.L||!r.tg)continue;const x0=r.i*TM-ox,z0=r.j*TM-oz;if(px<x0-RR||px>x0+TM+RR||pz<z0-RR||pz>z0+TM+RR)continue;for(let i=Math.max(0,Math.floor((px-RR-x0)/16));i<=Math.min(31,Math.floor((px+RR-x0)/16));i++)for(let j=Math.max(0,Math.floor((pz-RR-z0)/16));j<=Math.min(31,Math.floor((pz+RR-z0)/16));j++){const a=r.tg.get(i*64+j);if(a)for(const k of a){const d=hyp(r.tree[k]+x0-px,r.tree[k+2]+z0-pz);if(d<RR+7)L.push([d,r,k,x0,z0])}}}
- L.sort((a,b)=>a[0]-b[0]);let lim=RR;const GY=CB.GY;for(const[d,r,k,x0,z0]of L){const t=r.tree,kd=t[k+3],N=GR.near[kd];if(n[kd]>=N.K.cap){lim=Math.min(lim,d);continue}const c=t[k+4];e.set(0,t[k+5],0);q.setFromEuler(e);M.compose(v.set(t[k]+x0,t[k+1]-GY*c+.05,t[k+2]+z0),q,s.set(c,c,c));M.toArray(N.im.array,n[kd]*16);const w=t[k+6];N.ic.array[n[kd]*3]=w;N.ic.array[n[kd]*3+1]=w;N.ic.array[n[kd]*3+2]=w;n[kd]++}
+ L.sort((a,b)=>a[0]-b[0]);let lim=RR;const GY=CB.GY;for(const[d,r,k,x0,z0]of L){const t=r.tree,kd=t[k+3],N=GR.near[kd];if(n[kd]>=N.K.cap){lim=Math.min(lim,d);continue}const c=t[k+4];e.set(0,t[k+5],0);q.setFromEuler(e);M.compose(v.set(t[k]+x0,t[k+1]-GY*c+.05+oy,t[k+2]+z0),q,s.set(c,c,c));M.toArray(N.im.array,n[kd]*16);const w=t[k+6];N.ic.array[n[kd]*3]=w;N.ic.array[n[kd]*3+1]=w;N.ic.array[n[kd]*3+2]=w;n[kd]++}
  GR.own.nearR.value=lim;GR.near.forEach((N,k)=>{N.im.needsUpdate=N.ic.needsUpdate=true;for(const m of N.ms){m.count=n[k];m.visible=n[k]>0}});W.nTrees=L.length}
 /* ---------- what the light needs to know: how high the ground is, where the lamps are ---------- */
 let lt=null,lm=null,lAt=[1e9,1e9],mAt=[1e9,1e9],old=null,dirty=0;
 const LN=512,LC=8,MN=512,MC=2;
 function landTex(){if(!lt){lt=new T.DataTexture(new Float32Array(LN*LN),LN,LN,T.RedFormat,T.FloatType);lt.magFilter=lt.minFilter=G.r.extensions.has('OES_texture_float_linear')?T.LinearFilter:T.NearestFilter}
- const D=lt.image.data,x0=Math.round(px/256)*256-LN*LC/2,z0=Math.round(pz/256)*256-LN*LC/2;D.fill(0);for(const r of shown){if(r.L>3)continue;const cs=r.S/r.N,gx=r.i*r.S-ox-x0,gz=r.j*r.S-oz-z0,a0=Math.max(0,Math.ceil(gx/LC-.5)),a1=Math.min(LN-1,Math.floor((gx+r.S)/LC-.5)),b0=Math.max(0,Math.ceil(gz/LC-.5)),b1=Math.min(LN-1,Math.floor((gz+r.S)/LC-.5));if(a1<a0||b1<b0)continue;const P=r.P,M=r.N+1;for(let b=b0;b<=b1;b++){const v=((b+.5)*LC-gz)/cs,j=Math.min(r.N-1,Math.floor(v)),f=v-j;for(let a=a0;a<=a1;a++){const u=((a+.5)*LC-gx)/cs,i=Math.min(r.N-1,Math.floor(u)),e=u-i,q=(j*M+i)*3+1;D[b*LN+a]=(P[q]*(1-e)+P[q+3]*e)*(1-f)+(P[q+M*3]*(1-e)+P[q+M*3+3]*e)*f}}}
+ const D=lt.image.data,x0=Math.round(px/256)*256-LN*LC/2,z0=Math.round(pz/256)*256-LN*LC/2;D.fill(oy);for(const r of shown){if(r.L>3)continue;const cs=r.S/r.N,gx=r.i*r.S-ox-x0,gz=r.j*r.S-oz-z0,a0=Math.max(0,Math.ceil(gx/LC-.5)),a1=Math.min(LN-1,Math.floor((gx+r.S)/LC-.5)),b0=Math.max(0,Math.ceil(gz/LC-.5)),b1=Math.min(LN-1,Math.floor((gz+r.S)/LC-.5));if(a1<a0||b1<b0)continue;const P=r.P,M=r.N+1;for(let b=b0;b<=b1;b++){const v=((b+.5)*LC-gz)/cs,j=Math.min(r.N-1,Math.floor(v)),f=v-j;for(let a=a0;a<=a1;a++){const u=((a+.5)*LC-gx)/cs,i=Math.min(r.N-1,Math.floor(u)),e=u-i,q=(j*M+i)*3+1;D[b*LN+a]=(P[q]*(1-e)+P[q+3]*e)*(1-f)+(P[q+M*3]*(1-e)+P[q+M*3+3]*e)*f+oy}}}
  lt.needsUpdate=true;CGL.U.landT.value=lt;CGL.U.landR.value.set(x0,z0,1/(LN*LC),1/(LN*LC));lAt=[px,pz]}
 const LK=W.LK=[];/* lamps other modules put up: [x,y,z,reach,r,g,b,strength] */
-function lampTex(){if(!lm){lm=new T.DataTexture(new Uint8Array(MN*MN*4),MN,MN,T.RGBAFormat,T.UnsignedByteType);lm.magFilter=lm.minFilter=T.LinearFilter}const w=MN*MC,x0=Math.round(px/32)*32-w/2,z0=Math.round(pz/32)*32-w/2,A=new Float32Array(MN*MN*3),L=G.lights.world;L.length=0;const put=(x,y,z,R2,r,g,b,k)=>{if(x<x0-R2||x>x0+w+R2||z<z0-R2||z>z0+w+R2)return;L.push([x,y,z,r,g,b,R2*.8,k*.8,1]);const a=Math.max(1,Math.floor((x-R2-x0)/MC)),c=Math.min(MN-2,Math.ceil((x+R2-x0)/MC)),e=Math.max(1,Math.floor((z-R2-z0)/MC)),f=Math.min(MN-2,Math.ceil((z+R2-z0)/MC));for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const d=hyp((i+.5)*MC+x0-x,(j+.5)*MC+z0-z)/R2;if(d>=1)continue;const v=(1-d)*(1-d)*k,o=(j*MN+i)*3;A[o]+=r*v;A[o+1]+=g*v;A[o+2]+=b*v}};
- for(const r of shown)if(r.lamp){const X=r.i*TM-ox,Z=r.j*TM-oz;for(let k=0;k<r.lamp.length;k+=4)r.lamp[k+3]?put(r.lamp[k]+X,r.lamp[k+1],r.lamp[k+2]+Z,19,1,.80,.52,1.9):put(r.lamp[k]+X,r.lamp[k+1],r.lamp[k+2]+Z,13,1,.70,.38,1.45)}for(const q of LK)put(...q);
+function lampTex(){if(!lm){lm=new T.DataTexture(new Uint8Array(MN*MN*4),MN,MN,T.RGBAFormat,T.UnsignedByteType);lm.magFilter=lm.minFilter=T.LinearFilter}const w=MN*MC,x0=Math.round(px/32)*32-w/2,z0=Math.round(pz/32)*32-w/2,A=new Float32Array(MN*MN*3),L=G.lights.world;L.length=0;const put=(x,y,z,R2,r,g,b,k,own)=>{if(x<x0-R2||x>x0+w+R2||z<z0-R2||z>z0+w+R2)return;if(!own)L.push([x,y,z,r,g,b,R2*.8,k*.8,1]);const a=Math.max(1,Math.floor((x-R2-x0)/MC)),c=Math.min(MN-2,Math.ceil((x+R2-x0)/MC)),e=Math.max(1,Math.floor((z-R2-z0)/MC)),f=Math.min(MN-2,Math.ceil((z+R2-z0)/MC));for(let j=e;j<=f;j++)for(let i=a;i<=c;i++){const d=hyp((i+.5)*MC+x0-x,(j+.5)*MC+z0-z)/R2;if(d>=1)continue;const v=(1-d)*(1-d)*k,o=(j*MN+i)*3;A[o]+=r*v;A[o+1]+=g*v;A[o+2]+=b*v}};
+ /* the lamps of anything built by hand out here */if(W.mode==='home')for(const l of CGL.LAMPS){const k=l.off?0:(l.g===undefined?1:CGL.GRP[l.g])*l.k;if(k>0&&!(Math.abs(l.x)<430&&l.z>-310&&l.z<340))put(l.x,l.y,l.z,l.r,l.c[0],l.c[1],l.c[2],k,1)}
+ for(const r of shown)if(r.lamp){const X=r.i*TM-ox,Z=r.j*TM-oz;for(let k=0;k<r.lamp.length;k+=4)r.lamp[k+3]?put(r.lamp[k]+X,r.lamp[k+1]+oy,r.lamp[k+2]+Z,19,1,.80,.52,1.9):put(r.lamp[k]+X,r.lamp[k+1]+oy,r.lamp[k+2]+Z,13,1,.70,.38,1.45)}for(const q of LK)put(...q);
  const D=lm.image.data;for(let i=0,n=MN*MN;i<n;i++){for(let c=0;c<3;c++){const v=A[i*3+c];D[i*4+c]=v?Math.min(255,Math.sqrt(v/6)*255):0}D[i*4+3]=255}lm.needsUpdate=true;CGL.U.lampT2.value=lm;CGL.U.lampR2.value.set(x0,z0,1/w,1/w);mAt=[px,pz]}
 /* ---------- the board of signs for wherever you are ---------- */
 let sg=null,sgC=-1;
@@ -117,29 +134,56 @@ function signs(c){if(!sg){sg=document.createElement('canvas');sg.width=sg.height
 W.SHOPW=['Bakery','Books','Café','Pharmacy','Optics','Hardware','Tailor','Barber','Mobile','Fruit','Kitchen','Flowers','Shoes','Tea house','Market','Bikes','Electrics','Laundry','Bar','Grill','Stationers','Records','Camera','Toys','Hotel','Travel','Bank','Repairs','Noodles','Sweets','Dental','Hats'];
 /* ---------- going there ---------- */
 W.X=0;W.Z=0;const toMap=(x,z)=>[GLOBE.wrap((x+ox)/1000),(z+oz)/1000],toHere=(X,Z)=>[GLOBE.dX(X-(ox+8192)/1000)*1000+8192,Z*1000-oz];W.toMap=toMap;W.toHere=toHere;W.org=()=>[ox,oz];
-function origin(X,Z){const a=Math.round((GLOBE.wrap(X)*1000-8192)/4096)*4096,b=Math.round(Z*1000/4096)*4096;if(a===ox&&b===oz)return[0,0];const d=[a-ox,b-oz];ox=a;oz=b;for(const r of rec.values())if(r.g){const x=r.i*r.S-ox,z=r.j*r.S-oz;place(r.g,x,z);if(r.cs){place(r.cs,x,z);place(r.cf,x,z)}}for(const f of W.onOrigin||[])f(d[0],d[1]);lAt=mAt=nAt=[1e9,1e9];CGL.redoFar();return d}
+/* measure from somewhere else. Everything drawn moves; whoever listens is told by how much */
+function shift(a,b,y){if(a===ox&&b===oz&&y===oy)return[0,0,0];const d=[a-ox,b-oz,oy-y];ox=a;oz=b;oy=y;for(const r of rec.values())if(r.g){const x=r.i*r.S-ox,z=r.j*r.S-oz;place(r.g,x,z);if(r.cs){place(r.cs,x,z);place(r.cf,x,z)}}for(const f of W.onOrigin||[])f(d[0],d[1],d[2]);lAt=mAt=nAt=[1e9,1e9];CGL.redoFar();return d}
+const grid0=(X,Z)=>[Math.round((GLOBE.wrap(X)*1000-8192)/4096)*4096,Math.round(Z*1000/4096)*4096];
+function origin(X,Z){const[a,b]=grid0(X,Z);return shift(a,b,0)}
+/* you, and the eye you're looking through, go along with it */
+const carry=d=>{WD.x-=d[0];WD.z-=d[1];WD.y-=d[2];if(WD.eye!==undefined)WD.eye-=d[2];const c=G.cam;c.position.x-=d[0];c.position.z-=d[1];c.position.y-=d[2];c.updateMatrixWorld(true);if(G.post&&G.post.shift)G.post.shift(d);if(typeof VEH!=='undefined'&&VEH.shift)VEH.shift(d[0],d[1],d[2])};
 /* step the origin along when you've gone far enough. Whoever is moving you gets told by how much */
-W.rebase=()=>{if(Math.abs(WD.x-8192)<6000&&Math.abs(WD.z)<6000)return null;const[X,Z]=toMap(WD.x,WD.z),d=origin(X,Z);WD.x-=d[0];WD.z-=d[1];return d};
+W.rebase=()=>{if(W.mode!=='world'||Math.abs(WD.x-8192)<6000&&Math.abs(WD.z)<6000)return null;const[X,Z]=toMap(WD.x,WD.z),d=origin(X,Z);carry(d);return d};
+/* ---------- home, and everywhere else ---------- */
+const HO=()=>[ATLAS.home.x*1000,ATLAS.home.z*1000],HY=4.2,OUT=24000,IN=22500;
+const homeD=(X,Z)=>hyp(GLOBE.dX(X-ATLAS.home.x),Z-ATLAS.home.z)*1000;W.homeD=homeD;
+/* which region the land is hung in. At home it's drawn along with the old town */
+function mode(m,X,Z){if(W.mode===m)return[0,0,0];if(!W.mode){old={lt:CGL.U.landT.value,lr:CGL.U.landR.value.clone(),mt:CGL.U.lampT2.value,mr:CGL.U.lampR2.value.clone(),s:CGL.farScene.s,h:CGL.farScene.half}}W.mode=m;W.on=1;CGL.U.bendK.value=1/(2*6371000);CGL.fogK=.000022;lAt=mAt=nAt=[1e9,1e9];let d;
+ if(m==='home'){COUNTRY.root.add(root);COUNTRY.cast.add(cast);COUNTRY.farc.add(farc);CGL.farScene.s=COUNTRY.farc;const[a,b]=HO();d=shift(a,b,-HY)}
+ else{RT.add(root);castW.add(cast);farcW.add(farc);CGL.farScene.s=farcW;const[a,b]=grid0(X,Z);d=shift(a,b,0)}root.visible=true;CGL.redoFar();return d}
+/* walking, driving or riding out of the one and into the other: nothing on screen changes but the numbers */
+function cross(){if(W.mode==='home'){if(hyp(WD.x,WD.z)<OUT)return;const[X,Z]=toMap(WD.x,WD.z);carry(mode('world',X,Z));WD.reg='world'}
+ else if(W.mode==='world'){const[X,Z]=toMap(WD.x,WD.z),D=homeD(X,Z);if(D>60000)return;if(!CTY.ok){if(!W.hb){W.hb=1;CTY.build()}return}if(D>IN)return;carry(mode('home'));WD.reg='city'}else return;
+ W.X=0;G.poolReg=null;WD.area=null;for(const k in G.regions){const q=G.regions[k];if(q.obj)q.obj.visible=k===WD.reg}for(const f of W.onCross||[])f(W.mode)}
 /* a place you can stand near a spot: a street in a town, dry land anywhere */
 W.spot=(X,Z)=>{const C=E.near(X,Z,1);for(let q=0;q<400;q++){const a=q*2.4,d=.004*Math.sqrt(q)*(q?1:0),x=X+Math.cos(a)*d*3,z=Z+Math.sin(a)*d*3;if(E.ground(x,z)<1.2)continue;const L=toHere(x,z);if(!hit(L[0],L[1],.8,E.ground(x,z)+.4,E.ground(x,z)+2)&&hAt(L[0],L[1])!==null)return[x,z]}void C;return[X,Z]};
-async function go(X,Z,o){o=o||{};await start();if(!W.on)enter();const was=[ox,oz];origin(X,Z);void was;let[x,z]=toHere(X,Z);px=x;pz=z;py=o.y!==undefined?o.y:Math.max(0,E.base(X,Z,250))+2;const t0=performance.now();horizon();W.wait=true;/* nothing's drawn while the land comes in, so the workers get the whole machine */
- try{while(performance.now()-t0<(o.max||30000)){plan();pump(40);const r=at0(px,pz);const f=shown.length?1-need.length/(need.length+shown.length+busy):0;if(o.say)o.say(f);if(r&&r.st===4&&(W.full&&!busy&&!done.length||performance.now()-t0>(o.min||9000)&&shown.some(q=>!q.L)))break;await new Promise(k=>setTimeout(k,8))}}finally{W.wait=false}
- if(o.y===undefined&&!o.raw){const s=W.spot(X,Z);[x,z]=toHere(s[0],s[1])}const y=o.y!==undefined?o.y:hAt(x,z)||0;teleport('world',x,z,o.yaw||0,y);px=x;pz=z;landTex();lampTex();nearTrees();W.near();if(W.populate)W.populate();return[x,z,y]}
-function enter(){W.on=1;old={lt:CGL.U.landT.value,lr:CGL.U.landR.value.clone(),mt:CGL.U.lampT2.value,mr:CGL.U.lampR2.value.clone(),s:CGL.farScene.s,h:CGL.farScene.half};CGL.farScene.s=farc;CGL.U.bendK.value=1/(2*6371000);CGL.fogK=.000022;CGL.redoFar()}
-W.leave=()=>{if(!W.on)return;W.on=0;CGL.U.landT.value=old.lt;CGL.U.landR.value.copy(old.lr);CGL.U.lampT2.value=old.mt;CGL.U.lampR2.value.copy(old.mr);CGL.farScene.s=old.s;CGL.U.bendK.value=0;CGL.fogK=undefined;CGL.redoFar()};
+/* wait until the land round a spot is there. Nothing's drawn meanwhile, so the workers get the whole machine */
+async function settle(o){o=o||{};const t0=performance.now();horizon();W.wait=true;try{while(performance.now()-t0<(o.max||30000)){plan();pump(40);const r=at0(px,pz);const f=shown.length?1-need.length/(need.length+shown.length+busy):0;if(o.say)o.say(f);if(r&&r.st===4&&(W.full&&!busy&&!done.length||performance.now()-t0>(o.min||9000)&&shown.some(q=>!q.L)))break;await new Promise(k=>setTimeout(k,8))}}finally{W.wait=false}}
+const ready=()=>{landTex();lampTex();nearTrees();W.near();if(W.populate)W.populate()};
+async function go(X,Z,o){o=o||{};await start();const hm=homeD(X,Z)<IN;if(hm&&!CTY.ok)await CTY.build();if(hm)mode('home');else if(W.mode!=='world')mode('world',X,Z);else origin(X,Z);let[x,z]=toHere(X,Z);px=x;pz=z;py=o.y!==undefined?o.y+oy:Math.max(0,E.base(X,Z,250))+2;await settle(o);
+ if(o.y===undefined&&!o.raw){const s=W.spot(X,Z);[x,z]=toHere(s[0],s[1])}const y=o.y!==undefined?o.y+oy:hm?CTY.ground(x,z)||0:hAt(x,z)||0;teleport(hm?'city':'world',x,z,o.yaw||0,y);px=x;pz=z;ready();return[x,z,y]}
+/* you've been put down somewhere at home whose land isn't here yet: a short dark moment while it comes */
+const loaded=(x,z)=>{for(const[a,b]of[[0,0],[120,0],[-120,0],[0,120],[0,-120]]){const r=at0(x+a,z+b);if(!r||r.st!==4)return false}return true};
+W.fade=v=>new Promise(ok=>{let e=$('wfade');if(!e){e=document.createElement('div');e.id='wfade';e.style.cssText='position:fixed;inset:0;background:#0b0912;opacity:0;transition:opacity .35s;pointer-events:none;z-index:40';document.body.appendChild(e)}void e.offsetWidth;e.style.opacity=v;setTimeout(ok,v?20:360)});
+async function hold(){if(W.wait)return;W.wait=true;await W.fade(1);px=WD.x;pz=WD.z;py=(WD.y||0)+2;await settle({min:2600,max:14000});ready();const h=WD.reg==='city'?CTY.ground(WD.x,WD.z):hAt(WD.x,WD.z);if(h!==null&&!(typeof VEH!=='undefined'&&VEH.mine)&&Math.abs(h-WD.y)<2.5){WD.y=h;WD.eye=h+1.62}W.fade(0)}
+/* the first time, from the loading screen */
+W.settle=async say=>{mode('home');px=WD.x;pz=WD.z;py=(WD.y||0)+2;await settle({min:4000,max:40000,say});ready()};
+function enter(){if(WD.reg==='city')mode('home');else{const[X,Z]=[W.X||ATLAS.home.x+40,W.Z||ATLAS.home.z];mode('world',X,Z)}}
 const horizon=()=>{hor=cl(Math.sqrt(2*6371000*Math.max(2,py))+(G.q==='low'?25000:G.q==='med'?60000:110000),20000,440000);qk=G.q==='low'?.62:G.q==='med'?.82:1};
 /* the time where you are, in minutes: noon follows the sun round. A few countries keep their own */
 W.t=()=>CT.t+GLOBE.dX(W.X-ATLAS.home.x)/GLOBE.R0*1440;
 const pump=ms=>{const t0=performance.now();while(done.length&&performance.now()-t0<ms){done.sort((a,b)=>(a.pr||0)-(b.pr||0));build(done.shift())}};
 let tk=0,tn=0;
 /* where you are, in words. Asked twice a second */
-W.near=()=>{[W.X,W.Z]=toMap(px,pz);W.C=ATLAS.country(W.X,W.Z);W.city=null;let b=9;for(const c of ATLAS.cities(W.X,W.Z,75)){const d=GLOBE.dist(W.X,W.Z,c.x,c.z)/c.r;if(d<1.05&&d<b){b=d;W.city=c}}if(W.C)signs(W.C);AREAS.world.n=W.city?W.city.n:W.C?W.C.n:'';return W};
+W.near=()=>{[W.X,W.Z]=toMap(px,pz);if(!E)return W;W.C=ATLAS.country(W.X,W.Z);W.city=null;let b=9;for(const c of ATLAS.cities(W.X,W.Z,75)){const d=GLOBE.dist(W.X,W.Z,c.x,c.z)/c.r;if(d<1.05&&d<b){b=d;W.city=c}}if(W.C)signs(W.C);AREAS.world.n=W.city?W.city.n:W.C?W.C.n:'';return W};
 /* ---------- every frame ---------- */
-W.frame=dt=>{if(!W.on)enter();const D=CGL.tod(W.t()),su=G.sun.world||(G.sun.world={}),d0=su.d;if(!d0||Math.abs(d0[0]-D.d[0])+Math.abs(d0[1]-D.d[1])+Math.abs(d0[2]-D.d[2])>.012||G.meterCut)su.d=D.d;su.c=D.sc;su.k=1;
- const c=G.cam.position;W.rebase&&!W.ride&&W.rebase();px=c.x;pz=c.z;py=c.y;pump(5);if((tk-=dt)<0){tk=.18;horizon();plan()}if((tn-=dt)<0){tn=.5;W.near()}
+W.frame=dt=>{if(W.mode!=='world')enter();const D=CGL.tod(W.t()),su=G.sun.world||(G.sun.world={}),d0=su.d;if(!d0||Math.abs(d0[0]-D.d[0])+Math.abs(d0[1]-D.d[1])+Math.abs(d0[2]-D.d[2])>.012||G.meterCut)su.d=D.d;su.c=D.sc;su.k=1;W.tick(dt,D);CGL.frame(dt,D)};
+/* the land's own part of it, wherever it's hung */
+W.tick=(dt,D)=>{if(WD.reg==='city'&&W.mode!=='home')enter();const c=G.cam.position;cross();W.rebase();if(!loaded(WD.x,WD.z)&&!W.ride&&(WD.y||0)<900)hold();px=c.x;pz=c.z;py=c.y;pump(5);if((tk-=dt)<0){tk=.18;horizon();plan()}if((tn-=dt)<0){tn=.5;W.near()}
  if(hyp(px-lAt[0],pz-lAt[1])>420)landTex();if(CGL.lit>.01&&hyp(px-mAt[0],pz-mAt[1])>90)lampTex();if(hyp(px-nAt[0],pz-nAt[1])>9){nAt=[px,pz];nearTrees()}
  const dd=G.q==='low'?110:G.q==='med'?165:230;for(const r of shown)if(r.sub)for(const s of r.sub){const v=hyp(s[2]+r.g.position.x-px,s[3]+r.g.position.z-pz)<dd+64&&py-r.hi<260;if(s[0].visible!==v)s[0].visible=s[1].visible=v}
- const FK=.000022;CGL.fogK=FK*(1+.0*py);for(const f of HK)f(dt,D);CGL.frame(dt,D)};
+ const FK=.000022;CGL.fogK=FK*(1+.0*py);COUNTRY.grass(c);for(const f of HK)f(dt,D)};
+W.onOrigin=[()=>COUNTRY.regrass()];
+/* how high the river stands over a spot, in the metres in use, or a long way down */
+W.rivAt=(x,z)=>{const r=at0(x,z);return r&&r.wy?tri(r.wy,64,8,x+ox-r.i*TM,z+oz-r.j*TM)+oy:-99};
 W.sun=()=>{const D=CGL.tod(W.t()),U=G.sunU,su=G.sun.world;CGL.U.dynOn.value=0;if(!su||!su.d||!G.post||(D.sun1<.02&&!D.moon)){U.sunOn.value=0;U.sunS.value=0;return}const hi=G.cam.position.y-(W.gy=soil(G.cam.position.x,G.cam.position.z))>900;if(hi){U.sunOn.value=0;U.sunS.value=0;CGL.U.sunFon.value=0;return}CGL.farShadow(su.d);if(D.sun1<.02&&(!D.moon||WX.cloud>.7||G.q==='low')){U.sunOn.value=0;U.sunS.value=0;return}
  const m=AIR.sun=depthFrom('sun',su.d,46,QUALITY[G.q].air>12?2048:1024);U.sunSM.value=m.rt.texture;U.sunSMm.value.copy(m.m);U.sunSMp.value.copy(m.p);U.sunSMf.value=m.f;U.sunOn.value=1;U.sunS.value=Math.min(1,D.sun1*1.15);U.sunFr.value=G.post.n||0;const c=G.cam,e=c.matrixWorld.elements,l=hyp(e[8],e[10])||1;CGL.dynShadow(su.d,[c.position.x-e[8]/l*20,c.position.z-e[10]/l*20,c.position.y-1.6])};
-Object.assign(W,{start,go,soil,hAt,hs,hit,plan,rec,origin,enter,lampDirty:()=>{mAt=[1e9,1e9]},stat:()=>({shown:shown.length,by:shown.reduce((a,r)=>(a[r.L]=(a[r.L]||0)+1,a),{}),need:need.length,busy,rec:rec.size,full:W.full,trees:W.nTrees,wk:wk.length})});for(const[k,f]of Object.entries({shown:()=>shown,root:()=>root,cast:()=>cast,GR:()=>GR,R:()=>R}))Object.defineProperty(W,k,{get:f});return W})();
+Object.assign(W,{start,go,mode,settle0:settle,soil,hAt,hs,hit,plan,rec,origin,enter,lampDirty:()=>{mAt=[1e9,1e9]},stat:()=>({shown:shown.length,by:shown.reduce((a,r)=>(a[r.L]=(a[r.L]||0)+1,a),{}),need:need.length,busy,rec:rec.size,full:W.full,trees:W.nTrees,wk:wk.length})});for(const[k,f]of Object.entries({shown:()=>shown,root:()=>root,cast:()=>cast,GR:()=>GR,R:()=>R,oy:()=>oy}))Object.defineProperty(W,k,{get:f});return W})();

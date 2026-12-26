@@ -26,8 +26,8 @@ const jw=(j,ax)=>J[j].i<0?4.4:ax==='ns'?H[J[j].j].w/2:V[J[j].i].w/2;/* half the 
 /* out of town the roads bend: the lane is a line of points on the left of the middle, each with the speed somebody
    sensible would do there */
 const OL=new Map();
-function outer(a,b){const k=a+'>'+b;let l=OL.get(k);if(l)return l;const e=LAND.E[k],w=e.r.w,ax=q=>Math.abs(q[0])>Math.abs(q[1])?'ew':'ns',P0=e.P,n=P0.length,o=w/4,d0=[P0[0][4],P0[0][5]],d1=[P0[n-1][4],P0[n-1][5]],s0=jw(a,ax(d0))+4.6,s1=jw(b,ax(d1))+4.9,P=[];let s=0,p=null;const put=(x,z)=>{if(p)s+=Math.hypot(x-p[0],z-p[1]);p=[x,z,s];P.push(p)};
- for(let i=0;i<n;i++){const q=P0[i],D=q[3]-P0[0][3];if(D<s0||D>e.L-s1)continue;put(q[0]+q[5]*o,q[2]-q[4]*o)}const m=P.length,vb=e.r.k==='m'?17.5:w<6.4?10:12.5,A=1.9;const dir=i=>{const u=P[Math.max(0,i-1)],v=P[Math.min(m-1,i+1)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[(v[0]-u[0])/l,(v[1]-u[1])/l]};
+function outer(a,b){const k=a+'>'+b;let l=OL.get(k);if(l)return l;const e=LAND.E[k],w=e.r.w,ax=q=>Math.abs(q[0])>Math.abs(q[1])?'ew':'ns',P0=e.P,n=P0.length,o=w/4,d0=[P0[0][4],P0[0][5]],d1=[P0[n-1][4],P0[n-1][5]],sc=Math.min(1,Math.max(0,e.L-3)/(jw(a,ax(d0))+jw(b,ax(d1))+9.5)),s0=(jw(a,ax(d0))+4.6)*sc,s1=(jw(b,ax(d1))+4.9)*sc,P=[];let s=0,p=null;const put=(x,z)=>{if(p)s+=Math.hypot(x-p[0],z-p[1]);p=[x,z,s];P.push(p)};
+ /* the points it has, and enough between them that a long straight is more than its two ends */const at=D=>{let i=1;while(i<n-1&&P0[i][3]-P0[0][3]<D)i++;const u=P0[i-1],v=P0[i],f=cl((D+P0[0][3]-u[3])/(v[3]-u[3]||1),0,1),g=q=>u[q]+(v[q]-u[q])*f;put(g(0)+g(5)*o,g(2)-g(4)*o)};const D1=e.L-s1,K=[s0];for(const q of P0){const D=q[3]-P0[0][3];if(D>s0+1&&D<D1-1)K.push(D)}K.push(D1);for(let i=0;i<K.length-1;i++){const c=Math.max(1,Math.ceil((K[i+1]-K[i])/14));for(let u=0;u<c;u++)at(K[i]+(K[i+1]-K[i])*u/c)}at(D1);const m=P.length,vb=e.r.k==='m'?17.5:w<6.4?10:12.5,A=1.9;const dir=i=>{const u=P[Math.max(0,i-1)],v=P[Math.min(m-1,i+1)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[(v[0]-u[0])/l,(v[1]-u[1])/l]};
  for(let i=0;i<m;i++){const u=dir(Math.max(0,i-2)),v=dir(Math.min(m-1,i+2)),ds=P[Math.min(m-1,i+2)][2]-P[Math.max(0,i-2)][2]||1,c=Math.abs(Math.asin(cl(u[0]*v[1]-u[1]*v[0],-1,1)))/ds;P[i][3]=Math.min(vb,Math.sqrt(2.7/Math.max(c,.004)))}for(let i=m-2;i>=0;i--)P[i][3]=Math.min(P[i][3],Math.sqrt(P[i+1][3]**2+2*A*(P[i+1][2]-P[i][2])));
  const f=dir(0),g=dir(m-1);l={a,b,o:1,ax:ax(g),dx:g[0],dz:g[1],ex:f[0],ez:f[1],x0:P[0][0],z0:P[0][1],x1:P[m-1][0],z1:P[m-1][1],L:s,v:vb,P,i:0};OL.set(k,l);return l}
 /* a spot on a lane: x, z, which way it's going, and the speed for it */
@@ -55,6 +55,7 @@ function drive(c,dt){const sp=c.s0||(c.s0=.82+R()*.3),hx=-Math.sin(c.yaw),hz=-Ma
  // whoever is in front
  const see=(x,z,hL,hW,ov,o)=>{const dx=x-c.x,dz=z-c.z,f=dx*hx+dz*hz;if(f<=0||f>look+LN)return;const l=dx*hz-dz*hx;if(Math.abs(l)>c.S.W/2+hW+.22)return;const g=f-LN/2-hL;if(g<gap){gap=Math.max(.02,g);vl=ov;why=o||3}};
  for(const o of L){if(o===c)continue;const q=Math.abs(o.x-c.x)+Math.abs(o.z-c.z);if(q>look+16)continue;const al=Math.cos(o.yaw-c.yaw);if(al<-.6&&o.mode==='rail')continue;const cr=Math.abs(al)<.5;if(cr&&o.mode==='rail'&&o.on==='bend'&&c.on==='bend'&&o.id>c.id&&(c.jw||0)<4)continue;see(o.x,o.z,cr?o.S.W/2:o.S.L/2,cr?o.S.L/2:o.S.W/2,Math.max(0,o.v*al),cr?5:3)}
+ if(WORLD.mode==='home')for(const o of WORLD.cars){if(Math.abs(o.x-c.x)+Math.abs(o.z-c.z)>look+16)continue;const al=Math.cos(o.yaw-c.yaw);if(al<-.6)continue;const cr=Math.abs(al)<.5;see(o.x,o.z,cr?o.S.W/2:o.S.L/2,cr?o.S.L/2:o.S.W/2,Math.max(0,o.v*al),3)}
  for(const p of LIFE.PP){if(Math.abs(p.x-c.x)+Math.abs(p.z-c.z)>look+6)continue;if((CTY.ground(p.x,p.z)||0)<.05||TOWN.out(p.x,p.z)&&LAND.onRoad(p.x,p.z))see(p.x,p.z,.7,.45,0,4)}
  if(!DRIVING()&&Math.abs(WD.y-c.y)<2)see(WD.x,WD.z,.7,.5,0,6);
  if(c.sir&&why&&why!==6)gap=Math.max(gap,6);
@@ -108,7 +109,7 @@ function pair(a,b){const A=circ(a),B=circ(b),rr=A.r+B.r;let best=null;for(const 
 let sT=0;const FULL={edge:.6};
 function want(){const h=CT.h,k=h<5?.16:h<7?.16+.42*(h-5)/2:h<9.5?1:h<16?.72:h<19?1:h<22?.6:.6-.4*(h-22)/2;return Math.round((G.q==='low'?20:G.q==='med'?34:46)*k*(TOWN.out(G.cam.position.x,G.cam.position.z)?.5:1))}
 /* a junction to start from: one of the ones round here, when you're out in the country */
-let nJ=[],nA=null;function pick(c){if(!TOWN.out(c.x,c.z)&&Math.max(Math.abs(c.x)-300,Math.abs(c.z)-200)<0)return Math.floor(R()*J.length);if(!nA||Math.hypot(nA[0]-c.x,nA[1]-c.z)>60){nA=[c.x,c.z];nJ=[];J.forEach((j,i)=>{for(const w of j.e){const e=LAND.E[i+'>'+w];if(e?e.P.some((p,k)=>k%6===0&&Math.hypot(p[0]-c.x,p[2]-c.z)<230):Math.hypot((j.x+J[w].x)/2-c.x,(j.z+J[w].z)/2-c.z)<230){nJ.push(i);break}}})}return nJ.length&&R()<.9?nJ[Math.floor(R()*nJ.length)]:Math.floor(R()*J.length)}
+let nJ=[],nA=null;function pick(c){if(!TOWN.out(c.x,c.z)&&Math.max(Math.abs(c.x)-300,Math.abs(c.z)-200)<0)return Math.floor(R()*J.length);if(!nA||Math.hypot(nA[0]-c.x,nA[1]-c.z)>60){nA=[c.x,c.z];nJ=[];J.forEach((j,i)=>{if(j.g)return;for(const w of j.e){const e=LAND.E[i+'>'+w];if(e?e.P.some((p,k)=>k%6===0&&Math.hypot(p[0]-c.x,p[2]-c.z)<230):Math.hypot((j.x+J[w].x)/2-c.x,(j.z+J[w].z)/2-c.z)<230){nJ.push(i);break}}})}return nJ.length&&R()<.9?nJ[Math.floor(R()*nJ.length)]:Math.floor(R()*J.length)}
 function spawn(first){const c=G.cam.position;for(let q=0;q<(first?want()*3:4);q++){if(L.filter(o=>o.mode==='rail').length>=want())return;const a=pick(c),e=J[a].e;if(!e.length)continue;const b=e[Math.floor(R()*e.length)],l=lane(a,b),s=R()*l.L,q9=spot(l,s),x=q9[0],z=q9[1],d=Math.hypot(x-c.x,z-c.z);if(d>250||d<(first?14:70)||!first&&d<190&&LIFE.inView(x,z,60))continue;if(L.some(o=>Math.hypot(o.x-x,o.z-z)<13))continue;const D=TOWN.at(x,z).k,r=R();let k=r<.03?'cop':r<.075&&l.v>12?'bus':r<.12?'cab':r<.17?'luton':kindFor(D,R);if(k==='luton'&&l.v<11)k='post';const o=make(k,x,z,0,{own:k==='cop'?'police':'npc',driver:1});rail(o,a,b,s);o.yaw=o.ty;o.v=l.v*.6}}
 /* ---------- each frame ---------- */
 const DRIVING=()=>VEH.me;
@@ -134,11 +135,15 @@ function onFoot(){for(const a of L){const dx=WD.x-a.x,dz=WD.z-a.z;if(Math.abs(dx
 /* ---------- headlights on the road, blue lights on the walls ---------- */
 function beams(c,lit){const D=CGL.DL,T=performance.now()/1000;const near=[];for(const o of L){const d=Math.hypot(o.x-c.x,o.z-c.z);if(d>90)continue;if(o.lit>.5||o===VEH.me&&o.lit)near.push([o===VEH.me?-9:d,o]);if(o.sir){const k=Math.sin(T*13.8)>0?1:-1;D.push({p:[o.x+Math.cos(o.yaw)*k*.5,o.y+o.S.H+.5,o.z-Math.sin(o.yaw)*k*.5],r:26,c:[.12,.4,3.2*(o.sir)],pri:d<70?6:0})}}
  near.sort((a,b)=>a[0]-b[0]);for(const[d,o]of near.slice(0,4)){const fx=-Math.sin(o.yaw),fz=-Math.cos(o.yaw),h=o.S.L/2;D.push({p:[o.x+fx*(h+.2),.75+o.y,o.z+fz*(h+.2)],r:34,d:[fx*.985,-.12+(o.gp||0),fz*.985],cos:.80,c:o===VEH.me?[7,6.4,5.2]:[4,3.7,3],pri:o===VEH.me?9:3-d*.02})}}
-function draw(c){const A=[...L,...parkedNear(c)];if(VEH.me&&VEH.me.hid)A.splice(A.indexOf(VEH.me),1);CARS.draw(A,c)}
+function draw(c){const A=[...L,...parkedNear(c)];if(VEH.me&&VEH.me.hid)A.splice(A.indexOf(VEH.me),1);CARS.draw(WORLD.mode==='home'&&WORLD.wheels0?A.concat(WORLD.wheels0):A,c)}
 /* is something moving about to be here? (for people about to step off the kerb) */
 LIFE.carNear=(x,z)=>{for(const a of L){if(a.v<1.2)continue;const dx=x-a.x,dz=z-a.z,sn=Math.sin(a.yaw),cs=Math.cos(a.yaw),f=-dx*sn-dz*cs,l=dx*cs-dz*sn;if(f>-a.S.L/2&&f<a.S.L/2+a.v*1.3&&Math.abs(l)<a.S.W/2+.7)return true}return false};
 /* the nearest one you could get into */
 const near=(x,z,r)=>{let b=null,bd=r||3;for(const o of[...L,...parkedNear(G.cam.position)]){const sn=Math.sin(o.yaw),cs=Math.cos(o.yaw),dx=x-o.x,dz=z-o.z,f=-dx*sn-dz*cs,l=dx*cs-dz*sn,d=Math.hypot(Math.max(0,Math.abs(f)-o.S.L/2),Math.max(0,Math.abs(l)-o.S.W/2));if(d<bd){bd=d;b=o}}return b};
+/* a car from outside comes in at the edge of the old town, and is one of these from then on */
+function adopt(o){const s=LAND.snap1(o.x,o.z,r=>!r.spur,1);if(!s||s.d>14||L.length>90)return false;const p=s.r.P[s.k],f=-Math.sin(o.yaw)*p[4]-Math.cos(o.yaw)*p[5],a=f>0?s.r.ia:s.r.ib,b=f>0?s.r.ib:s.r.ia,l=lane(a,b);if(!l||!(l.L>2))return false;const c=make(o.k,o.x,o.z,o.yaw,{driver:1,own:'npc'});c.paint=o.paint;c.col3=o.col3;c.plate=o.plate;c.y=o.y;rail(c,a,b,cl(f>0?s.s:s.r.L-s.s,0,l.L-.1));c.x=o.x;c.z=o.z;c.yaw=o.yaw;c.v=o.v;return true}
+/* the metres are being counted from somewhere else: whatever you're driving comes along */
+function shift(dx,dz,dy){const o=VEH.me;if(!o)return;o.x-=dx;o.z-=dz;o.y-=dy}
 function start(){if(on)return;on=true;parkAll();CTY.TK.push(tick)}
 function arriveAt(){for(let i=L.length-1;i>=0;i--)if(!L[i].keep&&L[i]!==VEH.me)L.splice(i,1);pkAt=null;parkedNear(G.cam.position);spawn(true)}
-return{KIND:k=>S[k],tilt,spot,L,PG,make,park,unpark,remove,rail,lane,step,pair,tick,start,arriveAt,near,parkedNear,listen,emit,spawn,back,wrap,circ,want,me:null}})();
+return{adopt,shift,KIND:k=>S[k],tilt,spot,L,PG,make,park,unpark,remove,rail,lane,step,pair,tick,start,arriveAt,near,parkedNear,listen,emit,spawn,back,wrap,circ,want,me:null}})();

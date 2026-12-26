@@ -2,6 +2,9 @@
    Every town on a railway has one, on the side of the centre where the lines come in. Island platforms sit between the tracks: up on
    the viaduct in a city, with stairs down to a passage and a hall on the street; at ground level in a small town, with a footbridge.
    No page and no picture in here either: it runs in the workers with the rest of the land. */
+/* a ticket machine, whichever way round it's wanted: P(across, up, out) */
+function ticketMachine(D,P){const bx=(a0,y0,b0,a1,y1,b1,c,cls,d)=>{const q=(p,r,s,t,u)=>D.q(cls||'pl:x:2',p,r,s,t,u||[.45,.1,.45,.1],c,d);q(P(a0,y0,b1),P(a1,y0,b1),P(a1,y1,b1),P(a0,y1,b1));q(P(a1,y0,b0),P(a0,y0,b0),P(a0,y1,b0),P(a1,y1,b0));q(P(a1,y0,b1),P(a1,y0,b0),P(a1,y1,b0),P(a1,y1,b1));q(P(a0,y0,b0),P(a0,y0,b1),P(a0,y1,b1),P(a0,y1,b0));q(P(a0,y1,b1),P(a1,y1,b1),P(a1,y1,b0),P(a0,y1,b0))};
+ bx(-.45,0,-.28,.45,1.86,.26,'#1f4e8c');bx(-.45,1.62,.25,.45,1.86,.31,'#f0c230');bx(-.36,1.02,.26,.2,1.54,.285,'#101418');D.q('em',P(-.33,1.05,.29),P(.17,1.05,.29),P(.17,1.51,.29),P(-.33,1.51,.29),[0,0,1,1],'#7fb8e8',[0,0,1.6,0]);bx(.25,1.2,.26,.39,1.44,.29,'#2b2f36');bx(-.2,.42,.26,.2,.66,.3,'#0d0f12');bx(.26,.98,.26,.38,1.04,.31,'#7df0b8')}
 function portsOf(GLOBE,ATLAS,E,T){
 const G=GLOBE,{cl,sm,mix,h01,dX,rngOf}=G,hyp=Math.hypot,PI=Math.PI,{bx,tur,fcs}=T,SD=[0,1,0,0],lru=E.lru;
 const HI=1.02;/* how far a platform stands above the rails' bed */
@@ -11,8 +14,11 @@ const depot=lru(120,(k,c)=>{const S=T.station(c),R=c.rt.filter(r=>r.rail);if(!R.
  const pf=[];for(let i=0;i<=N;i++){const v=(i-N/2)*19;pf.push(i===0?[v+.2,v+5.68]:i===N?[v-5.68,v-.2]:[v-5.68,v+5.68])}
  return{c,S,y,y0,up,n:N,HL,pf,trk,big,rich,st,old,W,D,hv:-N*9.5-5-D/2,col:st.c[(c.i*7)%st.c.length],shed:big>1.9,crY:up?y0+.13:y+HI+5.4}});
 T.depot=c=>depot(c.i,c);
+/* the machines that sell tickets, one under every board: how far along the platforms and how far across. (Boards are where stationPaint puts them) */
+const boards=Q=>{const o=[],{pf,HL,n,up}=Q,top=Q.y+HI,SL=up?top-Q.y0-.13:Q.crY-top,run=SL*1.72,su=up?7:-7-run;for(let i=0;i<pf.length;i++){const[v0,v1]=pf[i],vm=(v0+v1)/2,hw=(v1-v0)/2;for(let u=-HL;u<HL-1;u+=16){const uc=(u+Math.min(HL,u+16))/2,free=!(uc+4>su-2&&uc-4<su+run+2),k=((Math.round(u/16)%3)+3)%3;if(k===2&&(free||hw<3))o.push([uc-2,i===0?v0+.5:i===n?v1-.5:vm,i])}}return o};
+T.tvm=c=>{const Q=depot(c.i,c);return Q?boards(Q).map(b=>[b[0],b[1]+(b[2]===0?.62:.62*(b[2]===Q.n?-1:1))]):[]};
 /* which platform and which edge a line's train stops at: v of the platform edge and which side the doors are */
-function stationPaint(g,L,X0,Z0,S0,c,out,tr){const Q=depot(c.i,c);if(!Q)return;const S=Q.S,ox=dX(S.x-X0)*1000,oz=(S.z-Z0)*1000,M=S0*1000;if(ox<-420||oz<-420||ox>M+420||oz>M+420)return;
+function stationPaint(g,L,X0,Z0,S0,c,out,tr){const Q=depot(c.i,c);if(!Q||Q.S.home)return;const S=Q.S,ox=dX(S.x-X0)*1000,oz=(S.z-Z0)*1000,M=S0*1000;if(ox<-420||oz<-420||ox>M+420||oz>M+420)return;
  const ax=S.ax,az=S.az,P=(u,y,v)=>[ox+u*ax-v*az,y,oz+u*az+v*ax],mine=(u,v)=>{const x=ox+u*ax-v*az,z=oz+u*az+v*ax;return x>=0&&x<M&&z>=0&&z<M},box=out.box,deck=out.deck,lamp=out.lamp;
  const bb=(u0,v0,u1,v1,y0,y1)=>{if(L||!box)return;const p=P((u0+u1)/2,0,(v0+v1)/2);box.push(p[0],p[2],ax,az,(u1-u0)/2,(v1-v0)/2,y0,y1)};
  /* a floor: from a to b along its length, half as wide as h */const dk=(u0,y0,v0,u1,y1,v1,h)=>{if(L||!deck)return;deck.push(...P(u0,y0,v0),...P(u1,y1,v1),h,5)};
@@ -30,7 +36,7 @@ function stationPaint(g,L,X0,Z0,S0,c,out,tr){const Q=depot(c.i,c);if(!Q)return;c
    if(!L){if(free||hw<3){const sd=i===0?1:i===n?-1:(Math.round(u/16)&1?1:-1),bv=i===0?v0+.5:i===n?v1-.5:vm;const k=((Math.round(u/16)%3)+3)%3;
       if(k===0){/* a bench, back to back in the middle */bx(g,P,'sf:timber',uc-3.4,top+.42,bv-.26,uc-1.4,top+.48,bv+.26,'#8a5a34',{s:1.2,d:SD,f:'nsewtb'});bx(g,P,'pl',uc-3.2,top,bv-.2,uc-3.1,top+.42,bv+.2,dark,{r:.5});bx(g,P,'pl',uc-1.7,top,bv-.2,uc-1.6,top+.42,bv+.2,dark,{r:.5});bb(uc-3.4,bv-.26,uc-1.4,bv+.26,top,top+.5)}
       if(k===1||HL<60){/* where you are, both ways */const w=2.3,h0=top+2.35;for(const f of[1,-1]){const a=P(uc+3+w*-f,h0,bv+.07*f),b=P(uc+3+w*f,h0,bv+.07*f),c1=P(uc+3+w*f,h0+.62,bv+.07*f),d1=P(uc+3+w*-f,h0+.62,bv+.07*f);g.q('sg:wstn',a,b,c1,d1,[.004,.754,.996,.996],'#ffffff',[1,0,0,0])}for(const q of[-w,w])bx(g,P,'pl',uc+3+q-.05,top,bv-.05,uc+3+q+.05,h0+.7,bv+.05,steel,{r:.5,m:.4});}
-      if(k===2){/* the board */const a=uc-2;bx(g,P,'pl',a-1.3,top+2.6,bv-.12,a+1.3,top+3.5,bv+.12,'#15171b',{r:.4,f:'nsewtb'});for(const f of[1,-1])g.q('scr:wdep',P(a-1.2*f,top+2.66,bv+.125*f),P(a+1.2*f,top+2.66,bv+.125*f),P(a+1.2*f,top+3.44,bv+.125*f),P(a-1.2*f,top+3.44,bv+.125*f),[0,.5,1,1],'#ffffff',[1,0,0,0]);if(!cov||Q.shed)bx(g,P,'pl',a-.06,top,bv-.06,a+.06,top+2.6,bv+.06,steel,{r:.5,m:.4})}}
+      if(k===2){/* the board */const a=uc-2;bx(g,P,'pl',a-1.3,top+2.6,bv-.12,a+1.3,top+3.5,bv+.12,'#15171b',{r:.4,f:'nsewtb'});for(const f of[1,-1])g.q('scr:wdep',P(a-1.2*f,top+2.66,bv+.125*f),P(a+1.2*f,top+2.66,bv+.125*f),P(a+1.2*f,top+3.44,bv+.125*f),P(a-1.2*f,top+3.44,bv+.125*f),[0,.5,1,1],'#ffffff',[1,0,0,0]);if(!cov||Q.shed)bx(g,P,'pl',a-.06,top,bv-.06,a+.06,top+2.6,bv+.06,steel,{r:.5,m:.4});const ms=i===n?-1:1;ticketMachine(g,(x,y,z)=>P(a+x*ms,top+y,bv+z*ms));bb(a-.48,bv-.3,a+.48,bv+.3,top,top+1.9)}}
      if((Math.round(u/16)&1)===0&&!Q.shed&&!cov){const lv=i===0?v0+.4:i===n?v1-.4:vm;bx(g,P,'pl',uc+6-.06,top,lv-.06,uc+6+.06,top+4.6,lv+.06,dark,{r:.5});bx(g,P,'em',uc+6-.5,top+4.5,lv-.12,uc+6+.5,top+4.62,lv+.12,'#fff0d2',{f:'nsewtb',d:[2,0,7,0]})}if(lamp&&(Math.round(u/16)&1)===0)lamp.push(...P(uc,top+3.6,vm),1)}}
   /* ---- the way up or down */
   if(!L&&mine(su+run/2,vm)){const ns=Math.round(SL/.17),lo=up?y0+.13:top,f=up?1:1;for(let k=0;k<ns;k++){const a=su+run*(up?k:ns-1-k)/ns,b=a+run/ns,yy=lo+SL*(k+1)/ns;bx(g,P,'sf:concrete',a,yy-.17-(up?.2:.06),vm-sw,b,yy,vm+sw,'#a39f96',{s:2.4,d:SD,f:up?'tw':'tewb'})}

@@ -172,3 +172,8 @@ body.ctron :is(#obj,#mini,#keys,#hud,#cross,#prompt,#gtip,#areaName,#bark){visib
 #newplace small{margin-top:5px;padding:4px 12px 5px;border-radius:99px;background:var(--butter);color:var(--plum);font:700 14px/1.2 var(--bf)}
 #newplace.go{opacity:0;transition:opacity .9s}
 @keyframes npIn{from{opacity:0;transform:translateY(16px)}}
+/* on a train: where it's going and how far it has to go */
+#railbar{position:absolute;left:50%;top:18px;translate:-50% -14px;display:grid;justify-items:center;gap:1px;padding:9px 20px 10px;border-radius:14px;background:#120828b8;color:#fbf7ff;opacity:0;transition:opacity .35s,translate .35s var(--ez);pointer-events:none;z-index:8;text-align:center;max-width:min(520px,calc(100vw - 40px))}
+#railbar.on{opacity:1;translate:-50% 0}
+#railbar b{font:800 22px/1.1 var(--df)}
+#railbar span{font-size:14px;color:#d9cff0;font-variant-numeric:tabular-nums}

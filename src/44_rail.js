@@ -11,14 +11,19 @@ const W=WORLD,G2=GLOBE,cl=(x,a,b)=>x<a?a:x>b?b:x,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 const info=new Map();
 const LIV=[['#c8242f','#f2efe8'],['#1f4e8c','#f0c230'],['#eceae4','#c8242f'],['#1d6b57','#e8dcc0'],['#f08a1d','#2b2f38'],['#4a2f6e','#e6d9f2'],['#0f6fa8','#ffffff'],['#e9c12a','#1d2b4f'],['#7a1f2b','#e7cf9a'],['#d9dee2','#1f8a70'],['#2b2f38','#e2543a'],['#8ab833','#f4f4ee']];
 function company(C){if(!C.rco){const r=G2.rngOf('rail'+C.i),w=ATLAS.word(r,C.G.cul),k=r();C.rco={n:k<.4?w+' Rail':k<.7?C.n+' Railways':k<.85?w+' Line':w+' Trains',liv:LIV[Math.floor(r()*LIV.length)]}}return C.rco}
-function line(r){let q=info.get(r.i);if(q)return q;const p=Math.min(r.a.p,r.b.p),H=p>3e6?30:p>8e5?40:p>2e5?60:p>5e4?90:120,a=TWd(r.a),b=TWd(r.b),n=Math.min(8,room(r.a),room(r.b)),len=r.len,v=r.fast?245:112,dur=Math.max(14,Math.round(len/v*60+5)),mn=14,N=Math.max(1,Math.ceil((2*dur+2*mn)/H)),Cy=N*H,dw=(Cy-2*dur)/2;
- const co=company((r.a.p>=r.b.p?r.a:r.b).C);info.set(r.i,q={r,H,Cy,dur,dw,N,ph:Math.floor(G2.h01(r.i,7,3)*H),n,L:n*CL/1000,v:r.fast?62:44,co,fast:r.fast,side:r.a.C.G.cars==='L'?-1:1});void a;void b;return q}
+/* a train needs a minute and a bit of real time to be out of the way before the next one comes in behind it */
+const DW=26,GAPT=76,durOf=r=>Math.max(14,Math.round(r.len/(r.fast?245:112)*60+5));
+function line(r){let q=info.get(r.i);if(q)return q;const p=Math.min(r.a.p,r.b.p),H0=p>3e6?110:p>8e5?120:p>2e5?150:p>5e4?200:260,n=Math.min(8,room(r.a),room(r.b)),dur=durOf(r),C0=2*dur+2*DW;let H,N;const hm=r.a===ATLAS.home||r.b===ATLAS.home;
+ if(hm){/* at home they all share two tracks, so they all keep the same time */H=0;for(const x of ATLAS.home.rt)if(x.rail){const c=2*durOf(x)+2*DW;H=Math.max(H,Math.ceil(c/Math.max(1,Math.floor(c/150))))}N=Math.max(1,Math.ceil(C0/H))}else{N=Math.max(1,Math.floor(C0/H0));H=Math.ceil(C0/N)}
+ const Cy=N*H,dw=(Cy-2*dur)/2,co=company((r.a.p>=r.b.p?r.a:r.b).C);info.set(r.i,q={r,H,Cy,dur,dw,N,ph:Math.floor(G2.h01(r.i,7,3)*H),n,L:n*CL/1000,v:r.fast?62:44,co,fast:r.fast,side:r.a.C.G.cars==='L'?-1:1});if(hm)homeLine(r,q);return q}
+/* one stands on each track, and nobody leaves as somebody else comes in */
+function homeLine(r,q){const H=ATLAS.home,R=H.rt.filter(x=>x.rail),k=R.indexOf(r);q.fa=r.a===H&&(k&1);q.fb=r.b===H&&(k&1);if(!k)return;const p=line(R[0]),ev=(z,y)=>y.a===H?[z.ph,z.ph+2*z.dur+z.dw]:[z.ph+z.dur+z.dw,z.ph+z.dur];let best=-1,ph=q.ph;for(let c=0;c<q.H;c++){let m=1e9;const E=ev({...q,ph:c},r),F=ev(p,R[0]),g=(a,b)=>b?g(b,a%b):a,G=g(q.H,p.H);for(const a of E)for(const b of F){const d=((a-b)%G+G)%G;m=Math.min(m,d,G-d)}if(m>best){best=m;ph=c}}q.ph=ph}
 const TWd=c=>W.T?W.T.depot(c):null,room=c=>{const g=W.T?W.T.station(c).g:.2,HL=Math.min(g*1000-6,206);return Math.max(2,Math.floor((HL+350*g-35)/CL))};
 /* unit j of a line at minute t: which way, how far through, or which end it's standing at */
 function at(q,j,t){let u=(t-q.ph-j*q.H)%q.Cy;if(u<0)u+=q.Cy;if(u<q.dur)return{d:1,u,f:u/q.dur};if(u<q.dur+q.dw)return{d:0,e:1,u:u-q.dur,go:q.dur+q.dw-u,f:1};if(u<2*q.dur+q.dw)return{d:-1,u:u-q.dur-q.dw,f:1-(u-q.dur-q.dw)/q.dur};return{d:0,e:0,u:u-2*q.dur-q.dw,go:q.Cy-u,f:0}}
 /* everything leaving a town in the next while */
 function board(c,t,n){const o=[];for(const r of c.rt){if(!r.rail)continue;const q=line(r),A=r.a===c,ph=q.ph+(A?0:q.dur+q.dw);let k=Math.ceil((t-ph)/q.H);for(let i=0;i<3;i++)o.push({t:ph+(k+i)*q.H,to:A?r.b:r.a,r,q,p:plat(c,r)})}return o.sort((a,b)=>a.t-b.t).slice(0,n||8)}
-/* platforms are numbered from the street */const plat=(c,r)=>{const R=c.rt.filter(x=>x.rail),i=R.indexOf(r),q=line(r),sd=r.a===c?-1:1,Q=TWd(c),t=Q&&Q.trk[i];return i*2+1+(t&&sd*q.side*(t.sd>0?1:-1)*(r.a===c?1:-1)>0?1:0)};
+/* platforms are numbered from the street */const plat=(c,r)=>{const R=c.rt.filter(x=>x.rail),i=R.indexOf(r),q=line(r);if(c===ATLAS.home){const e=r.a===c?0:1;return stand(q,e)*(e?-1:1)>0?1:2}const sd=r.a===c?-1:1,Q=TWd(c),t=Q&&Q.trk[i];return i*2+1+(t&&sd*q.side*(t.sd>0?1:-1)*(r.a===c?1:-1)>0?1:0)};
 /* the quickest way between two towns by train: a list of lines */
 function path(a,b){const D=new Map([[a,0]]),P=new Map(),Q=[[0,a]];while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[d,c]=Q.splice(m,1)[0];if(c===b){const o=[];let x=b;while(x!==a){const[r,y]=P.get(x);o.unshift({r,from:y,to:x});x=y}return{min:d,legs:o}}if(d>D.get(c))continue;for(const r of c.rt){if(!r.rail)continue;const e=r.a===c?r.b:r.a,q=line(r),w=d+q.dur+q.H/2;if(D.has(e)&&D.get(e)<=w)continue;D.set(e,w);P.set(e,[r,c]);Q.push([w,e])}if(D.size>5000)return null}return null}
 const fare=p=>{let k=0;for(const l of p.legs)k+=1.2+l.r.len*(l.r.fast?.19:.11)*(.45+.75*l.from.C.rich);return Math.round(k*2)/2};
@@ -29,11 +34,14 @@ function pt(l,s,off){const i=idx(l,cl(s,0,l.s[l.n-1])),k=l.s[i+1]-l.s[i]||1,f=cl
 const run=(t,v)=>{if(t<=0)return 0;const a=v/ACC;return t<a?.5*ACC*t*t:v*(t-a/2)},runV=(t,v)=>t<=0?0:Math.min(v,ACC*t);
 const ends=(q,l)=>[.035+q.L/2,l.s[l.n-1]-.035-q.L/2];
 /* the middle of a unit along its line, in km, if it's anywhere near sp; how fast; how shut the doors are */
-function local(q,l,j,t,sp){const S=at(q,j,t),[A0,B0]=ends(q,l);if(S.d===0){const s=S.e?B0:A0;if(Math.abs(s-sp)>5)return null;return{s,v:0,d:S.e?-1:1,off:S.e?q.side:-q.side,door:S.u>1.5&&S.go>2.2?1:0,go:S.go,e:S.e}}
+function local(q,l,j,t,sp){const S=at(q,j,t),[A0,B0]=ends(q,l);if(S.d===0){const s=S.e?B0:A0;if(Math.abs(s-sp)>5)return null;return{s,v:0,d:S.e?-1:1,off:stand(q,S.e),door:S.u>1.5&&S.go>2.2?1:0,go:S.go,e:S.e,up:S.u}}
  const back=S.d<0,from=back?B0:A0,to=back?A0:B0,sg=S.d,left=q.dur-S.u,fr=back?1:0;let s=null,v=q.v;const near0=Math.abs(sp-from)<Math.abs(sp-to);
  if(near0&&Math.abs(sp-from)<5.5){const d=run(S.u,q.v);if(d>6500)return null;s=from+sg*d/1000;v=runV(S.u,q.v)}else if(!near0&&Math.abs(sp-to)<5.5){const d=run(left,q.v);if(d>6500)return null;s=to-sg*d/1000;v=runV(left,q.v)}
  else{const z=Math.round(sp/3)*3,tz=q.dur*Math.abs((z-from)/(to-from||1)),d=(S.u-tz)*q.v/1000;if(Math.abs(d)>5)return null;s=z+sg*d}
- const df=Math.abs(s-from)*1000,o=q.side*sg;/* over the points once it's clear of the platforms */void fr;const off=o*(-1+2*sm((df-q.L*1000*.5-150)/260));return{s,v,d:sg,off:back?off:off,door:0}}
+ void fr;return{s,v,d:sg,off:sway(q,sg,s,from,to),door:0}}
+/* which side of the middle a unit stands on at an end, and how it gets from there to the side it runs on, over the points */
+const stand=(q,e)=>e?(q.fb?-q.side:q.side):(q.fa?q.side:-q.side);
+const sway=(q,sg,s,from,to)=>{const o=q.side*sg,a=stand(q,sg>0?0:1),b=stand(q,sg>0?1:0),w=d=>sm((d-q.L*500-150)/260),d0=Math.abs(s-from)*1000,d1=Math.abs(to-s)*1000;return d0<d1?a+(o-a)*w(d0):b+(o-b)*w(d1)};
 /* ---------- what they look like ---------- */
 const GEO=new Map();
 const bays=e=>{const o=[];for(let u=e?-11.2:-11.2;u<-7.5;u+=1.9)o.push(u);for(let u=-5.7;u<5.6;u+=1.9)o.push(u);if(!e)for(let u=7.5;u<11.1;u+=1.9)o.push(u);return o};
@@ -77,7 +85,7 @@ let LV=[],vt=null,lT=0,NR=[];const M4=()=>new T.Matrix4();let mA=null;
 const clock=()=>vt===null?CT.t:vt;
 function lines(){const o=[];const L=W.E.lines(W.X-3,W.Z-3,W.X+3,W.Z+3,0);for(const l of L){if(l.k!=='rail')continue;const q=W.E.nearest(l,W.X,W.Z,8);if(q&&q.d<4500)o.push([l,line(l.r),l.s[q.i]+(l.s[q.i+1]-l.s[q.i])*q.t,q.d])}return o}
 /* where each coach of a unit is, in metres round here */
-function pose(u){const{l,q}=u,n=q.n;u.C=u.C||[];for(let k=0;k<n;k++){const sc=u.s+(k-(n-1)/2)*CL/1000*u.fw,a=pt(l,sc-.0084*u.fw,u.off*2.3),b=pt(l,sc+.0084*u.fw,u.off*2.3),A=W.toHere(a[0],a[2]),B=W.toHere(b[0],b[2]),dx=B[0]-A[0],dy=b[1]-a[1],dz=B[1]-A[1],h=hyp(dx,dz)||1,c=u.C[k]||(u.C[k]={});c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.y=(a[1]+b[1])/2+.15;c.dx=dx/h;c.dz=dz/h;c.pt=dy/h;c.k=k}return u.C}
+function pose(u){const{l,q}=u,n=q.n;u.C=u.C||[];for(let k=0;k<n;k++){const sc=u.s+(k-(n-1)/2)*CL/1000*u.fw,a=pt(l,sc-.0084*u.fw,u.off*2.3),b=pt(l,sc+.0084*u.fw,u.off*2.3),A=W.toHere(a[0],a[2]),B=W.toHere(b[0],b[2]),dx=B[0]-A[0],dy=b[1]-a[1],dz=B[1]-A[1],h=hyp(dx,dz)||1,c=u.C[k]||(u.C[k]={});c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.y=(a[1]+b[1])/2+.15+W.oy;c.dx=dx/h;c.dz=dz/h;c.pt=dy/h;c.k=k}return u.C}
 /* k 0 is the b end's far coach: fw 1 means coaches count towards b */
 const inC=(c,x,z)=>{const X=x-c.x,Z=z-c.z;return[X*c.dx+Z*c.dz,-X*c.dz+Z*c.dx]};
 let ride=null;/* {u:unit,k,s,v,phase,...} */
@@ -86,19 +94,19 @@ function step(dt){if(!T)T=G.T;if((lT-=dt)<0){lT=1.2;NR=lines()}
  let me=null;for(const u of LV)if(u.C)for(const c of u.C){if(Math.abs(WD.x-c.x)>14||Math.abs(WD.z-c.z)>14||Math.abs(WD.y-c.y-FLY)>1.3)continue;const p=inC(c,WD.x,WD.z);if(Math.abs(p[0])<12.5&&Math.abs(p[1])<1.42){me={u,k:c.k,p,yaw:Math.atan2(c.dx,c.dz)};break}}
  if(ride){vt+=dt}else vt=null;const t=clock(),old=new Map(LV.map(u=>[u.id,u]));LV=[];
  for(const[l,q,sp]of NR){for(let j=0;j<q.N;j++){const id=q.r.i+':'+j;if(ride&&ride.id===id)continue;const o=local(q,l,j,t,sp);if(!o)continue;const u=old.get(id)||{id,l,q,j,fw:1};Object.assign(u,o);pose(u);LV.push(u)}}
- if(ride){drive(dt);LV.push(ride)}
+ if(ride){const r=ride;drive(dt);LV.push(r)}
  if(me){const u=LV.find(u=>u.id===me.u.id);if(u){const c=u.C[me.k],p=me.p;WD.x=c.x+p[0]*c.dx-p[1]*c.dz;WD.z=c.z+p[0]*c.dz+p[1]*c.dx;const y=c.y+FLY-.15+c.pt*p[0];WD.eye+=y-WD.y;WD.y=y;const a=Math.atan2(c.dx,c.dz)-me.yaw;WD.yaw+=Math.atan2(Math.sin(a),Math.cos(a));RAIL.in=u;if(!ride&&u.d&&!u.door&&(u.v>.01||u.go<2.2))aboard(u,me)}else RAIL.in=null}else{RAIL.in=null;if(ride&&!ride.busy)off()}
  W.ride=!!ride;draw();if((dT-=dt)<0){dT=1;boards()}}
 let dT=0;
 /* ---------- on board ---------- */
 function aboard(u,me){const q=u.q,S=at(q,u.j,CT.t);ride={...u,C:u.C,id:u.id,me,d:S.d||(S.e?-1:1),t0:CT.t,ph:'out',v:u.v||0};ride.from=ride.d>0?q.r.a:q.r.b;ride.to=ride.d>0?q.r.b:q.r.a;vt=CT.t;ride.keep=CT.rate;CT.rate=1/60;const[A0,B0]=ends(q,u.l);ride.s0=ride.d>0?A0:B0;ride.s1=ride.d>0?B0:A0;RAIL.on('leave',ride)}
 function off(){if(!ride)return;CT.rate=ride.keep||1;const r=ride;ride=null;vt=null;RAIL.on('off',r)}
-function drive(dt){const r=ride,q=r.q,left=Math.abs(r.s1-r.s)*1000,vm=Math.min(q.v,Math.sqrt(Math.max(0,2*.75*(left-.05))));if(r.ph==='out'){r.door=0;r.go=9;if(r.v<vm)r.v=Math.min(vm,r.v+ACC*dt);else r.v=Math.max(vm,r.v-1.6*dt);r.s+=r.d*r.v*dt/1000;const df=Math.abs(r.s-r.s0)*1000;r.off=q.side*r.d*(-1+2*sm((df-q.L*500-150)/260));if(left<.12||r.v<.02&&left<2){r.s=r.s1;r.v=0;r.ph='in';r.wait=0;
+function drive(dt){const r=ride,q=r.q,left=Math.abs(r.s1-r.s)*1000,vm=Math.min(q.v,Math.sqrt(Math.max(0,2*.75*(left-.05))));if(r.ph==='out'){r.door=0;r.go=9;if(r.v<vm)r.v=Math.min(vm,r.v+ACC*dt);else r.v=Math.max(vm,r.v-1.6*dt);r.s+=r.d*r.v*dt/1000;r.off=sway(q,r.d,r.s,r.s0,r.s1);if(left<.12||r.v<.02&&left<2){r.s=r.s1;r.v=0;r.ph='in';r.wait=0;
    /* the clock goes back to being the timetable's */const S=at(q,r.j,CT.t),tt=nextArr(q,r.j,r.t0,r.d);CT.t=Math.max(CT.t,tt+2);void S;CT.rate=r.keep||1;RAIL.on('arrive',r)}}
  else{r.wait+=dt;r.door=r.wait>.8?1:0;if(r.wait>1.5&&at(q,r.j,CT.t).d===0){/* hand it back to the timetable */const rr=ride;ride=null;vt=null;rr.C=rr.C;pose(rr);return}}pose(r)}
 const nextArr=(q,j,t0,d)=>{const base=q.ph+j*q.H+(d>0?q.dur:2*q.dur+q.dw);return base+Math.ceil((t0-base+.01)/q.Cy)*q.Cy};
 /* let the journey pass: the last minute of it, in real time */
-async function skip(){const r=ride;if(!r||r.busy||r.ph!=='out')return;const left=Math.abs(r.s1-r.s)*1000;if(left<2600)return;r.busy=1;await fade(1);const q=r.q,tt=nextArr(q,r.j,r.t0,r.d);CT.t=Math.max(CT.t,tt-34);vt=CT.t;r.s=r.s1-r.d*1.75;r.v=q.v*.9;r.off=q.side*r.d;pose(r);const k=r.k0===undefined?0:r.k0,m=placeOf(r),p=pt(r.l,r.s,r.off*2.3);await W.go(p[0],p[2],{raw:1,y:p[1]+2,max:20000});pose(r);if(!m)void k;const c=r.C[m?m.k:0],o=m?m.p:[0,0];WD.x=c.x+o[0]*c.dx-o[1]*c.dz;WD.z=c.z+o[0]*c.dz+o[1]*c.dx;WD.y=c.y+FLY-.15;WD.eye=WD.y+1.6;LV=[r];r.busy=0;await fade(0)}
+async function skip(){const r=ride;if(!r||r.busy||r.ph!=='out')return;const left=Math.abs(r.s1-r.s)*1000;if(left<2600)return;r.busy=1;await fade(1);const q=r.q,tt=nextArr(q,r.j,r.t0,r.d);CT.t=Math.max(CT.t,tt-34);vt=CT.t;r.s=r.s1-r.d*1.75;r.v=q.v*.9;r.off=q.side*r.d;const k=0,m=placeOf(r);const p=pt(r.l,r.s,r.off*2.3);/* the same seat, facing the same way */const f0=m?Math.atan2(r.C[m.k].dx,r.C[m.k].dz):0,yw=WD.yaw,pt0=WD.pit;await W.go(p[0],p[2],{raw:1,y:p[1]+2,max:20000});pose(r);void k;const c=r.C[m?m.k:0],o=m?m.p:[0,0];WD.yaw=yw+Math.atan2(c.dx,c.dz)-f0;WD.pit=pt0;WD.x=c.x+o[0]*c.dx-o[1]*c.dz;WD.z=c.z+o[0]*c.dz+o[1]*c.dx;WD.y=c.y+FLY-.15;WD.eye=WD.y+1.6;LV=[r];r.busy=0;await fade(0)}
 let last=null;const placeOf=r=>{for(const c of r.C){const p=inC(c,WD.x,WD.z);if(Math.abs(p[0])<12.5&&Math.abs(p[1])<1.5)return last={k:c.k,p}}return last};
 const fade=v=>new Promise(ok=>{let e=$('wfade');if(!e){e=document.createElement('div');e.id='wfade';e.style.cssText='position:fixed;inset:0;background:#0b0912;opacity:0;transition:opacity .45s;pointer-events:none;z-index:40';document.body.appendChild(e)}void e.offsetWidth;e.style.opacity=v;setTimeout(ok,480)});
 /* ---------- walls and floors ---------- */
@@ -114,11 +122,11 @@ function draw(){const F=farMesh(),c=G.cam.position,NQ=[];if(!mA)mA=[M4(),new T.C
 W.onLights=W.onLights||[];
 /* ---------- the boards and the name on the wall ---------- */
 let bC=null,sC=null,bSig='',sCity=null;
-function boards(){let c=null,bd=1.2;for(const q of ATLAS.cities(W.X,W.Z,30)){if(!q.rt.some(r=>r.rail))continue;const S=W.T.station(q),d=G2.dist(W.X,W.Z,S.x,S.z);if(d<bd){bd=d;c=q}}RAIL.here=c;if(!c)return;if(sCity!==c){sCity=c;sign(c)}
+function boards(){let c=null,bd=1.2;for(const q of ATLAS.cities(W.X,W.Z,30)){if(!q.rt.some(r=>r.rail))continue;const S=W.T.station(q),d=G2.dist(W.X,W.Z,S.x-(S.home?0:0),S.z);if(d<bd){bd=d;c=q}}RAIL.here=c;if(!c)return;if(sCity!==c){sCity=c;sign(c)}
  const L=board(c,CT.t-.2,8),off=G2.dX(c.x-ATLAS.home.x)/G2.R0*1440,sig=c.i+L.map(q=>q.t).join()+Math.floor(CT.t);if(sig===bSig)return;bSig=sig;if(!bC){bC=document.createElement('canvas');bC.width=1024;bC.height=512;CGL.setTex('wdep',CGL.tex2(bC))}const x=bC.getContext('2d');x.fillStyle='#0d1016';x.fillRect(0,0,1024,512);x.textBaseline='middle';const f=(s,w)=>`${w||600} ${s}px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",sans-serif`;
  L.slice(0,8).forEach((q,i)=>{const y=32+i*64,g=q.t-CT.t;if(i&1){x.fillStyle='#151a23';x.fillRect(0,y-32,1024,64)}x.fillStyle='#ffc24a';x.font=f(40,700);x.textAlign='left';x.fillText(CT.hm(q.t+off),24,y);x.fillStyle='#f4f1e8';x.font=f(38);let n=q.to.n;if(q.to.C!==c.C)n+=', '+q.to.C.n;x.save();x.beginPath();x.rect(160,y-32,560,64);x.clip();x.fillText(n,160,y);x.restore();x.textAlign='center';x.fillStyle='#2f6fb0';x.fillRect(742,y-24,58,48);x.fillStyle='#fff';x.font=f(34,700);x.fillText(q.p,771,y);x.textAlign='right';x.fillStyle=g<14?'#7df0b8':'#aeb6c4';x.font=f(30);x.fillText(g<2.4?'Doors closing':g<14?'Boarding':'On time',1004,y)});CGL.TX.wdep.needsUpdate=true}
 function sign(c){if(!sC){sC=document.createElement('canvas');sC.width=sC.height=1024;CGL.setTex('wstn',CGL.tex2(sC))}const x=sC.getContext('2d'),bg=['#1d3a6e','#0f5a46','#7a1f2b','#20242c','#f2efe6','#0f6fa8','#e2a41e'][c.C.i%7],fg=bg==='#f2efe6'||bg==='#e2a41e'?'#1b1e26':'#ffffff',F='"Atkinson Hyperlegible Next","Atkinson Hyperlegible",sans-serif';x.fillStyle=bg;x.fillRect(0,0,1024,1024);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';const put=(s,y,h,kx,ky,mw)=>{x.save();x.translate(512,y);x.scale(kx,ky);x.font=`700 ${h}px ${F}`;let w=x.measureText(s).width;if(w>mw/kx){x.font=`700 ${h*mw/kx/w}px ${F}`}x.fillText(s,0,4);x.restore()};put(c.n,128,104,1,1.8,940);put(c.n,384,128,1,1,960);x.fillRect(0,250,1024,3);CGL.TX.wstn.needsUpdate=true}
 const LS2={};const on=(k,...a)=>{for(const f of LS2[k]||[])f(...a)};
-W.pre=dt=>{if(!W.on||W.wait)return;for(const f of W.PRE||[])f(dt)};(W.PRE=W.PRE||[]).push(dt=>{if(W.E&&W.R&&(G.cam.position.y-(W.gy||0)<3000||ride))step(dt);else if(FAR0){FAR0.o.count=0;LV=[]}});
-(W.onOrigin=W.onOrigin||[]).push((dx,dz)=>{for(const u of LV)for(const c of u.C||[]){c.x-=dx;c.z-=dz}});
-return{in:null,here:null,line,at,board,path,fare,company,plat,local,pt,skip,fade,on,listen:(k,f)=>(LS2[k]=LS2[k]||[]).push(f),get ride(){return ride},get units(){return LV},get lines(){return NR},off}})();
+W.pre=dt=>{if(!W.mode||W.wait||WD.reg!=='world'&&WD.reg!=='city'||(WD.reg==='city')!==(W.mode==='home'))return;for(const f of W.PRE||[])f(dt)};(W.PRE=W.PRE||[]).push(dt=>{if(W.E&&W.R&&(G.cam.position.y-(W.gy||0)<3000||ride))step(dt);else if(FAR0){FAR0.o.count=0;LV=[]}});
+(W.onOrigin=W.onOrigin||[]).push((dx,dz,dy)=>{for(const u of LV)for(const c of u.C||[]){c.x-=dx;c.z-=dz;c.y-=dy||0}});
+return{in:null,here:null,ends,stand,pose,nextArr,line,at,board,path,fare,company,plat,local,pt,skip,fade,on,listen:(k,f)=>(LS2[k]=LS2[k]||[]).push(f),get ride(){return ride},get units(){return LV},get lines(){return NR},off}})();

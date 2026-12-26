@@ -54,16 +54,16 @@ INN.def('brindle',{reg:'office',d:24,mz:3.6,badge:'brindle',door:{x:497.7,z:12,l
 INN.def('station',{reg:'station',d:48,mz:2.4,door:{x:736,z:46.8},sp:[736,44.4,0,0],busy:h=>h<5?.12:h<10?1:h<16?.6:h<20?1:.4,
  keep:[764.2,26.6,-PI/2],folk:[[724,31],[745.5,36.4],[731,27.4,0],[738.6,27,0],[741.4,28.4,0],[752,41],[718.6,38.2],[727,42.6],[748.2,24.6],[757,33],[727,9],[744,13],[731.5,2.6,PI/2]],
  things:[
-  {x:736,z:23.4,l:'Read the departures board',h:2.2,r:3.2,f:()=>E.one(['The 17:04 to the coast: on time, which nobody believes.','"Platform 2 is closed because of a goose." It has been the same goose since Tuesday.','Everything is on time except the clock.'])},
+  {x:736,z:23.4,l:'Read the departures board',h:2.2,r:3.2,f:()=>{const b=RAIL.board(ATLAS.home,CT.t,3);if(b.length)return b.map(d=>`${CT.hm(d.t)} ${d.to.n}, platform ${d.p}.`).join(' ')+' '+E.one(['On time, which nobody believes.','Everything is on time except the clock.']);return E.one(['The 17:04 to the coast: on time, which nobody believes.','"Platform 2 is closed because of a goose." It has been the same goose since Tuesday.','Everything is on time except the clock.'])}},
   {x:764.8,z:26,l:'Pasty Palace',h:1.2,o:['Kiosk pasty']},
   {x:764.8,z:35.2,l:'Platform Coffee',h:1.2,f:()=>{if(!E.pay(2,'10000014','Platform Coffee'))return'You have not got two pounds.';k().cal=Math.min(100,(k().cal||0)+12);return'£2. It tastes of trains, in a good way.'}},
-  {x:701.5,z:35.7,l:'Buy a ticket to the coast',h:1.3,o:['Day return']},
+  {x:701.5,z:35.7,l:'Buy a ticket',h:1.3,f:()=>{TKT.open(ATLAS.home);return 1}},
   {x:708,z:43.6,l:'Play the station piano',h:1.1,f:()=>{sfx('beacon');k().cal=Math.min(100,(k().cal||0)+8);return E.one(['You play the four chords you know. A commuter stops, smiles, and misses a train.','Somebody has written C on the C. It is a D.'])}},
   {x:712,z:44.2,l:'The lockers',h:1.2,o:['Lockers'],e:'Forty lockers, all of them shut. One of them is humming. None of them is yours.',r:2.4},
   {x:727.6,z:36,l:'Sleep on a bench',h:.7,o:['Sleep on a bench']},
   {x:744.6,z:36,l:'Sit under the big clock with your laptop',h:.7,o:['Sit under the big clock']},
   {x:770,z:44,l:'Paper & Co',h:1.2,f:()=>`The front page of the Quarter Post: "${E.one(STREET.NEWS).replace(/"/g,"'")}"`}],
- back:[734,4.4,'Get on the train, and off at the next stop']});
+ back:[734,4.4,'Up to the platforms']});
 /* ---------- the Undercroft ---------- */
 INN.def('under',{reg:'under',d:24,door:{x:1001.6,z:12.6,l:'Up the stairs'},sp:[1001.6,10.4,0,0],busy:()=>.7,
  keep:[1003.6,-1.4,PI/2],folk:[[1009,4.4],[1012.6,-4.4,PI/2],[1014.8,5.4,-PI/2],[1018.4,3.2],[1010.6,-8.4]],

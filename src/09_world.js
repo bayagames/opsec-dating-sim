@@ -554,7 +554,7 @@ function loop(t){
  if(!S||!S.inWorld||S.ending){vcShow(vcActive());return}
  if(!G.ok||G.baking||WORLD.wait||$('gl').style.display==='none')return;
  if(typeof padTick==='function')padTick(dt);if(G.ready&&!S.city){sigTick(dt);sneakTick(dt);pickTick(dt)}const live=worldLive();if(S.city)PLAY.tick(dt,live);
- if(WD.reg==='world'&&WORLD.pre)WORLD.pre(dt);if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
+ if((WD.reg==='world'||WD.reg==='city')&&WORLD.pre)WORLD.pre(dt);if(live)update(dt);else WD.slide=0;if(WG.on)wgTick(dt);
  if(S.hz&&typeof hzTick==='function')hzTick(dt,live);else if(typeof hauntTick==='function'&&!S.city)hauntTick(dt,live);
  // behind a menu the world is blurred: a few frames a second is plenty. Behind a conversation, where it's only out of focus, half
  const behind=!live&&!cutOn()&&($('vn').classList.contains('on')||$('ov').classList.contains('on'));
