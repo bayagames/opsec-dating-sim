@@ -137,13 +137,15 @@ function set(d,how,hm,K){show('world');
 /* ---------- home again ---------- */
 /* can this ending go home to the life it left from? */
 function canHome(e){if(!S||!S.link||S.replay||e==='lastlogin')return false;const s=PLAY.saved();return!!(s&&s.city&&!s.over&&s.city.lid===S.link&&s.city.con==='on')}
-function home(){$('card').classList.remove('on');const st=S,s=PLAY.saved(),K=s.city,w=TIES.weeks()[0],t0=K.con0||K.t,t1=at(8,9,5);
- K.con='done';delete K.week;delete K.ring;K.q=K.q.filter(e=>e.k!=='week');K.pos=null;s.money=round((s.money+max(0,min(st.money||0,400)))*100)/100;
+/* the ending is written into the life straight away, so that going home can wait until another evening */
+function ended(e){if(!canHome(e))return false;const s=PLAY.saved(),W=TIES.weeks()[0];s.city.ended={m:S.money||0,at:W?W.at:0};PLAY.write(s);return true}
+function home(){$('card').classList.remove('on');const s=PLAY.saved(),K=s.city,st={money:(K.ended||{}).m},w=TIES.weeks().find(q=>K.ended&&q.at===K.ended.at)||TIES.weeks()[0],t0=K.con0||K.t,t1=at(8,9,5);
+ K.con='done';delete K.ended;delete K.week;delete K.ring;K.q=K.q.filter(e=>e.k!=='week');K.pos=null;s.money=round((s.money+max(0,min(st.money||0,400)))*100)/100;
  PLAY.resume(s,{built:()=>{// a week goes by without you: the rent, the prices, the news
    for(let t=t0;t<t1;t+=90){CT.t=t;E.clock()}CT.t=t1;E.clock();S.f.back_job=1;const C=S.city;C.t=t1;C.hp=100;C.cal=max(C.cal,60);
    if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up')}),500)})}
 /* "Carry on" for a life whose week is still being played: back to the con if that save is still there */
-function carryOn(s){const K=s.city;if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
+function carryOn(s){const K=s.city;if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
 const inWeek=s=>{const a=s&&s.city&&s.city.con==='on'?readSlot('auto'):null;return a&&a.link===s.city.lid&&!a.ending?a:null};
 
 /* ---------- the front of the con centre while it's on: a banner three storeys high, flags, barriers, notices ---------- */
@@ -165,7 +167,7 @@ function dress(){if(UP||!PIC||!DOOR||!COUNTRY.root)return;const B=CB,{big,flags,
   for(let r=0;r<3;r++)for(let i=0;i<5;i++){const x=2.6+i*1.75,z=1.7+r*1.35;D.cyl('pl',x,0,z,.17,.03,.17,10,'#23262c');D.cyl('pl',x,.03,z,.03,.98,.03,6,'#c9ced6');if(i<4&&!(r===1&&i===0))D.rod('pl',[x,.92,z],[x+1.75,.92,z],.022,'#ff5d73',{r:.8})}
   [[B1,-3.4,5.6,.2],[B2,10.9,5.4,-.25]].forEach(([a,x,z,t])=>{if(!a)return;for(const s of[1,-1]){const y0=.02,y1=1.12,d0=.3*s,w=.42,X=(u)=>x+u*Math.cos(t)*s,Z=(u,d)=>z+d-u*Math.sin(t)*s;D.q('sg:sign',[X(-w),y0,Z(-w,d0)],[X(w),y0,Z(w,d0)],[X(w),y1,Z(w,.03*s)],[X(-w),y1,Z(-w,.03*s)],a,'#ffffff',[.8,0,0,0],[0,.2,s])}})},{...o}),
  ribbon:COUNTRY.thing(()=>{const D=B.M;/* a black band across its bottom corner */D.q('pl',[-24.1,2.6,.8],[-23.3,2.6,.8],[-21.5,4.4,.8],[-21.5,5.2,.8],[0,0,1,1],'#0d0c10',[.7,0,0,0],[0,0,1])},{...o})}}
-const look=()=>{dress();if(!UP)return;const a=ahead();UP.con.hide=!a;UP.ribbon.hide=!(a&&CT.t>at(2,8,30))};
+const look=()=>{dress();if(!UP)return;const K=k(),a=ahead()||!!(K&&K.night);UP.con.hide=!a;UP.ribbon.hide=!(a&&CT.t>at(2,8,30))};
 /* ---------- a few words that depend on it ---------- */
 const PAPER={soon:['City','CTRL+ALT+CON turns twenty, and the Quarter hides its Wi-Fi','Four thousand hackers arrive on Monday. The hotel has asked them not to plug anything into the televisions.','They will be here for a week. They tip well, sleep badly and read the certificate before the menu.\nIt started in the Halcyon\'s basement, with forty people and one projector. This is its twentieth year, and its organisers say it will be the best one yet, which they say every year.\nThe council advises residents to change the password on the box in the hall.','Saoirse Quinn','22 June'],
  done:['City','After the con, the Quarter gets back to normal','The banner has come down, the badges have gone, and some of the people have stayed.','You can tell who they are. They sit facing the door. They read the certificate before the menu.\nLinden Street has four new regulars, the arcade has a queue for one particular machine, and someone has put a small brass moth on the station clock.\nThe council says it will be removed. The council has said that three times.','Saoirse Quinn','6 July']};
@@ -173,4 +175,4 @@ const paper=()=>PAPER[ahead()?'soon':'done'];
 const pick=(a,b)=>ahead()?a:b;
 /* shut because everyone who runs it is at the con */
 const shut=id=>ahead()&&id==='under';
-return{at,con,ahead,away,now,goal,begin,start,friday,ring,play,go,ask,row,homeRow,woke,canHome,home,carryOn,inWeek,paper,pick,shut,line,EV,get ringing(){const K=k();return!!(K&&K.ring)}}})();
+return{ended,at,con,ahead,away,now,goal,begin,start,friday,ring,play,go,ask,row,homeRow,woke,canHome,home,carryOn,inWeek,paper,pick,shut,line,EV,get ringing(){const K=k();return!!(K&&K.ring)}}})();

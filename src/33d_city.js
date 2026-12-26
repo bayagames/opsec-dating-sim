@@ -2,7 +2,7 @@
    Builds everything 33c_blocks.js lists, a slice at a time so the loading screen moves, then registers the result as a
    region like any other: same walking, same collisions, same post. CT is the clock; one game minute is one real second. */
 const CT={t:9*60,rate:1,hold:0,
- get day(){return Math.floor(this.t/1440)+1},get min(){return((this.t%1440)+1440)%1440},get h(){return this.min/60},
+ get day(){return Math.floor(this.t/1440)+1},/* how long this life has been going */get life(){return this.day-(S&&S.city&&S.city.d0||0)},get min(){return((this.t%1440)+1440)%1440},get h(){return this.min/60},
  hm(t){const m=(((t===undefined?this.t:t)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0')},
  wd(t){return['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(Math.floor((t===undefined?this.t:t)/1440)%7+7)%7]},
  open(p){if(!p.open)return true;const h=this.h,[a,b]=p.open;return b>24?h>=a||h<b-24:h>=a&&h<b}};

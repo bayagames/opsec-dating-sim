@@ -118,7 +118,7 @@ function card(then){const K=k(),L=page().filter(l=>!/^gave The Ledger a boat/.te
 /* ---------- every couple of seconds ---------- */
 let tT=0,rT=0;
 function tick(dt){const K=k();if(!K||(tT-=dt)>0)return;tT=2.5;try{
- if(!(K.z&&K.z.l)&&!(K.z&&K.z.in)){door();if(!K.z.l&&(rT-=2.5)<=0){rT=40;if(!E.due('zero1')&&(K.f.harrow||CT.day-(K.d0||0)>=8&&(K.st.bounties||0)+(K.st.contracts||0)>=4))E.at(CT.t+rq(600,1100),'zero1',{})}return}
+ if(!(K.z&&K.z.l)&&!(K.z&&K.z.in)){door();if(!K.z.l&&(rT-=2.5)<=0){rT=40;if(!E.due('zero1')&&(K.f.harrow||CT.life>=8&&(K.st.bounties||0)+(K.st.contracts||0)>=4))E.at(CT.t+rq(600,1100),'zero1',{})}return}
  const z=K.z;if(z.end)return;if(!WEB.MB[ADR])WEB.MB[ADR]={box:[]};if(!z.read){const m=(WEB.MB[K.mail]||{box:[]}).box.find(isIt);if(!m||m.read){z.read=1;if(!E.due('zero2'))E.at(CT.t+2880,'zero2',{});nyx('Was that "a friend"? I had one last year. It is a very good letter. It is meant to make you look at the letter and not at the envelope.\n\nOpen it, press "Where it came from", and ask  whois  about the number.')}}
  door();yes();if(z.in){post();ash()}}catch(e){console.error('zero',e)}}
 const STEPS=[

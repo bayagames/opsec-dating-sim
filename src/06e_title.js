@@ -90,7 +90,7 @@ function titleBack(){if($('tconf').classList.contains('on')){tconfClose();return
 /* whatever you were last doing, and where: the week at the con, or your life outside it */
 function titleLast(){const a=readSlot('auto'),c=PLAY.saved(),A=a&&!a.ending&&a.v>=5?a:null,w=c&&WEEK.inWeek(c);
  if(A&&(!c||w===A||A.link&&c.city.lid===A.link&&w||(A.savedAt||0)>(c.savedAt||0)))return{t:A.day?`${DAYN[A.day]} ${SLOTN[A.slot].toLowerCase()}, at the con`:'Friday, three days before the con',go(){titleCamOn(false);resumeGame(A)}};
- if(c&&c.city)return{t:c.over?'It ended badly. You can go back to an earlier morning.':`${CT.wd(c.city.t)} ${CT.hm(c.city.t)}${c.where?', '+c.where:''}`,go(){WEEK.carryOn(c)}};return null}
+ if(c&&c.city)return{t:c.city.ended?'The con is over. Go home':c.over?'It ended badly. You can go back to an earlier morning.':`${CT.wd(c.city.t)} ${CT.hm(c.city.t)}${c.where?', '+c.where:''}`,go(){WEEK.carryOn(c)}};return null}
 function titleMain(){
  {const L=titleLast(),b=$('bCont');b.style.display=L?'':'none';if(L){b.dataset.d=L.t;b.onclick=L.go}
   const c=PLAY.saved();$('bCity').dataset.d=c&&c.city&&c.city.con&&!['done','missed'].includes(c.city.con)?'Your life so far, and a way to start it again.':'The open world, starting after the con. No script, its own save.'}
