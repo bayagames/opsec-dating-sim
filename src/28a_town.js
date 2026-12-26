@@ -63,7 +63,7 @@ pl('safe','Container 40-117',[392,92,404,95],'s',{fl:1,in:'safe',k:'home',icon:'
 /* which street an address is on, and what number */
 const near=(x,z)=>{let b=null,d=1e9;for(const v of V)if(z>v.a-10&&z<v.b+10){const q=Math.abs(x-v.x);if(q<d){d=q;b=[v,z-v.a]}}for(const h of H){const q=Math.abs(z-h.z);if(q<d){d=q;b=[h,x-h.a]}}return{st:b[0],n:Math.max(1,Math.round(b[1]/7)*2+(b[0].x!==undefined?+(x>b[0].x):+(z>b[0].z))),d}};
 const addr=(x,z)=>{const q=near(x,z);return`${q.n} ${q.st.n}`};
-const at=(x,z)=>{if(z>RIV.z0&&z<RIV.z1&&Math.abs(x)<470)return{k:'river',n:'The river'};for(const b of blocks)if(x>=b.x0-12&&x<=b.x1+12&&z>=b.z0-12&&z<=b.z1+12)return{k:b.k,n:DN[b.k],b};return{k:'edge',n:'City limits'}};
+const at=(x,z)=>{if(z>RIV.z0&&z<RIV.z1&&Math.abs(x)<470)return{k:'river',n:'The river'};let q=70,c=null;for(const b of blocks){const d=Math.max(b.x0-x,x-b.x1,b.z0-z,z-b.z1);if(d<=12)return{k:b.k,n:DN[b.k],b};if(d<q){q=d;c=b}}/* a wide road or the bank of the river belongs to whatever it runs along. Past that it's just the city */return c?{k:c.k,n:DN[c.k],b:c}:{k:'edge',n:typeof ATLAS!=='undefined'&&ATLAS&&ATLAS.home?ATLAS.home.n:'Brannock'}};
 const place=(x,z,m)=>{for(const k in P){const p=P[k];if(x>p.x0-(m||0)&&x<p.x1+(m||0)&&z>p.z0-(m||0)&&z<p.z1+(m||0))return p}return null};
 /* a spot just outside a place's door */
 const door=(id,d)=>{const p=P[id];return{x:p.dx+p.nx*(d||1.6),z:p.dz+p.nz*(d||1.6),yaw:Math.atan2(p.nx,p.nz)}};

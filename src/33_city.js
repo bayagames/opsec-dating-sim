@@ -481,6 +481,8 @@ function lampMap2(b,sky){const{x0,z0,x1,z1,m}=b,w=Math.round((x1-x0)/m),h=Math.r
 function skyMap(b,H){const{x0,z0,x1,z1,m}=b,w=Math.round((x1-x0)/m),h=Math.round((z1-z0)/m),s=4,cw=Math.ceil((x1-x0)/s)+1,ch=Math.ceil((z1-z0)/s)+1,ht=new Float32Array(cw*ch),C=new Float32Array(cw*ch);
  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)ht[j*cw+i]=H(x0+i*s,z0+j*s);const DR=[];for(let a=0;a<12;a++)DR.push([Math.cos(a*Math.PI/6),Math.sin(a*Math.PI/6)]);
  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){let v=0;for(const[dx,dz]of DR){let t=0;for(let r=1.2;r<16;r*=1.35){const a=Math.round(i+dx*r),b2=Math.round(j+dz*r);if(a<0||b2<0||a>=cw||b2>=ch)break;const q=ht[b2*cw+a]/(r*s);if(q>t)t=q}v+=1-t/Math.sqrt(1+t*t)}C[j*cw+i]=v/12}
+ /* the foot of a wall falls in a square that's mostly building, and a building can't see the sky. So those go by the open ground beside them, or every shady wall would be black */
+ {const C0=C.slice();for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const o=j*cw+i;if(ht[o]<3)continue;let s=0,n=0;for(let b2=-3;b2<=3;b2++)for(let a=-3;a<=3;a++){const x=i+a,z=j+b2;if(x<0||z<0||x>=cw||z>=ch)continue;const q=z*cw+x;if(ht[q]<3){const k=1/(1+a*a+b2*b2);s+=C0[q]*k;n+=k}}C[o]=Math.max(C0[o],n?s/n*.92:.24)}}
  skyV=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const fx=i*m/s,fz=j*m/s,a=Math.min(cw-2,fx|0),b2=Math.min(ch-2,fz|0),u=fx-a,v=fz-b2,p=b2*cw+a;skyV[j*w+i]=255*Math.min(1,(C[p]*(1-u)+C[p+1]*u)*(1-v)+(C[p+cw]*(1-u)+C[p+cw+1]*u)*v)}}
 /* ---------- shadows over the whole city ---------- */
 let farRT=null,farKey='',farAt=0;const farScene={s:null,half:640,c:[0,0,15]};

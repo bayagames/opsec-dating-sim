@@ -61,7 +61,7 @@ function day(a,e){const id=a.i+':'+e;let S=DAYS.get(id);if(S)return S;net();cons
     and nobody's in the way between it and their stand. If somebody would pull in on top of somebody else they get another stand, and it goes again */
  const on=(s,v)=>L.some(u=>u!==v&&u.st===s&&hit([u],v));
  const fits=v=>{const w=v.r.m.t==='w';return o.stands.filter(s=>(s.t==='w')===w&&(s.t!=='s'||v.r.m.t==='s')&&(!o.dbl||s.sg===v.sd))},aim=v=>{v.dp=out(o,v,e);v.ap=inn(o,v,e)};
- const alt=v=>{const F=fits(v).filter(s=>s!==v.st&&!on(s,v)).sort((x,y)=>(x.lane===v.st.lane)-(y.lane===v.st.lane)||h01(x.i,v.r.i,81)-h01(y.i,v.r.i,81));return F.slice(0,7)};
+ const alt=(v,n)=>{const F=fits(v).filter(s=>s!==v.st&&!on(s,v)).sort((x,y)=>(x.lane===v.st.lane)-(y.lane===v.st.lane)||h01(x.i,v.r.i,81)-h01(y.i,v.r.i,81));return F.slice(0,n)};
  for(let n=0;n<7;n++){const no=new Set(control(L,alt,aim));L=L.filter(v=>!no.has(v));let ch=0;if(n<6)for(const v of[...L].sort((x,y)=>x.len-y.len))if(on(v.st,v)){const s=fits(v).find(s=>!on(s,v));if(!s)continue;ch++;v.st=s;v.gd=v.ga=null;aim(v)}
   if(!ch){for(const v of[...L])if(on(v.st,v))L=L.filter(u=>u!==v);break}}
  for(const b of B)b.length=0;for(const v of L)B[v.st.i].push(v);
@@ -82,10 +82,11 @@ function control(L,alt,aim){const M=[],bad=[];for(const v of L){if(!v.gd)trails(
  const slot=(x,d,top)=>{const v=x.v;for(;d<=top;d+=3){const t=x.r+d;let no=0;for(const y of put)if(y.rw===x.rw){const q=dif(t,y.at);if(q>=0?q<SEP[y.k][x.k]:-q<SEP[x.k][y.k]){no=1;break}}if(no)continue;for(const y of put){if(y.v===v||y.v.st.sg!==v.st.sg)continue;if(meet(x,t,y,y.at)){no=1;break}}if(!no)return d}return-1};
  const set=(x,d)=>{const v=x.v;x.at=x.r+d;if(x.k){v.lo=d;v.po=1}else{v.li=d;v.pi=1}put.push(x)},off=x=>{const i=put.indexOf(x);if(i>=0)put.splice(i,1);if(x.k)x.v.po=0;else x.v.pi=0},two=new Map();for(const x of M){let q=two.get(x.v);if(!q)two.set(x.v,q=[]);q[x.k]=x}
  const base=x=>x.k&&x.v.pi?Math.max(0,x.v.li+30-x.v.len):0,late=x=>!x.k&&x.v.po?Math.min(200,x.v.len+x.v.lo-30):base(x)+200;
+ /* nothing. Somewhere else, then: another gate, off another lane */const again=(v,n,mx)=>{const q=two.get(v),was=v.st,keep=[v.dp,v.ap,v.gd,v.ga];for(const y of q)off(y);for(const s of[v.st,...alt(v,n)]){if(s!==v.st){v.st=s;aim(v);trails(v)}q[1].g=v.gd;q[1].n=v.gd.length/4;q[1].o=-v.dp.tl;q[1].r=mod(v.A+v.len+v.dp.tl,DAY);q[1].rw=v.dp.rw;q[0].g=v.ga;q[0].n=v.ga.length/4;q[0].r=mod(v.A-v.ap.T+v.ap.td,DAY);q[0].rw=v.ap.rw;const a=slot(q[0],0,mx);if(a<0)continue;set(q[0],a);const b=slot(q[1],base(q[1]),base(q[1])+mx);if(b<0){off(q[0]);continue}set(q[1],b);return true}v.st=was;[v.dp,v.ap,v.gd,v.ga]=keep;return false};
  for(let i=0;i<N;i++){const x=M[(gi+i)%N],v=x.v;if(v.no||(x.k?v.po:v.pi))continue;const d=slot(x,base(x),late(x));if(d>=0){set(x,d);continue}
-  /* nothing. Somewhere else, then: another gate, off another lane */const q=two.get(v),was=v.st,keep=[v.dp,v.ap,v.gd,v.ga];for(const y of q)off(y);let ok=0;for(const s of alt(v)){v.st=s;aim(v);trails(v);q[1].g=v.gd;q[1].n=v.gd.length/4;q[1].o=-v.dp.tl;q[1].r=mod(v.A+v.len+v.dp.tl,DAY);q[1].rw=v.dp.rw;q[0].g=v.ga;q[0].n=v.ga.length/4;q[0].r=mod(v.A-v.ap.T+v.ap.td,DAY);q[0].rw=v.ap.rw;const a=slot(q[0],0,200);if(a<0)continue;set(q[0],a);const b=slot(q[1],base(q[1]),late(q[1]));if(b<0){off(q[0]);continue}set(q[1],b);ok=1;break}
-  if(!ok){v.st=was;[v.dp,v.ap,v.gd,v.ga]=keep;v.no=1;bad.push(v)}}
- for(const v of L)v.no=0;return bad}
+  if(!again(v,7,200)){v.no=1;bad.push(v)}}
+ /* and a second go for the ones that missed out, once everybody else is settled: any gate, however late. The routes that only go once a day pick first */
+ return bad.sort((x,y)=>x.r.f-y.r.f).filter(v=>{v.no=0;return!again(v,40,440)})}
 /* the other end of a flight that leaves at t: the visit it turns into there, if that airport found room for it */
 function far(f,t){const r=f.r,a=f.to,T2=t+legs(r).D,w=wind(a,T2),q=S=>S.L.find(v=>v.r===r&&v.in.leg===f.leg&&mod(v.in.k,r.f)===mod(f.k,r.f));const S=day(a,w),v=q(S);return v?{S,v}:null}
 /* everything going from (or coming to) an airport in the next while */
