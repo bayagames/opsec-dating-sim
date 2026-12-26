@@ -141,6 +141,7 @@ E.wooded=(X,Z)=>{const c=looks(X,Z,.05,1)(0,0);return wood(X,Z,c[3])};
 E.fieldAt=(X,Z)=>{const i=Math.floor(X/PS),j=Math.floor(Z/PS),p=parishAt(i,j);return p?field(p,(X-i*PS)*1000,(Z-j*PS)*1000):null};
 /* ---------- a square, ready to draw ---------- */
 const TB={taiga:[4,4,3,4,2],forest:[0,0,1,2,0,3,1],farmland:[0,1,0,2,6],heath:[7,2,3,7],med:[12,9,3,12,0,7],steppe:[7,1,7],semidesert:[7,13,7],desert:[7,13],savanna:[8,8,7,8,1],monsoon:[1,5,10,0,11,14],jungle:[11,11,5,10,14,11],alpine:[4,7],wetland:[2,1,7],tundra:[7],ice:[4]};E.TB=TB;
+const CMN=[],cropMean=k=>CMN[k]||(CMN[k]=[0,1,2].map(c=>CROPC[k].reduce((s,v)=>s+v[c],0)/CROPC[k].length));
 function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N+3,cm=S/N*1000,H=new Float32Array(n*n),lk=looks(X0,Z0,S,L<2?8:L<5?12:16),C=near(X0+S/2,Z0+S/2,S*.71);let R=null,RB=null,g_=1;
  if(L===0){R=rasAt(i,j);H.set(R.H)}else{const RV=[];if(L<7){const step=S/TS,all=rivers(X0,Z0,X0+S,Z0+S,1.5+cm/500);for(const l of all){const i0=X0+dX(l.x[0]-X0)-l.x[0];for(let e=0;e<l.n-1;e+=L<3?1:L<5?2:4){const x=l.x[e]+i0;if(x>X0-1&&x<X0+S+1&&l.z[e]>Z0-1&&l.z[e]<Z0+S+1&&l.W[e]>cm*.12)RV.push(l,e)}}}
   RB=RV.length?new Map():null;const g=g_=cm/1000*8;if(RB)for(let k=0;k<RV.length;k+=2){const l=RV[k],e=RV[k+1],a=Math.floor((X0+dX(l.x[e]-X0)-X0)/g),b=Math.floor((l.z[e]-Z0)/g);for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const kk=(b+q)*64+a+p,v=RB.get(kk);v?v.push(l,e):RB.set(kk,[l,e])}}
@@ -153,11 +154,11 @@ function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N
   const tl=sm((c[6]-(h-c[10])*.0062+1.5)/3.5),tw=wd*tl;if(W0){W0[k]=tw;FA[k]=fa}
   o2.f=0;let sand=c[5];if(h<4.5&&h>-9){const near_=G.macro(wrap(X),Z,o2).f;if(near_<1.2){const beach=sm((3.4-h)/1.6)*sm((.5-sl)/.25)*(gn(X/3.1,Z/3.1,531)>-.25?1:.2);sand=Math.max(sand,beach)}}if(h<=.3)sand=1;
   const v=.86+.28*gn(X/.21,Z/.21,532)+.16*gn(X/1.9,Z/1.9,533);let r=c[0]*v,g=c[1]*v,bl=c[2]*v;
-  if(L>=3){const fk=fa*(1-tw);if(fk>.05&&L<7){const pp=parishAt(Math.floor(X/PS),Math.floor(Z/PS)),f=field(pp,(X-Math.floor(X/PS)*PS)*1000,(Z-Math.floor(Z/PS)*PS)*1000)[0],cc=CROPC[pp.cs][Math.floor(f*5.999)];r=mix(r,cc[0],fk*.8);g=mix(g,cc[1],fk*.8);bl=mix(bl,cc[2],fk*.8)}fa=0}
+  /* a big square has many parishes in it: each cell's first corner says which */let pc=pa;if(L>=3){if(L<7&&fa>.02)pc=parishAt(Math.floor(X/PS+1e-6),Math.floor(Z/PS+1e-6));else if(L>=7){/* too far off for fields: the colour of all of them together */const w=sm((fa-.3)/.32)*(1-tw)*.93;if(w>.02){const cc=cropMean(parishAt(Math.floor(X/PS+1e-6),Math.floor(Z/PS+1e-6)).cs);r=mix(r,cc[0],w);g=mix(g,cc[1],w);bl=mix(bl,cc[2],w)}fa=0}}
   K[k*4]=Math.sqrt(cl(r,0,1))*255;K[k*4+1]=Math.sqrt(cl(g,0,1))*255;K[k*4+2]=Math.sqrt(cl(bl,0,1))*255;K[k*4+3]=fa*255;if(lq)sand=mix(sand,lq.sa,lq.m);D[k*4]=cl(sm((sl-.62)/.5)+(lq?lq.rk:0)+sm((h-c[10]-900)/900)*.35+(tl<.3?.3*(1-tl):0),0,1)*255;D[k*4+1]=sand*255;D[k*4+2]=al*255;D[k*4+3]=ug*255;
-  F[k*4]=tw*255;F[k*4+1]=Math.sqrt(c[7])*255;F[k*4+2]=Math.sqrt(c[8])*255;F[k*4+3]=Math.sqrt(c[9])*255;U[k*2]=ux+a*cm;U[k*2+1]=uz+b*cm;if(pa){Q[k*4]=pa.sd;Q[k*4+1]=pa.th;Q[k*4+2]=pa.cs+pa.fk*8;Q[k*4+3]=pa.fw/4}}
+  F[k*4]=tw*255;F[k*4+1]=Math.sqrt(c[7])*255;F[k*4+2]=Math.sqrt(c[8])*255;F[k*4+3]=Math.sqrt(c[9])*255;U[k*2]=ux+a*cm;U[k*2+1]=uz+b*cm;if(pc){Q[k*4]=pc.sd;Q[k*4+1]=pc.th;Q[k*4+2]=pc.cs+pc.fk*8;Q[k*4+3]=pc.fw/4}}
  // round the edge a skirt, so squares of different sizes never show a crack
- const I=[],drop=cm*(L?1.4:.9)+2;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const k=b*M+a;I.push(k,k+M,k+1,k+1,k+M,k+M+1)}
+ const I=[],drop=cm*(L?1.4:.9)+2;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const k=b*M+a;if(L<3)I.push(k,k+M,k+1,k+1,k+M,k+M+1);else/* the corner that speaks for a triangle is its last */I.push(k+M,k+M+1,k,k+M+1,k+1,k)}
  for(let e=0;e<4;e++)for(let a=0;a<M;a++){const s=e===0?a:e===1?(M-1)*M+a:e===2?a*M:a*M+M-1,k=M*M+e*M+a;P[k*3]=P[s*3];P[k*3+1]=P[s*3+1]-drop;P[k*3+2]=P[s*3+2];for(let c=0;c<4;c++){NN[k*4+c]=NN[s*4+c];K[k*4+c]=K[s*4+c];D[k*4+c]=D[s*4+c];F[k*4+c]=F[s*4+c];Q[k*4+c]=Q[s*4+c]}U[k*2]=U[s*2];U[k*2+1]=U[s*2+1];if(a<M-1){const s2=e<2?s+1:s+M;(e===0||e===3)?I.push(s,s2,k,s2,k+1,k):I.push(s,k,s2,s2,k,k+1)}}
  const out={L,i,j,lo,hi,N,P,NN,K,D,F,U,Q,I:new Uint16Array(I),fh:pa?pa.fh:100};if(tr)tr.push(P.buffer,NN.buffer,K.buffer,D.buffer,F.buffer,U.buffer,Q.buffer,out.I.buffer);
  const g=new Geo();if(L<6)rivs(g,L,X0,Z0,S,i,j);if(L<4)ways(g,L,X0,Z0,S,i,j,out,C);
