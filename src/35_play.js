@@ -56,11 +56,11 @@ const r1=x=>Math.round(x*100)/100;
 addEventListener('visibilitychange',()=>{if(document.hidden&&k()&&S.inWorld)save(1)});
 addEventListener('pagehide',()=>{if(k()&&S.inWorld)save(1)});
 /* ---------- where you are, in words ---------- */
-const place=()=>{if(inn)return P[inn]?P[inn].n:'';if(WD.reg==='world'){const W=WORLD.near();return W.city?W.C&&W.city.n!==W.C.n?W.city.n+', '+W.C.n:W.city.n:W.C?W.C.n:'At sea'}if(typeof WORLD!=='undefined'&&WORLD.E&&TOWN.out(WD.x,WD.z)){const a=LAND.at(WD.x,WD.z);if(a&&a.n)return a.n}return TOWN.near(WD.x,WD.z).st.n};
+const place=()=>{if(inn)return P[inn]?P[inn].n:'';if(typeof SEA!=='undefined'&&SEA.in)return'The '+SEA.in.nm;if(WD.reg==='world'){const W=WORLD.near();return W.city?W.C&&W.city.n!==W.C.n?W.city.n+', '+W.C.n:W.city.n:W.C?W.C.n:'At sea'}if(typeof WORLD!=='undefined'&&WORLD.E&&TOWN.out(WD.x,WD.z)){const a=LAND.at(WD.x,WD.z);if(a&&a.n)return a.n}return TOWN.near(WD.x,WD.z).st.n};
 const at=()=>{if(inn&&P[inn]){const d=TOWN.door(inn,0);return{reg:'city',x:d.x,z:d.z,y:3,in:inn}}return{reg:'city',x:WD.x,z:WD.z,y:WD.y}};
 const inHome=()=>!!inn&&!!k().homes[inn];
 /* the name of the part of town, when it changes */
-let fl=null;function flash(a){const e=$('areaName');let n;if(inn)n=P[inn]?P[inn].n:(a&&AREAS[a]?AREAS[a].n:'');else if(WD.reg==='world')n=AREAS.world.n;else{const b=TOWN.at(WD.x,WD.z);n=b?b.n:null}if(!n||n===fl)return;fl=n;WD.area=a;e.textContent=n;e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')}
+let fl=null;function flash(a){const e=$('areaName');let n;if(inn)n=P[inn]?P[inn].n:(a&&AREAS[a]?AREAS[a].n:'');else if(typeof SEA!=='undefined'&&SEA.in)n='The '+SEA.in.nm;else if(WD.reg==='world')n=AREAS.world.n;else{const b=TOWN.at(WD.x,WD.z);n=b?b.n:null}if(!n||n===fl)return;fl=n;WD.area=a;e.textContent=n;e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')}
 /* ---------- every frame ---------- */
 const slotOf=h=>h<5.5?5:h<10.5?0:h<16?1:h<19?2:h<21.5?3:h<23.5?4:5;
 function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on,drv=WG.on&&!WG.paused,go=live||drv||desk||STREET.open;

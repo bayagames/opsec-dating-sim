@@ -34,7 +34,7 @@ The world is the size of the Earth: 40,000 km round, twelve continents, 288 coun
 
 - **Trains** run on 4,001 railways between those cities, whether or not you're watching. You buy a ticket, find the platform and sit down. Taxis are for short hops, like home to the station. You don't start with a car.
 - **Flights** leave from 1,435 airports, with airlines, five kinds of plane, delays, security and passports. You ride them from the gate to the gate.
-- **Ships** sail from harbours in nearly every town by the sea: ferries of a few hours, overnight boats and ocean liners that take days. You buy a ticket and walk aboard, or hire or buy a boat of your own and steer it anywhere there's water.
+- **Ships** sail from harbours in nearly every town by the sea: ferries of a few hours, overnight boats and ocean liners that take days, with a panelled hall, a saloon with a dance floor and a sun deck with a pool. You buy a ticket and walk aboard, or hire or buy a boat of your own and steer it anywhere there's water.
 - **The Register** gives everybody a rank, and countries only let in the ranks they like. Your country is alone at the bottom. Going up takes a long time.
 - **There is no world map** at first. You get the parts you've been to or paid for.
 
