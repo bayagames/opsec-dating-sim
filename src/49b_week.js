@@ -104,7 +104,7 @@ let pend=null,busy=0;
 const near=(p,r)=>p&&WD.reg==='city'&&Math.hypot(WD.x-p.x,WD.z-p.z)<r;
 WORLD.CANDS.push(L=>{const c=con();if(!k()||k().night)return;
  if(DOOR&&near(DOOR,5))L.push({x:DOOR.x,z:DOOR.z,y:WD.y,h:1.35,r:3.4,label:now()?'Go into the con':c==='done'||c==='missed'?'The exhibition centre':'The con',act:()=>doorTry('walk'),col:'#ff5d73'});
- if(now()&&!(typeof RAIL!=='undefined'&&RAIL.ride)){const p=TOWN.P.station,s={x:p.dx+3.4,z:p.dz};if(near(s,5))L.push({x:s.x,z:s.z,y:WD.y,h:1.35,r:2.6,label:`The ${CT.hm(next())} to the con`,act:()=>ask(now(),'train'),col:'#ff5d73'})}});
+ if(now()&&!(typeof RAIL!=='undefined'&&RAIL.ride)&&!(typeof SEA!=='undefined'&&(SEA.ride||HELM.me))){const p=TOWN.P.station,s={x:p.dx+3.4,z:p.dz};if(near(s,5))L.push({x:s.x,z:s.z,y:WD.y,h:1.35,r:2.6,label:`The ${CT.hm(next())} to the con`,act:()=>ask(now(),'train'),col:'#ff5d73'})}});
 /* on Central Station's own counter, and in your own flat on the Monday morning */
 const row=()=>{const d=now();return d?{h:'Platform 4',rows:[{t:`The ${CT.hm(next())} to the con`,d:d===1?'Your ticket is paid for. It is the only thing about this that is':'Your ticket still works. You checked',lab:'Go',big:1,f:()=>{STREET.closeSheet(1);ask(d,'train');return 1}}]}:null};
 const homeRow=()=>{if(now()!==1||CT.t>=at(1,15,30))return null;return{h:'Monday',rows:[{t:'Pack for the con',d:'The 16:12 from Central Station, and a week away',lab:'Pack',big:1,f:()=>{STREET.closeSheet(1);morning();return 1}}]}};

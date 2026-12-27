@@ -65,7 +65,7 @@ let tT=0,last=null,ok_=null,warned=0,cur=null,busy=0;
 function visit(C){const r=st(),n=C.n;if(C!==home()&&!r.vis[n]){r.vis[n]=Math.round(CT.t);E.stat('stamps');RISE.q.push({big:1,ic:'star',c:C.flag?C.flag.h[0]:'#ffd166',t:C.n,s:`${C.full}. ${C.cur.n[0].toUpperCase()+C.cur.n.slice(1)}, and they drive on the ${C.left?'left':'right'}. A stamp in the book.`})}}
 function tick(){if(!K()||!S.inWorld||!W.E||performance.now()-tT<500)return;tT=performance.now();const r=st(),[X,Z]=here(),i=Math.floor(X/KS),j=Math.floor(Z/KS),k=((i+NI)%NI)*1400+j+700;if(!r.seen[k]){r.seen[k]=1;fk=''}
  const C=ATLAS.country(X,Z);const t=ATLAS.cityAt?null:null;void t;let b=null;for(const c of ATLAS.cities(X,Z,40))if(GLOBE.dist(X,Z,c.x,c.z)<c.r){b=c;break}if(b&&!RAIL.ride&&!r.ct[b.i])r.ct[b.i]=Math.round(CT.t);
- if(PLAY.inn||busy)return;if(RAIL.ride||RAIL.in||typeof FLY!=='undefined'&&FLY.up()){cur=C||cur;return}
+ if(PLAY.inn||busy)return;if(RAIL.ride||RAIL.in||typeof FLY!=='undefined'&&FLY.up()||typeof SEA!=='undefined'&&(SEA.ride||SEA.in||HELM.me)){cur=C||cur;return}
  if(!C){return}if(may(C)){ok_={reg:WD.reg,x:WD.x,z:WD.z,y:WD.y,org:W.org().join(),yaw:WD.yaw};if(C!==cur){cur=C;visit(C)}warned=0;return}
  /* somebody else's country, on foot or on wheels */if(cur!==C)back(C)}
 async function back(C){if(busy)return;busy=1;const p=ok_&&ok_.org===W.org().join()?ok_:null,v=VEH.me;if(v){v.v=0;v.vx=v.vz=0}sfx('error');E.stat('turned');const go=()=>{if(p){const dx=WD.x-p.x,dz=WD.z-p.z,l=Math.hypot(dx,dz)||1,x=p.x-dx/l*14,z=p.z-dz/l*14;if(v&&VEH.me===v){v.x=x;v.z=z;v.yaw+=Math.PI;v.v=0}WD.x=x;WD.z=z;WD.yaw+=Math.PI}busy=0};

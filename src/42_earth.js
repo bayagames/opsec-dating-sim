@@ -30,7 +30,7 @@ class Geo{constructor(){this.b={}}
 E.Geo=Geo;
 /* ---------- the ground before anybody touches it ---------- */
 const o1={};
-function base(X,Z,lod,C){X=wrap(X);G.macro(X,Z,o1);const fl=C&&C.length?T.flat(X,Z,C):0;let h=G.relief(X,Z,o1,lod,fl);/* towns stand up out of the wet, behind a quay */if(fl>0&&h>-.4&&h<9)h=mix(h,2.6+Math.max(0,h)*.72,fl*sm((h+.4)/.7)*sm((9-h)/4));if(T&&T.level&&C&&C.length)h=T.level(X,Z,C,h);const m=HM&&HM.bind?hm(X,Z):null;if(m){if(!HM.set){HM.set=1;const x=m[0],z=m[1],c=[A.home];HM.bind((x,z)=>rawHome(x,z,c));HM.set=2;return HM.height(x,z,h-HY)+HY}if(HM.set===2)h=HM.height(m[0],m[1],h-HY)+HY}return h}
+function base(X,Z,lod,C){X=wrap(X);G.macro(X,Z,o1);const fl=C&&C.length?T.flat(X,Z,C):0;let h=G.relief(X,Z,o1,lod,fl);/* towns stand up out of the wet, behind a quay */if(fl>0&&h>-.4&&h<9)h=mix(h,2.6+Math.max(0,h)*.72,fl*sm((h+.4)/.7)*sm((9-h)/4));if(T&&T.level&&C&&C.length)h=T.level(X,Z,C,h);const m=HM&&HM.bind?hm(X,Z):null;if(m){if(!HM.set){HM.set=1;const x=m[0],z=m[1],c=[A.home];HM.bind((x,z)=>rawHome(x,z,c));HM.set=2;return HM.height(x,z,h-HY)+HY}if(HM.set===2)h=HM.height(m[0],m[1],h-HY)+HY}if(T&&T.quay&&C&&C.length)h=T.quay(X,Z,C,h);return h}
 const rawHome=(x,z,c)=>{const s=HM.set;HM.set=3;const h=base(HX+x/1000,HZ+z/1000,120,c)-HY;HM.set=s;return h};
 E.base=base;const near=(X,Z,r)=>{const o=A.cities(X,Z,r+75).filter(c=>G.dist(X,Z,c.x,c.z)<r+c.r*1.25);if(T&&T.ports)for(const p of T.ports(X,Z,r))o.push(p);return o};E.near=near;
 /* ---------- lines on the land: rivers, roads, railways ----------
@@ -84,9 +84,9 @@ function grade(l,g,rail){const n=l.n,h=new Float32Array(n),u=new Float32Array(n)
 function nearest(l,X,Z,r){const i0=Math.floor(X/TS),j0=Math.floor(Z/TS);let b=null,bd=1e9,bi=0,bt=0;for(let q=-r;q<=r;q++)for(let p=-r;p<=r;p++){const a=l.m.get(tk(i0+p,j0+q));if(a)for(const i of a){const ox=dX(X-l.x[i]),dx=l.x[i+1]-l.x[i],dz=l.z[i+1]-l.z[i],t=cl((ox*dx+(Z-l.z[i])*dz)/(dx*dx+dz*dz||1),0,1),d=hyp(ox-dx*t,Z-l.z[i]-dz*t);if(d<bd){bd=d;bi=i;bt=t}}}if(bd>1e8)return null;return{d:bd*1000,i:bi,t:bt,y:mix(l.y[bi],l.y[bi+1],bt),w:l.W?mix(l.W[bi],l.W[bi+1],bt):l.w,f:l.f[bi]}}
 E.nearest=nearest;
 /* every line through a rectangle */
-function lines(X0,Z0,X1,Z1,pad){const o=[],mx=(X0+X1)/2,mz=(Z0+Z1)/2,R=hyp(X1-X0,Z1-Z0)/2+pad;for(const r of A.routes(mx,mz,R+4)){o.push(route(r.i*2));if(r.rail)o.push(route(r.i*2+1))}if(HM&&Math.abs(dX(mx-HX))<R+16&&Math.abs(mz-HZ)<R+16.5)o.push(...homeLanes());if(T&&T.airWay)for(const a of A.airports(mx,mz,R+14)){const l=airRoad(a.i,a);if(l)o.push(l)}return o}
+function lines(X0,Z0,X1,Z1,pad){const o=[],mx=(X0+X1)/2,mz=(Z0+Z1)/2,R=hyp(X1-X0,Z1-Z0)/2+pad;for(const r of A.routes(mx,mz,R+4)){o.push(route(r.i*2));if(r.rail)o.push(route(r.i*2+1))}if(HM&&Math.abs(dX(mx-HX))<R+16&&Math.abs(mz-HZ)<R+16.5)o.push(...homeLanes());if(T&&T.airWay)for(const a of A.airports(mx,mz,R+14)){const l=airRoad(a.i,a);if(l)o.push(l)}if(T&&T.hbWay)for(const h of A.harbours(mx,mz,R+15)){const l=hbRoad(h.i,h);if(l)o.push(l)}return o}
 /* from an airport's front door to the nearest road */
-const airRoad=lru(60,(i,a)=>{const W=T.airWay(a,route);if(!W)return null;const l=line(curve(unwrapP(W),.032),{k:'road',r:{fast:0,f:0,a:a.c,b:a.c,i:-1},w:9,id:'p'+i,port:1});return grade(l,.06,0)});E.airRoad=airRoad;
+const airRoad=lru(60,(i,a)=>{const W=T.airWay(a,route);if(!W)return null;const l=line(curve(unwrapP(W),.032),{k:'road',r:{fast:0,f:0,a:a.c,b:a.c,i:-1},w:9,id:'p'+i,port:1});return grade(l,.06,0)}),hbRoad=lru(60,(i,h)=>{const W=T.hbWay&&T.hbWay(h,route);if(!W)return null;const l=line(curve(unwrapP(W),.032),{k:'road',r:{fast:0,f:0,a:h.c,b:h.c,i:-1},w:9,id:'q'+i,port:1});return T.hbPin(grade(l,.06,0),h)});E.airRoad=airRoad;E.hbRoad=hbRoad;
 E.lines=lines;E.rivers=rivers;
 /* ---------- parishes: two kilometres square, a hub, lanes to the neighbours, one pattern of fields ---------- */
 const VP={ice:0,tundra:.03,taiga:.12,forest:.42,farmland:.86,heath:.34,med:.66,steppe:.16,semidesert:.09,desert:.012,savanna:.36,monsoon:.8,jungle:.2,alpine:.06,wetland:.3};

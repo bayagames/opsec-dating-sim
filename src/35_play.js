@@ -149,7 +149,7 @@ const nearP=(x,z,r)=>{const o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){cons
 let ST2=[];/* refreshed every couple of seconds: the slow half of what's near */
 function street2(){props();ST2=nearP(WD.x,WD.z,14)}
 /* a car: whatever part of it you're looking at */
-function carIn(L){if(typeof RAIL!=='undefined'&&RAIL.in||typeof FLY!=='undefined'&&FLY.in)return;const lx=WD.x-Math.sin(WD.yaw)*1.2,lz=WD.z-Math.cos(WD.yaw)*1.2,o=VEH.near(lx,lz,.55);if(o&&o!==VEH.me&&Math.abs(WD.y-o.y)<1.2){const l=STREET.carLabel(o);if(l)L.push({x:lx,z:lz,y:WD.y,h:cl(WD.eye+Math.tan(WD.pit)*1.2-WD.y,.4,1.7),r:2.4,label:l,act:()=>STREET.car(o),col:'#fbf7ff'})}}
+function carIn(L){if(typeof RAIL!=='undefined'&&RAIL.in||typeof FLY!=='undefined'&&FLY.in||typeof SEA!=='undefined'&&SEA.in)return;const lx=WD.x-Math.sin(WD.yaw)*1.2,lz=WD.z-Math.cos(WD.yaw)*1.2,o=VEH.near(lx,lz,.55);if(o&&o!==VEH.me&&Math.abs(WD.y-o.y)<1.2){const l=STREET.carLabel(o);if(l)L.push({x:lx,z:lz,y:WD.y,h:cl(WD.eye+Math.tan(WD.pit)*1.2-WD.y,.4,1.7),r:2.4,label:l,act:()=>STREET.car(o),col:'#fbf7ff'})}}
 function cands(){if(WD.reg==='world'||typeof RAIL!=='undefined'&&RAIL.ride){const L=[];for(const f of WORLD.CANDS||[])f(L);if(WD.reg==='world')carIn(L);return L}if(WD.reg!=='city')return typeof INN!=='undefined'?INN.cands(inn):[];const L=[];for(const f of WORLD.CANDS||[])f(L);const x=WD.x,z=WD.z,fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw);
  for(const id in P){const p=P[id],d=Math.hypot(p.dx-x,p.dz-z);if(d>4.6)continue;const l=STREET.doorLabel(p);if(l)L.push({x:p.dx,z:p.dz,y:WD.y,h:1.35,r:2.5,label:l,act:()=>STREET.door(p),col:ICOL[p.k]})}
  carIn(L);

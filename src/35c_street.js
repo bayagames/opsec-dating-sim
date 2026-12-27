@@ -10,7 +10,7 @@ const free=()=>!$('ov').classList.contains('on')&&!$('vn').classList.contains('o
 const live=()=>{if(S&&S.inWorld&&free()){WD.active=true;WD.near=null;if(!WD.touch&&!locked())relock();PLAY.hud()}};
 /* ---------- the little list ---------- */
 /* o: {t title, s one line, o: [[label, fn, hint, why not]]}. fn gives back true when it takes over from here */
-function quick(o){if(openQ)openQ.close(1);WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';const L=o.o.filter(Boolean);L.push([o.no||'Leave it',()=>{}]);const e=document.createElement('div');e.id='qk';
+function quick(o){if(openQ)openQ.close(1);WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';const L=o.o.filter(Boolean);L.push(Array.isArray(o.no)?o.no:[o.no||'Leave it',()=>{}]);const e=document.createElement('div');e.id='qk';
  e.innerHTML=`<h4>${esc(o.t)}</h4>${o.s?`<p>${esc(o.s)}</p>`:''}<div>${L.map((x,i)=>`<button data-i="${i}" ${x[3]?'disabled':''}><kbd>${i+1}</kbd><span>${esc(x[0])}${x[3]||x[2]?`<small>${esc(x[3]||x[2])}</small>`:''}</span></button>`).join('')}</div>`;$('app').appendChild(e);sfx('hover');
  const B=[...e.querySelectorAll('button')];let c=B.findIndex(b=>!b.disabled),my=0,t0=performance.now();const mark=()=>B.forEach((b,i)=>b.classList.toggle('on',i===c)),step=d=>{let n=c;do n=(n+d+B.length)%B.length;while(B[n].disabled);if(n!==c){c=n;sfx('hover');mark()}};mark();
  const go=i=>{const x=L[i];if(!x||B[i].disabled||performance.now()-t0<160)return;close(1);sfx('select');let r;try{r=x[1]()}catch(er){console.error(er)}if(r!==true)live()};

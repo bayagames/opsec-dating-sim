@@ -4,7 +4,7 @@
 function atlasOf(GLOBE,D){
 const G=GLOBE,{cl,h01,rngOf,dist,dX,wrap}=G;
 const CW=1000,CH=395,S=G.R0/4000,CS=S*4,ZT=-1580/2*S;
-const A={GROUPS:D.groups,CONTS:{},COUNTRY:[],CITY:[],RIVER:[],ROUTE:[],AIR:[],DISC:[],home:null};D.conts.forEach(c=>A.CONTS[c[0]]={id:c[0],n:c[1],d:c[2]});
+const A={GROUPS:D.groups,CONTS:{},COUNTRY:[],CITY:[],RIVER:[],ROUTE:[],AIR:[],HARB:[],LANE:[],DISC:[],home:null};D.conts.forEach(c=>A.CONTS[c[0]]={id:c[0],n:c[1],d:c[2]});
 const RANKS=['Cellar','Scullery','Hall','Parlour','Landing','Gallery','Study','Terrace','Belvedere','Spire'];A.RANKS=RANKS;
 /* ---------- squares ---------- */
 /* things that lie along a line or at a point, by the 64 km square they touch */
@@ -13,7 +13,7 @@ class Bag{constructor(){this.m=new Map()}put(k,v){const a=this.m.get(k);if(a){if
  pt(x,z,v){this.put(qk(Math.floor(wrap(x)/Q),Math.floor(z/Q)),v)}
  line(x0,z0,x1,z1,v){const l=Math.hypot(x1-x0,z1-z0),n=Math.ceil(l/24)+1;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;this.pt(x,z,v)}}
  near(x,z,r){const o=[],s=new Set(),n=Math.ceil(r/Q),i0=Math.floor(wrap(x)/Q),j0=Math.floor(z/Q);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const a=this.m.get(qk(i0+i,j0+j));if(a)for(const v of a)if(!s.has(v)){s.add(v);o.push(v)}}return o}}
-const bC=new Bag(),bR=new Bag(),bT=new Bag(),bA=new Bag();
+const bC=new Bag(),bR=new Bag(),bT=new Bag(),bA=new Bag(),bH=new Bag();
 let own=null;
 function read(b){let p=0;const vi=()=>{let u=0,m=1,c;do{c=b[p++];u+=(c&127)*m;m*=128}while(c&128);return u%2?-(u+1)/2:u/2};
  own=new Int16Array(CW*CH);{let k=0;for(;;){const v=vi();if(v===-9)break;const n=vi();own.fill(v,k,k+n);k+=n}}
@@ -25,6 +25,10 @@ function read(b){let p=0;const vi=()=>{let u=0,m=1,c;do{c=b[p++];u+=(c&127)*m;m*
  n=vi();let li=0;for(let i=0;i<n;i++){li+=vi();const a=A.CITY[li],b2=A.CITY[li+vi()],f=vi(),k=vi(),P=[[a.x,a.z]];let x0=Math.round(a.x*4),z0=Math.round(a.z*4);for(let e=0;e<k;e++){x0+=vi();z0+=vi();P.push([x0/4,z0/4])}const lx=P[P.length-1][0];P.push([lx+dX(b2.x-lx),b2.z]);let len=0;for(let e=1;e<P.length;e++)len+=Math.hypot(P[e][0]-P[e-1][0],P[e][1]-P[e-1][1]);const r={i,a,b:b2,f,rail:(f>>1)&1,fast:(f>>2)&1,P,len};A.ROUTE.push(r);a.rt.push(r);b2.rt.push(r);for(let e=0;e<P.length-1;e++)bT.line(P[e][0],P[e][1],P[e+1][0],P[e+1][1],r)}
  n=vi();for(let i=0;i<n;i++){const c=A.CITY[vi()],a={i,c,x:c.x+vi()/50,z:0,k:D.codes.slice(i*3,i*3+3)};a.z=c.z+vi()/50;a.s=vi();a.h=vi()*10;/* where there turned out to be room for it */if(D.fields){const q=(D.fl||(D.fl=D.fields.split(' ')))[i].split('.').map(v=>parseInt(v,36));a.x=c.x+(q[0]-2000)/20;a.z=c.z+(q[1]-2000)/20;a.h=q[2]*5;a.s=q[3]}a.C=c.C;A.AIR.push(a);if(!c.air)c.air=a;c.C.air.push(a);bA.pt(a.x,a.z,a)}
  for(const c of A.COUNTRY)look(c);return A}
+/* harbours, and the lanes between them: k 0 a few hours, 1 overnight, 2 an ocean. P: the way there, from just outside one harbour to just outside the other */
+function seas(b){let p=0;const vi=()=>{let u=0,m=1,c;do{c=b[p++];u+=(c&127)*m;m*=128}while(c&128);return u%2?-(u+1)/2:u/2};let n=vi(),li=0;for(let i=0;i<n;i++){li+=vi();const c=A.CITY[li],h={i,c,C:c.C,x:wrap(c.x+vi()/100),z:c.z+vi()/100,h:vi()*5,s:vi(),ln:[]};A.HARB.push(h);if(!c.hb)c.hb=h;bH.pt(h.x,h.z,h)}
+ const out=h=>{const t=h.h*Math.PI/180;return[h.x+Math.sin(t)*1.1,h.z-Math.cos(t)*1.1]};n=vi();for(let i=0;i<n;i++){const a=A.HARB[vi()],b2=A.HARB[vi()],k=vi(),m=vi(),e=out(a),P=[e];let x=Math.round(e[0]*4),z=Math.round(e[1]*4);for(let q=0;q<m;q++){x+=vi();z+=vi();P.push([x/4,z/4])}const f=out(b2),lx=P[P.length-1][0];P.push([lx+dX(f[0]-lx),f[1]]);let len=2.2;for(let q=1;q<P.length;q++)len+=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);const l={i,a,b:b2,k,P,len};A.LANE.push(l);a.ln.push(l);b2.ln.push(l)}return A}
+A.seas=seas;
 /* how far out a city goes, km. A big one is denser as well as wider */
 const cityR=m=>.55+Math.sqrt(m.p/3.1416/(2100+2300*Math.min(1,m.p/4e6)))*1.12;
 /* ---------- countries ---------- */
@@ -41,7 +45,7 @@ look.t=new Set();
 /* whose land it is. The line wanders because every square's middle has been nudged */
 /* the tiny ones first: they are circles on somebody else's land */
 A.country=(X,Z)=>{X=wrap(X);for(const d of A.DISC)if(Math.abs(Z-d.z)<d.r*1.3){const e=Math.abs(dX(X-d.x));if(e<d.r*1.3&&Math.hypot(e,Z-d.z)*(1+.22*G.gn(X/d.r*1.4,Z/d.r*1.4,99))<d.r)return A.COUNTRY[d.c]}const wx=X+G.gn(X/21,Z/21,95)*5+G.gn(X/6,Z/6,96)*1.6,wz=Z+G.gn(X/21,Z/21,97)*5+G.gn(X/6,Z/6,98)*1.6,i=Math.floor(wx/CS),j=Math.floor((wz-ZT)/CS);let b=-1,bd=1e9;for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const y=j+q;if(y<0||y>=CH)continue;const a=((i+p)%CW+CW)%CW,w=own[y*CW+a];if(w<0)continue;const d=(i+p+.5+(h01(a,y,91)-.5)*.8)*CS-wx,e=ZT+(j+q+.5+(h01(a,y,92)-.5)*.8)*CS-wz,f=d*d+e*e;if(f<bd){bd=f;b=w}}return b<0?null:A.COUNTRY[b]};
-A.cities=(X,Z,r)=>bC.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.airports=(X,Z,r)=>bA.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.rivers=(X,Z,r)=>bR.near(X,Z,r);A.routes=(X,Z,r)=>bT.near(X,Z,r);
+A.cities=(X,Z,r)=>bC.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.airports=(X,Z,r)=>bA.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.harbours=(X,Z,r)=>bH.near(X,Z,r).filter(c=>dist(X,Z,c.x,c.z)<r);A.rivers=(X,Z,r)=>bR.near(X,Z,r);A.routes=(X,Z,r)=>bT.near(X,Z,r);
 /* the city whose streets you are in, or null */
 A.cityAt=(X,Z)=>{let b=null,bd=1;for(const c of bC.near(X,Z,32)){const d=dist(X,Z,c.x,c.z)/c.r;if(d<bd){bd=d;b=c}}return b};
 A.nearest=(X,Z,min)=>{for(let r=80;r<9000;r*=2){let b=null,bd=1e9;for(const c of A.cities(X,Z,r))if(!min||c.p>=min){const d=dist(X,Z,c.x,c.z);if(d<bd){bd=d;b=c}}if(b)return b}return null};
@@ -52,4 +56,4 @@ A.read=read;return A}
 /* unpacking is not instant, so it's done once, while the title is up or before the first question */
 let ATLAS=null;
 const WORLDDATA={p:null,bytes:s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u},inflate:async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()),
- load(){return this.p||(this.p=(async()=>{const[s,n]=await Promise.all([this.inflate(this.bytes(ATLASD.shapes)),this.inflate(this.bytes(ATLASD.nums))]);this.shapes=s;this.nums=n;GLOBE.load(GLOBE.unpack(s));ATLAS=atlasOf(GLOBE,ATLASD).read(n);return ATLAS})())}};
+ load(){return this.p||(this.p=(async()=>{const[s,n,w]=await Promise.all([ATLASD.shapes,ATLASD.nums,ATLASD.seas].map(q=>this.inflate(this.bytes(q))));this.shapes=s;this.nums=n;this.sea=w;GLOBE.load(GLOBE.unpack(s));ATLAS=atlasOf(GLOBE,ATLASD).read(n);ATLAS.seas(w);return ATLAS})())}};

@@ -35,7 +35,7 @@ function step(dt){if(!T)T=G.T;{const n=performance.now();if(n-lT>1200){lT=n;find
  if(sit&&(!inn||sit.id!==inn.id))getUp();if(ride)W.ride=true;pace();draw();const E=EV.tick;if(E)for(const f of E)f(dt)}
 /* ---------- the clock ---------- */
 let slow=0;const SLOW=.3;
-function pace(){if(ride||RAIL.ride)return;const k=K(),w=here(),want=k&&w&&w.in&&(k.tix.some(x=>x.a===w.o.a.i&&x.t+x.late>CT.t-2)||inn)?1:0;if(want&&!slow&&CT.rate===1){slow=1;CT.rate=SLOW}else if(!want&&slow){slow=0;if(CT.rate===SLOW)CT.rate=1}}
+function pace(){if(ride||RAIL.ride||typeof SEA!=='undefined'&&SEA.ride)return;const k=K(),w=here(),want=k&&w&&w.in&&(k.tix.some(x=>x.a===w.o.a.i&&x.t+x.late>CT.t-2)||inn)?1:0;if(want&&!slow&&CT.rate===1){slow=1;CT.rate=SLOW}else if(!want&&slow){slow=0;if(CT.rate===SLOW)CT.rate=1}}
 /* ---------- where you are in an airport ---------- */
 let HR=null,hrX=0,hrZ=0,hrQ=null;
 function here(){if(WD.x===hrX&&WD.z===hrZ&&NR[0]===hrQ&&!ride)return HR;hrX=WD.x;hrZ=WD.z;hrQ=NR[0];HR=null;if(ride||!W.T)return null;for(const q of NR){if(q.d>4)continue;const o=q.o,M=W.toMap(WD.x,WD.z),p=W.T.airUV(o,M[0],M[1]);if(Math.abs(p[0])>o.HU+30||p[1]<-o.V0-30||p[1]>o.V1+30)continue;const sg=o.dbl?(p[1]<0?-1:1):1,u=sg*p[0],w=sg*p[1]-o.F,Q=o.q,w1=Q.Dt+Q.Dk,pier=Q.piers.some(x=>Math.abs(u-x)<W.T.PW+.3)&&w<w1+Q.Lp+.5,In=WD.y-W.oy>o.fy-1.2&&w>-.4&&(w<Q.Dt+.2&&Math.abs(u)<Q.Wt/2||w<w1+.2&&Math.abs(u)<Q.Wk/2||pier&&w>0);
