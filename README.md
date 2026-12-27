@@ -12,6 +12,8 @@ Open `index.html` in a browser (or serve the folder). It needs `vendor/three.bun
 
 A new game is one life on one planet. It begins on a Friday, two and a half days before a hacker convention, with a job on a help desk, a flat over a bakery and about forty pounds. You can go to the con, go late, or not go. When the week is over you go home, and there is a whole world left: twelve continents, every country with its own cities, trains, airports and rules about who is let in. `docs/PLANET.md` says how that works.
 
+Each story in the world is a saga, with its own ways in, endings, achievements and postgame. How a saga ends decides whether your run goes on and what the world is like after it. There is one saga so far, the con. `docs/SAGAS.md` says how the frame works.
+
 ## Off the Record
 The whole city runs on simulated computers: about a hundred and fifty of them, each with files, users, logs, services and a firewall, on networks with routers, DNS, Wi-Fi, VPNs and onion routes. A website is a program (in the game's own Python) with a database (in the game's own SQL). If the code is careless you can break it the way careless code is really broken, and if you fix the code it stays fixed. The street asks the same computers what to do: change the row and the traffic lights change.
 
@@ -32,6 +34,7 @@ The world is the size of the Earth: 40,000 km round, twelve continents, 288 coun
 
 - **Trains** run on 4,001 railways between those cities, whether or not you're watching. You buy a ticket, find the platform and sit down. Taxis are for short hops, like home to the station. You don't start with a car.
 - **Flights** leave from 1,435 airports, with airlines, five kinds of plane, delays, security and passports. You ride them from the gate to the gate.
+- **Ships** sail from harbours in nearly every town by the sea: ferries of a few hours, overnight boats and ocean liners that take days. You buy a ticket and walk aboard, or hire or buy a boat of your own and steer it anywhere there's water.
 - **The Register** gives everybody a rank, and countries only let in the ranks they like. Your country is alone at the bottom. Going up takes a long time.
 - **There is no world map** at first. You get the parts you've been to or paid for.
 
@@ -189,6 +192,9 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `37`-`37f`       the twenty-two people living in the city: where they are, what they think of you, dates, their scenes
 - `38`, `38b`      getting better at things: skills, perks, chapters, the day's three small things, the eight evenings
 - `39_join.js`     the story and the city as one game: what your week leaves behind, and an evening by the sea during it
+- `40`-`49b`       the planet: land, towns, trains, planes, ships, harbours, the map, ranks and the week (`docs/PLANET.md` lists each file)
+- `33a_lamps.js`, `44c_air.js` shadows from every lamp, headlight and shop window; mist, light through trees, dust, fireflies and aurora
+- `49c_saga.js`    sagas: ways in, endings that carry on or stop, the run and where it can be picked up from, every achievement (`docs/SAGAS.md`)
 - `99_boot.js`     startup
 
 ## Map

@@ -3,7 +3,7 @@
    Four rooms, along the top: The Week (a map of every big choice, left to right, that you can drag and zoom),
    Endings (the gallery and what you know about each), Scenes (watch again), Records (every run, hints, achievements).
    Once everything's been given back, a fifth: The Week After. */
-const PGV={sec:'map',end:null,node:null,tx:40,ty:0,k:1,fit:true,from:'title'};
+const PGV={sec:'sagas',saga:'con',end:null,node:null,tx:40,ty:0,k:1,fit:true,from:'title'};
 const pgOpen=()=>Object.keys(META.ends||{}).length>0;
 const fmtDur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const TIERC={good:'var(--mint)',mixed:'var(--butter)',bad:'var(--coral)',true:'#c9b6ff',secret:'#7cc4ff'};
@@ -15,7 +15,7 @@ function postgame(sec,from){if(!pgOpen()){toast('Finish a run to open the postga
  if(typeof hzUnlocked==='function'&&hzUnlocked()&&!(META.hz&&(META.hz.starts||META.hz.hinted))){hzMeta().hinted=1;saveMeta();setTimeout(()=>toast('Somewhere in the Ring, a phone is off the hook.','#9a8fb0'),2600)}}
 function pgEsc(){if(PGV.end||PGV.node!==null&&PGV.node!==undefined){PGV.end=null;PGV.node=null;pgDraw();return}pgClose()}
 function pgClose(){const el=$('pgx');if(el)el.remove();document.body.classList.remove('pgon');if(PGV.from==='phone'&&S&&S.inWorld){phone()}else if($('title').classList.contains('on'))titleView('main')}
-const PGSEC={map:['The week','postgame'],ends:['Endings','end'],scenes:['Scenes','hearts'],records:['Records','stats'],after:['The week after','time'],ach:['Achievements','achieve']};
+const PGSEC={sagas:['Sagas','star'],map:['The week','postgame'],ends:['Endings','end'],scenes:['Scenes','hearts'],records:['Records','stats'],after:['The week after','time'],ach:['Achievements','achieve']};
 function pgShell(inner,rail){let el=$('pgx'),still=!!el;if(!el){el=document.createElement('div');el.id='pgx';$('app').appendChild(el)}document.body.classList.add('pgon');
  const T=PGSEC[rail?PGV.sec:'ach']||PGSEC.map,os=el.querySelector('.pgpad'),same=el.dataset.sec===T[0]&&os?os.scrollTop:0;el.dataset.sec=T[0];el.className=still?'still':'';el.style.setProperty('--ac',T[0]==='Endings'?'var(--coral)':T[0]==='Scenes'?'#ff9fc6':T[0]==='Records'?'#ffb35c':T[0]==='The week after'?'var(--sky)':'var(--butter)');
  el.innerHTML=`<div class="mtop pgtop">${stk(T[1])}<b>${T[0]}</b>${rail?`<nav class="atabs pgrail" aria-label="Postgame">${rail}</nav>`:''}<span class="mclk">${esc(META.name||'File '+PROF)}</span><button class="pback px" id="pgClose" aria-label="Close"></button></div><section class="pgsec">${inner}</section>`;
@@ -23,8 +23,16 @@ function pgShell(inner,rail){let el=$('pgx'),still=!!el;if(!el){el=document.crea
  $('pgClose').onclick=pgClose;
  el.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{PGV.sec=b.dataset.sec;PGV.end=null;PGV.node=null;pgDraw()});
  return el}
-function pgRail(){return['map','ends','scenes','records',...(META.loopClosed?['after']:[])].map(k=>`<button class="pgnav ${PGV.sec===k?'on':''}" data-sec="${k}">${PGSEC[k][0]}</button>`).join('')}
-function pgDraw(){const f={map:pgMap,ends:pgEnds,scenes:pgScenes,records:pgRecords,after:pgAfter}[PGV.sec]||pgMap;f()}
+function pgRail(){return['sagas','map','ends','scenes','records',...(META.loopClosed?['after']:[])].map(k=>`<button class="pgnav ${PGV.sec===k?'on':''}" data-sec="${k}">${PGSEC[k][0]}</button>`).join('')}
+function pgDraw(){const f={sagas:pgSagas,map:pgMap,ends:pgEnds,scenes:pgScenes,records:pgRecords,after:pgAfter}[PGV.sec]||pgSagas;f()}
+/* ---------- The shelf: every saga there is, and how much of each you've seen. The rooms after it belong to the one you pick ---------- */
+function pgSagas(){const c=PLAY.saved(),K=c&&c.city;
+ const card=Z=>{const W=SAGA.ways(Z.id),got=Z.order.filter(k=>META.ends[k]),pp=Z.cast.filter(metEver),A=achVis().filter(q=>ACHV.of(q).s===Z.id&&ACHV.of(q).g==='saga'),ag=ACHV.cnt(A),m=(n,of,t,c)=>`<div><b>${n}<small>/${of}</small></b><span>${t}</span>${bar(n/of*100,c)}</div>`;
+  return`<article class="sgc"><div class="sgb">${chBanner(Z.art,{lite:1})}</div><div class="sgi"><h2>${esc(Z.n)}</h2><p class="sgw">${esc(Z.at)}, ${esc(Z.dates)}</p><p>${esc(Z.blurb)}</p>
+  <div class="sgm">${m(got.length,Z.order.length,'endings','var(--coral)')}${m(pp.length,Z.cast.length,'people met','#ff9fc6')}${m(ag,A.length,'achievements','var(--butter)')}</div>
+  <h4>Ways in</h4><ul class="sgways">${W.map(w=>`<li class="${w.got?'got':''}"><b>${w.got||w.id==='home'||w.id==='train'?esc(w.n):'Not found yet'}</b><span>${w.got?esc(w.d):w.id==='home'||w.id==='train'?esc(w.d):'There is another way in.'}</span></li>`).join('')}</ul>
+  <div class="row">${Z.rooms.filter(r=>r!=='after'||META.loopClosed).map((r,i)=>`<button class="btn ${i?'':'pri'}" data-sec="${r}">${PGSEC[r][0]}</button>`).join('')}</div></div></article>`};
+ pgShell(`<div class="pgpad pgshelf"><div class="sgl">${SAGA.LIST.map(card).join('')}</div><aside class="sgr"><h4>Your run</h4>${K?RUNP.links(K,{long:1}):'<p class="small">Nobody is living in Brannock at the moment. Start a new game, or carry on from an ending.</p>'}</aside></div>`,pgRail())}
 /* ---------- The Week: the chapters, left to right ----------
    A column for each day. In it, the chapters that day can be (the version you get depends on the choices before it);
    the big choices sit between the columns; the endings make the last column, each joined to the chapter it comes out
@@ -161,18 +169,15 @@ function pgRecords(){const st=META.stats||{},H=META.hist||[],hints=HINTS.filter(
  ${top.length?`<h4>Most loved</h4><div class="pgtop5">${top.map(([g,n])=>`<div class="pgtopc" style="--hc:${CH[g].col}"><div class="pgph">${head(lookOf(g),'h')}</div><b>${CH[g].name}</b><small>${n} ${n===1?'run':'runs'}</small></div>`).join('')}</div>`:''}
  <div class="pgcols"><div><h4>Your runs</h4>${H.slice(0,20).map(r=>`<div class="pgrun"><i style="background:${TIERC[(ENDINFO[r.k]||[])[2]]||'var(--dim)'}"></i><div><b>${esc((ENDINFO[r.k]||['?'])[0])}</b><small>${esc(r.h)}${r.loop?', in the loop':''}. ${fmtTime(r.at)}${r.t?', '+fmtDur(r.t):''}</small></div><div class="pgfaces">${r.loved.slice(0,5).map(g=>facePin(g,'h')).join('')}${r.loved.length>5?`<em>+${r.loved.length-5}</em>`:''}</div></div>`).join('')||'<p class="small">No finished runs on record yet.</p>'}</div>
  <div><h4>What you've learned</h4><p class="small">${hints.length} of ${HINTS.length} hints</p>${hints.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')||'<p class="small">Every ending teaches you something.</p>'}</div></div>
- ${achBlock()}</div>`;
+ ${ACHV.block({only:PGV.saga})}</div>`;
  pgShell(inner,pgRail());achWire()}
 /* achievements, shared by Records and the title screen's own Achievements screen */
 let ACHF='all';
-function achBlock(){const all=achVis(),got=all.filter(k=>META.ach[k]).length,ks=all.filter(k=>ACHF==='all'||(ACHF==='got'?META.ach[k]:!META.ach[k]));
- return`<div class="pgachh"><div><h4>Achievements</h4><p class="small">${got} of ${all.length}</p></div><div class="seg">${[['all','All'],['got','Got'],['no','Still to get']].map(t=>`<button class="${ACHF===t[0]?'on':''}" data-af="${t[0]}">${t[1]}</button>`).join('')}</div></div>${bar(achPct(),'var(--butter)')}
- <div class="agrid">${ks.map(k=>{const on=!!META.ach[k],[an,ad,hid]=achShow(k);return`<div class="atile ${on?'on':''}">${stk(hid?'what':achIcon(k))}<b>${esc(an)}</b><small>${esc(ad)}</small></div>`}).join('')}</div>`}
 function achWire(){document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;pgDraw()})}
 /* the title screen's Achievements: just the trophies, open from the first run */
 function achScreen(){PGV.sec='ach';PGV.from='title';const prev=pgDraw;
- pgShell(`<div class="pgpad pgonly">${achBlock()}</div>`,'');
- document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;achScreen()})}
+ pgShell(`<div class="pgpad pgonly">${ACHV.block()}</div>`,'');
+ document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;achScreen()});ACHV.wire(achScreen)}
 /* ---------- The Week After ---------- */
 function pgAfter(){const inRun=S&&S.inWorld&&!S.ending&&!S.epilogue;
  const inner=`<div class="pgafter"><div class="pgheads">${ROM.map(g=>`<span style="--hc:${CH[g].col}">${head(lookOf(g),'h')}</span>`).join('')}</div><div class="pgaftin"><h2>It's Monday, and the con is over</h2><p class="pglede">Nobody's watching anyone. You gave it all back, and everybody stayed. Every door is open. Walk anywhere, talk to anyone, give them things, stay as long as you like. There's no story, no clock and no Exposure.</p>

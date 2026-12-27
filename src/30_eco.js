@@ -30,7 +30,7 @@ const has=n=>(S.money||0)+1e-6>=n;
 /* pay at a counter: cash first if you asked for it, card otherwise */
 const till=(n,to,ref,how)=>{if(how==='cash'){if(!has(n))return'You do not have that much cash.';cash(-n);q(CORE,'UPDATE accounts SET balance = ROUND(balance + ?, 2) WHERE num = ?',n,to);q(CORE,'UPDATE accounts SET balance = ROUND(balance - ?, 2) WHERE num = ?',n,'99999999');q(CORE,'INSERT INTO tx(at, frm, dest, amount, ref) VALUES (?, ?, ?, ?, ?)',when(),'99999999',to,n,ref||'');return''}return pay(n,to,ref)};
 const stat=(k,n)=>{if(K)K.st[k]=r2((K.st[k]||0)+(n===undefined?1:n))};
-const note=(t,c)=>{if(typeof toast==='function')toast(t,c||'var(--butter)')};
+const note=(t,c)=>{if(typeof toast==='function')toast(typeof SAGA!=='undefined'?SAGA.tx(t):t,c||'var(--butter)')};
 const tick2=()=>{if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()};
 /* every night at two the bank adds everything up. Whoever changed a balance without writing it down is found here */
 function reconcile(){if(!node(...CORE))return;const op=q(CORE,'SELECT num, balance FROM opening'),ac=q(CORE,'SELECT num, name, balance FROM accounts'),tx=q(CORE,'SELECT id, frm, dest, amount, ref FROM tx WHERE id > ?',K.rec||0);if(!op||!ac||!tx)return;
@@ -55,9 +55,9 @@ ON.coinless=e=>{const p=FOLK.by[e.who];if(e.who==='gil'||e.who==='sav'||e.who===
 /* people who don't call the police when you take from them */
 const heat=(who,n,t)=>{K.heat=K.heat||{};K.heat[who]=(K.heat[who]||0)+n;if(t)text('Nyx',t)};
 /* ---------- messages and mail ---------- */
-const mail=m=>{const x={to:K.mail,spf:'pass',...m};WEB.deliver(K.mail,x);if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('mail',m.from.replace(/ <.*/,''),m.subj);return x};
+const mail=m=>{const x={to:K.mail,spf:'pass',...m};if(typeof SAGA!=='undefined'){x.from=SAGA.from(x.from);x.subj=SAGA.tx(x.subj);x.body=SAGA.tx(x.body)}WEB.deliver(K.mail,x);if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('mail',m.from.replace(/ <.*/,''),m.subj);return x};
 /* a text on your phone. o.go: what the button does. o.k: say it once only */
-const text=(who,t,o)=>{o=o||{};if(o.k){K.said=K.said||{};if(K.said[o.k])return;K.said[o.k]=1}const m={who,t,at:CT.t,r:0,...(o.a?{a:o.a}:{})};K.msgs.push(m);if(K.msgs.length>160)K.msgs.shift();if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('text',who,t);return m};
+const text=(who,t,o)=>{o=o||{};if(typeof SAGA!=='undefined'){t=SAGA.tx(t);who=SAGA.from(who)}if(o.k){K.said=K.said||{};if(K.said[o.k])return;K.said[o.k]=1}const m={who,t,at:CT.t,r:0,...(o.a?{a:o.a}:{})};K.msgs.push(m);if(K.msgs.length>160)K.msgs.shift();if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('text',who,t);return m};
 /* ---------- time ---------- */
 const at=(t,k,o)=>{K.q.push({at:t,k,...o});K.q.sort((a,b)=>a.at-b.at)};
 const due=k=>K.q.some(e=>e.k===k),drop=(k,f)=>{K.q=K.q.filter(e=>!(e.k===k&&(!f||f(e))))};

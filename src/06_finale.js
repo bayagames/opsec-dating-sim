@@ -74,12 +74,15 @@ function finishEnding(k){
  const who=ROM.filter(loved);const face=S.partner||choosePartner();
  const tierN={true:'The true ending',good:'Ending',mixed:'Ending',bad:'Bad ending',secret:'Secret ending'}[E[2]];
  const stat=(n,of,t)=>`<div><b>${n}${of?`<small>/${of}</small>`:''}</b><span>${t}</span></div>`;
+ const X=SAGA.BY.con.ends[k],lk=!S.replay&&WEEK.ended(k),kp=S.replay||X.go?null:SAGA.kept(),h0=S.h;
  ov(`<div class="endc ${face?'':'solo'}">${face?`<div class="endface" style="--hc:${CH[face].col}">${por(lookOf(face),E[2]==='bad'?'d':'h')}</div>`:''}<div class="endin"><p class="endk">${tierN}, number ${ENDORDER.indexOf(k)+1} of ${ENDORDER.length}</p><h2>${esc(E[0])}</h2><p class="endd">${esc(E[1])}</p>
  <div class="endstats">${stat(seen,ENDORDER.length,'endings found')}${stat(who.length,0,'in love')}${stat(baseMyst().filter(m=>S.solved[m]).length,baseMyst().length,'mysteries solved')}${stat(myKeys(),7,'keys')}${stat(S.clues.length,0,'clues')}</div><p class="endr">${RANKS.skill[rank('skill')]} at the keyboard, ${RANKS.clout[rank('clout')]} in the room.</p>
- ${learned.length?`<div class="ehints"><h4>You learned something for next time</h4>${learned.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')}<p class="small">Your hints are kept in the Postgame, on the title screen.</p></div>`:''}
- <div class="row">${S.replay?'':WEEK.ended(k)?'<button class="btn pri" id="eH">Go home</button>':`<button class="btn pri" id="eC">${PLAY.saved()?'Your life in the city':'Move into the city'}</button>`}<button class="btn ${S.replay?'pri':''}" id="eT">Title screen</button></div></div></div>`);
+ ${S.replay?'':`<div class="ecarry"><h4>${X.go?'If you carry on from here':'This run ends here'}</h4><ul>${X.say.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}
+ <div class="row">${S.replay?'':X.go?'<button class="btn pri" id="eH">Carry on in the world</button>':kp?`<button class="btn pri" id="eK">${esc(SAGA.keptName(kp))}</button>`:''}${S.replay?'':`<button class="btn ${X.go||kp?'':'pri'}" id="eN">Start again from the beginning</button>`}<button class="btn ${S.replay?'pri':''}" id="eT">Title screen</button></div>
+ ${learned.length?`<div class="ehints"><h4>You learned something for next time</h4>${learned.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')}<p class="small">Your hints are kept in the Postgame, on the title screen.</p></div>`:''}</div></div>`);
  {const o=$('ov');o.classList.add('endov');o.style.setProperty('--ec',typeof TIERC!=='undefined'&&TIERC[E[2]]||'#ff5d73')}
- $('eT').onclick=()=>{$('ov').classList.remove('endov');closeOv();titleScreen()};if($('eH'))$('eH').onclick=()=>{$('ov').classList.remove('endov');closeOv();WEEK.home()};if($('eC'))$('eC').onclick=()=>{$('eT').onclick();setTimeout(()=>{TS.pressed=true;titleStage('menu');titleCity();titleView('city')},60)};
+ $('eT').onclick=()=>{$('ov').classList.remove('endov');closeOv();titleScreen()};if($('eH'))$('eH').onclick=()=>{if(lk){$('ov').classList.remove('endov');closeOv();return WEEK.home()}$('eT').onclick();setTimeout(()=>{TS.pressed=true;titleStage('menu');titleCarry()},60)};
+ if($('eN'))$('eN').onclick=()=>{$('eT').onclick();RUNP.fromTop(h0)};if($('eK'))$('eK').onclick=()=>{const s=SAGA.again();if(s){$('ov').classList.remove('endov');closeOv();PLAY.resume(s)}};
  if(k==='sender'||k==='source'){META.loopClosed=1;saveMeta()}
 }
 /* ---- title: choose a file, then play ---- */

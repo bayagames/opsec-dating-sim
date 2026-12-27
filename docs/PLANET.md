@@ -17,21 +17,27 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `tools/planet/lore.js`, `make.js`, `fields.js`, `airports.js` | groups, cultures, governments; then settles the land; then finds room for airfields. Run by hand after the above; they write `41_atlas.js` and `41c_fields.js` |
 | `40_globe.js` | `GLOBE` shape, height, climate: pure functions of a spot |
 | `41_atlas.js`, `41b_atlas.js`, `41c_fields.js` | the facts, packed; `ATLAS` unpacked, with questions to ask it |
+| `41d_charts.js`, `41e_seas.js` | finding a way by water; every harbour and lane, packed (made by `tools/planet/seas.js`) |
 | `42_earth.js` | the land a square at a time: ground, water, fields, roads, plants, and the map tiles |
 | `42b_town.js` | towns and cities: streets, blocks, plots, buildings, near and far |
 | `42c_ports.js` | stations |
 | `42d_air.js`, `42e_terminal.js` | airfields and what's inside a terminal |
+| `42f_harbour.js` | where a harbour's quay, piers, berths, hall, marina and lighthouse are |
 | `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
 | `43b_streets.js` | traffic and people in streets that nobody drew |
 | `43d_keep.js` | `KEEP` saving where you and your cars are, anywhere |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
+| `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
 | `45_chart.js` | `CHART` the maps |
 | `47a_airways.js`, `47b_jets.js` | `WAYS` airlines and the timetable; `JETS` the aircraft |
+| `47c_seaways.js`, `47d_ships.js` | `SEAS` ships and their timetable; `SHIPS` what they're made of, inside and out |
 | `48_fly.js`, `48b_airport.js` | `FLY` everything in the air, and you in it; `PORT` everything you do at an airport |
+| `48d_sea.js`, `48e_harbour.js`, `48f_helm.js` | `SEA` every ship near you, and the one you're on; `QUAY` everything you do at a harbour and aboard; `HELM` boats of your own |
 | `48c_ears.js`, `13d_world.js` | `EARS` what anywhere sounds like; the tunes and the air it uses |
 | `49_rank.js` | `RANK` floors, passports, borders, the map you're allowed to see |
 | `49b_week.js` | `WEEK` one life: the weekend before the con, the ways into it, what happens if you're late or stay away, and coming home |
+| `49c_saga.js` | `SAGA`, `ACHV`, `RUNP` the frame a story hangs on. See `SAGAS.md` |
 
 Everything in 40 to 42 is pure (no page, no drawing) so node can test it and a worker can run it. The timetables are too.
 
@@ -86,6 +92,18 @@ runs as slowly as yours while you ride; you can sleep until it starts to come do
 
 Breaking into air traffic control is for later. The planes don't crash until then.
 
+## The sea
+Nearly every town by the sea has a harbour, and about two thousand lanes join them. Nothing is remembered about a ship: where any of
+them is at any minute is worked out from the lane, like the trains. There are three sorts that carry people: a few hours, overnight,
+and across an ocean, which takes days.
+
+You buy a ticket in the hall (a car can go too), wait for the board, and walk through a door in the side. Aboard there's a lounge, a
+bar, the open deck, and a cabin to sleep in if you've paid for one. The floor you walk on never tips; the motion of the sea is put on
+afterwards, view and all.
+
+You can also hire or buy one of four boats at the marina. It's steered by hand and uses fuel. The chart will find a way round the land
+to any harbour on Earth and hold the course while you sleep, for as long as the tank lasts. The boat stays where you tie it up.
+
 ## Sound
 Each continent has a tune of its own and each climate its own air. Aircraft and trains you can hear are the ones that are there: they rise
 and fall as they pass, and lose their top end with distance. Airports announce their real flights, yours first.
@@ -125,8 +143,10 @@ through the week (rent, prices, news), `TIES.carry` brings back what you did, an
 planet is the postgame. "Off the Record" on the title starts on that same Monday with no story behind it, and "Only the con"
 plays the story on its own.
 
-A future saga can work the same way: things that happen on their own dates in `EV`, a door you can walk through while it is open,
-its own save with a `link`, and something carried home.
+**The last call.** Registration shuts on Thursday at two. On a file that has never been to the con, Ellie rings then, and you can still
+go from wherever you are. After that the week is missed for that run.
+
+What a new saga has to bring is in `SAGAS.md`.
 
 ## Room left for later
 Stories elsewhere hang on a `where` (country, city, place), a floor and what you know; the atlas has a slot per city for one.

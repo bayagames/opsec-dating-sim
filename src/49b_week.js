@@ -16,7 +16,8 @@ const at=(d,h,m)=>(MON+d-1)*1440+h*60+(m||0);
 const con=()=>{const K=k();return K?K.con||'done':null};
 /* while it is still to come, or still going on, its people are busy with it */
 const ahead=()=>{const K=k();return!!K&&!K.night&&(K.con==='soon'||K.con==='on'||K.con==='shut')};
-const away=id=>ahead()&&id!=='ellie';
+/* and somebody you've never been in a saga with isn't about at all: whoever is minding their counter is */
+const away=id=>ahead()&&id!=='ellie'||!SAGA.knows(id);
 const OPEN=[0,at(1,5),at(2,9),at(3,9),at(4,9)],SHUT=[0,at(1,20,30),at(2,14),at(3,14),at(4,14)],T1=at(1,16,12);
 /* the day you could walk in on right now: 1 to 4, or 0 */
 function now(){if(con()!=='soon')return 0;for(let d=1;d<5;d++)if(CT.t>=OPEN[d]&&CT.t<SHUT[d])return d;return 0}
@@ -58,13 +59,14 @@ const EV={
  env:[at(3,21,10),()=>E.text('Ellie','i\'m back. i put it under your door. it\'s from pam. i haven\'t opened it. i held it up to the light a bit')],
  thu0:[at(4,9),()=>E.note('Registration for the con shuts for good at two today','var(--butter)')],
  part2:[at(4,12),()=>E.text(MOTH,'PART TWO OF FIVE. "Her name was Nell. Her handle was lacewing. I found out something about her, and I gave it to V.H., and at one in the morning he put it on the projector."')],
- shut:[at(4,14),()=>{const K=k();K.con='shut';E.note('Registration has shut. The rest of the con will happen without you','var(--dim)')}],
+ shut:[at(4,14),()=>{const K=k();/* somebody who has never been gets one more chance: a phone call, wherever they are */if(!(META.ways||{}).con&&!K.f.grace){K.f.grace=1;ring('w_last',at(4,22),()=>shutIt());return}shutIt()}],
  part3:[at(5,12),()=>E.text(MOTH,'PART THREE OF FIVE. "There were two of us on that roof when she went over. I was one. The other one has never told a soul. I\'m giving them until Sunday."'),1],
  part4:[at(6,12),()=>E.text(MOTH,'PART FOUR OF FIVE. "I recorded every one of you. On Sunday at four, with our names, I\'m going to let them all go. Unless four of the seven decide otherwise."'),1],
  gone:[at(7,15,51),()=>E.note('tellthemoth.net has stopped answering','var(--coral)'),1],
  sun3:[at(7,16,30),()=>{E.text('Ellie','it\'s gone four. i had the radio on and mr demir had the telly on and there was nothing. she said sunday. she always turns up when she says');LEDGER('Countdown ends in silence','Nobody knows who took tellthemoth.net down, nine minutes before the end.','At nine minutes to four on Sunday the website that had promised to name five people stopped answering.\nCTRL+ALT+CON\'s deputy chair, Owen Pryce, called the week "a cruel hoax on a sick woman\'s friends". There was a standing ovation. He is expected to be the next chair.\nPolice say the death of Pamela Teague, 54, was misadventure.\nThe Ledger would still like to hear from anyone who was at the first one.')},1],
- over:[at(8,8),()=>{const K=k();K.con='missed';WORK.welcome('missed');E.text('DS Hart','The coroner has it down as misadventure. I\'ve got a drawer for the ones I don\'t believe. Thank you for the six minutes. Hart');ring('w_missed',at(9,0),()=>{})},1]};
+ over:[at(8,8),()=>{const K=k();K.con='missed';ach('s_missed');WORK.welcome('missed');E.text('DS Hart','The coroner has it down as misadventure. I\'ve got a drawer for the ones I don\'t believe. Thank you for the six minutes. Hart');ring('w_missed',at(9,0),()=>{})},1]};
 E.ON.week=e=>{const v=EV[e.id];if(!v)return;const c=con();if(v[2]?c!=='shut':c!=='soon')return;v[1]()};
+const shutIt=q=>{k().con='shut';if(!q)E.note('Registration has shut. The rest of the con will happen without you','var(--dim)')};
 const flag=(...L)=>{for(const x of L)S.f[x]=1};
 
 /* ---------- the phone rings ---------- */
@@ -73,19 +75,23 @@ let rang=0;const lost={};
 function ring(sc,until,miss){const K=k();K.ring={sc,until};lost[sc]=miss;rang=-99;if(PLAY.skipping){PLAY.halt();setTimeout(()=>answer(1),950)}}
 const MISS={w_call:()=>EV.call,w_hart:()=>EV.hart,w_tape:()=>EV.tape,w_part1:()=>EV.part1};
 function answer(woken){const K=k();if(!K||!K.ring||busy)return;if(!woken&&!(WD.active&&!VEH.me&&!WG.on&&!DESK.on&&!COP.w&&!LOVE.with&&$('world').classList.contains('on')&&!$('ov').classList.contains('on')))return;
- const sc=K.ring.sc;K.ring=null;if(sc==='w_call')K.callHome=PLAY.inHome()&&PLAY.inn==='home0'?1:0;$('fade').classList.remove('on');play(sc)}
+ const sc=K.ring.sc;if(sc==='w_last')return lastCall();K.ring=null;if(sc==='w_call')K.callHome=PLAY.inHome()&&PLAY.inn==='home0'?1:0;$('fade').classList.remove('on');play(sc)}
 function play(sc,then){WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';run([{hide:1},...scr(sc)],()=>{if(sc==='w_part1')flag('part1_heard');PLAY.save();if(then)then();else PLAY.hub()})}
+/* the last call: from anywhere on the planet, straight to the con */
+function lastCall(){if(typeof RAIL!=='undefined'&&RAIL.ride||typeof FLY!=='undefined'&&FLY.ride||typeof SEA!=='undefined'&&(SEA.ride||HELM.me))return;const K=k();K.ring=null;WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';$('fade').classList.remove('on');
+ run([{hide:1},...scr('w_last'),{choice:[{t:'Go, now',hint:'What is left of a week at the con. Your life here waits until you are back',then:()=>[()=>{pend=1}]},{t:'Let it go',hint:'It will happen without you',then:()=>[()=>{pend=2}]}]}],()=>{const p=pend;pend=null;if(p===1)return go(4,'last');shutIt(1);E.text('Ellie','ok. ok! i\'ll tell you all about it');PLAY.save();PLAY.hub()})}
 let tT=0;
 function tick(dt){const K=k();if(!K||(tT-=dt||.016)>0)return;tT=.5;look();if(K.night)return;if(!K.ring)return;
  if(CT.t>K.ring.until){const sc=K.ring.sc;K.ring=null;const m=lost[sc]||(sc==='w_missed'?null:null);if(m)m();else voicemail(sc);return}
  answer();if(K.ring&&CT.t-rang>9){rang=CT.t;if(K.ring.sc!=='w_missed'){E.note('Your phone is ringing','var(--butter)');if(typeof sfx==='function')sfx('notify')}}}
 /* after a reload the message is all that is left of a call */
-function voicemail(sc){const m={w_call:'call',w_hart:'hart',w_tape:'tape',w_part1:'part1'}[sc];if(!m)return;const t=CT.t;EV[m][1]();const K=k(),r=lost[sc];K.ring=null;if(r)r();CT.t=t}
-CTY.TK.push(tick);
+function voicemail(sc){const m={w_call:'call',w_hart:'hart',w_tape:'tape',w_part1:'part1',w_last:'shut'}[sc];if(!m)return;const t=CT.t;EV[m][1]();const K=k(),r=lost[sc];K.ring=null;if(r)r();CT.t=t}
+CTY.TK.push(tick);tick.in=1;// a phone rings indoors too
 
 /* ---------- what to do next, while the con is coming ---------- */
 function goal(){const K=k();if(con()!=='soon'||K.night)return null;const a=WORK.arcNow();if(a&&(a.id==='login'||a.id==='mail')&&!K.f.noarc&&CT.t<at(1,8))return null;
  const d=now(),t=CT.t,way=()=>DOOR&&WD.reg==='city'&&Math.hypot(WD.x-DOOR.x,WD.z-DOOR.z)<Math.hypot(WD.x-TOWN.P.station.dx,WD.z-TOWN.P.station.dz)?{x:DOOR.x,z:DOOR.z}:{pl:'station'};
+ if(K.f.grace)return{t:'Ellie is ringing from the con',s:'Stand still for a minute and answer it. They have not quite shut.'};
  if(t<OPEN[1])return{t:'The con starts on Monday',s:t<at(0,12)?'The 16:12 from Central Station. The weekend is yours.':'The 16:12 from Central Station. Today is yours.'};
  if(d===1)return t<T1?{t:'Catch the 16:12 to the con',s:'Central Station, Platform 4. Or pack at home and do it properly.',pl:'station'}:{t:'Get to the con',s:'There is a train every ten minutes. Registration shuts at half past eight.',...way()};
  if(d)return{t:'Go to the con',s:`Registration shuts at two${d===4?', for good':''}. A train from Central Station, or walk.`,...way()};
@@ -116,6 +122,7 @@ const woke=()=>{const K=k();if(!K||now()!==1||CT.t>=at(1,15,30)||K.f.wkmon||!PLA
 const KNOW=['hart_rang','pam_said_seven','pam_call','confessed','lied_pam','refused_pam','told_hart','path_police','path_alone'];
 function go(d,how){const K=k();if(busy||!K||con()!=='soon')return;busy=1;
  const c=S,cash=min(S.money,250),st=K.week?JSON.parse(JSON.stringify(K.week)):friday(K.h||K.user),t0=CT.t,hm=CT.hm();
+ SAGA.entered('con',how==='last'?'last':d>1?'late':how==='home'?'home':how==='walk'?'walk':t0<T1+1?'train':'late');
  K.con='on';K.con0=t0;K.took=cash;K.ring=null;S.money=round((S.money-cash)*100)/100;PLAY.save(1);
  const f=$('fade');f.classList.add('on');WD.active=false;if(typeof sfx==='function')sfx('whoosh');
  setTimeout(()=>{try{PLAY.leave();S=st;S.link=K.lid;S.money=round(cash);S.skill=max(S.skill,c.skill||0);for(const x of KNOW)if(c.f[x])S.f[x]=1;beatBusy=false;S.inWorld=1;delete S.pos;WD.area=null;set(d,how,hm,K)}finally{busy=0;setTimeout(()=>f.classList.remove('on'),300)}},480)}
@@ -129,23 +136,23 @@ function set(d,how,hm,K){show('world');
  S.f.late_how=how;S.wakeAt='room1337';
  if(d===1){gone(1,3);return open('foyer',scr('l_mon'))}
  S.f.late=d;S.lateAt=hm;S.alibi=K.callHome?'ellie':null;S.unl.clues=S.unl.hang=1;S.f.pam_said_seven=1;
- gone(d,d===2?1:d===3?0:CT.h<12?0:1);
+ gone(d,d===2?1:d===3?0:CT.h<12?0:1);if(how==='last')S.lateAt='14:40';
  if(d>2){S.calls[1]=1;S.unl.keys=1;knowKey('pam');for(const x of['ididnt','onefor'])if(!S.clues.includes(x))S.clues.push(x);if(!S.f.path_police)S.f.path_alone=1}
  if(d>3)S.clues.push('part1');
  open('foyer',[...scr('l_in'),()=>{teleportArea('room1337')}])}
 
 /* ---------- home again ---------- */
 /* can this ending go home to the life it left from? */
-function canHome(e){if(!S||!S.link||S.replay||e==='lastlogin')return false;const s=PLAY.saved();return!!(s&&s.city&&!s.over&&s.city.lid===S.link&&s.city.con==='on')}
+function canHome(e){if(!S||!S.link||S.replay||!SAGA.BY.con.ends[e].go)return false;const s=PLAY.saved();return!!(s&&s.city&&!s.over&&s.city.lid===S.link&&s.city.con==='on')}
 /* the ending is written into the life straight away, so that going home can wait until another evening */
-function ended(e){if(!canHome(e))return false;const s=PLAY.saved(),W=TIES.weeks()[0];s.city.ended={m:S.money||0,at:W?W.at:0};PLAY.write(s);return true}
+function ended(e){if(!canHome(e)){if(S&&S.link&&!S.replay)SAGA.stopRun('con',e);return false}const s=PLAY.saved(),W=TIES.weeks()[0];s.city.ended={m:S.money||0,at:W?W.at:0};PLAY.write(s);return true}
 function home(){$('card').classList.remove('on');const s=PLAY.saved(),K=s.city,st={money:(K.ended||{}).m},w=TIES.weeks().find(q=>K.ended&&q.at===K.ended.at)||TIES.weeks()[0],t0=K.con0||K.t,t1=at(8,9,5);
  K.con='done';delete K.ended;delete K.week;delete K.ring;K.q=K.q.filter(e=>e.k!=='week');K.pos=null;s.money=round((s.money+max(0,min(st.money||0,400)))*100)/100;
  PLAY.resume(s,{built:()=>{// a week goes by without you: the rent, the prices, the news
    for(let t=t0;t<t1;t+=90){CT.t=t;E.clock()}CT.t=t1;E.clock();S.f.back_job=1;const C=S.city;C.t=t1;C.hp=100;C.cal=max(C.cal,60);
-   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up')}),500)})}
+   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up');SAGA.keep()}),500)})}
 /* "Carry on" for a life whose week is still being played: back to the con if that save is still there */
-function carryOn(s){const K=s.city;if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
+function carryOn(s){const K=s.city;if(s.over)return PLAY.resume(s);if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
 const inWeek=s=>{const a=s&&s.city&&s.city.con==='on'?readSlot('auto'):null;return a&&a.link===s.city.lid&&!a.ending?a:null};
 
 /* ---------- the front of the con centre while it's on: a banner three storeys high, flags, barriers, notices ---------- */

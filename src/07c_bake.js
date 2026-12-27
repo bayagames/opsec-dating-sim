@@ -34,8 +34,8 @@ function bakeMats(){
    // ceiling fittings (downlights, panels) shine down: what's level with or above them only gets a little spill
    if(dn>.5)fall*=mix(.05,1.,smoothstep(.05,.55,l.y));
    vec3 p=wp+n*(.03+d*.006);float sh=vis(p,length(p-lp),ndl);
-   // lamps that hang glow on their underside, so a ceiling gets a faint wide wash of them and no more: most of its light comes up off the floor (bakeBounce)
-   float cl=dn<.5&&length(wn)<1.5?smoothstep(.6,.9,-n.y):0.,nl=mix(max(ndl,0.),.10*smoothstep(0.,.40,ndl),cl);
+   // lamps that hang glow on their underside: a ceiling gets nothing straight from them (however faint, it lands as a pale oval over every lamp). Its light is what comes up off the whole floor (bakeBounce)
+   float cl=dn<.5&&length(wn)<1.5?smoothstep(.6,.9,-n.y):0.,nl=max(ndl,0.)*(1.-cl);
    vec3 t,b;tbn(n,t,b);float w=dot(lc,vec3(.3,.59,.11))*fall*sh*step(0.,ndl)*(1.-.6*cl);
    oA=vec4(lc*(nl+fillk*(1.-.7*cl)*(ndl*.5+.5))*fall*sh,0.);oB=vec4(dot(l,t)*w,dot(l,b)*w,0.,0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
@@ -89,7 +89,7 @@ function bakeMats(){
    for(int i=0;i<64;i++){if(i>=pn)break;vec3 d=pp[i].xyz-wp;float r2=max(dot(d,d),.01),a=pp[i].w,k=pc[i].w;vec3 m=k<.5?vec3(0.,1.,0.):k<1.5?vec3(0.,-1.,0.):k<2.5?vec3(1.,0.,0.):k<3.5?vec3(-1.,0.,0.):k<4.5?vec3(0.,0.,1.):vec3(0.,0.,-1.);
     float ci=dot(n,d),cj=-dot(m,d);if(two)ci=abs(ci);if(ci<=0.||cj<=0.)continue;e+=pc[i].rgb*(a*ci*cj/(r2*(3.1416*r2+a)));}
    // light bounces more than the twice worked out here, and by then it has spread all over the ceiling
-   e=mix(e,cav,.55*smoothstep(.6,.9,-n.y)*(two?0.:1.));
+   e=mix(e,cav*1.12,smoothstep(.6,.9,-n.y)*(two?0.:1.));
    oA=vec4(e*fw,0.);oB=vec4(0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
  // the second page, dilated into gutters: sky (r), sun (g), and the light's direction across the surface (b, a)
@@ -258,9 +258,11 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 /* a graphics card that dropped out half way hands back black pages. Never keep those, and never trust one kept before */
 const lmBlank=all=>{let n=0,k=0;for(const p of all.slice(0,all.length>>1))for(let i=0;i<p.length;i+=1604){n++;if(p[i]+p[i+1]+p[i+2]>6)k++}return k<n*.004};
+/* changing how light is worked out makes every kept page out of date, without anybody having to remember to say so */
+let BSIG='';const bakeSig=()=>{if(BSIG)return BSIG;let h=7;for(const f of[bakeMats,bakeSetup,bakeLight,bakeBounce,bakeSun,bakeSky,bakeFinish]){const t=f.toString();for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0}return BSIG=h.toString(36)};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v16',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v17',bakeSig(),reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the

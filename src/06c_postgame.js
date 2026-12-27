@@ -42,9 +42,11 @@ const hintOK=h=>!h.after||h.after();
 /* what you remember about each week: recorded at the ending card */
 function recordEnding(k){META.endv=META.endv||{};const L=META.endv[k]=META.endv[k]||[];
  const lv=ROM.filter(g=>loved(g));
- const v={at:Date.now(),h:S.h,loved:lv,partner:S.partner||null,plan:S.plan||null,day:S.day,sc:Object.fromEntries(ROM.filter(g=>scn(g)>0).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,
+ const v={at:Date.now(),h:S.h,loved:lv,met:ROM.filter(met),via:S.f.late_how||null,partner:S.partner||null,plan:S.plan||null,day:S.day,sc:Object.fromEntries(ROM.filter(g=>scn(g)>0).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,
   f:['path_police','path_marge','path_wren','path_alone','mira_yes','mira_hart','mira_no','tilly_guarded','tilly_conops','nyx_knows','wanted','cleared','sold','inside','marge_turned','marge_owen','owen_taken','owen_fell','confessed','openmic'].filter(x=>S.f[x]),keys:typeof myKeys==='function'?myKeys():0};
  L.unshift(v);if(L.length>8)L.length=8;
+ // a week that has ended has ended: its saves can't be loaded to end it differently
+ if(S.rid)META.done=[S.rid,...(META.done||[])].slice(0,40);META.lastH=S.h;ach('s_first');
  // the chapters this run went through, and the one the ending came out of
  {const ch=S.chaps||{},path=Object.keys(ch).map(Number).sort((a,b)=>a-b).map(d=>ch[d]);META.lastPath=path;const last=path[path.length-1];if(last){META.chend=META.chend||{};META.chend[last+'>'+k]=1}}
  META.fl=META.fl||{};for(const x in S.f)if(S.f[x])META.fl[x]=1;if(S.plan)META.fl['plan_'+S.plan]=1;

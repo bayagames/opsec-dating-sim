@@ -231,6 +231,7 @@ function glInit(cv){
 	#ifdef USE_DIRMAP
 		// which way this texel's light comes from, across the surface (see bakeLight): lights relief from the right side
 		vec2 dG = ( lm2.ba * 2. - 1. ) * DIRMAX;
+		dG *= 1. - .8 * smoothstep( .6, .9, - wNg.y );// (light rakes across a ceiling from the nearest lamp: at full strength every lamp has a ring of bright panel edges round it)
 		vec3 dU = abs( wNg.y ) < .9 ? vec3( 0., 1., 0. ) : vec3( 0., 0., 1. ), dT = normalize( cross( dU, wNg ) ), dB = cross( wNg, dT ), dW = dT * dG.x + dB * dG.y;
 		#if defined( USE_SURF ) || defined( USE_BEV )
 			lightMapIrradiance *= clamp( 1. + dot( wNs, dW ) + ( dot( wNs, wNg ) - 1. ) * .8, .1, 2.4 );

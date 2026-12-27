@@ -21,7 +21,7 @@ function quick(o){if(openQ)openQ.close(1);WD.active=false;WD.vx=WD.vz=0;$('promp
  openQ={close,pad:d=>d?step(d):go(c),e};return true}
 /* somebody says something and the street goes on */
 let bkT=0;
-function bark(who,t,then){let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
+function bark(who,t,then){if(typeof SAGA!=='undefined'&&S&&S.city){t=SAGA.tx(t);if(who)who=SAGA.from(who)}let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
 /* ---------- a steady hand: stop the needle in the bright part ---------- */
 /* o: {t, s, n how many times, w how wide 0..1, v speed}. cb(ok) */
 let sw=null;
@@ -114,8 +114,8 @@ function bus(at){const K=k(),seen={},L=STOPS().filter(s=>Math.hypot(s.x-at.x,s.z
 /* ---------- the sheet: any counter, any machine with buttons ---------- */
 let SH2=null;
 /* a row: name, line, price, what happens. what happens gives back '' or a line to show; 1 means it has gone elsewhere */
-const cut=n=>typeof RISE!=='undefined'&&n>0&&RISE.has('haggle')?Math.max(1,E.r2?E.r2(n*.9):Math.round(n*90)/100):n;
-const it=(t,d,p,f,o)=>({t,d,p,f,...(o||{})});
+const cut=n=>{if(!(n>0))return n;const m=(typeof RISE!=='undefined'&&RISE.has('haggle')?.9:1)*(typeof SAGA!=='undefined'?SAGA.mod('shop'):1);return m===1?n:Math.max(Math.min(n,1),E.r2?E.r2(n*m):Math.round(n*m*100)/100)};
+const it=(t,d,p,f,o)=>({t:SAGA.tx(t),d:SAGA.tx(d),p,f,...(o||{})});
 const how=()=>k().how||'card';
 const till=(n,to,ref)=>{n=cut(n);const e=E.till(n,to||'99999999',ref,how());if(!e){sfx('coin');E.stat('spent',n)}return e};
 /* v: {n, d, ic, who, draw: () => ({line, sec: [{h, rows}], pay})} */

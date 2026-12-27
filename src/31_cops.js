@@ -163,7 +163,7 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  // caught?
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
-const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1;
+const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>(typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1)*SAGA.mod('heat');
 /* somebody can see you right now, indoors */
 const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */

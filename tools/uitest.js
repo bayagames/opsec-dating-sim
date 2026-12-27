@@ -42,9 +42,14 @@ await Promise.all(Object.entries(SIZES).map(async([sz,[w,h]])=>{const phone=w<90
    await see(sv+' city train picked',`WV.mode='station';WV.sel='con';worldDraw()`);
    await ev(`{const o=$('ov');o.classList.remove('phoneov','mapov','wmapov','appov')}1`);for(const k of['constore','boutique'])await see(sv+' shop '+k,`closeOv();SHOPS['${k}'].open=()=>1;shopOpen('${k}')`);
    await see(sv+' plan',`closeOv();ROM.slice(0,14).forEach(g=>{S.f['met_'+g]=1;S.aff[g]=80;S.sc[g]=4});GAMES.plan({},()=>{})`);await see(sv+' plan filled',`['bea','nyx','priya','juno'].forEach((g,i)=>{const c=[...document.querySelectorAll('.tpick .chip')].find(c=>c.dataset.g===g&&!c.disabled&&c.dataset.t===TASKS[i].k);if(c)c.click()})`);}
-  if(sv!=='empty'){for(const s of['map','ends','scenes','records',...(sv==='full'?['after']:[])])await see(sv+' postgame '+s,`closeOv();postgame('${s}','title')`);
+  if(sv!=='empty'){for(const s of['sagas','map','ends','scenes','records',...(sv==='full'?['after']:[])])await see(sv+' postgame '+s,`closeOv();postgame('${s}','title')`);
    await see(sv+' postgame chapter',`PGV.sec='map';PGV.node='tellmoth';pgDraw()`);await see(sv+' postgame ending',`PGV.node=null;PGV.end='sender';pgDraw()`);await ev(`PGV.end=null;$('pgx')&&$('pgx').remove();document.body.classList.remove('pgon');1`)}
  }
+ // sagas: every group of achievements, a run with two badges on the lanyard, and the end of a run
+ for(const g of['any','place','who','saga'])await see('achievements '+g,`closeOv();ACHV.tab='${g}';achScreen()`);await ev(`$('pgx')&&$('pgx').remove();document.body.classList.remove('pgon');1`);
+ await see('run on the title',`{const K={name:'Sam Okafor',t:24*1440+600,d0:5,lid:'L1',con:'done',st:{},homes:{home0:{}},veh:[],run:{id:'L1',t0:5*1440,chain:[{s:'con',e:'sender',t:14*1440+545,who:'bea',met:[]}],w:{}}};LS.set(slotKey('city'),JSON.stringify({city:K,where:'Linden Street'}));META.ends.sender=1;$('title').classList.add('on');TS.pressed=true;titleStage('menu');titleCity();titleView('city')}`);
+ await see('postgame with a run',`postgame('sagas','title')`);await ev(`$('pgx')&&$('pgx').remove();document.body.classList.remove('pgon');1`);
+ await see('run over',`RUNP.over({saga:'con',end:'lastlogin'})`);await ev(`$('over')&&$('over').remove();localStorage.removeItem(slotKey('city'));$('title').classList.remove('on');1`);
  for(const g of await ev(`Object.keys(GAMES).filter(k=>k!=='plan')`)){await see('game '+g,`closeOv();run([{game:'${g}',n:3,who:'priya',keys:['cctv','leak']}],()=>{})`);await ev(`closeOv();1`)}
  for(const k of await ev('ENDORDER.slice(0,40)'))if(sz==='wide'||sz==='upright')await see('ending card '+k,`closeOv();S=fresh('tester');S.day=7;S.slot=4;S.unl=new Proxy({},{get:()=>1});S.partner='bea';finishEnding('${k}')`);
  await c.close()}));

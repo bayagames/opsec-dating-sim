@@ -1290,6 +1290,43 @@ body.talking #mate,body.hz #mate{opacity:0}body.driving #mate{left:240px;bottom:
 .hsx{display:flex;align-items:center;gap:8px}.hsx i{width:22px;height:10px;border-radius:5px;background:#ffffff2e}.hsx i.c{background:var(--butter)}.hsx i.y{background:var(--mint)}.hsx i.n{background:var(--coral)}.hsx span{margin-left:8px;font:500 15px/1.2 var(--bf)}
 @media(max-width:860px){.hsg{grid-template-columns:1fr}.hsl{position:static;max-width:330px}.hst{max-height:46vh}.hsr h2{font-size:32px}}
 
+/* ============ SAGAS ============
+   A run is a lanyard. Every saga you finish is a badge clipped to it, in the order it happened (49c_saga.js). */
+.rchain{--w:18px;position:relative;list-style:none;margin:0;padding:0 0 0 46px;display:grid;gap:14px}
+.rchain::before{content:'';position:absolute;left:10px;top:12px;bottom:0;width:var(--w);border-radius:3px 3px 9px 9px;background:repeating-linear-gradient(-58deg,#ffffff2b 0 3px,#0000 3px 13px),var(--coral);box-shadow:var(--lift1)}
+.rl{position:relative;padding:3px 0 5px;color:#d9cff0}.rl>i{position:absolute;left:-46px;top:0;width:38px;height:38px;display:grid;place-items:center;font-style:normal}.rl>i .stk{width:36px;height:36px}.rl>i .face{width:38px;height:38px}
+.rl>div>b{display:block;font:800 19px/1.15 var(--df);font-stretch:78%;color:var(--paper)}.rl span{display:block;font-size:16px;line-height:1.4}.rl small{display:block;font-size:14.5px;color:var(--dim)}
+.rl.done,.rl.now,.rl.next{padding:0}.rl.done>div,.rl.now>div,.rl.next>div{position:relative;padding:16px 18px 15px;border-radius:14px;background:var(--paper);color:var(--plum);box-shadow:var(--lift1)}
+/* the slot the clip goes through */
+.rl.done>div::before,.rl.now>div::before,.rl.next>div::before{content:'';position:absolute;left:50%;top:7px;width:34px;height:6px;margin-left:-17px;border-radius:9px;background:#1d113826}
+.rl.done>div{border-bottom:9px solid var(--rc)}.rl.done:nth-of-type(even)>div{rotate:.6deg}.rl.done:nth-of-type(odd)>div{rotate:-.6deg}.rl.now>div{background:var(--butter)}.rl.next>div{background:#33235f;color:var(--paper)}.rl.next>div::before{background:#ffffff26}
+.rl.done>div>b,.rl.now>div>b{color:var(--plum);font-size:25px;font-stretch:66%;font-weight:900}.rl.next>div>b{font-size:25px;font-stretch:66%;font-weight:900}.rl.done small,.rl.now small{color:#5e4d88}.rl.gone{opacity:.72}.rl.gone>div>b{text-decoration:line-through;text-decoration-thickness:2px}
+.rl ul{list-style:none;margin:12px 0 0;padding:11px 0 0;border-top:1px solid #1d113824;display:grid;gap:6px}.rl.done ul li{position:relative;padding-left:17px;font-size:15.5px;line-height:1.4}.rl.done ul li::before{content:'';position:absolute;left:1px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--rc)}
+.rl h4{margin:14px 0 0;font:800 17px/1 var(--df);font-stretch:80%;color:var(--butter)}.rl .rways{border-top-color:#ffffff24;gap:9px}.rways b{font:800 16px/1.2 var(--df);font-stretch:82%}.rways li span{font-size:15px;color:#d9cff0}
+.runp{max-width:880px}.runp>.lead{margin-bottom:20px}
+#title .rchain{width:min(470px,100%);margin:0 0 20px;gap:9px}#title .rl.done>div{padding:14px 16px 10px}
+/* the ending card: what goes home with you */
+.ecarry{max-width:620px;margin-top:28px;padding:18px 22px 19px;border-radius:16px;background:#12082880;animation:chUp .8s .6s var(--ez) backwards}.ecarry h4{margin:0 0 10px;font-size:22px;color:var(--butter)}.ecarry ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ecarry li{font-size:16.5px;line-height:1.4}
+/* a run that has stopped */
+#over.rover{position:absolute;inset:0;z-index:95;display:grid;grid-template:auto/minmax(0,1fr);align-content:safe center;overflow:auto;color:var(--paper);background:radial-gradient(80% 80% at 82% 20%,color-mix(in srgb,var(--ec) 42%,#1a0f35),transparent 72%),#0d0719}#over.rover::before{display:none}
+.roin{padding:40px clamp(26px,8vw,130px);max-width:1000px}.roin h1{margin:10px 0 0;color:var(--paper);font:900 clamp(56px,8.6vw,140px)/.86 var(--df);font-stretch:58%}#over .endd{color:#efe7ff}.ros{margin:18px 0 0;max-width:36em;font-size:17px;color:#d9cff0}.roin .row{margin-top:34px;display:flex;flex-wrap:wrap;gap:12px}.roin .btn{min-height:54px;padding:12px 26px 14px;font-size:18px}
+/* the shelf */
+.pgshelf{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:44px;align-items:start}.sgl{display:grid;gap:26px}.sgr>h4:first-child{margin-top:4px}
+.sgc{border-radius:24px;overflow:hidden;background:#12082880}.sgb{height:clamp(170px,27vh,270px);overflow:hidden}.sgb svg{display:block;width:100%;height:100%}.sgi{padding:24px 30px 30px}.sgi h2{font-size:clamp(46px,5vw,78px);font-stretch:58%;line-height:.9}.sgw{margin:10px 0 0;font-size:17px;color:var(--butter)}.sgi>p:not(.sgw){margin:10px 0 0;max-width:44em;font-size:18px;line-height:1.5}
+.sgm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px}.sgm b{font:900 42px/.9 var(--df);font-stretch:62%}.sgm b small{font-size:23px;opacity:.6}.sgm span{display:block;margin:2px 0 8px;font-size:15px;color:#d9cff0}
+.sgi h4{margin:28px 0 12px}.sgways{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 26px}.sgways li{padding-left:15px;border-left:4px solid #ffffff24;color:#a596cc}.sgways li.got{border-color:var(--mint);color:var(--paper)}.sgways b{display:block;font:800 18px/1.2 var(--df);font-stretch:80%}.sgways span{font-size:15px;line-height:1.4}.sgi .row{margin-top:28px}
+/* achievements, grouped by where they belong */
+.pgachh .acat{margin:0;flex-wrap:wrap}.acat small{margin-left:5px;opacity:.7;font-size:.82em}.agh{margin:34px 0 0;font:900 38px/1 var(--df);font-stretch:62%}
+.agrp{margin-top:30px}.agrp>header{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.agrp header>div{flex:1}.pgpad .agrp h4{margin:0;font-size:24px}.agrp header p{margin:5px 0 0;font-size:15px;color:#d9cff0}.agrp header>b{font:900 30px/1 var(--df);font-stretch:64%}.agrp header>b small{font-size:18px;opacity:.6}.agrp .agrid{margin-top:20px}.agun{margin-top:26px;font-size:16px}
+@media(max-height:760px){#title .rchain{display:none}}
+@media(max-width:899px) and (orientation:portrait){#title .tnav2{flex-wrap:wrap;gap:6px 18px}}
+@media(max-width:1080px){.pgshelf{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media(max-width:899px) and (orientation:portrait){.sgi{padding:18px 18px 22px}.sgm{gap:14px}.sgm b{font-size:30px}.sgm b small{font-size:17px}.sgm span{font-size:13.5px}.sgb{height:150px}.ecarry{padding:15px 16px 16px;margin-top:20px}.pgachh .acat{width:100%}.agh{font-size:32px}}
+@media(max-height:520px) and (orientation:landscape){.sgb{height:110px}.sgi{padding:14px 18px 18px}.sgi h2{font-size:38px}.ecarry{margin-top:14px;padding:11px 15px 12px}.ecarry li{font-size:14.5px}.roin h1{font-size:15vh}.roin .row{margin-top:18px}}
+/* a wide window that isn't tall: what you do next is in sight without scrolling */
+@media(min-width:900px) and (max-height:900px) and (min-height:521px){.endc h2{font-size:clamp(56px,min(9.4vw,13vh),118px)}.endin{padding-top:30px;padding-bottom:30px}.endd{margin-top:16px}.endstats{margin-top:22px}.endr{margin-top:10px}.ecarry{margin-top:18px;padding:14px 20px 15px}.ecarry h4{margin-bottom:7px}.endc .row{margin-top:20px}.endc .btn{min-height:48px;padding:9px 20px 11px;font-size:17.5px}}
+@media(prefers-reduced-motion:reduce){.ecarry{animation:none}}
+
 /* ============ SCENE BACKGROUNDS (used when there is no 3D world to look at) ============ */
 .bg{position:absolute;inset:0;transition:background .6s}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#150c2a00 45%,#150c2ab3);pointer-events:none}
@@ -3004,7 +3041,7 @@ function addClue(c){if(!S||!CLUE[c]||S.clues.includes(c))return;S.clues.push(c);
  if(S.clues.length>=10)ach('clues10');if(S.clues.length>=30)ach('clues30');if(Object.keys(CLUE).every(k=>S.clues.includes(k)))ach('clues_all')}
 function clockLabel(){if(!S)return'';if(S.city)return CT.wd()+' '+CT.hm();if(S.day===0)return DAYN[0];if(S.epilogue)return'The week after';return DAYN[S.day]+' '+SLOTN[S.slot].toLowerCase()}
 function fresh(h){const z={};ROM.forEach(g=>z[g]=0);
- return{v:5,h,wit:shuffle(WITS).slice(0,3),sh:{pam:'pam',tilly:'tilly',linda:'linda',marge:'marge',owen:'owen',victor:'victor',wren:'wren'},calls:{},day:0,slot:0,ch:0,skill:0,clout:0,exp:5,foot:5,money:40,aff:{...z},sc:{...z},met:{},hang:{},gifted:{},inv:{},f:{},clues:[],solved:{},leads:{},done:{},msgs:[],log:[],unl:{},sum:[],ach:{},room:{},fast:false,ending:null,visited:{},ftRecent:[],restore:false,oc:0,fails:0,acts:0,look:{}}}
+ return{v:5,h,rid:'W'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),wit:shuffle(WITS).slice(0,3),sh:{pam:'pam',tilly:'tilly',linda:'linda',marge:'marge',owen:'owen',victor:'victor',wren:'wren'},calls:{},day:0,slot:0,ch:0,skill:0,clout:0,exp:5,foot:5,money:40,aff:{...z},sc:{...z},met:{},hang:{},gifted:{},inv:{},f:{},clues:[],solved:{},leads:{},done:{},msgs:[],log:[],unl:{},sum:[],ach:{},room:{},fast:false,ending:null,visited:{},ftRecent:[],restore:false,oc:0,fails:0,acts:0,look:{}}}
 /* effects: affection, exposure (with the day's fail), skill/clout XP and ranks, credits, flags, clues, items */
 function fx(e){
  if(!e)return;
@@ -7417,6 +7454,16 @@ else
  [flag mira_no]
 [sum You met Mira: Pam's daughter. Twelve years without a word, then a letter, "come on Sunday". At eighteen she found her mother's tapes and listened to every one.]
 `;
+/* ---------- the last call: Thursday afternoon, for somebody who has never been ---------- */
+SC.w_last=`
+[hide]
+~ Thursday, just after two. Your phone rings. For once there's a name on it.
+ellie.b: It's me! I'm at the con, I'm behind the registration table, I'm not supposed to be. Don't ask. I made them scones.
+ellie.n: So they've shut. They shut at two. But there's a badge here with your name on, and the lady has got her hand on the printer plug, and I've said you're parking.
+> I'm not parking.
+ellie.s: I know you're not PARKING. I'm saying I can keep her talking for about as long as a scone takes.
+* You look at where you are, and then at how far that is from the Halcyon. People have done stupider things for less.
+`;
 /* ---------- home again ---------- */
 SC.w_back=`
 [hide]
@@ -10562,12 +10609,15 @@ function finishEnding(k){
  const who=ROM.filter(loved);const face=S.partner||choosePartner();
  const tierN={true:'The true ending',good:'Ending',mixed:'Ending',bad:'Bad ending',secret:'Secret ending'}[E[2]];
  const stat=(n,of,t)=>`<div><b>${n}${of?`<small>/${of}</small>`:''}</b><span>${t}</span></div>`;
+ const X=SAGA.BY.con.ends[k],lk=!S.replay&&WEEK.ended(k),kp=S.replay||X.go?null:SAGA.kept(),h0=S.h;
  ov(`<div class="endc ${face?'':'solo'}">${face?`<div class="endface" style="--hc:${CH[face].col}">${por(lookOf(face),E[2]==='bad'?'d':'h')}</div>`:''}<div class="endin"><p class="endk">${tierN}, number ${ENDORDER.indexOf(k)+1} of ${ENDORDER.length}</p><h2>${esc(E[0])}</h2><p class="endd">${esc(E[1])}</p>
  <div class="endstats">${stat(seen,ENDORDER.length,'endings found')}${stat(who.length,0,'in love')}${stat(baseMyst().filter(m=>S.solved[m]).length,baseMyst().length,'mysteries solved')}${stat(myKeys(),7,'keys')}${stat(S.clues.length,0,'clues')}</div><p class="endr">${RANKS.skill[rank('skill')]} at the keyboard, ${RANKS.clout[rank('clout')]} in the room.</p>
- ${learned.length?`<div class="ehints"><h4>You learned something for next time</h4>${learned.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')}<p class="small">Your hints are kept in the Postgame, on the title screen.</p></div>`:''}
- <div class="row">${S.replay?'':WEEK.ended(k)?'<button class="btn pri" id="eH">Go home</button>':`<button class="btn pri" id="eC">${PLAY.saved()?'Your life in the city':'Move into the city'}</button>`}<button class="btn ${S.replay?'pri':''}" id="eT">Title screen</button></div></div></div>`);
+ ${S.replay?'':`<div class="ecarry"><h4>${X.go?'If you carry on from here':'This run ends here'}</h4><ul>${X.say.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`}
+ <div class="row">${S.replay?'':X.go?'<button class="btn pri" id="eH">Carry on in the world</button>':kp?`<button class="btn pri" id="eK">${esc(SAGA.keptName(kp))}</button>`:''}${S.replay?'':`<button class="btn ${X.go||kp?'':'pri'}" id="eN">Start again from the beginning</button>`}<button class="btn ${S.replay?'pri':''}" id="eT">Title screen</button></div>
+ ${learned.length?`<div class="ehints"><h4>You learned something for next time</h4>${learned.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')}<p class="small">Your hints are kept in the Postgame, on the title screen.</p></div>`:''}</div></div>`);
  {const o=$('ov');o.classList.add('endov');o.style.setProperty('--ec',typeof TIERC!=='undefined'&&TIERC[E[2]]||'#ff5d73')}
- $('eT').onclick=()=>{$('ov').classList.remove('endov');closeOv();titleScreen()};if($('eH'))$('eH').onclick=()=>{$('ov').classList.remove('endov');closeOv();WEEK.home()};if($('eC'))$('eC').onclick=()=>{$('eT').onclick();setTimeout(()=>{TS.pressed=true;titleStage('menu');titleCity();titleView('city')},60)};
+ $('eT').onclick=()=>{$('ov').classList.remove('endov');closeOv();titleScreen()};if($('eH'))$('eH').onclick=()=>{if(lk){$('ov').classList.remove('endov');closeOv();return WEEK.home()}$('eT').onclick();setTimeout(()=>{TS.pressed=true;titleStage('menu');titleCarry()},60)};
+ if($('eN'))$('eN').onclick=()=>{$('eT').onclick();RUNP.fromTop(h0)};if($('eK'))$('eK').onclick=()=>{const s=SAGA.again();if(s){$('ov').classList.remove('endov');closeOv();PLAY.resume(s)}};
  if(k==='sender'||k==='source'){META.loopClosed=1;saveMeta()}
 }
 /* ---- title: choose a file, then play ---- */
@@ -10622,9 +10672,11 @@ const hintOK=h=>!h.after||h.after();
 /* what you remember about each week: recorded at the ending card */
 function recordEnding(k){META.endv=META.endv||{};const L=META.endv[k]=META.endv[k]||[];
  const lv=ROM.filter(g=>loved(g));
- const v={at:Date.now(),h:S.h,loved:lv,partner:S.partner||null,plan:S.plan||null,day:S.day,sc:Object.fromEntries(ROM.filter(g=>scn(g)>0).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,
+ const v={at:Date.now(),h:S.h,loved:lv,met:ROM.filter(met),via:S.f.late_how||null,partner:S.partner||null,plan:S.plan||null,day:S.day,sc:Object.fromEntries(ROM.filter(g=>scn(g)>0).map(g=>[g,scn(g)])),solved:Object.keys(S.solved).length,
   f:['path_police','path_marge','path_wren','path_alone','mira_yes','mira_hart','mira_no','tilly_guarded','tilly_conops','nyx_knows','wanted','cleared','sold','inside','marge_turned','marge_owen','owen_taken','owen_fell','confessed','openmic'].filter(x=>S.f[x]),keys:typeof myKeys==='function'?myKeys():0};
  L.unshift(v);if(L.length>8)L.length=8;
+ // a week that has ended has ended: its saves can't be loaded to end it differently
+ if(S.rid)META.done=[S.rid,...(META.done||[])].slice(0,40);META.lastH=S.h;ach('s_first');
  // the chapters this run went through, and the one the ending came out of
  {const ch=S.chaps||{},path=Object.keys(ch).map(Number).sort((a,b)=>a-b).map(d=>ch[d]);META.lastPath=path;const last=path[path.length-1];if(last){META.chend=META.chend||{};META.chend[last+'>'+k]=1}}
  META.fl=META.fl||{};for(const x in S.f)if(S.f[x])META.fl[x]=1;if(S.plan)META.fl['plan_'+S.plan]=1;
@@ -10661,7 +10713,7 @@ function epilogueMode(){S=fresh(META.lastH||'you');S.epilogue=1;S.day=8;S.ch=4;S
    Four rooms, along the top: The Week (a map of every big choice, left to right, that you can drag and zoom),
    Endings (the gallery and what you know about each), Scenes (watch again), Records (every run, hints, achievements).
    Once everything's been given back, a fifth: The Week After. */
-const PGV={sec:'map',end:null,node:null,tx:40,ty:0,k:1,fit:true,from:'title'};
+const PGV={sec:'sagas',saga:'con',end:null,node:null,tx:40,ty:0,k:1,fit:true,from:'title'};
 const pgOpen=()=>Object.keys(META.ends||{}).length>0;
 const fmtDur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const TIERC={good:'var(--mint)',mixed:'var(--butter)',bad:'var(--coral)',true:'#c9b6ff',secret:'#7cc4ff'};
@@ -10673,7 +10725,7 @@ function postgame(sec,from){if(!pgOpen()){toast('Finish a run to open the postga
  if(typeof hzUnlocked==='function'&&hzUnlocked()&&!(META.hz&&(META.hz.starts||META.hz.hinted))){hzMeta().hinted=1;saveMeta();setTimeout(()=>toast('Somewhere in the Ring, a phone is off the hook.','#9a8fb0'),2600)}}
 function pgEsc(){if(PGV.end||PGV.node!==null&&PGV.node!==undefined){PGV.end=null;PGV.node=null;pgDraw();return}pgClose()}
 function pgClose(){const el=$('pgx');if(el)el.remove();document.body.classList.remove('pgon');if(PGV.from==='phone'&&S&&S.inWorld){phone()}else if($('title').classList.contains('on'))titleView('main')}
-const PGSEC={map:['The week','postgame'],ends:['Endings','end'],scenes:['Scenes','hearts'],records:['Records','stats'],after:['The week after','time'],ach:['Achievements','achieve']};
+const PGSEC={sagas:['Sagas','star'],map:['The week','postgame'],ends:['Endings','end'],scenes:['Scenes','hearts'],records:['Records','stats'],after:['The week after','time'],ach:['Achievements','achieve']};
 function pgShell(inner,rail){let el=$('pgx'),still=!!el;if(!el){el=document.createElement('div');el.id='pgx';$('app').appendChild(el)}document.body.classList.add('pgon');
  const T=PGSEC[rail?PGV.sec:'ach']||PGSEC.map,os=el.querySelector('.pgpad'),same=el.dataset.sec===T[0]&&os?os.scrollTop:0;el.dataset.sec=T[0];el.className=still?'still':'';el.style.setProperty('--ac',T[0]==='Endings'?'var(--coral)':T[0]==='Scenes'?'#ff9fc6':T[0]==='Records'?'#ffb35c':T[0]==='The week after'?'var(--sky)':'var(--butter)');
  el.innerHTML=`<div class="mtop pgtop">${stk(T[1])}<b>${T[0]}</b>${rail?`<nav class="atabs pgrail" aria-label="Postgame">${rail}</nav>`:''}<span class="mclk">${esc(META.name||'File '+PROF)}</span><button class="pback px" id="pgClose" aria-label="Close"></button></div><section class="pgsec">${inner}</section>`;
@@ -10681,8 +10733,16 @@ function pgShell(inner,rail){let el=$('pgx'),still=!!el;if(!el){el=document.crea
  $('pgClose').onclick=pgClose;
  el.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{PGV.sec=b.dataset.sec;PGV.end=null;PGV.node=null;pgDraw()});
  return el}
-function pgRail(){return['map','ends','scenes','records',...(META.loopClosed?['after']:[])].map(k=>`<button class="pgnav ${PGV.sec===k?'on':''}" data-sec="${k}">${PGSEC[k][0]}</button>`).join('')}
-function pgDraw(){const f={map:pgMap,ends:pgEnds,scenes:pgScenes,records:pgRecords,after:pgAfter}[PGV.sec]||pgMap;f()}
+function pgRail(){return['sagas','map','ends','scenes','records',...(META.loopClosed?['after']:[])].map(k=>`<button class="pgnav ${PGV.sec===k?'on':''}" data-sec="${k}">${PGSEC[k][0]}</button>`).join('')}
+function pgDraw(){const f={sagas:pgSagas,map:pgMap,ends:pgEnds,scenes:pgScenes,records:pgRecords,after:pgAfter}[PGV.sec]||pgSagas;f()}
+/* ---------- The shelf: every saga there is, and how much of each you've seen. The rooms after it belong to the one you pick ---------- */
+function pgSagas(){const c=PLAY.saved(),K=c&&c.city;
+ const card=Z=>{const W=SAGA.ways(Z.id),got=Z.order.filter(k=>META.ends[k]),pp=Z.cast.filter(metEver),A=achVis().filter(q=>ACHV.of(q).s===Z.id&&ACHV.of(q).g==='saga'),ag=ACHV.cnt(A),m=(n,of,t,c)=>`<div><b>${n}<small>/${of}</small></b><span>${t}</span>${bar(n/of*100,c)}</div>`;
+  return`<article class="sgc"><div class="sgb">${chBanner(Z.art,{lite:1})}</div><div class="sgi"><h2>${esc(Z.n)}</h2><p class="sgw">${esc(Z.at)}, ${esc(Z.dates)}</p><p>${esc(Z.blurb)}</p>
+  <div class="sgm">${m(got.length,Z.order.length,'endings','var(--coral)')}${m(pp.length,Z.cast.length,'people met','#ff9fc6')}${m(ag,A.length,'achievements','var(--butter)')}</div>
+  <h4>Ways in</h4><ul class="sgways">${W.map(w=>`<li class="${w.got?'got':''}"><b>${w.got||w.id==='home'||w.id==='train'?esc(w.n):'Not found yet'}</b><span>${w.got?esc(w.d):w.id==='home'||w.id==='train'?esc(w.d):'There is another way in.'}</span></li>`).join('')}</ul>
+  <div class="row">${Z.rooms.filter(r=>r!=='after'||META.loopClosed).map((r,i)=>`<button class="btn ${i?'':'pri'}" data-sec="${r}">${PGSEC[r][0]}</button>`).join('')}</div></div></article>`};
+ pgShell(`<div class="pgpad pgshelf"><div class="sgl">${SAGA.LIST.map(card).join('')}</div><aside class="sgr"><h4>Your run</h4>${K?RUNP.links(K,{long:1}):'<p class="small">Nobody is living in Brannock at the moment. Start a new game, or carry on from an ending.</p>'}</aside></div>`,pgRail())}
 /* ---------- The Week: the chapters, left to right ----------
    A column for each day. In it, the chapters that day can be (the version you get depends on the choices before it);
    the big choices sit between the columns; the endings make the last column, each joined to the chapter it comes out
@@ -10819,18 +10879,15 @@ function pgRecords(){const st=META.stats||{},H=META.hist||[],hints=HINTS.filter(
  ${top.length?`<h4>Most loved</h4><div class="pgtop5">${top.map(([g,n])=>`<div class="pgtopc" style="--hc:${CH[g].col}"><div class="pgph">${head(lookOf(g),'h')}</div><b>${CH[g].name}</b><small>${n} ${n===1?'run':'runs'}</small></div>`).join('')}</div>`:''}
  <div class="pgcols"><div><h4>Your runs</h4>${H.slice(0,20).map(r=>`<div class="pgrun"><i style="background:${TIERC[(ENDINFO[r.k]||[])[2]]||'var(--dim)'}"></i><div><b>${esc((ENDINFO[r.k]||['?'])[0])}</b><small>${esc(r.h)}${r.loop?', in the loop':''}. ${fmtTime(r.at)}${r.t?', '+fmtDur(r.t):''}</small></div><div class="pgfaces">${r.loved.slice(0,5).map(g=>facePin(g,'h')).join('')}${r.loved.length>5?`<em>+${r.loved.length-5}</em>`:''}</div></div>`).join('')||'<p class="small">No finished runs on record yet.</p>'}</div>
  <div><h4>What you've learned</h4><p class="small">${hints.length} of ${HINTS.length} hints</p>${hints.map(h=>`<p class="hint ${h.riddle?'riddle':''}">${esc(h.t)}</p>`).join('')||'<p class="small">Every ending teaches you something.</p>'}</div></div>
- ${achBlock()}</div>`;
+ ${ACHV.block({only:PGV.saga})}</div>`;
  pgShell(inner,pgRail());achWire()}
 /* achievements, shared by Records and the title screen's own Achievements screen */
 let ACHF='all';
-function achBlock(){const all=achVis(),got=all.filter(k=>META.ach[k]).length,ks=all.filter(k=>ACHF==='all'||(ACHF==='got'?META.ach[k]:!META.ach[k]));
- return`<div class="pgachh"><div><h4>Achievements</h4><p class="small">${got} of ${all.length}</p></div><div class="seg">${[['all','All'],['got','Got'],['no','Still to get']].map(t=>`<button class="${ACHF===t[0]?'on':''}" data-af="${t[0]}">${t[1]}</button>`).join('')}</div></div>${bar(achPct(),'var(--butter)')}
- <div class="agrid">${ks.map(k=>{const on=!!META.ach[k],[an,ad,hid]=achShow(k);return`<div class="atile ${on?'on':''}">${stk(hid?'what':achIcon(k))}<b>${esc(an)}</b><small>${esc(ad)}</small></div>`}).join('')}</div>`}
 function achWire(){document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;pgDraw()})}
 /* the title screen's Achievements: just the trophies, open from the first run */
 function achScreen(){PGV.sec='ach';PGV.from='title';const prev=pgDraw;
- pgShell(`<div class="pgpad pgonly">${achBlock()}</div>`,'');
- document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;achScreen()})}
+ pgShell(`<div class="pgpad pgonly">${ACHV.block()}</div>`,'');
+ document.querySelectorAll('#pgx [data-af]').forEach(b=>b.onclick=()=>{ACHF=b.dataset.af;achScreen()});ACHV.wire(achScreen)}
 /* ---------- The Week After ---------- */
 function pgAfter(){const inRun=S&&S.inWorld&&!S.ending&&!S.epilogue;
  const inner=`<div class="pgafter"><div class="pgheads">${ROM.map(g=>`<span style="--hc:${CH[g].col}">${head(lookOf(g),'h')}</span>`).join('')}</div><div class="pgaftin"><h2>It's Monday, and the con is over</h2><p class="pglede">Nobody's watching anyone. You gave it all back, and everybody stayed. Every door is open. Walk anywhere, talk to anyone, give them things, stay as long as you like. There's no story, no clock and no Exposure.</p>
@@ -10916,7 +10973,7 @@ function titlePress(){if(TS.stage!=='press')return;TS.pressed=true;if(typeof sfx
 /* views */
 function titleView(v){TS.view=v;const t=$('title');t.dataset.view=v;
  const kick={main:'',files:'Pick up your badge',name:'New game',load:'Load game',city:'Off the Record'}[v];
- if(v==='files')titleFiles();if(v==='main')titleMain();if(v==='load')titleLoad();
+ if(v==='files')titleFiles();if(v==='main'){titleMain();try{if(sessionStorage.getItem('opsecTop')){sessionStorage.removeItem('opsecTop');RUNP.fromTop()}}catch(e){}}if(v==='load')titleLoad();
  if(v==='name'){setTimeout(()=>{if(!WD.touch)$('hIn').focus()},450)}
  $('tkick').textContent=v==='main'?(META.name||'File '+PROF):kick;
  // stagger: each line comes in a beat after the one above
@@ -10932,7 +10989,7 @@ function titleBack(){if($('tconf').classList.contains('on')){tconfClose();return
 /* whatever you were last doing, and where: the week at the con, or your life outside it */
 function titleLast(){const a=readSlot('auto'),c=PLAY.saved(),A=a&&!a.ending&&a.v>=5?a:null,w=c&&WEEK.inWeek(c);
  if(A&&(!c||w===A||A.link&&c.city.lid===A.link&&w||(A.savedAt||0)>(c.savedAt||0)))return{t:A.day?`${DAYN[A.day]} ${SLOTN[A.slot].toLowerCase()}, at the con`:'Friday, three days before the con',go(){titleCamOn(false);resumeGame(A)}};
- if(c&&c.city)return{t:c.city.ended?'The con is over. Go home':c.over?'It ended badly. You can go back to an earlier morning.':`${CT.wd(c.city.t)} ${CT.hm(c.city.t)}${c.where?', '+c.where:''}`,go(){WEEK.carryOn(c)}};return null}
+ if(c&&c.city)return{t:c.city.ended?'The con is over. Go home':c.over?c.over.saga?'That run is over. You can go back to the last saga you finished, or start again.':'It ended badly. You can go back to an earlier morning.':`${CT.wd(c.city.t)} ${CT.hm(c.city.t)}${c.where?', '+c.where:''}`,go(){WEEK.carryOn(c)}};return null}
 function titleMain(){
  {const L=titleLast(),b=$('bCont');b.style.display=L?'':'none';if(L){b.dataset.d=L.t;b.onclick=L.go}
   const c=PLAY.saved();$('bCity').dataset.d=c&&c.city&&c.city.con&&!['done','missed'].includes(c.city.con)?'Your life so far, and a way to start it again.':'The open world, starting after the con. No script, its own save.'}
@@ -10969,8 +11026,11 @@ function titleLoad(){const P=$('tloadP');const draw=()=>{savesPanel(P,'title',dr
 /* buttons */
 $('bNew').onclick=()=>{titleView('name')};
 /* a life in the city. Everything it asks for is made up: the name on your bank account, the name your laptop knows you by, and a password */
-function titleCity(){const s=PLAY.saved(),e=$('tcity'),c=s&&s.city;e.innerHTML=c?`<div class="tcard"><div class="tcp"><b>${esc(c.name)}</b><span>${esc(['Mon','Tues','Wednes','Thurs','Fri','Satur','Sun'][(Math.floor(c.t/1440)%7+7)%7])}day, day ${Math.floor(c.t/1440)+1-(c.d0||0)}. ${WEEK.inWeek(s)?'Away at the con':esc(s.where||'')}</span></div><dl><div><dt>Jobs</dt><dd>${(c.st&&c.st.gigs||0)+(c.st&&c.st.bounties||0)}</dd></div><div><dt>Homes</dt><dd>${Object.keys(c.homes||{}).length}</dd></div><div><dt>Cars</dt><dd>${(c.veh||[]).length}</dd></div></dl></div><nav class="tnav tnav2"><button class="ti" id="cGo"><span>Carry on</span></button><button class="ti" id="cNew"><span>Start over</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`:'<div id="cform"></div>';
+function titleCity(){const s=PLAY.saved(),e=$('tcity'),c=s&&s.city;e.innerHTML=c?`<div class="tcard"><div class="tcp"><b>${esc(c.name)}</b><span>${esc(['Mon','Tues','Wednes','Thurs','Fri','Satur','Sun'][(Math.floor(c.t/1440)%7+7)%7])}day, day ${Math.floor(c.t/1440)+1-(c.d0||0)}. ${WEEK.inWeek(s)?'Away at the con':esc(s.where||'')}</span></div><dl><div><dt>Jobs</dt><dd>${(c.st&&c.st.gigs||0)+(c.st&&c.st.bounties||0)}</dd></div><div><dt>Homes</dt><dd>${Object.keys(c.homes||{}).length}</dd></div><div><dt>Cars</dt><dd>${(c.veh||[]).length}</dd></div></dl></div>${RUNP.links(c)}<nav class="tnav tnav2"><button class="ti" id="cGo"><span>Carry on</span></button><button class="ti" id="cNew"><span>Start over</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`:'<div id="cform"></div>';
  if(c){$('cGo').onclick=()=>WEEK.carryOn(s);$('cNew').onclick=()=>titleConf2();$('cBack').onclick=()=>titleView('main')}else cityForm()}
+/* carrying on from an ending that wasn't part of a run: a run starts from here */
+function titleCarry(){const s=PLAY.saved(),c=s&&s.city,e=$('tcity');if(!c||s.over){cityForm();return titleView('city')}
+ e.innerHTML=`<p class="tsub">You already have a run on the go: ${esc(c.name)}, day ${Math.floor(c.t/1440)+1-(c.d0||0)}. Carrying on from this ending starts a new one in its place.</p><nav class="tnav tnav2"><button class="ti" id="cYes"><span>Start from this ending</span></button><button class="ti" id="cNo"><span>Keep my run</span></button></nav>`;$('cYes').onclick=()=>{cityForm();titleFocus()};$('cNo').onclick=()=>titleView('main');titleView('city')}
 function titleConf2(){const e=$('tcity');e.innerHTML=`<p class="tsub">This throws away the life you have there. There is only one at a time.</p><nav class="tnav tnav2"><button class="ti" id="cYes"><span>Throw it away</span></button><button class="ti" id="cNo"><span>Keep it</span></button></nav>`;$('cYes').onclick=cityForm;$('cNo').onclick=()=>{titleCity();titleFocus()}}
 function cityForm(){const e=$('tcity'),n=((typeof META!=='undefined'&&META.name)||'').replace(/^File \d$/,''),sg=()=>ECO.one(ECO.WL)+'-'+ECO.one(ECO.WL)+'-'+ECO.rq(10,99);e.innerHTML=`<form class="tform" autocomplete="off"><div class="tduo"><label>Your name in the city<input class="tin2" name="name" maxlength="24" value="${esc(n)}" placeholder="Sam Okafor"></label><label>Your login name<input class="tin2" name="user" maxlength="14" spellcheck="false" placeholder="sam"></label></div><label>A password for it<span class="tpw"><input class="tin2" name="pw" maxlength="30" spellcheck="false" value="${sg()}"><button type="button" class="btn" id="cSg">Another</button></span></label><p class="tsub">Make this one up, you will type it a lot. It is kept in this browser as plain text, so never use a real one.</p>${typeof TIES!=='undefined'&&TIES.form()||''}</form><nav class="tnav tnav2"><button class="ti" id="cStart"><span>Move in</span></button><button class="ti" id="cBack"><span>Back</span></button></nav>`;
  const f=e.querySelector('form');let t=false;const un=()=>{if(!t)f.user.value=f.name2().split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14)};f.name2=()=>e.querySelector('[name=name]').value;const ni=e.querySelector('[name=name]');ni.oninput=un;f.user.oninput=()=>t=true;if(n)un();$('cSg').onclick=()=>{f.pw.value=sg()};
@@ -11254,6 +11314,7 @@ function glInit(cv){
 	#ifdef USE_DIRMAP
 		// which way this texel's light comes from, across the surface (see bakeLight): lights relief from the right side
 		vec2 dG = ( lm2.ba * 2. - 1. ) * DIRMAX;
+		dG *= 1. - .8 * smoothstep( .6, .9, - wNg.y );// (light rakes across a ceiling from the nearest lamp: at full strength every lamp has a ring of bright panel edges round it)
 		vec3 dU = abs( wNg.y ) < .9 ? vec3( 0., 1., 0. ) : vec3( 0., 0., 1. ), dT = normalize( cross( dU, wNg ) ), dB = cross( wNg, dT ), dW = dT * dG.x + dB * dG.y;
 		#if defined( USE_SURF ) || defined( USE_BEV )
 			lightMapIrradiance *= clamp( 1. + dot( wNs, dW ) + ( dot( wNs, wNg ) - 1. ) * .8, .1, 2.4 );
@@ -11789,8 +11850,8 @@ function bakeMats(){
    // ceiling fittings (downlights, panels) shine down: what's level with or above them only gets a little spill
    if(dn>.5)fall*=mix(.05,1.,smoothstep(.05,.55,l.y));
    vec3 p=wp+n*(.03+d*.006);float sh=vis(p,length(p-lp),ndl);
-   // lamps that hang glow on their underside, so a ceiling gets a faint wide wash of them and no more: most of its light comes up off the floor (bakeBounce)
-   float cl=dn<.5&&length(wn)<1.5?smoothstep(.6,.9,-n.y):0.,nl=mix(max(ndl,0.),.10*smoothstep(0.,.40,ndl),cl);
+   // lamps that hang glow on their underside: a ceiling gets nothing straight from them (however faint, it lands as a pale oval over every lamp). Its light is what comes up off the whole floor (bakeBounce)
+   float cl=dn<.5&&length(wn)<1.5?smoothstep(.6,.9,-n.y):0.,nl=max(ndl,0.)*(1.-cl);
    vec3 t,b;tbn(n,t,b);float w=dot(lc,vec3(.3,.59,.11))*fall*sh*step(0.,ndl)*(1.-.6*cl);
    oA=vec4(lc*(nl+fillk*(1.-.7*cl)*(ndl*.5+.5))*fall*sh,0.);oB=vec4(dot(l,t)*w,dot(l,b)*w,0.,0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
@@ -11844,7 +11905,7 @@ function bakeMats(){
    for(int i=0;i<64;i++){if(i>=pn)break;vec3 d=pp[i].xyz-wp;float r2=max(dot(d,d),.01),a=pp[i].w,k=pc[i].w;vec3 m=k<.5?vec3(0.,1.,0.):k<1.5?vec3(0.,-1.,0.):k<2.5?vec3(1.,0.,0.):k<3.5?vec3(-1.,0.,0.):k<4.5?vec3(0.,0.,1.):vec3(0.,0.,-1.);
     float ci=dot(n,d),cj=-dot(m,d);if(two)ci=abs(ci);if(ci<=0.||cj<=0.)continue;e+=pc[i].rgb*(a*ci*cj/(r2*(3.1416*r2+a)));}
    // light bounces more than the twice worked out here, and by then it has spread all over the ceiling
-   e=mix(e,cav,.55*smoothstep(.6,.9,-n.y)*(two?0.:1.));
+   e=mix(e,cav*1.12,smoothstep(.6,.9,-n.y)*(two?0.:1.));
    oA=vec4(e*fw,0.);oB=vec4(0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
  // the second page, dilated into gutters: sky (r), sun (g), and the light's direction across the surface (b, a)
@@ -12013,9 +12074,11 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
  put(k,v){if(!LMDB.db)return;try{const t=LMDB.db.transaction('lm','readwrite');t.objectStore('lm').put(v,k)}catch(e){}}};
 /* a graphics card that dropped out half way hands back black pages. Never keep those, and never trust one kept before */
 const lmBlank=all=>{let n=0,k=0;for(const p of all.slice(0,all.length>>1))for(let i=0;i<p.length;i+=1604){n++;if(p[i]+p[i+1]+p[i+2]>6)k++}return k<n*.004};
+/* changing how light is worked out makes every kept page out of date, without anybody having to remember to say so */
+let BSIG='';const bakeSig=()=>{if(BSIG)return BSIG;let h=7;for(const f of[bakeMats,bakeSetup,bakeLight,bakeBounce,bakeSun,bakeSky,bakeFinish]){const t=f.toString();for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0}return BSIG=h.toString(36)};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v16',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v17',bakeSig(),reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the
@@ -20326,7 +20389,7 @@ const tabsH=(cur,list,attr)=>`<div class="atabs">${list.map(t=>`<button class="$
 const whereNow=g=>{const c=WCH.find(c=>c.id===g);if(!c||!c.on)return null;const a=areaAt(c.reg,c.x,c.z,c.y);return a&&AREAS[a]?AREAS[a].n:null};
 /* which sticker an achievement is */
 const ACHI={worked:'cash',rich:'cash',money500:'cash',shopper:'bag',perfect_gift:'bag',gifts5:'flowers',train:'map',office:'log',night_owl:'time',confess:'moth',keeper:'keys',seven:'keys',calls:'phone',undercroft:'moth',kernel:'game',ml_between:'game',ml_top:'game',vigil:'moth',openmic:'clout',stopped:'warn',doxxed:'exp',doxxed3:'exp',lowkey:'exp',ghostfoot:'exp',survivor:'exp',ctf_win:'end',dave:'what',broker:'clues',first_event:'calendar',events6:'calendar',talks5:'calendar',met5:'notes',met12:'notes',met_all:'notes',first_hang:'hang',tastes:'hang',maxlove:'hearts',cleared:'cases',decoy:'keys',nightcall:'phone',replay:'story',epilogue:'time',newgame:'move',hints5:'what',hints_all:'what',injected:'hang'};
-const achIcon=k=>ACHI[k]||(k.startsWith('end_')?'end':k.startsWith('love')?'hearts':k.startsWith('solve_')||k.includes('clue')||k.includes('solve')||k==='first_lead'?'clues':k.startsWith('skill_')?'skill':k.startsWith('clout_')?'clout':k.startsWith('hz_')?'warn':'star');
+const achIcon=k=>ACHI[k]||(k.startsWith('end_')?'end':k.startsWith('love')||k.startsWith('g_')?'hearts':k.startsWith('p_')||k.startsWith('w_')?'map':k.startsWith('s_')||k==='con_doors'?'end':k.startsWith('solve_')||k.includes('clue')||k.includes('solve')||k==='first_lead'?'clues':k.startsWith('skill_')?'skill':k.startsWith('clout_')?'clout':k.startsWith('hz_')?'warn':'star');
 const APPS={
  /* ---- Favours: three small jobs a day, and how your stickers are coming along ---- */
  jobs(){const L=jobsToday(),got=Object.keys(META.moths||{}).length;L.forEach(j=>j.seen=1);const where=j=>JB[j.k].at&&JB[j.k].at(j);
@@ -20420,7 +20483,7 @@ const APPS={
   return ks.length?`<div class="atabs">${ks.map(k=>`<button class="${k===d?'on':''}" data-sd="${k}">${S.chaps&&S.chaps[k]&&CHAP[S.chaps[k]]?esc(CHAP[S.chaps[k]].t):k===0?'Prologue':'Day '+k}</button>`).join('')}</div><div class="abody sview"><div class="shero">${S.chaps&&S.chaps[d]&&CHAP[S.chaps[d]]?chBanner(S.chaps[d],{lite:1}):''}<div><p>${d===0?'Two weeks before':DAYN[d]}</p><h2>${S.chaps&&S.chaps[d]&&CHAP[S.chaps[d]]?esc(CHAP[S.chaps[d]].t):d===0?'Prologue':'Day '+d}</h2></div></div>${by[d].map(e=>`<div class="sent"><small>${d?SLOTN[e.s]:'Before'}</small><p>${esc(e.t)}</p></div>`).join('')}</div>`:'<div class="abody">'+EMPTY('story','Nothing written yet','Your week gets written up here as it happens, one part of the day at a time.')+'</div>'},
  /* ---- Achievements: across every run ---- */
  achieve(){const cat=k=>k.startsWith('end_')?'end':k.startsWith('love_')?'love':k.startsWith('solve_')||k.includes('clue')||k.includes('solve')||k==='first_lead'?'myst':k.startsWith('skill_')||k.startsWith('clout_')?'rank':'other';
-  const all=achVis();if(PH.atab==='end'&&!pgOpen())PH.atab='all';const ks=all.filter(k=>PH.atab==='all'||cat(k)===PH.atab),got=all.filter(k=>META.ach[k]).length;
+  const all=achVis().filter(k=>ACHV.of(k).s==='con');if(PH.atab==='end'&&!pgOpen())PH.atab='all';const ks=all.filter(k=>PH.atab==='all'||cat(k)===PH.atab),got=all.filter(k=>META.ach[k]).length;
   return tabsH(PH.atab,[['all','All'],...(pgOpen()?[['end','Endings']]:[]),['love','Love'],['myst','Mysteries'],['rank','Ranks'],['other','Everything else']],'at')+`<div class="abody"><p class="lead">${got} of ${all.length}, across every run</p>${bar(got/all.length*100,'var(--butter)')}<div class="agrid">${ks.map(k=>{const on=!!META.ach[k],[an,ad,hid]=achShow(k);return`<div class="atile ${on?'on':''}">${stk(hid?'what':achIcon(k))}<b>${esc(an)}</b><small>${esc(ad)}</small></div>`}).join('')}</div></div>`},
  /* ---- Moth: the seven keys, Pam's old phones, and the countdown ---- */
  moth(){const keys=KEYS.map(k=>{const at=S.sh[k],mine=at==='me',known=keyKnown(k);
@@ -20850,8 +20913,10 @@ function writeSlot(i){stamp();LS.set(slotKey(i),JSON.stringify(S))}
 function canSave(){return S&&!S.ending&&!$('vn').classList.contains('on')&&($('world').classList.contains('on')||$('hub').classList.contains('on'))}
 function fmtTime(t){if(!t)return'';const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}
 /* a save as a line and a row of faces: whoever you'd got closest to */
+/* a week that has had its ending: it stays had. To end it differently you start again */
+const weekDone=s=>!!(s&&s.rid&&(META.done||[]).includes(s.rid));
 function slotLine(s){if(!s)return'<b>Empty</b>';const met=ROM.filter(g=>s.f&&s.f['met_'+g]),top=met.filter(g=>((s.aff||{})[g]||0)>=20).sort((a,b)=>s.aff[b]-s.aff[a]).slice(0,4);
- return`<b>${esc(s.h)}</b><span>${!s.v||s.v<5?'An old save. It starts again.':s.day?DAYN[s.day]+' '+SLOTN[s.slot||0].toLowerCase()+', day '+s.day:'Prologue'}${s.where?'. '+esc(s.where):''}</span><small>${met.length} ${met.length===1?'person':'people'} met. Saved ${fmtTime(s.savedAt)}</small>${top.length?`<div class="sface">${top.map(g=>`<span class="face" style="--c:${CH[g].col}">${head(g,'n')}</span>`).join('')}</div>`:''}`}
+ return`<b>${esc(s.h)}</b><span>${!s.v||s.v<5?'An old save. It starts again.':s.day?DAYN[s.day]+' '+SLOTN[s.slot||0].toLowerCase()+', day '+s.day:'Prologue'}${s.where?'. '+esc(s.where):''}</span><small>${weekDone(s)?'This week has had its ending. Start again to see another.':`${met.length} ${met.length===1?'person':'people'} met. Saved ${fmtTime(s.savedAt)}`}</small>${top.length?`<div class="sface">${top.map(g=>`<span class="face" style="--c:${CH[g].col}">${head(g,'n')}</span>`).join('')}</div>`:''}`}
 const encodeSave=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function decodeSave(t){t=(t||'').trim();let o=null;try{o=JSON.parse(t)}catch(e){try{o=JSON.parse(decodeURIComponent(escape(atob(t))))}catch(e2){}}if(!o||typeof o!=='object'||!o.h||o.ch===undefined||!o.aff||!o.stage)throw new Error('That doesn\'t look like an OPSEC Dating Simulator save.');return o}
 function exportSave(o){
@@ -20864,7 +20929,7 @@ function savesPanel(el,mode,rerender){
  const live=mode==='phone';const can=live&&canSave();
  const rows=[['auto','Autosave']].concat(Array.from({length:NSLOT},(_,i)=>[String(i+1),'Slot '+(i+1)]));
  el.innerHTML=`${live?`<p class="lead">${can?'Save to any slot. Loading replaces your current game.':'You can save while exploring, not in the middle of a conversation.'}</p>`:'<p class="lead">Saves live in this browser. Export them to a file to keep them safe or move them to another device.</p>'}
- <div id="saveList">${rows.map(([k,n])=>{const s=readSlot(k);return`<div class="slot ${s?'':'none'}"><div class="sno">${k==='auto'?stk('time'):k}</div><div class="info">${slotLine(s)}</div><div class="acts">${live&&k!=='auto'?`<button class="btn" data-a="save" data-k="${k}" ${can?'':'disabled'}>${s?'Overwrite':'Save here'}</button>`:''}${s?`<button class="btn pri" data-a="load" data-k="${k}">Load</button><button class="btn" data-a="exp" data-k="${k}">Export</button><button class="btn" data-a="del" data-k="${k}">Delete</button>`:''}</div></div>`}).join('')}</div>
+ <div id="saveList">${rows.map(([k,n])=>{const s=readSlot(k);return`<div class="slot ${s?'':'none'}"><div class="sno">${k==='auto'?stk('time'):k}</div><div class="info">${slotLine(s)}</div><div class="acts">${live&&k!=='auto'?`<button class="btn" data-a="save" data-k="${k}" ${can?'':'disabled'}>${s?'Overwrite':'Save here'}</button>`:''}${s?`<button class="btn pri" data-a="load" data-k="${k}" ${weekDone(s)?'disabled':''}>${weekDone(s)?'Finished':'Load'}</button><button class="btn" data-a="exp" data-k="${k}">Export</button><button class="btn" data-a="del" data-k="${k}">Delete</button>`:''}</div></div>`}).join('')}</div>
  <h4>Bring in a save</h4><p class="small">Choose a file you exported, or paste its code.</p>
  <label class="btn">Choose a save file<input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" style="display:none"></label>
  <textarea class="codebox" id="impCode" placeholder="Paste a save code here"></textarea>
@@ -26927,7 +26992,7 @@ const has=n=>(S.money||0)+1e-6>=n;
 /* pay at a counter: cash first if you asked for it, card otherwise */
 const till=(n,to,ref,how)=>{if(how==='cash'){if(!has(n))return'You do not have that much cash.';cash(-n);q(CORE,'UPDATE accounts SET balance = ROUND(balance + ?, 2) WHERE num = ?',n,to);q(CORE,'UPDATE accounts SET balance = ROUND(balance - ?, 2) WHERE num = ?',n,'99999999');q(CORE,'INSERT INTO tx(at, frm, dest, amount, ref) VALUES (?, ?, ?, ?, ?)',when(),'99999999',to,n,ref||'');return''}return pay(n,to,ref)};
 const stat=(k,n)=>{if(K)K.st[k]=r2((K.st[k]||0)+(n===undefined?1:n))};
-const note=(t,c)=>{if(typeof toast==='function')toast(t,c||'var(--butter)')};
+const note=(t,c)=>{if(typeof toast==='function')toast(typeof SAGA!=='undefined'?SAGA.tx(t):t,c||'var(--butter)')};
 const tick2=()=>{if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()};
 /* every night at two the bank adds everything up. Whoever changed a balance without writing it down is found here */
 function reconcile(){if(!node(...CORE))return;const op=q(CORE,'SELECT num, balance FROM opening'),ac=q(CORE,'SELECT num, name, balance FROM accounts'),tx=q(CORE,'SELECT id, frm, dest, amount, ref FROM tx WHERE id > ?',K.rec||0);if(!op||!ac||!tx)return;
@@ -26952,9 +27017,9 @@ ON.coinless=e=>{const p=FOLK.by[e.who];if(e.who==='gil'||e.who==='sav'||e.who===
 /* people who don't call the police when you take from them */
 const heat=(who,n,t)=>{K.heat=K.heat||{};K.heat[who]=(K.heat[who]||0)+n;if(t)text('Nyx',t)};
 /* ---------- messages and mail ---------- */
-const mail=m=>{const x={to:K.mail,spf:'pass',...m};WEB.deliver(K.mail,x);if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('mail',m.from.replace(/ <.*/,''),m.subj);return x};
+const mail=m=>{const x={to:K.mail,spf:'pass',...m};if(typeof SAGA!=='undefined'){x.from=SAGA.from(x.from);x.subj=SAGA.tx(x.subj);x.body=SAGA.tx(x.body)}WEB.deliver(K.mail,x);if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('mail',m.from.replace(/ <.*/,''),m.subj);return x};
 /* a text on your phone. o.go: what the button does. o.k: say it once only */
-const text=(who,t,o)=>{o=o||{};if(o.k){K.said=K.said||{};if(K.said[o.k])return;K.said[o.k]=1}const m={who,t,at:CT.t,r:0,...(o.a?{a:o.a}:{})};K.msgs.push(m);if(K.msgs.length>160)K.msgs.shift();if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('text',who,t);return m};
+const text=(who,t,o)=>{o=o||{};if(typeof SAGA!=='undefined'){t=SAGA.tx(t);who=SAGA.from(who)}if(o.k){K.said=K.said||{};if(K.said[o.k])return;K.said[o.k]=1}const m={who,t,at:CT.t,r:0,...(o.a?{a:o.a}:{})};K.msgs.push(m);if(K.msgs.length>160)K.msgs.shift();if(typeof PLAY!=='undefined'&&PLAY.ping)PLAY.ping('text',who,t);return m};
 /* ---------- time ---------- */
 const at=(t,k,o)=>{K.q.push({at:t,k,...o});K.q.sort((a,b)=>a.at-b.at)};
 const due=k=>K.q.some(e=>e.k===k),drop=(k,f)=>{K.q=K.q.filter(e=>!(e.k===k&&(!f||f(e))))};
@@ -27163,14 +27228,14 @@ async function gigTick(){const K=k();if(busy||!q(GG,'SELECT id FROM gigs LIMIT 1
   if(kind==='code'){const c=CODE[id],m=await runTests(g.answer,c.fn,c.gen());if(m){q(GG,'UPDATE gigs SET note = ? WHERE id = ?',m,g.id);E.text(g.who.split(' ')[0],'Not quite: '+m)}else finish(g,'All the checks pass. Paid.')}
   if(kind==='fix'){const H=HOLE[id];if(await H.bad()){q(GG,'UPDATE gigs SET note = ? WHERE id = ?','We tried the odd thing again and it still works. For the person doing it, that is.',g.id);E.text(g.who.split(' ')[0],'It still lets us in with the odd thing.')}else if(!await H.good()){q(GG,'UPDATE gigs SET note = ? WHERE id = ?','The hole is gone, but so is the ordinary way in. Is the service running?',g.id);E.text(g.who.split(' ')[0],'Now nobody can get in, including us.')}else{finish(g,'We tried everything we could think of. It holds. Thank you.');(K.fixed=K.fixed||{})[id]=1}}}
  if(q(GG,"SELECT COUNT(*) AS n FROM gigs WHERE state = 'open'")[0].n<3&&!E.due('gig'))E.at(CT.t+rq(90,260),'gig',{})}finally{busy=0}}
-function finish(g,say){const K=k(),kk=g.ref.split(':').slice(0,2).join(':');q(GG,'UPDATE gigs SET state = ?, note = ? WHERE id = ?','done',say,g.id);seenK()[kk]=(seenK()[kk]||0)+1;E.stat('gigs');const gp=Math.round(g.pay*(typeof RISE!=='undefined'&&RISE.has('rate')?1.17:1));E.earn(gp,'10000009','OK Gigwell '+g.title,g.title+': '+E.gbp(gp)+' paid');E.text(g.who.split(' ')[0],say);if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(30,120),'gig',{})}
+function finish(g,say){const K=k(),kk=g.ref.split(':').slice(0,2).join(':');q(GG,'UPDATE gigs SET state = ?, note = ? WHERE id = ?','done',say,g.id);seenK()[kk]=(seenK()[kk]||0)+1;E.stat('gigs');const gp=Math.round(g.pay*(typeof RISE!=='undefined'&&RISE.has('rate')?1.17:1)*SAGA.mod('gig'));(K.vouch=K.vouch||{})[g.who]=1;E.earn(gp,'10000009','OK Gigwell '+g.title,g.title+': '+E.gbp(gp)+' paid');E.text(g.who.split(' ')[0],say);if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(30,120),'gig',{})}
 E.ON.gig=()=>{const n=q(GG,"SELECT COUNT(*) AS n FROM gigs WHERE state = 'open'");if(n&&n[0].n<6)newGig()};
 /* ---------- Fairplay ---------- */
 const KIND0={proof:'the login box believes whatever you type',ironworks:'anyone can ask for any member\'s page',uni:'the download page hands over any file it can read',northgate:'the drivers\' password is the name of the depot',guildhall:'the status page runs what you type',lobster:'the slot machine rolls its dice from the clock',brindle:'the secret question is on her Perch page',starlight:'the poster page hands over any file it can reach, the PIN included',halcyon:'anyone can turn the pages of the members\' cards, and the sprinklers ask for nothing at all',longfield:'the crew login believes whatever you type',grand:'the booking search will read out the staff list if you ask it in its own language'};
 function fairTick(){const K=k(),L=q(FF,"SELECT * FROM reports WHERE state = 'new'");if(!L)return;for(const r of L){const due0=K.rep0=K.rep0||{};if(!due0[r.id]){due0[r.id]=CT.t+rq(20,60);continue}if(CT.t<due0[r.id])continue;const p=q(FF,'SELECT * FROM programs WHERE slug = ?',r.slug)[0],B=K.bty=K.bty||{};let st='closed',say;
   if(String(r.proof).trim()!==SITES.FP(r.slug))say=/FP-/.test(r.proof)?'That proof line belongs to somebody else, or to nobody. Look again.':'We could not make it happen. Each company has a line starting with FP- somewhere it should not be readable. Send us that line and how you got to it.';
   else if(B[r.slug])say='You have already told us about this one. Still true, still thank you.';
-  else{B[r.slug]=1;st='paid';const n=p.top,good=String(r.how||'').trim().length>=40;const pay=Math.round(n*(good?1:.7)*(typeof RISE!=='undefined'&&RISE.has('fair')?1.25:1));say=`Confirmed: ${KIND0[r.slug]}. ${E.gbp(pay)} is on its way.${good?'':' (Thirty per cent less, because "how" was a bit thin. Write it so that somebody tired can follow it.)'}`;E.earn(pay,'10000008','OK Fairplay '+p.name,`Bounty from ${p.name}: ${E.gbp(pay)}`);E.stat('bounties');K.rep=(K.rep||0)+1;if(typeof sfx==='function')sfx('win')}
+  else{B[r.slug]=1;st='paid';const n=p.top,good=String(r.how||'').trim().length>=40;const pay=Math.round(n*(good?1:.7)*(typeof RISE!=='undefined'&&RISE.has('fair')?1.25:1)*SAGA.mod('bounty'));say=`Confirmed: ${KIND0[r.slug]}. ${E.gbp(pay)} is on its way.${good?'':' (Thirty per cent less, because "how" was a bit thin. Write it so that somebody tired can follow it.)'}`;E.earn(pay,'10000008','OK Fairplay '+p.name,`Bounty from ${p.name}: ${E.gbp(pay)}`);E.stat('bounties');K.rep=(K.rep||0)+1;if(typeof sfx==='function')sfx('win')}
   q(FF,'UPDATE reports SET state = ?, said = ? WHERE id = ?',st,say,r.id);E.mail({from:'Fairplay <referee@fairplay.qtr>',subj:`${p.name}: ${st==='paid'?'confirmed':'not this time'}`,body:say})}}
 /* ---------- the other board ---------- */
 const db=(h,p,s,...v)=>q([h,p],s,...v)||[];
@@ -27205,7 +27270,7 @@ function jarTick(){const K=k(),L=jr();for(const j of L){if(j.state!=='taken')con
   if(!y){held[c.id]=0;if(j.proof&&j.proof!==(K.jsent||{})[c.id]&&!c.hold){(K.jsent=K.jsent||{})[c.id]=j.proof;q(JJ,'UPDATE jobs SET note = ? WHERE id = ?','that is not it.',j.id)}continue}
   if(c.hold){if(!held[c.id])held[c.id]=CT.t;if(CT.t-held[c.id]<c.hold){const n='i can see it. keep it like that.';if(j.note!==n)q(JJ,'UPDATE jobs SET note = ? WHERE id = ?',n,j.id);continue}}
   const wal=K.wal;if(!wal){const n='done. now make yourself a wallet so i have somewhere to send it.';if(j.note!==n){q(JJ,'UPDATE jobs SET note = ? WHERE id = ?',n,j.id);E.text('Nyx','You did a job for quarks and you do not have a wallet. The Wallet program on your laptop. Write the twelve words down somewhere that is not a computer.',{k:'needwal'})}continue}
-  q(JJ,"UPDATE jobs SET state = 'done', note = ? WHERE id = ?",'seen. sent.',j.id);K.jar[c.id]='done';const pq=Math.round(c.pay*(typeof RISE!=='undefined'&&RISE.has('name')?1.3:1)*1e4)/1e4;K.coin[wal]=E.coin(wal)+pq;K.ch=(K.ch||[]).concat([[E.secs(),'(nightjar)',wal,pq]]).slice(-160);K.rep=rep()+1;E.stat('contracts');E.note(`${E.qrk(pq)} arrived`,'var(--mint)');E.text('unknown',one(['seen it. sent.','lovely. sent.','that will do nicely. sent.','sent. we never spoke.']));if(c.after)c.after();if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(120,420),'jar',{})}
+  q(JJ,"UPDATE jobs SET state = 'done', note = ? WHERE id = ?",'seen. sent.',j.id);K.jar[c.id]='done';const pq=Math.round(c.pay*(typeof RISE!=='undefined'&&RISE.has('name')?1.3:1)*SAGA.mod('jar')*1e4)/1e4;K.coin[wal]=E.coin(wal)+pq;K.ch=(K.ch||[]).concat([[E.secs(),'(nightjar)',wal,pq]]).slice(-160);K.rep=rep()+1;E.stat('contracts');E.note(`${E.qrk(pq)} arrived`,'var(--mint)');E.text('unknown',one(['seen it. sent.','lovely. sent.','that will do nicely. sent.','sent. we never spoke.']));if(c.after)c.after();if(typeof sfx==='function')sfx('win');E.at(CT.t+rq(120,420),'jar',{})}
  if(!L.some(j=>j.state==='open')&&!E.due('jar'))E.at(CT.t+rq(60,300),'jar',{})}
 E.ON.crime=e=>{if(typeof COP!=='undefined')COP.crime(e.kind,e)};
 /* ---------- things people leave with the Ledger ---------- */
@@ -27421,7 +27486,7 @@ function street(dt){const L=law();if(!outside()){/* indoors, unseen: the clock r
  // caught?
  let held=false;if(!y.car){for(const p of feet)if(p.st==='chase'&&Math.hypot(p.x-y.x,p.z-y.z)<1.35&&Math.abs((WD.y||0)-p.y)<1.5)held=true}else if(sp<1.6){for(const u of units)if(Math.hypot(u.c.x-y.x,u.c.z-y.z)<8)held=true;for(const p of feet)if(Math.hypot(p.x-y.x,p.z-y.z)<3.4)held=true}
  grab=held?grab+dt*(sp>4.5&&!y.car?.45:1):Math.max(0,grab-dt*1.6);if(grab>(y.car?2.4:1.5+(k().fit||0)*.06)){grab=0;bust('street')}}
-const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1;
+const need=()=>(13+W()*8)*(typeof RISE!=='undefined'&&RISE.has('cool')?.7:1),ease=()=>{const L=law();if(L.w>1){L.w--;if(typeof PLAY!=='undefined'&&PLAY.hud)PLAY.hud()}},slow=()=>(typeof RISE!=='undefined'&&RISE.has('alibi')?1.5:1)*SAGA.mod('heat');
 /* somebody can see you right now, indoors */
 const spot=()=>{lostT=0;seenT=0;const me=E.here();lookAt={x:me.x,z:me.z,t:0};area=null};
 /* an ordinary car on an ordinary street, that would still know your face */
@@ -31652,11 +31717,11 @@ function ld(on,what,f){const e=$('loading');if(!e)return;const was=e.classList.c
 const slot=()=>slotKey('city');
 const saved=()=>{try{const t=LS.get(slot());return t?JSON.parse(t):null}catch(e){return null}},write=s=>{try{if(PROF)LS.set(slot(),JSON.stringify(s))}catch(e){console.error('save',e)}};
 /* a life on its own starts the Monday after the con. One that begins with the story starts before it (49b_week.js) */
-function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:o.cash===undefined?62:o.cash,exp:0,city:E.fresh(o)});const K=S.city;K.pos=null;K.t=14*1440+544;K.d0=14;if(o.set)o.set(K);LS.set(ckK(),'[]');enter(1,{past:o.past,then:o.then})}
+function start(o){const h=E.NAME(o.name)||'Sam';titleCamOn(false);S=fresh(h);Object.assign(S,{day:1,slot:0,resume:null,unl:{map:1,phone:1,money:1},money:o.cash===undefined?62:o.cash,exp:0,city:E.fresh(o)});const K=S.city;K.pos=null;K.t=14*1440+544;K.d0=14;if(o.set)o.set(K);LS.set(ckK(),'[]');SAGA.forget();enter(1,{past:o.past,then:o.then})}
 /* somewhere to go for an evening and come back from: nothing about it is saved (39_join.js) */
 function away(put,then){titleCamOn(false);return enter(0,{put,then,night:1})}
 function leave(){if(WG.on)wgEnd(()=>{});if(STREET.open)try{STREET.closeSheet(1)}catch(e){}DESK.forget();closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;if(inn){try{INN.leave()}catch(e){}inn=null}COP.reset();LOVE.reset();if(LIFE.on)LIFE.PP.length=0;document.body.classList.remove('driving','talking');for(const id of['wanted','grab','pings','mate','qk','acard','rup','newplace']){const e=$(id);if(e)e.remove()}wOn=0;$('mini').style.display='';lastSt=lastWhen='';busy=0}
-function resume(s,o){if(s.over){$('title').classList.remove('on');titleCamOn(false);S=s;LAW.screen(s.over);return}titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0,o)}
+function resume(s,o){if(s.over&&s.over.saga){$('title').classList.remove('on');titleCamOn(false);S=s;RUNP.over(s.over);return}if(s.over){$('title').classList.remove('on');titleCamOn(false);S=s;LAW.screen(s.over);return}titleCamOn(false);S=s;S.unl={map:1,phone:1,money:1};enter(0,o)}
 /* ---------- places to go back to: when you woke up, when you last came home, the day you arrived ---------- */
 const ckK=()=>slot()+'_ck';
 const cks=()=>{try{return JSON.parse(LS.get(ckK())||'[]')}catch(e){return[]}};
@@ -31664,8 +31729,11 @@ function ckpt(w){const K=k();if(!K||K.night||busy||S.over||COP.w>0||WG.on)return
  L.push({w,t:Math.round(CT.t),n:nm,p:place(),d:JSON.stringify(S)});/* three mornings, the last time you came home, and the first day until there are mornings */
  const up=L.filter(c=>c.w==='up').slice(-3),ho=L.filter(c=>c.w==='in').slice(-1),st=up.length>2?[]:L.filter(c=>c.w==='start').slice(-1);L=[...st,...up,...ho].sort((a,b)=>a.t-b.t);
  for(;;){try{localStorage.setItem(ckK(),JSON.stringify(L));break}catch(e){if(L.length<2)break;L.shift()}}}
+/* forget the mornings up to here: what's behind the end of a saga is behind it (49c_saga.js) */
+const cut=t=>LS.set(ckK(),JSON.stringify(cks().filter(c=>c.t>t)));
 /* undo everything since then */
-function back(t){const L=cks(),c=L.find(x=>x.t===t);if(!c)return;LS.set(ckK(),JSON.stringify(L.filter(x=>x.t<=t)));const e=$('over');let s=null;try{s=JSON.parse(c.d)}catch(x){}if(!s)return;delete s.over;LS.set(slot(),JSON.stringify(s));LIFE.on&&(LIFE.PP.length=0);if(inn){try{INN.leave()}catch(x){}inn=null}resume(s);const w=setInterval(()=>{if(!busy){clearInterval(w);if(e)e.remove()}},80)}
+function back(t){const L=cks(),c=L.find(x=>x.t===t);if(!c)return;LS.set(ckK(),JSON.stringify(L.filter(x=>x.t<=t)));const e=$('over');let s=null;try{s=JSON.parse(c.d)}catch(x){}if(!s)return;delete s.over;LS.set(slot(),JSON.stringify(s));jump(s,e)}
+function jump(s,e){LIFE.on&&(LIFE.PP.length=0);if(inn){try{INN.leave()}catch(x){}inn=null}resume(s);const w=setInterval(()=>{if(!busy){clearInterval(w);if(e)e.remove()}},80)}
 function again(){LS.set(slot(),'');LS.set(ckK(),'[]');try{localStorage.removeItem(slot())}catch(e){}location.reload()}
 async function enter(first,o){o=o||{};if(busy)return;busy=1;S.inWorld=0;WD.active=false;if(typeof KEEP!=='undefined')KEEP.quit();show('world');ld(1,'Opening the shutters',.01);
  try{await new Promise(f=>initWorld(f));if(!G.ok){busy=0;ld(0);S=null;show('title');toast('The city needs 3D graphics, and this browser will not give us any','var(--coral)');titleStage('menu');titleView('main');return}
@@ -31676,7 +31744,7 @@ async function enter(first,o){o=o||{};if(busy)return;busy=1;S.inWorld=0;WD.activ
   if(o.put)o.put();else if(p&&String(p[0])[0]==='@'){ld(1,'Finding where you were',.98);await KEEP.put(p)}else if(p&&p[0]&&INN.has(p[0])&&(K.homes[p[0]]||CT.open(P[p[0]]))){inn=p[0];INN.enter(p[0],p)}else if(p&&p[0]&&P[p[0]]){const d=TOWN.door(p[0],2.2);CTY.put(d.x,d.z,d.yaw+Math.PI)}else if(p)CTY.put(p[1],p[2],p[3],p[4]);else home(first);
   S.inWorld=1;WD.area=null;CT.rate=1;if(WD.reg==='city'){aim();LIFE.arriveAt();VEH.arriveAt()}else if(WD.reg==='world')aim()}
  catch(e){console.error('city',e);busy=0;ld(0);toast('The city would not load: '+(e.message||e),'var(--coral)');S=null;show('title');titleStage('menu');titleView('main');return}
- busy=0;ld(0);show('world');save(1);hub();if(o.then)o.then();if(first)ckpt('start');if(first)setTimeout(()=>say('new',WD.touch?'This is your street. The phone, top right, has everything else in it.':'Your laptop is in your bag: press R to open it anywhere. P is your phone, M is the map.'),1500)}
+ busy=0;ld(0);show('world');save(1);hub();if(o.then)o.then();if(first){ckpt('start');if(SAGA.last())SAGA.keep()}if(first)setTimeout(()=>say('new',WD.touch?'This is your street. The phone, top right, has everything else in it.':'Your laptop is in your bag: press R to open it anywhere. P is your phone, M is the map.'),1500)}
 /* outside your own front door, or in it */
 function home(first){const K=k(),id=K.home;if(typeof INN!=='undefined'&&INN.has(id)){inn=id;INN.enter(id)}else{const d=TOWN.door(id,2.4);CTY.put(d.x,d.z,d.yaw+Math.PI)}}
 const aim=()=>{G.cam.position.set(WD.x,WD.eye||1.7,WD.z);G.cam.rotation.set(WD.pit,WD.yaw,0,'YXZ');G.cam.updateMatrixWorld(true)};
@@ -31706,7 +31774,9 @@ function tick(dt,live){if(!k()||busy||!S.inWorld)return;const K=k(),desk=DESK.on
  const dg=drv&&!!VEH.me;if(dg!==tick.dg){tick.dg=dg;document.body.classList.toggle('driving',dg)}if(dg&&(mmT-=dt)<0){mmT=.09;$('mini').style.display='block';drawMapCanvas($('mini'),'city',{mini:1})}
  if(inn&&INN.tick)INN.tick(dt,live);
  // with a laptop open the street isn't drawn, but it doesn't stop: somebody can still walk up to you
- if(WD.reg==='city'&&(desk||window.__nr)&&CTY.ok){const D=CGL.tod(CT.t);for(const f of CTY.TK)f(dt,D)}}
+ if(WD.reg==='city'&&(desk||window.__nr)&&CTY.ok){const D=CGL.tod(CT.t);for(const f of CTY.TK)f(dt,D)}
+ // and indoors, where there's no street at all, the few things that don't need one: the phone ringing, what you've learned, what you've earned
+ else if(WD.reg!=='city')for(const f of CTY.TK)if(f.in)f(dt)}
 /* what a day does to you, and what a car does to you */
 function body(dt){const K=k();if(K.hp<100&&performance.now()-hurtT>6000)K.hp=Math.min(100,K.hp+dt*(K.cal>50?1.1:.5)*(!inn&&typeof RISE!=='undefined'&&RISE.has('mend')?3:1));K.cal=Math.max(0,K.cal-dt/60*(typeof RISE!=='undefined'&&RISE.has('engine')?2:4));const v=$('hurt');if(v)v.style.opacity=K.hp<60?String(cl((60-K.hp)/70,0,.8)):performance.now()-hurtT<700?'.55':'0'}
 function hurt(n,why){const K=k();if(!K||n<=0)return;if(typeof RISE!=='undefined'&&RISE.has('roll'))n*=.67;K.hp=Math.max(0,K.hp-n);hurtT=performance.now();sfx('thud');if(typeof buzz==='function')try{buzz(Math.min(1,n/40))}catch(e){}if(K.hp<=0&&!busy)LAW.hospital(why)}
@@ -31728,7 +31798,8 @@ let pingT=0;
 function ping(kind,who,t){if(!S.inWorld&&!busy)return;dirty=1;if(busy)return;let e=$('pings');if(!e){e=document.createElement('div');e.id='pings';$('app').appendChild(e)}while(e.children.length>2)e.firstChild.remove();const d=document.createElement('button');d.className='ping';d.innerHTML=`${stk(kind==='mail'?'letter':'messages')}<span><b>${esc(who)}</b>${esc(String(t).slice(0,120))}</span>`;d.onclick=()=>{d.remove();if(DESK.on)return;kind==='mail'?LAP.open('mail'):(CPH.thread=who,phone('messages'))};e.appendChild(d);setTimeout(()=>d.classList.add('go'),6500);setTimeout(()=>d.remove(),7100);if(performance.now()-pingT>900){pingT=performance.now();sfx('notify')}}
 /* ---------- what to do next ---------- */
 const spot=id=>{const p=P[id];return p?{reg:'city',x:p.dx+p.nx*.8,z:p.dz+p.nz*.8,y:.12}:null};
-function goal(){const K=k();if(!K)return null;if(COP.w)return{t:COP.area?'Stay out of the ring until they give up':'Get out of their sight',s:COP.area?'Doorways, alleys, a change of car':'Corners are better than speed'};
+function goal(){const g=goal0();return g&&g.t?{...g,t:SAGA.tx(g.t),s:SAGA.tx(g.s)}:g}
+function goal0(){const K=k();if(!K)return null;if(COP.w)return{t:COP.area?'Stay out of the ring until they give up':'Get out of their sight',s:COP.area?'Doorways, alleys, a change of car':'Corners are better than speed'};
  const T=K.trk;if(T){if(T.done&&T.done())K.trk=null;else return{t:T.t,s:T.s||'',...to(T)}}
  const w=typeof WEEK!=='undefined'&&WEEK.goal();if(w)return{t:w.t,s:w.s,...(w.pl||w.x!==undefined?to(w):{})};
  const a=WORK.arcNow();if(a&&a.id!=='done'&&!K.f.noarc)return{t:a.t,s:a.id==='login'&&WD.touch?'It is on your phone, under Laptop.':a.s,...(a.pl?to({pl:a.pl}):{})};
@@ -31818,7 +31889,7 @@ function hooks(){VEH.listen('you',(c,sp)=>{if(!k())return;hurt(Math.max(6,(sp-3)
 function found(id){const K=k(),p=LAND.SITE[id];K.seen[id]=Math.round(CT.t);const n=Object.keys(K.seen).length,all=Object.keys(LAND.SITE).length;let e=$('newplace');if(e)e.remove();e=document.createElement('div');e.id='newplace';e.innerHTML=`<b>${esc(p.n)}</b><span>${esc(LAND.WORDS[id]||'')}</span><small>${n===all?'That is everywhere. You have been everywhere.':`${n} of ${all} places outside the city`}</small>`;$('app').appendChild(e);sfx('discover');setTimeout(()=>e.classList.add('go'),4600);setTimeout(()=>e.remove(),5600);dirty=1;if(typeof ACTS!=="undefined"&&ACTS.found)ACTS.found(id,n,all);save()}
 /* back to the title */
 function quit(){if(k()&&k().night)return TIES.back({q:1});save(1);DESK.forget();if(WG.on)wgEnd(()=>{});inn=null;S.inWorld=0;S=null;document.body.classList.remove('driving');for(const id of['wanted','grab','pings']){const e=$(id);if(e)e.remove()}wOn=0;location.reload()}
-return{write,away,leave,SIC,start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),ckpt,cks,back,again,halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get skipping(){return!!zz},get mine(){return mine},get stopped(){return stop}}})();
+return{write,away,leave,SIC,start,resume,saved,save,tick,flash,hub,when,stats,hudC,goal,obj:()=>updObjective(),at,place,inHome,spawnCar,ping,say,hurt,skip,pass,goIn,goOut,drop,cands,mini,layer,marks,dot,mis,MI,route,dest,far,dist,wx,quit,home,street2,mailN,noteCars,ICOL,hud:()=>{lastSt=''},busted:b=>LAW.busted(b),ckpt,cks,cut,back,jump,again,halt(){stop=1},get inn(){return inn},set inn(v){inn=v},get busy(){return busy},get skipping(){return!!zz},get mine(){return mine},get stopped(){return stop}}})();
 
 /* ============ YOUR LAPTOP, YOUR PHONE AND THE MAP, IN THE CITY ============
    LAP opens the screen of a computer you're in front of and listens to what happens on it. CPH is the phone: the same
@@ -31981,7 +32052,7 @@ function pick2(m){V.sel=m;const el=$('msel'),p=m.id&&TOWN.P[m.id],K=S.city,si=m.
  el.innerHTML=`<div class="msel"><b>${esc(t)}</b><small>${esc(s||'')}</small><small>${PLAY.far(d)} from here${p&&p.open?CT.open(p)?', open now':`, shut until ${p.open[0]}:00`:''}</small><button class="btn pri" id="ms1">${on?'Forget it':'Set course'}</button>${cab?`<button class="btn" id="ms2">Take a cab, ${E.gbp(fare)}</button>`:far_&&!WG.on&&!PLAY.inn?'<small>Too far for a cab. They like to be home for their tea.</small>':''}${bs?`<button class="btn" id="ms4">Take the bus, ${E.gbp(bs.fare)}</button>`:''}${van?`<button class="btn" id="ms3">Ask Petra for a lift</button>`:''}</div>`;if(van)$('ms3').onclick=()=>{RISE.st().van=CT.day;cancelAnimationFrame(raf);cv=null;closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;S.wp=null;STREET.ride(to.x,to.z,p,Math.max(3,d/30));LOVE.up('petra',1,{mute:1})};
  $('ms1').onclick=()=>{if(on)S.wp=null;else{S.wp={reg:'city',...to,t:'Go to '+t,...(p?{pl:p.id}:{})};sfx('select')}pick2(m);paint();updObjective()};if($('ms4'))$('ms4').onclick=()=>{cancelAnimationFrame(raf);cv=null;closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;const x=STREET.takeBus(bs);if(x!==1)E.note(x,'var(--coral)')};if($('ms2'))$('ms2').onclick=()=>{const e=E.has(fare)?E.till(fare,'99999999','Cab','cash'):E.pay(fare,'99999999','OK Cab');if(e){E.note(e,'var(--coral)');return}cancelAnimationFrame(raf);cv=null;closeOv();$('ov').classList.remove('phoneov','mapov');phApp=null;S.wp=null;STREET.ride(to.x,to.z,p,Math.max(3,d/34))}}
 function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(paint2)}
-function paint2(){if(!cv||!cv.isConnected)return;const r=cv.getBoundingClientRect(),D=Math.min(2,devicePixelRatio||1),W=cv.width=Math.max(200,r.width*D|0),H=cv.height=Math.max(160,r.height*D|0),x=cv.getContext('2d'),L=PLAY.layer(),s=V.s*D,X=q=>W/2+(q-V.x)*s,Z=q=>H/2+(q-V.z)*s;{const m0=PLAY.at();const lim=15e5;V.x=clamp(V.x,m0.x-lim,m0.x+lim);V.z=clamp(V.z,m0.z-lim,m0.z+lim)}x.fillStyle='#241748';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';x.save();x.translate(W/2-V.x*s,H/2-V.z*s);x.scale(s,s);const home=WD.reg!=='world';if(!CHART.draw(x,V.x,V.z,W/2/s,H/2/s,s))CHART.on[0]=()=>{if(cv&&cv.isConnected)paint()};if(V.s<.0052)CHART.lines(x,V.x,V.z,Math.hypot(W,H)/2/s,s);if(home){x.drawImage(L.c,L.X0,L.Z0,L.W,L.H)}if(typeof RANK!=='undefined')RANK.fog(x,V.x,V.z,W/2/s,H/2/s,s);x.restore();
+function paint2(){if(!cv||!cv.isConnected)return;const r=cv.getBoundingClientRect(),D=Math.min(2,devicePixelRatio||1),W=cv.width=Math.max(200,r.width*D|0),H=cv.height=Math.max(160,r.height*D|0),x=cv.getContext('2d'),L=PLAY.layer(),s=V.s*D,X=q=>W/2+(q-V.x)*s,Z=q=>H/2+(q-V.z)*s;{const m0=PLAY.at();const lim=15e5;V.x=clamp(V.x,m0.x-lim,m0.x+lim);V.z=clamp(V.z,m0.z-lim,m0.z+lim)}x.fillStyle='#241748';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';x.save();x.translate(W/2-V.x*s,H/2-V.z*s);x.scale(s,s);const home=WD.reg!=='world';if(!CHART.draw(x,V.x,V.z,W/2/s,H/2/s,s))CHART.on[0]=()=>{if(cv&&cv.isConnected)paint()};if(V.s<.0052)CHART.lines(x,V.x,V.z,Math.hypot(W,H)/2/s,s);if(V.s<.05&&CHART.lanes)CHART.lanes(x,V.x,V.z,Math.hypot(W,H)/2/s,s);/* and the ways the ships go */if(home){x.drawImage(L.c,L.X0,L.Z0,L.W,L.H)}if(typeof RANK!=='undefined')RANK.fog(x,V.x,V.z,W/2/s,H/2/s,s);x.restore();
  // the names of things: districts from far away, streets from close by
  x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(V.s<.6){/* towns, by size */const near=CHART.names(V.x,V.z,Math.hypot(W,H)/2/s+4000,V.s<.002?1.5e5:V.s<.006?8e4:V.s<.02?1e5:V.s<.08?3e4:V.s<.2?2500:0).filter(n=>typeof RANK==='undefined'||RANK.known(n[4].x,n[4].z)).sort((a,b)=>b[3]-a[3]),got=[];x.globalAlpha=clamp((.6-V.s)*5,0,1);for(const n of near){const px=X(n[1]),py=Z(n[2]),f=Math.round(clamp(9+Math.log10(n[3]+10)*3.1,14,30)*D);if(px<-80||py<-20||px>W+80||py>H+20)continue;x.font=`900 ${f}px Anybody, sans-serif`;const w=x.measureText(n[0]).width/2+6*D;if(got.some(q=>Math.abs(q[0]-px)<q[2]+w&&Math.abs(q[1]-py)<q[3]+f*.7))continue;got.push([px,py,w,f*.7]);x.strokeStyle='#1d1138';x.lineWidth=5*D;x.strokeText(n[0],px,py);x.fillStyle='#fbf7ff';x.fillText(n[0],px,py)}x.globalAlpha=1}
  /* airports: a small aircraft on a disc, and which one it is once there's room to say */
@@ -32032,7 +32103,7 @@ function quick(o){if(openQ)openQ.close(1);WD.active=false;WD.vx=WD.vz=0;$('promp
  openQ={close,pad:d=>d?step(d):go(c),e};return true}
 /* somebody says something and the street goes on */
 let bkT=0;
-function bark(who,t,then){let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
+function bark(who,t,then){if(typeof SAGA!=='undefined'&&S&&S.city){t=SAGA.tx(t);if(who)who=SAGA.from(who)}let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
 /* ---------- a steady hand: stop the needle in the bright part ---------- */
 /* o: {t, s, n how many times, w how wide 0..1, v speed}. cb(ok) */
 let sw=null;
@@ -32125,8 +32196,8 @@ function bus(at){const K=k(),seen={},L=STOPS().filter(s=>Math.hypot(s.x-at.x,s.z
 /* ---------- the sheet: any counter, any machine with buttons ---------- */
 let SH2=null;
 /* a row: name, line, price, what happens. what happens gives back '' or a line to show; 1 means it has gone elsewhere */
-const cut=n=>typeof RISE!=='undefined'&&n>0&&RISE.has('haggle')?Math.max(1,E.r2?E.r2(n*.9):Math.round(n*90)/100):n;
-const it=(t,d,p,f,o)=>({t,d,p,f,...(o||{})});
+const cut=n=>{if(!(n>0))return n;const m=(typeof RISE!=='undefined'&&RISE.has('haggle')?.9:1)*(typeof SAGA!=='undefined'?SAGA.mod('shop'):1);return m===1?n:Math.max(Math.min(n,1),E.r2?E.r2(n*m):Math.round(n*m*100)/100)};
+const it=(t,d,p,f,o)=>({t:SAGA.tx(t),d:SAGA.tx(d),p,f,...(o||{})});
 const how=()=>k().how||'card';
 const till=(n,to,ref)=>{n=cut(n);const e=E.till(n,to||'99999999',ref,how());if(!e){sfx('coin');E.stat('spent',n)}return e};
 /* v: {n, d, ic, who, draw: () => ({line, sec: [{h, rows}], pay})} */
@@ -32501,15 +32572,15 @@ const mug=o=>{let h='';for(let i=0;i<9;i++){const y=30+i*46;h+=`<path d="M0 ${y}
  <g fill="#39435c"><rect x="52" y="352" width="24" height="16" rx="8"/><rect x="50" y="370" width="26" height="16" rx="8"/><rect x="52" y="388" width="24" height="16" rx="8"/><rect x="284" y="346" width="24" height="16" rx="8"/><rect x="284" y="364" width="26" height="16" rx="8"/><rect x="284" y="382" width="24" height="16" rx="8"/></g></svg>`};
 const EVW={log:'A log',records:'Their records',router:'A router',camera:'A camera',bank:'The bank',witness:'A witness',delivery:'A delivery',plate:'Your number plate',device:'Your own computer',interview:'You, talking'};
 function screen(o){stopAll();let e=$('over');if(e)e.remove();S.inWorld=0;{const l=$('loading');if(l)l.classList.remove('on')}for(const id of['wanted','grab','pings']){const q=$(id);if(q)q.remove()}document.body.classList.remove('driving','talking');$('vn').classList.remove('on');
- const NT=S.city&&S.city.night,C1=NT?[{t:'night',n:'Before the train',p:'The con'}]:PLAY.cks().slice().reverse();e=document.createElement('div');e.id='over';e.setAttribute('role','dialog');e.setAttribute('aria-label','Game over');
- const age=c=>{if(NT)return'the same day';const d=(o.cd||o.day)-1-Math.floor(c.t/1440);return d<=0?'the same day':d===1?'the day before':d+' days before'};
+ const NT=S.city&&S.city.night,C1=NT?[{t:'night',n:'Before the train',p:'The con'}]:PLAY.cks().slice().reverse(),KP=NT?null:SAGA.kept();if(KP&&!C1.some(c=>Math.abs(c.t-KP.t)<30))C1.push({t:'saga',n:SAGA.keptName(KP),p:'Your flat',at:KP.t});e=document.createElement('div');e.id='over';e.setAttribute('role','dialog');e.setAttribute('aria-label','Game over');
+ const age=c=>{if(NT)return'the same day';const d=(o.cd||o.day)-1-Math.floor((c.at||c.t)/1440);return d<=0?'the same day':d===1?'the day before':d+' days before'};
  e.innerHTML=`<div class="ovph">${mug(o)}</div><div class="ovsh"><h1>Game over</h1><p class="ovl">${esc(o.how)}. ${esc(o.where)}, ${esc(o.when)}.</p>
  ${o.ch.length?`<h2>What they say you did</h2><ul>${o.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
  ${o.ev&&o.ev.length?`<h2>What gave you away</h2><dl>${o.ev.map(v=>`<div><dt>${EVW[v.k]||'Something'}</dt><dd>${esc(v.t)}</dd></div>`).join('')}</dl>`:'<h2>What gave you away</h2><p>They could see you, and then they could reach you. No computer was involved.</p>'}
  <div class="ovn"><div><b>${o.day}</b><span>${o.day===1?'day':'days'} free${o.best&&o.best>=o.day?`. Your best is ${o.best}`:o.best?'. Your best yet':''}</span></div><div><b>${gbp(o.made)}</b><span>made</span></div><div><b>${o.jobs}</b><span>jobs done</span></div></div></div>
  <nav class="ovb"><h2>Go back to</h2>${C1.map((c,i)=>`<button data-c="${c.t}"><b>${esc(c.n)}</b><span>${esc(c.p)}, ${age(c)}</span></button>`).join('')||'<p>There is nothing earlier to go back to.</p>'}<div class="ovx">${NT?'':'<button data-x="new">Start a new life</button>'}<button data-x="quit">Main menu</button></div></nav>`;
  $('app').appendChild(e);sfx('shutter');setTimeout(()=>{const b=e.querySelector('.ovb button');if(b)b.focus({preventScroll:true})},1300);
- e.onclick=ev=>{const b=ev.target.closest('button');if(!b||e.$d)return;e.$d=1;sfx('tap');if(b.dataset.c==='night'){e.remove();TIES.back({undo:1})}else if(b.dataset.c)PLAY.back(+b.dataset.c);else if(b.dataset.x==='new')PLAY.again();else{location.reload()}}}
+ e.onclick=ev=>{const b=ev.target.closest('button');if(!b||e.$d)return;e.$d=1;sfx('tap');if(b.dataset.c==='night'){e.remove();TIES.back({undo:1})}else if(b.dataset.c==='saga'){const s=SAGA.again();if(s)PLAY.jump(s,e)}else if(b.dataset.c)PLAY.back(+b.dataset.c);else if(b.dataset.x==='new')PLAY.again();else{location.reload()}}}
 /* "I would like a word" */
 function interview(){const K=k(),c=COP.talkCase();if(!c){E.note('They have nobody to talk to you','var(--lilac)');return PLAY.hub()}const n=COP.sure(c.id);const out=how=>()=>{const r=COP.spoke(how),w=r?r.d:0;setTimeout(()=>{},0);return[{w:D,np:1,t:w<=-20?'"Well. That is on a camera." She closes the folder. "I do not like it when that happens, but I like it when it is quick."':w<0?'"I see." She writes something short.':w<15?'"At home. On your own. I see." She writes something longer than what you said.':'"That is interesting." She does not write anything at all, which is worse.'}]};
  cutTo(ROOM,THEM,.42,()=>run([N('A small room off a long corridor. A jug of water, two chairs that match and one that does not. You get the one that does not.'),{w:D,np:1,t:`"Thank you for coming. This is about ${c.title.charAt(0).toLowerCase()+c.title.slice(1)}. Your name came up."`},N(n>=50?'The folder in front of her is quite thick. She lets you look at how thick it is.':n>=30?'There are three sheets of paper in front of her. One of them has a photograph on it, face down.':'There is one sheet of paper in front of her. She has been drawing a dog on it.'),{w:D,np:1,t:'"Where were you?"'},
@@ -34802,9 +34873,9 @@ const KN=()=>{const o={},n=(ks,t)=>ks.split(' ').forEach(x=>o[x]=t);n('bread','B
 let KNM=null;const kn=x=>(KNM=KNM||KN())[x]||null;
 const row=(t,b)=>`<div class="lrow"><h4>${t}</h4>${b}</div>`,chips=(a)=>`<div class="chips">${a.join('')}</div>`,tc=(t,c)=>`<span class="tchip ${c}">${esc(t)}</span>`;
 C.A.people=()=>{const K=k(),known=L.IDS.filter(id=>L.me(id).st>0),D=L.st().date;if(sel&&!L.me(sel).st)sel=null;
- const card=id=>{const p=L.me(id),m=p.st>0;return`<button class="hcard ${m?'':'unk'} ${L.lit(id)?'love':''}" data-lp="${id}" ${m?'':'disabled'} style="--hc:${CH[id].col}"><span class="hp">${head(lookOf(id),m&&p.a>50?'h':'n')}</span><b>${m?CH[id].name:'Not met'}</b>${m?`<small>${esc(L.stage(id))}</small>${bar(p.a,CH[id].col)}`:`<small>${esc(hintW(id))}</small>`}${m&&(p.fav===2||L.ready(id)||L.bday(id))?'<i class="nb">!</i>':''}</button>`};
- if(!sel){const o=L.IDS.slice().sort((a,b)=>(L.me(b).st>0)-(L.me(a).st>0)||L.me(b).a-L.me(a).a);const al=L.st().alb;
-  return`<div class="abody lpl"><p class="lead">${known.length?`You know ${known.length} of the ${L.IDS.length} people worth knowing.`:'You do not know anybody yet. They are out there: behind counters, on benches, up masts.'}${D&&!D.on?` You are meeting <b>${esc(CH[D.who].name)}</b>, ${CT.wd(D.t)===CT.wd()?'today':esc(CT.wd(D.t))} at ${CT.hm(D.t)}.`:''}</p><div class="hgrid">${o.map(card).join('')}</div>${al.length?`<h3 class="lah">Evenings worth keeping</h3><div class="lalb">${al.slice().reverse().map((a,i)=>`<figure style="--r:${[-1.6,1.1,-.6,1.8][i%4]}deg"><img src="${a.pic}" alt=""><figcaption>${esc(CH[a.id].name)}. ${esc(a.n)}</figcaption></figure>`).join('')}</div>`:''}</div>`}
+ const card=id=>{const p=L.me(id),m=p.st>0,kn=m||SAGA.knows(id);return`<button class="hcard ${m?'':'unk'} ${L.lit(id)?'love':''}" data-lp="${id}" ${m?'':'disabled'} style="--hc:${CH[id].col}"><span class="hp">${head(lookOf(id),m&&p.a>50?'h':'n')}</span><b>${kn?CH[id].name:'Not met'}</b>${m?`<small>${esc(L.stage(id))}</small>${bar(p.a,CH[id].col)}`:`<small>${esc(hintW(id))}</small>`}${m&&(p.fav===2||L.ready(id)||L.bday(id))?'<i class="nb">!</i>':''}</button>`};
+ if(!sel){const o=L.IDS.filter(SAGA.knows).sort((a,b)=>(L.me(b).st>0)-(L.me(a).st>0)||L.me(b).a-L.me(a).a);const al=L.st().alb;
+  return`<div class="abody lpl"><p class="lead">${o.length?known.length?`You see ${known.length===1?'one person':known.length+' people'} in the city${o.length>known.length?`, and you know ${o.length-known.length} more from the con`:''}.`:'You know people from the con. They all live here.':'You do not know anybody here. You meet people by living through something with them, and there is a con on the way or there will be, next time.'}${D&&!D.on?` You are meeting <b>${esc(CH[D.who].name)}</b>, ${CT.wd(D.t)===CT.wd()?'today':esc(CT.wd(D.t))} at ${CT.hm(D.t)}.`:''}</p><div class="hgrid">${o.map(card).join('')}</div>${o.length<L.IDS.length&&o.length?`<p class="small">${(n=>{const c=WEEK.con(),w=n===1?'One person':n+' people';return c==='soon'?`${w} you have not met will be at CTRL+ALT+CON. The way to know them is to go.`:c==='shut'||c==='missed'?`${w} were at CTRL+ALT+CON, and you were not. In this run, you will not meet them.`:`${w} at CTRL+ALT+CON you never got to know. In this run, you will not.`})(L.IDS.length-o.length)}</p>`:''}${al.length?`<h3 class="lah">Evenings worth keeping</h3><div class="lalb">${al.slice().reverse().map((a,i)=>`<figure style="--r:${[-1.6,1.1,-.6,1.8][i%4]}deg"><img src="${a.pic}" alt=""><figcaption>${esc(CH[a.id].name)}. ${esc(a.n)}</figcaption></figure>`).join('')}</div>`:''}</div>`}
  const id=sel,p=L.me(id),q=L.at(id),nm=CH[id].name,likes=Object.keys(p.know||{}),tn=p.tn||{},T={quiet:'Quiet',fun:'Fun',bold:'Reckless',work:'Something to work out'},pf=p.pf||{};
  const like=likes.filter(x=>p.know[x]>0).map(kn).filter(Boolean),no=likes.filter(x=>p.know[x]<0).map(kn).filter(Boolean);
  const H=L.HELP[id],hs=H?p.st<H[2]?`When you are ${H[2]>2?'close':'friends'}`:L.helpOk(id)?'':'Give it a few days':'';const mine=D&&D.who===id&&!D.on;
@@ -39365,9 +39436,9 @@ const busy=()=>!S.inWorld||!WD.active||COP.w||WG.on||VEH.me||PLAY.busy||PLAY.inn
 const ready=()=>{const c=cur(),r=st();return!!(c&&!r.fin&&doneN(c)>=c.need&&!(k().f&&!k().done.a_mail&&r.ch===1))};
 /* somebody writes. You go when you like; the evening waits for you */
 function chapter(){const r=st();if(!ready())return;if(r.asked!==r.ch){r.asked=r.ch;const V=RISE.EVE[r.ch];E.text(CH[V.by].name,V.ask);r.nag=CT.t+6;return}if(r.nag&&CT.t>r.nag&&!busy()){r.nag=0;invite()}}
-function invite(){const V=RISE.EVE[st().ch];if(!V||!ready()||busy())return;STREET.quick({t:cur().n,s:`${CH[V.by].name}: "${V.ask}"`,o:[['Go along',()=>{evening()}]],no:'Another night'})}
+function invite(){const V=RISE.EVE[st().ch];if(!V||!ready()||busy())return;STREET.quick({t:cur().n,s:`${SAGA.from(CH[V.by].name)}: "${SAGA.tx(V.ask)}"`,o:[['Go along',()=>{evening()}]],no:'Another night'})}
 function evening(){const r=st(),i=r.ch,V=RISE.EVE[i],c=cur();if(!ready()||going)return;going=1;const m=Math.max(12,round(((V.h-CT.h+24)%24)*60));PLAY.pass(m>1380?12:m,{},()=>{const p=V.at[0],s=LAND.SITE[p];let x,z,y=0;if(s){const g=s.gate||[s.x,s.z];x=g[0];z=g[1];const L=Math.hypot(s.x-x,s.z-z)||1;y=Math.atan2(-(s.x-x),-(s.z-z));void L}else{const d=TOWN.door(p,5);x=d.x;z=d.z;y=d.yaw||0}PLAY.drop(x,z,y);
-  setTimeout(()=>{WD.active=false;run(scr('sn_'+i),()=>{r.ch=i+1;r.did[i]=Math.round(CT.t);const g=GOT[i];g[1]();if(i===8){r.fin=1;r.ch=8}const nx=CH_[i+1];q.unshift({big:1,ic:'star',c:'#ffd166',t:c.n+', done',s:g[0]+'. '+UN[i]});E.stat('chapters');going=0;PLAY.hub();if(i===8)setTimeout(finale,900)})},700)})}
+  setTimeout(()=>{WD.active=false;SC['sn_'+i+'_']=SAGA.strip(SC['sn_'+i]);run(scr('sn_'+i+'_'),()=>{r.ch=i+1;r.did[i]=Math.round(CT.t);const g=GOT[i];g[1]();if(i===8){r.fin=1;r.ch=8}const nx=CH_[i+1];q.unshift({big:1,ic:'star',c:'#ffd166',t:c.n+', done',s:g[0]+'. '+UN[i]});E.stat('chapters');going=0;PLAY.hub();if(i===8)setTimeout(finale,900)})},700)})}
 /* ---------- three small things a day ---------- */
 const P=(t,kd,a,nn,ql)=>({t,k:kd,a:a||kd,n:nn||1,q:ql||0}),PS=(t,s,nn,a)=>({t,s,n:nn||1,a});
 const POOL=[P('Win something from the claw','claw','arcade',1,.4),P('Play the penny falls until they fall','falls','arcade'),P('Get round the crazy golf','mgolf'),P('Catch something','fish'),P('Catch three fish','fish','fish',3),P('Do three laps at Apex Karting','kart'),P('Go up on the big wheel','wheel'),P('Ride the coaster with your hands up','coaster'),P('Sing at the end of the pier','karaoke'),P('Dance where people can see','dance'),P('Busk on the front','busk'),P('Ring the bells at St Osyth\'s','bells'),P('Hit a bucket of balls at Halcyon','range'),P('Fly the small aeroplane','fly','flight'),P('Fly the drone round the hoops','drone'),P('Plough something','tractor'),P('Fly a kite','kite'),P('Skate at the Bowl','skate'),P('Score past the keeper at the Kiln','goal'),P('Beat somebody at volleyball','volley'),P('Get the sheep where they are going','herd','sheep'),P('Feed the ducks','ducks'),P('Find your way out of the maze','maze'),P('Photograph something worth keeping','photo'),P('Look through the big telescope','scope'),P('Be awake when the sun comes up','sunrise'),P('Say good morning to the bees','bees'),P('Look in the rock pools','rockpool'),P('Build a castle before the sea gets it','castle'),P('Ask the pig what it knows','pig'),P('Make the big lamp go round','lighthouse'),P('Win at the village quiz','quiz'),P('Play the bingo','bingo'),P('Go through the haunted hotel','haunt'),P('Tell a joke to strangers','comedy'),P('See a film from a car','film'),P('Find something that was hidden','cache'),P('Listen to the numbers','radio'),P('Taste wine with a straight face','taste','wine'),P('Bake a loaf','bread'),P('Press some cider','press'),P('Dig on the marsh','dig'),P('Water the beans','allot'),P('Throw darts at the Anchor','darts','anchor'),P('Slide down the helter-skelter','helter'),P('Go for a swim somewhere it is allowed','lido','swim'),P('Jump something in a car','stunt'),P('Turn up at a car meet','rev','meet'),PS('Do a job from Gigwell','gigs',1,'app:laptop'),PS('Take somebody out','dates',1,'app:people'),PS('Read a guide you have not read','guides',1,'app:guides'),PS('Open a lock that is not yours','locks',1,'dam'),PS('Earn £120','made',120,'app:work'),PS('Type fifty commands','cmds',50,'app:laptop')];
@@ -39385,7 +39456,7 @@ function tick(dt){if(!k()||k().night)return;ribbon(dt);if((chT-=dt)<0){chT=2;cha
   if(has('nose')&&(nT-=1.2)<0&&ACTS.hidden){const h=ACTS.hidden(WD.x,WD.z,55);if(h){nT=80;STREET.bark(null,`Something about this spot. ${h.d<18?'It is right here somewhere.':'Over to the '+dir(h.x-WD.x,h.z-WD.z)+', perhaps.'}`)}}}
  if(lx!==null&&WD.reg==='city'){const d=hypot(WD.x-lx,WD.z-lz);if(d<30){if(VEH.me){road+=d;if(road>700){road-=700;xp('wheels',3)}}else if(WD.active&&!WG.on){gone+=d;if(gone>260){gone-=260;xp('legs',2)}}}}lx=WD.x;lz=WD.z}
 const dir=(dx,dz)=>['north','north-east','east','south-east','south','south-west','west','north-west'][(round(Math.atan2(dx,-dz)/(Math.PI/4))+8)%8];
-CTY.TK.push(tick);
+CTY.TK.push(tick);tick.in=1;
 E.DAILY.push(()=>{if(un(6))E.at(CT.t+480+floor(R()*90),'ledgerpay',{})});E.ON.ledgerpay=()=>{E.earn(60,'99999999','THE LEDGER RETAINER','£60 from The Ledger, for keeping your ears open');if(CT.day%4===0)E.text('Saoirse',['heard anything? no? put "no" in an email and i can expense it','whoever did the golf club: i would like to buy them a drink. asking nobody in particular','three people have told me you are somebody else. good work'][CT.day%3])};
 /* ---------- where a goal is ---------- */
 function spotOf(a){if(!a)return null;const sp=ACTS.spots();let b=null,bd=1e18;for(const id in sp)for(const p of sp[id])if(p.a===a){const d=hypot(p.x-WD.x,p.z-WD.z);if(d<bd){bd=d;b={x:p.x,z:p.z,id}}}return b}
@@ -39621,7 +39692,7 @@ const NOW=(sc,w,g)=>{const s=(w.sc&&w.sc[g])||0,l=(w.loved||[]).includes(g);retu
 /* what each ending left behind. n: the front page. m: [from, subject, letter]. fx: what it changed. t: who writes first */
 const co=n=>E.earn(n,'99999999','FROM A FRIEND',0);
 const PAST={
-sender:{n:['Three thousand envelopes','Everybody who ever rang the Moth has had their tape back. The Post Office has asked who to send the bill to.'],m:['Mira <mira@postbox.qtr>','It is empty now','The box is a box. I keep my scarves in it.\n\nPeople write, you know. Not to thank anybody. They write to say what they were wearing when they rang. I have had four hundred letters about dressing gowns.\n\nForty of them put money in. I did not know what to do with it, so I have sent it to you. You carried most of the envelopes.\n\nM.'],fx(K,w){co(200);for(const g of LOVE.IDS)if(NOW(0,w,g))LOVE.me(g).a+=5}},
+sender:{n:['Three thousand envelopes','Everybody who ever rang the Moth has had their tape back. The Post Office has asked who to send the bill to.'],m:['Mira <mira@postbox.qtr>','It is empty now','The box is a box. I keep my scarves in it.\n\nPeople write, you know. Not to thank anybody. They write to say what they were wearing when they rang. I have had four hundred letters about dressing gowns.\n\nForty of them put money in. I did not know what to do with it, so I have sent it to you. You carried most of the envelopes.\n\nM.'],fx(K,w){co(200);for(const g of LOVE.IDS)if(LOVE.me(g).from)LOVE.me(g).a+=5}},
 source:{n:['Who was the eighth keeper?','Seven badges, seven names, eight files. The Ledger would like to hear from anybody who knows why.'],m:['nobody@inkwell7q3xv.onion','00:31','you found the last one. she always said somebody would and she always said it would be somebody who reads the comments\n\nthere is a clock at the back of the old post office that has been wrong for twenty years. it is not broken. it is just early\n\nwelcome to the quarter, love'],fx(){RISE.xp('tech',135);E.inv('longear',1)}},
 edit:{n:['Brindle, Hale, Pryce: the names in Part Five','The rest burned. The Ledger has been unable to find anybody who minds.'],m:['Fairplay <hello@fairplay.qtr>','We know who you are','You are the person who put four names in a sentence and set fire to everything else. Our legal department has a picture of you on the wall. It is a nice picture.\n\nWhen you are ready to do this for money, we pay on Fridays.'],fx(){RISE.xp('tech',90);RISE.xp('nerve',45)}},
 frontpage:{n:['How we decided what to print','By Saoirse Quinn. It took eleven days, four lawyers and one very patient friend.'],m:['Saoirse <sq@ledger.qtr>','You left your scarf','It is on the back of my chair. I am not giving it back, I have a cold.\n\nI told the editor that you hear things. She has agreed to pay you sixty pounds a day to go on hearing them. You do not have to do anything. You have to keep having ears.\n\nS.'],fx(K){K.f.paper=1}},
@@ -39641,6 +39712,8 @@ const HERE={ellie:'you live ABOVE me. we live in the same BUILDING. come down co
 /* put a week behind you: called once, on the day you arrive */
 function carry(K,w){if(!w||!PAST[w.k])return;w={...w};K.past={k:w.k,h:w.h,p:w.partner||null,at:w.at};
  if(w.k!=='lastlogin')for(const g of LOVE.IDS){const f=NOW(0,w,g);if(!f)continue;const p=LOVE.me(g),s=(w.sc&&w.sc[g])||(f===3?6:2);p.from=f;p.a=max(p.a,[4,9,14,21,30,40,50,56][min(7,s)]);if(w.partner===g)p.home=1}
+ if(w.k!=='lastlogin'){/* everybody you met, whether or not anything came of it */for(const g of new Set(['ellie',...(w.met||[])])){if(!LOVE.IDS.includes(g))continue;const p=LOVE.me(g);p.from=max(p.from||0,1)}
+  SAGA.finish('con',w.k,{who:w.partner||null,met:w.met||LOVE.IDS.filter(g=>LOVE.me(g).from>0),at:w.at,via:w.via})}
  PAST[w.k].fx(K,w);K.past.p=w.k==='lastlogin'?null:w.partner||null;ach('c_past');const P=PAST[w.k];
  E.q(['ledger','/srv/ledger/news.db'],'INSERT INTO stories(sect, head, stand, body, author, at) VALUES (?, ?, ?, ?, ?, ?)','City',P.n[0],P.n[1],P.n[1]+(w.k==='lastlogin'?'\nThe bakery downstairs asked us not to print a photograph.':'\nThe Ledger was the first to report on the events at the Halcyon, and would like to be the last.'),w.k==='frontpage'?'Saoirse Quinn':'Our city desk','today');
  E.mail({from:P.m[0].includes('<')?P.m[0]:P.m[0]+(P.m[0].includes('@')?'':' <unknown@postbox.qtr>'),subj:P.m[1],body:P.m[2]});
@@ -39649,7 +39722,7 @@ E.ON.pastring=e=>LOVE.send(e.g,HERE[e.g]);
 E.DAILY.push(()=>{if(k().f.paper&&!RISE.un(6))E.at(CT.t+490,'ledgerpay',{})});
 /* ---------- the little choice on the way in ---------- */
 let pick=null;
-function form(){const W=weeks(),o=[],seen={};for(const w of W){const q=w.k+(w.partner||'');if(seen[q])continue;seen[q]=1;o.push(w);if(o.length>4)break}if(!o.length)return'';pick=pick&&o.find(w=>w.at===pick.at)||o[0];return`<fieldset class="tpast"><legend>Who remembers you</legend><div>${o.map(w=>`<label><input type="radio" name="past" value="${w.at}" ${pick===w?'checked':''}>${w.partner?facePin(w.partner,'h'):'<span class="face none"></span>'}<span><b>${esc(ENDINFO[w.k][0])}</b><small>${w.k==='lastlogin'?'Somebody else moves in':w.partner?`You and ${CH[w.partner].name}`:'Nobody in particular'}</small></span></label>`).join('')}<label><input type="radio" name="past" value="0"><span class="face none"></span><span><b>No one</b><small>Everybody is a stranger</small></span></label></div></fieldset>`}
+function form(){const W=weeks(),o=[],seen={};for(const w of W){const q=w.k+(w.partner||'');if(seen[q])continue;seen[q]=1;o.push(w);if(o.length>4)break}if(!o.length)return'';pick=pick&&o.find(w=>w.at===pick.at)||o[0];return`<fieldset class="tpast"><legend>Who remembers you</legend><div>${o.map(w=>`<label><input type="radio" name="past" value="${w.at}" ${pick===w?'checked':''}>${w.partner?facePin(w.partner,'h'):'<span class="face none"></span>'}<span><b>${esc(ENDINFO[w.k][0])}</b><small>${w.k==='lastlogin'?'Somebody else moves in':w.partner?`You and ${CH[w.partner].name}`:'Nobody in particular'}</small></span></label>`).join('')}<label><input type="radio" name="past" value="0"><span class="face none"></span><span><b>No one</b><small>A run without the con. You meet its people by going to it</small></span></label></div></fieldset>`}
 const chosen=()=>{const e=document.querySelector('#tcity [name=past]:checked');return e&&+e.value?weeks().find(w=>w.at===+e.value):null};
 /* ---------- a few hours away from the con ---------- */
 let KEEP=null,from=null,last=0,ending=0;
@@ -39677,7 +39750,7 @@ CTY.TK.push(tick);
 /* ---------- things that go on the wall ---------- */
 const a=()=>ACTS.K(),AC={c_home:['Upstairs From a Bakery','Move into the city.',()=>1],c_past:['Old Friends','Move into the city with a week behind you.',null],c_sea:['Out of Here','Take somebody to the sea in the middle of a murder.',null],c_gig:['Invoice Attached','Get paid for code you wrote.',()=>k().st.gigs>0],c_bounty:['With Permission','Get paid by Fairplay for a hole you found.',()=>k().st.bounties>0],c_jar:['Without','Do something for somebody with no name.',()=>k().st.contracts>0],c_letter:['A Friend','Finish what the letter started.',()=>(k().z||{}).end],c_county:['County Council','Change what ten country machines say.',()=>Object.keys(RISE.st().out||{}).length>9],c_map:['Past the Ring Road','Find twenty places outside the city.',()=>RISE.places()>19],c_mapall:['Cartographer','Find every place there is.',()=>RISE.places()>40],c_ten:['Ten','Get any skill to level ten.',()=>RISE.IDS.some(s=>RISE.lv(s)>9)],c_even:['Well Rounded','Get every skill to level five.',()=>RISE.IDS.every(s=>RISE.lv(s)>4)],c_try:['Anything Once','Try forty different things.',()=>RISE.kinds()>39],c_fish:['The One That Did Not','Catch twelve sorts of fish.',()=>Object.keys(a().fish).length>11],c_birds:['In the Book','Photograph ten sorts of bird.',()=>Object.keys(a().birds).length>9],c_runs:['Top Line','Set a time on every road run.',()=>ACTS.runs().every(r=>a().best['run_'+r.id]!==undefined)],c_cup:['Kart Four','Win the third cup at Apex.',()=>(a().rec.kart||0)>2],c_fly:['Any Landing','Bring the aeroplane back in one piece.',()=>a().n.fly>0],c_live:['Two Toothbrushes','Live with somebody.',()=>LOVE.IDS.some(i=>LOVE.me(i).live)],c_all:['Everybody','Know all twenty-two of them in the city.',()=>LOVE.IDS.every(i=>LOVE.me(i).st>0)],c_close:['A Full Table','Be close to eight people at once.',()=>LOVE.IDS.filter(i=>LOVE.me(i).st>2).length>7],c_month:['A Month of Fridays','Last thirty days without being caught.',()=>CT.life>30],c_small:['Little and Often','Do all three small things on ten days.',()=>(RISE.st().full||0)>9],c_season:['A Season in the Quarter','See the season through to the pier.',()=>RISE.st().fin]};
 for(const i in AC)ACH[i]=[AC[i][0],AC[i][1]];
-let aT=4;CTY.TK.push(dt=>{if((aT-=dt)>0||!k()||k().night||!S.inWorld)return;aT=5;for(const i in AC)if(AC[i][2]&&!(META.ach||{})[i])try{if(AC[i][2]())ach(i)}catch(e){}});
+let aT=4;const awards=dt=>{if((aT-=dt)>0||!k()||k().night||!S.inWorld)return;aT=5;for(const i in AC)if(AC[i][2]&&!(META.ach||{})[i])try{if(AC[i][2]())ach(i)}catch(e){}};CTY.TK.push(awards);awards.in=1;
 return{PAST,HERE,weeks,carry,form,chosen,menu,can,go,back,night,plan,AC,get keep(){return KEEP}}})();
 
 /* ============ THE WORLD: ITS SHAPE ============
@@ -41838,7 +41911,7 @@ function small(k,liv,up){const id='o'+k+liv.join()+(up?1:0);let c=GEO.get(id);if
  if(k==='tern'){hull(g,L,B,.62,[[-.3,.12,b],[.12,.62,a]],{n:14,bow:.16,cls:'pl:x:2'});deckOf(g,L,B,.14,-L/2+.15,L*.36,0,'pl','#d9d4c6',1);for(const x of[-1.1,.35])g.box('sf:timber',x-.18,.36,-B/2+.12,x+.18,.42,B/2-.12,TEAK,{f:'nsewtb'});g.box('pl',-L/2-.34,.05,-.17,-L/2+.02,.98,.17,DK,{r:.35});g.box('pl',-L/2-.3,-.5,-.05,-L/2-.12,.1,.05,'#3a3d42',{r:.5});g.rod('pl',[-L/2+.05,.86,0],[-L/2+.75,.92,.12],.025,DK);g.box('pl',.9,.14,-.3,1.3,.42,.3,'#c8402f',{r:.6});g.box('em',L*.46,.72,-.05,L*.46+.08,.8,.05,'#28ff70',{d:[2,0,6,0],f:'nsewt'})}
  else if(k==='harrier'){hull(g,L,B,1.15,[[-.5,.2,b],[.2,.95,a],[.95,1.15,b]],{n:18,bow:.45});deckOf(g,L,B,1.12,L*.02,L*.48,0,'pl',WH,1);deckOf(g,L,B,.55,-L/2+.1,L*.02,0,'sf:timber',TEAK,1);g.box('pl',.2,1.12,-1.02,2.9,1.62,1.02,WH,{r:.35,f:'nsewt'});/* from inside you look straight through it: the panes only have an outside */{const pane=(a,b,c,d)=>{const n=[(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),0,(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])];const m=[(a[0]+c[0])/2-.4,(a[2]+c[2])/2];if(n[0]*m[0]+n[2]*m[1]<0)[a,b,c,d]=[b,a,d,c];g.q('pl',a,b,c,d,[.06,.25,.06,.25],GL)},ed=(a,b)=>g.rod('pl',a,b,.022,'#d9dcdc',{r:.3,m:.4});pane([1.9,1.6,1.02],[1.9,1.6,-1.02],[1.0,2.35,-.9],[1.0,2.35,.9]);for(const s of[-1,1]){pane([1.9,1.6,s*1.03],[-.5,1.55,s*1.12],[-.4,2.35,s*.98],[1.0,2.35,s*.92]);ed([1.9,1.6,s*1.03],[1.0,2.42,s*.92]);ed([1.0,2.38,s*.92],[-.4,2.38,s*.98]);ed([-.5,1.55,s*1.12],[-.4,2.42,s*.98])}ed([1.9,1.6,1.03],[1.9,1.6,-1.03])}g.box('pl',-1.6,2.42,-1.08,1.15,2.52,1.08,WH,{r:.4,f:'nsewtb'});for(const s of[-1,1])g.box('pl',-1.55,.6,s*1.02-.03,-1.48,2.42,s*1.02+.03,'#d9dcdc',{r:.3,m:.5});g.box('pl',.0,.55,-.9,.5,1.5,-.1,'#d9d4c6',{r:.5});g.cyl('pl',-.12,1.35,-.5,.02,1.36,.19,14,DK,{r:.4});g.box('pl',-1,.55,-.75,-.5,1.05,-.25,b,{r:.8});g.box('pl',-1.08,1.05,-.75,-.98,1.6,-.25,b,{r:.8});g.box('pl',-3.9,.55,-1.1,-3.3,.98,1.1,'#e6e0d0',{r:.8});for(const z of[-.55,.55]){g.box('pl',-L/2-.5,.2,z-.22,-L/2,1.35,z+.22,DK,{r:.3})}rail(g,[[L*.12,-1.18],[L*.3,-.98],[L*.45,-.24],[L*.45,.24],[L*.3,.98],[L*.12,1.18]],1.15);g.cyl('pl',-.6,2.5,0,.03,3.7,.02,6,WH);g.box('em',-.66,3.7,-.06,-.54,3.82,.06,'#ffffff',{d:[2,0,8,0],f:'nsewt'});g.box('em',2.5,1.62,-.7,2.6,1.7,-.6,'#ff2a20',{d:[2,0,6,0],f:'nsewt'});g.box('em',2.5,1.62,.6,2.6,1.7,.7,'#28ff70',{d:[2,0,6,0],f:'nsewt'})}
  else if(k==='petrel'){hull(g,L,B,1.15,[[-.8,.12,b],[.12,.98,a],[.98,1.15,TEAK]],{n:20,bow:.35});deckOf(g,L,B,1.13,-L*.12,L*.48,0,'sf:timber',TEAK,1);deckOf(g,L,B,1.13,-L/2+.1,-L*.12,1.0,'sf:timber',TEAK,1);g.q('sf:timber',[-5.6,.55,1],[-1.5,.55,1],[-1.5,.55,-1],[-5.6,.55,-1],[0,0,4,2],'#9a7a52',SD,[0,1,0]);for(const s of[-1,1])g.box('sf:timber',-5.6,.55,s>0?.62:-1,-1.5,1.12,s>0?1:-.62,TEAK,{f:'nst'});g.box('sf:timber',-1.5,1.12,-1.05,3,1.6,1.05,'#8a5a34',{f:'nsewt'});for(const s of[-1,1])for(let i=0;i<4;i++)g.box('pl',-.9+i*.95,1.24,s*1.06-.01,-.3+i*.95,1.48,s*1.06+.01,GL,{r:.07,f:s>0?'s':'n'});g.box('pl',-1.55,.6,-.35,-1.48,1.5,.35,'#4a3322',{r:.7,f:'w'});g.cyl('pl',-4.4,.55,0,.05,1.4,.04,8,TEAK);for(let i=0;i<12;i++){const p=q=>[-4.45,1.42+Math.sin(q/12*2*PI)*.42,Math.cos(q/12*2*PI)*.42];g.rod('pl',p(i),p(i+1),.02,'#c9a24a',{m:.6,r:.3})}
-  g.cyl('sf:timber',1.2,1.1,0,.11,16.6,.06,10,'#b98f5a');if(!up)g.rod('pl',[1.1,2.5,0],[-4.6,2.4,0],.07,'#b98f5a',{r:.6});for(const s of[-1,1])g.rod('pl:x:2',[1.2,16.2,0],[.9,1.15,s*1.86],.014,'#4a4d52');g.rod('pl:x:2',[1.2,16.4,0],[L*.485,1.5,0],.014,'#4a4d52');g.rod('pl:x:2',[1.2,16.4,0],[-L*.49,1.2,0],.014,'#4a4d52');
+  g.cyl('pl',1.2,1.1,0,.11,16.6,.06,14,'#b98f5a',{r:.45});if(!up)g.rod('pl',[1.1,2.5,0],[-4.6,2.4,0],.07,'#b98f5a',{r:.6});for(const s of[-1,1])g.rod('pl:x:2',[1.2,16.2,0],[.9,1.15,s*1.86],.014,'#4a4d52');g.rod('pl:x:2',[1.2,16.4,0],[L*.485,1.5,0],.014,'#4a4d52');g.rod('pl:x:2',[1.2,16.4,0],[-L*.49,1.2,0],.014,'#4a4d52');
   if(!up){g.rod('pl',[.9,2.66,0],[-4.4,2.56,0],.16,'#efe9da',{r:.95});g.rod('pl',[1.7,15,0],[L*.47,1.75,0],.08,b,{r:.95})}rail(g,[[-L*.12,-1.86],[L*.1,-1.8],[L*.3,-1.3],[L*.47,-.16],[L*.47,.16],[L*.3,1.3],[L*.1,1.8],[-L*.12,1.86]],1.12);g.box('em',1.14,16.6,-.06,1.26,16.74,.06,'#ffffff',{d:[2,0,8,0],f:'nsewt'})}
  else{hull(g,L,B,2.1,[[-1,.4,b],[.4,1.8,a],[1.8,2.1,WH]],{n:22,bow:.8});deckOf(g,L,B,2.08,-L*.24,L*.48,0,'sf:timber',TEAK,1.2);deckOf(g,L,B,1.3,-L/2+.15,-L*.24,0,'sf:timber',TEAK,1.2);g.box('pl',-4.4,2.08,-1.9,4.6,4.05,1.9,WH,{r:.35,f:'nsewt'});g.box('pl',-3.9,2.7,-1.93,4.4,3.6,1.93,GL,{r:.07,m:.2,f:'ns'});g.q('pl:x:2',[5.9,2.2,1.6],[5.9,2.2,-1.6],[4.6,4.05,-1.75],[4.6,4.05,1.75],[.07,.2,.07,.2],GL);for(const s of[-1,1])g.tri('pl:x:2',[4.6,2.1,s*1.9],[5.9,2.2,s*1.6],[4.6,4.05,s*1.75],[.4,0,.4,0,.4,0],WH);
   g.box('pl',-4.8,4.05,-2.1,4.4,4.2,2.1,WH,{r:.4,f:'nsewtb'});g.box('pl',1.9,4.2,-1.2,2.7,5.0,1.2,WH,{r:.4});g.q('pl',[2.9,4.95,1.2],[2.9,4.95,-1.2],[2.4,5.7,-1.1],[2.4,5.7,1.1],[.07,.2,.07,.2],GL);g.rod('pl',[2.4,5.7,1.1],[2.4,5.7,-1.1],.02,'#d9dcdc',{r:.3});for(const s of[-1,1])g.rod('pl',[2.9,4.95,s*1.2],[2.4,5.7,s*1.1],.02,'#d9dcdc',{r:.3});g.cyl('pl',1.75,4.86,.4,.02,4.88,.24,14,DK);g.box('pl',.4,4.2,.0,1,4.75,.8,b,{r:.8});g.box('pl',.3,4.75,.0,.42,5.4,.8,b,{r:.8});g.box('pl',-3.6,4.2,-1.6,-2.2,4.62,1.6,'#e6e0d0',{r:.85});rail(g,[[1.8,-2],[-4.6,-2],[-4.6,2],[1.8,2]],4.2);rail(g,[[-L*.1,-2.5],[L*.2,-2.3],[L*.38,-1.4],[L*.475,-.2],[L*.475,.2],[L*.38,1.4],[L*.2,2.3],[-L*.1,2.5]],2.08);boat(g,-L*.42,2.1,0,2.8,'#6a7278');g.rod('pl',[-2.4,4.2,-1.8],[-3.2,6.6,-1.4],.08,WH);g.rod('pl',[-2.4,4.2,1.8],[-3.2,6.6,1.4],.08,WH);g.box('pl',-3.4,6.5,-1.5,-2.9,6.66,1.5,WH,{r:.4});g.box('pl',-3.35,6.9,-.7,-3.0,7.05,.7,'#d8dcde',{r:.4});g.box('em',-3.25,7.1,-.08,-3.1,7.26,.08,'#ffffff',{d:[2,0,8,0],f:'nsewt'});g.box('em',4.2,4.2,-1.9,4.35,4.34,-1.75,'#ff2a20',{d:[2,0,7,0],f:'nsewt'});g.box('em',4.2,4.2,1.75,4.35,4.34,1.9,'#28ff70',{d:[2,0,7,0],f:'nsewt'})}
@@ -42648,7 +42721,7 @@ const say=C=>{const r=st();return C.rank>r.f?`${C.n} takes ${N[C.rank]} and abov
 const s=k=>{const q=K()&&K().st;return q&&q[k]||0},sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),cnt=o=>Object.keys(o||{}).length;
 const conts=()=>new Set(Object.keys(st().vis).map(n=>{const c=ATLAS.byName?ATLAS.COUNTRY.find(c=>c.n===n):null;return c?c.G.c:0})).size;
 const lv=()=>RISE.IDS.reduce((a,i)=>a+RISE.lv(i),0)-RISE.IDS.length;
-const Q={made:n=>['Earn '+gb(n),()=>s('made'),n,1],pals:n=>[`${n} people who would vouch for you`,()=>LOVE.IDS.filter(i=>LOVE.me(i).st>=1).length,n],towns:n=>[`Be seen in ${n} towns`,()=>cnt(st().ct),n],lands:n=>[`Stamps from ${n} countries`,()=>cnt(st().vis),n],conts:n=>[`Set foot on ${n} continents`,conts,n],skill:n=>[`${n} skill levels, all told`,lv,n],ch:n=>[`Finish ${n===1?'a chapter':n+' chapters'} of your season`,()=>RISE.st().fin?8:RISE.st().ch-1,n],
+const Q={made:n=>['Earn '+gb(n),()=>s('made'),n,1],pals:n=>[`${n} people who would vouch for you`,()=>LOVE.IDS.filter(i=>LOVE.me(i).st>=1).length+cnt(K().vouch),n],towns:n=>[`Be seen in ${n} towns`,()=>cnt(st().ct),n],lands:n=>[`Stamps from ${n} countries`,()=>cnt(st().vis),n],conts:n=>[`Set foot on ${n} continents`,conts,n],skill:n=>[`${n} skill levels, all told`,lv,n],ch:n=>[`Finish ${n===1?'a chapter':n+' chapters'} of your season`,()=>RISE.st().fin?8:RISE.st().ch-1,n],
  rent:()=>['Owe nobody any rent',()=>K().debt||Object.values(K().homes).some(h=>h.late)?0:1,1],read:n=>[`Read ${n} guides`,()=>cnt(K().read),n],own:()=>['Own the roof over your head',()=>Object.values(K().homes).some(h=>h.own)?1:0,1],air:n=>[`Take ${n===1?'a flight':n+' flights'}`,()=>s('flights'),n]};
 const gb=n=>'£'+n.toLocaleString('en-GB');
 const UP=[()=>[Q.rent(),Q.made(600),Q.pals(3),Q.towns(3)],()=>[Q.made(3000),Q.skill(8),Q.lands(3),Q.ch(1)],()=>[Q.made(10000),Q.lands(8),Q.air(3),Q.read(12)],()=>[Q.made(30000),Q.own(),Q.conts(2),Q.ch(3)],()=>[Q.made(80000),Q.lands(24),Q.skill(25),Q.conts(3)],()=>[Q.made(200000),Q.lands(45),Q.towns(60),Q.ch(6)],()=>[Q.made(500000),Q.lands(70),Q.conts(5),Q.read(30)],()=>[Q.made(1200000),Q.lands(110),Q.skill(40),Q.towns(150)],()=>[Q.made(3000000),Q.lands(180),Q.conts(7),Q.ch(8)]];
@@ -42731,7 +42804,8 @@ const at=(d,h,m)=>(MON+d-1)*1440+h*60+(m||0);
 const con=()=>{const K=k();return K?K.con||'done':null};
 /* while it is still to come, or still going on, its people are busy with it */
 const ahead=()=>{const K=k();return!!K&&!K.night&&(K.con==='soon'||K.con==='on'||K.con==='shut')};
-const away=id=>ahead()&&id!=='ellie';
+/* and somebody you've never been in a saga with isn't about at all: whoever is minding their counter is */
+const away=id=>ahead()&&id!=='ellie'||!SAGA.knows(id);
 const OPEN=[0,at(1,5),at(2,9),at(3,9),at(4,9)],SHUT=[0,at(1,20,30),at(2,14),at(3,14),at(4,14)],T1=at(1,16,12);
 /* the day you could walk in on right now: 1 to 4, or 0 */
 function now(){if(con()!=='soon')return 0;for(let d=1;d<5;d++)if(CT.t>=OPEN[d]&&CT.t<SHUT[d])return d;return 0}
@@ -42773,13 +42847,14 @@ const EV={
  env:[at(3,21,10),()=>E.text('Ellie','i\'m back. i put it under your door. it\'s from pam. i haven\'t opened it. i held it up to the light a bit')],
  thu0:[at(4,9),()=>E.note('Registration for the con shuts for good at two today','var(--butter)')],
  part2:[at(4,12),()=>E.text(MOTH,'PART TWO OF FIVE. "Her name was Nell. Her handle was lacewing. I found out something about her, and I gave it to V.H., and at one in the morning he put it on the projector."')],
- shut:[at(4,14),()=>{const K=k();K.con='shut';E.note('Registration has shut. The rest of the con will happen without you','var(--dim)')}],
+ shut:[at(4,14),()=>{const K=k();/* somebody who has never been gets one more chance: a phone call, wherever they are */if(!(META.ways||{}).con&&!K.f.grace){K.f.grace=1;ring('w_last',at(4,22),()=>shutIt());return}shutIt()}],
  part3:[at(5,12),()=>E.text(MOTH,'PART THREE OF FIVE. "There were two of us on that roof when she went over. I was one. The other one has never told a soul. I\'m giving them until Sunday."'),1],
  part4:[at(6,12),()=>E.text(MOTH,'PART FOUR OF FIVE. "I recorded every one of you. On Sunday at four, with our names, I\'m going to let them all go. Unless four of the seven decide otherwise."'),1],
  gone:[at(7,15,51),()=>E.note('tellthemoth.net has stopped answering','var(--coral)'),1],
  sun3:[at(7,16,30),()=>{E.text('Ellie','it\'s gone four. i had the radio on and mr demir had the telly on and there was nothing. she said sunday. she always turns up when she says');LEDGER('Countdown ends in silence','Nobody knows who took tellthemoth.net down, nine minutes before the end.','At nine minutes to four on Sunday the website that had promised to name five people stopped answering.\nCTRL+ALT+CON\'s deputy chair, Owen Pryce, called the week "a cruel hoax on a sick woman\'s friends". There was a standing ovation. He is expected to be the next chair.\nPolice say the death of Pamela Teague, 54, was misadventure.\nThe Ledger would still like to hear from anyone who was at the first one.')},1],
- over:[at(8,8),()=>{const K=k();K.con='missed';WORK.welcome('missed');E.text('DS Hart','The coroner has it down as misadventure. I\'ve got a drawer for the ones I don\'t believe. Thank you for the six minutes. Hart');ring('w_missed',at(9,0),()=>{})},1]};
+ over:[at(8,8),()=>{const K=k();K.con='missed';ach('s_missed');WORK.welcome('missed');E.text('DS Hart','The coroner has it down as misadventure. I\'ve got a drawer for the ones I don\'t believe. Thank you for the six minutes. Hart');ring('w_missed',at(9,0),()=>{})},1]};
 E.ON.week=e=>{const v=EV[e.id];if(!v)return;const c=con();if(v[2]?c!=='shut':c!=='soon')return;v[1]()};
+const shutIt=q=>{k().con='shut';if(!q)E.note('Registration has shut. The rest of the con will happen without you','var(--dim)')};
 const flag=(...L)=>{for(const x of L)S.f[x]=1};
 
 /* ---------- the phone rings ---------- */
@@ -42788,19 +42863,23 @@ let rang=0;const lost={};
 function ring(sc,until,miss){const K=k();K.ring={sc,until};lost[sc]=miss;rang=-99;if(PLAY.skipping){PLAY.halt();setTimeout(()=>answer(1),950)}}
 const MISS={w_call:()=>EV.call,w_hart:()=>EV.hart,w_tape:()=>EV.tape,w_part1:()=>EV.part1};
 function answer(woken){const K=k();if(!K||!K.ring||busy)return;if(!woken&&!(WD.active&&!VEH.me&&!WG.on&&!DESK.on&&!COP.w&&!LOVE.with&&$('world').classList.contains('on')&&!$('ov').classList.contains('on')))return;
- const sc=K.ring.sc;K.ring=null;if(sc==='w_call')K.callHome=PLAY.inHome()&&PLAY.inn==='home0'?1:0;$('fade').classList.remove('on');play(sc)}
+ const sc=K.ring.sc;if(sc==='w_last')return lastCall();K.ring=null;if(sc==='w_call')K.callHome=PLAY.inHome()&&PLAY.inn==='home0'?1:0;$('fade').classList.remove('on');play(sc)}
 function play(sc,then){WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';run([{hide:1},...scr(sc)],()=>{if(sc==='w_part1')flag('part1_heard');PLAY.save();if(then)then();else PLAY.hub()})}
+/* the last call: from anywhere on the planet, straight to the con */
+function lastCall(){if(typeof RAIL!=='undefined'&&RAIL.ride||typeof FLY!=='undefined'&&FLY.ride||typeof SEA!=='undefined'&&(SEA.ride||HELM.me))return;const K=k();K.ring=null;WD.active=false;WD.vx=WD.vz=0;$('prompt').style.display='none';$('fade').classList.remove('on');
+ run([{hide:1},...scr('w_last'),{choice:[{t:'Go, now',hint:'What is left of a week at the con. Your life here waits until you are back',then:()=>[()=>{pend=1}]},{t:'Let it go',hint:'It will happen without you',then:()=>[()=>{pend=2}]}]}],()=>{const p=pend;pend=null;if(p===1)return go(4,'last');shutIt(1);E.text('Ellie','ok. ok! i\'ll tell you all about it');PLAY.save();PLAY.hub()})}
 let tT=0;
 function tick(dt){const K=k();if(!K||(tT-=dt||.016)>0)return;tT=.5;look();if(K.night)return;if(!K.ring)return;
  if(CT.t>K.ring.until){const sc=K.ring.sc;K.ring=null;const m=lost[sc]||(sc==='w_missed'?null:null);if(m)m();else voicemail(sc);return}
  answer();if(K.ring&&CT.t-rang>9){rang=CT.t;if(K.ring.sc!=='w_missed'){E.note('Your phone is ringing','var(--butter)');if(typeof sfx==='function')sfx('notify')}}}
 /* after a reload the message is all that is left of a call */
-function voicemail(sc){const m={w_call:'call',w_hart:'hart',w_tape:'tape',w_part1:'part1'}[sc];if(!m)return;const t=CT.t;EV[m][1]();const K=k(),r=lost[sc];K.ring=null;if(r)r();CT.t=t}
-CTY.TK.push(tick);
+function voicemail(sc){const m={w_call:'call',w_hart:'hart',w_tape:'tape',w_part1:'part1',w_last:'shut'}[sc];if(!m)return;const t=CT.t;EV[m][1]();const K=k(),r=lost[sc];K.ring=null;if(r)r();CT.t=t}
+CTY.TK.push(tick);tick.in=1;// a phone rings indoors too
 
 /* ---------- what to do next, while the con is coming ---------- */
 function goal(){const K=k();if(con()!=='soon'||K.night)return null;const a=WORK.arcNow();if(a&&(a.id==='login'||a.id==='mail')&&!K.f.noarc&&CT.t<at(1,8))return null;
  const d=now(),t=CT.t,way=()=>DOOR&&WD.reg==='city'&&Math.hypot(WD.x-DOOR.x,WD.z-DOOR.z)<Math.hypot(WD.x-TOWN.P.station.dx,WD.z-TOWN.P.station.dz)?{x:DOOR.x,z:DOOR.z}:{pl:'station'};
+ if(K.f.grace)return{t:'Ellie is ringing from the con',s:'Stand still for a minute and answer it. They have not quite shut.'};
  if(t<OPEN[1])return{t:'The con starts on Monday',s:t<at(0,12)?'The 16:12 from Central Station. The weekend is yours.':'The 16:12 from Central Station. Today is yours.'};
  if(d===1)return t<T1?{t:'Catch the 16:12 to the con',s:'Central Station, Platform 4. Or pack at home and do it properly.',pl:'station'}:{t:'Get to the con',s:'There is a train every ten minutes. Registration shuts at half past eight.',...way()};
  if(d)return{t:'Go to the con',s:`Registration shuts at two${d===4?', for good':''}. A train from Central Station, or walk.`,...way()};
@@ -42831,6 +42910,7 @@ const woke=()=>{const K=k();if(!K||now()!==1||CT.t>=at(1,15,30)||K.f.wkmon||!PLA
 const KNOW=['hart_rang','pam_said_seven','pam_call','confessed','lied_pam','refused_pam','told_hart','path_police','path_alone'];
 function go(d,how){const K=k();if(busy||!K||con()!=='soon')return;busy=1;
  const c=S,cash=min(S.money,250),st=K.week?JSON.parse(JSON.stringify(K.week)):friday(K.h||K.user),t0=CT.t,hm=CT.hm();
+ SAGA.entered('con',how==='last'?'last':d>1?'late':how==='home'?'home':how==='walk'?'walk':t0<T1+1?'train':'late');
  K.con='on';K.con0=t0;K.took=cash;K.ring=null;S.money=round((S.money-cash)*100)/100;PLAY.save(1);
  const f=$('fade');f.classList.add('on');WD.active=false;if(typeof sfx==='function')sfx('whoosh');
  setTimeout(()=>{try{PLAY.leave();S=st;S.link=K.lid;S.money=round(cash);S.skill=max(S.skill,c.skill||0);for(const x of KNOW)if(c.f[x])S.f[x]=1;beatBusy=false;S.inWorld=1;delete S.pos;WD.area=null;set(d,how,hm,K)}finally{busy=0;setTimeout(()=>f.classList.remove('on'),300)}},480)}
@@ -42844,23 +42924,23 @@ function set(d,how,hm,K){show('world');
  S.f.late_how=how;S.wakeAt='room1337';
  if(d===1){gone(1,3);return open('foyer',scr('l_mon'))}
  S.f.late=d;S.lateAt=hm;S.alibi=K.callHome?'ellie':null;S.unl.clues=S.unl.hang=1;S.f.pam_said_seven=1;
- gone(d,d===2?1:d===3?0:CT.h<12?0:1);
+ gone(d,d===2?1:d===3?0:CT.h<12?0:1);if(how==='last')S.lateAt='14:40';
  if(d>2){S.calls[1]=1;S.unl.keys=1;knowKey('pam');for(const x of['ididnt','onefor'])if(!S.clues.includes(x))S.clues.push(x);if(!S.f.path_police)S.f.path_alone=1}
  if(d>3)S.clues.push('part1');
  open('foyer',[...scr('l_in'),()=>{teleportArea('room1337')}])}
 
 /* ---------- home again ---------- */
 /* can this ending go home to the life it left from? */
-function canHome(e){if(!S||!S.link||S.replay||e==='lastlogin')return false;const s=PLAY.saved();return!!(s&&s.city&&!s.over&&s.city.lid===S.link&&s.city.con==='on')}
+function canHome(e){if(!S||!S.link||S.replay||!SAGA.BY.con.ends[e].go)return false;const s=PLAY.saved();return!!(s&&s.city&&!s.over&&s.city.lid===S.link&&s.city.con==='on')}
 /* the ending is written into the life straight away, so that going home can wait until another evening */
-function ended(e){if(!canHome(e))return false;const s=PLAY.saved(),W=TIES.weeks()[0];s.city.ended={m:S.money||0,at:W?W.at:0};PLAY.write(s);return true}
+function ended(e){if(!canHome(e)){if(S&&S.link&&!S.replay)SAGA.stopRun('con',e);return false}const s=PLAY.saved(),W=TIES.weeks()[0];s.city.ended={m:S.money||0,at:W?W.at:0};PLAY.write(s);return true}
 function home(){$('card').classList.remove('on');const s=PLAY.saved(),K=s.city,st={money:(K.ended||{}).m},w=TIES.weeks().find(q=>K.ended&&q.at===K.ended.at)||TIES.weeks()[0],t0=K.con0||K.t,t1=at(8,9,5);
  K.con='done';delete K.ended;delete K.week;delete K.ring;K.q=K.q.filter(e=>e.k!=='week');K.pos=null;s.money=round((s.money+max(0,min(st.money||0,400)))*100)/100;
  PLAY.resume(s,{built:()=>{// a week goes by without you: the rent, the prices, the news
    for(let t=t0;t<t1;t+=90){CT.t=t;E.clock()}CT.t=t1;E.clock();S.f.back_job=1;const C=S.city;C.t=t1;C.hp=100;C.cal=max(C.cal,60);
-   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up')}),500)})}
+   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up');SAGA.keep()}),500)})}
 /* "Carry on" for a life whose week is still being played: back to the con if that save is still there */
-function carryOn(s){const K=s.city;if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
+function carryOn(s){const K=s.city;if(s.over)return PLAY.resume(s);if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
 const inWeek=s=>{const a=s&&s.city&&s.city.con==='on'?readSlot('auto'):null;return a&&a.link===s.city.lid&&!a.ending?a:null};
 
 /* ---------- the front of the con centre while it's on: a banner three storeys high, flags, barriers, notices ---------- */
@@ -42891,6 +42971,204 @@ const pick=(a,b)=>ahead()?a:b;
 /* shut because everyone who runs it is at the con */
 const shut=id=>ahead()&&id==='under';
 return{ended,at,con,ahead,away,now,goal,begin,start,friday,ring,play,go,ask,row,homeRow,woke,canHome,home,carryOn,inWeek,paper,pick,shut,line,EV,get ringing(){const K=k();return!!(K&&K.ring)}}})();
+
+/* ============ SAGAS: the frame every story hangs on ============
+   A run is one life. It starts on Friday 26 June and time goes forward. Along the way there are sagas: stories with a
+   place, a stretch of days, and only so many ways in. A saga ends in one of its own endings, and the ending decides
+   whether the run goes on, what the world is like afterwards and who is in it with you. You can chain as many as there
+   are. To see another ending you start again: from the beginning, or from the morning after the last saga you finished.
+
+   Everybody you can be close to belongs to a saga. Until you've lived through it and met them there, the city only has
+   strangers in it (knows, voice).
+
+   Each saga keeps its own endings, postgame and achievements. SAGA.add describes one; docs/SAGAS.md says how to write
+   another. What a run has been through is S.city.run; what a file has seen is META. */
+const SAGA=(()=>{
+const LIST=[],BY={},k=()=>S&&S.city,DAY=1440;
+const add=o=>{LIST.push(o);BY[o.id]=o;return o};
+
+/* ---------- dates ---------- */
+/* minute 0 of a life is midnight, Monday 22 June */
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'],WDAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const day=t=>new Date(Date.UTC(2026,5,22)+Math.floor(t/DAY)*864e5);
+const date=(t,o)=>{const d=day(t),n=d.getUTCDate()+' '+MONTH[d.getUTCMonth()];return o==='short'?d.getUTCDate()+' '+MONTH[d.getUTCMonth()].slice(0,3):o==='plain'?n:WDAY[d.getUTCDay()]+' '+n};
+
+/* ---------- this run ---------- */
+/* {id, t0, chain:[{s, e, t, who, met, w}], w:{what the world is like}} */
+function run(){const K=k();if(!K)return null;if(!K.run){K.run={id:K.lid||'L'+Date.now().toString(36),t0:(K.d0||0)*DAY,chain:[],w:{}};
+  // a life from before sagas were written down: the week it remembers is its first
+  if(K.past&&K.past.k&&K.past.k!=='lastlogin')K.run.chain.push({s:'con',e:K.past.k,t:K.con==='done'?WEEK.at(8,9):K.run.t0,who:K.past.p||null,at:K.past.at,met:[]})}return K.run}
+const chain=()=>{const r=run();return r?r.chain:[]},last=()=>{const c=chain();return c[c.length-1]||null};
+/* what an ending left behind, for anything that wants to ask: SAGA.world('tapes') */
+const world=q=>{const r=run();return r?r.w[q]:undefined};
+/* prices, pay and the police all move a little with what you did. Every saga you finish counts */
+let mk=null,mv=null;
+function mod(q){const r=run();if(!r||!r.chain.length)return 1;const id=r.id+r.chain.map(c=>c.e).join();if(mk!==id){mk=id;mv={};for(const c of r.chain){const e=BY[c.s]&&BY[c.s].ends[c.e],m=e&&e.mod;if(m)for(const x in m)mv[x]=(mv[x]||1)*m[x]}}return mv[q]||1}
+
+/* ---------- who you've met ---------- */
+/* properly: in a saga you've lived through. LOVE keeps them from then on */
+function knows(g){const K=k();if(!K)return true;if(K.night)return true;const p=K.love&&K.love.p&&K.love.p[g];return!!(p&&(p.st>0||p.from>0))}
+/* until then, somebody else signs their messages: a shop, a desk, a class. Nobody meets a person through a letter */
+const VOICE={ellie:['Proof, downstairs','the baker'],nyx:['The Undercroft','the keyholder'],ada:['Evening classes','the tutor'],petra:['The garage','the mechanic'],saoirse:['The Ledger','the reporter'],sunny:['The Guildhall','the clerk'],kit:['Second Chance','the shopkeeper'],priya:['Tern Hosting','the night engineer'],yuki:['The Lucky Lobster','the dealer'],rin:['The packet switch','the repairer'],bea:['The Guild','the council engineer'],mira:['Central Station','the announcer'],tilly:['The museum','the curator'],linda:['Brindle & Co, IT','the help desk'],juno:['CapsLock','the streamer'],vesper:['The Halcyon','the night manager'],fern:['The Halcyon','the front desk'],pia:['The square','the busker'],wren:['The baths','the lifeguard'],noor:['A solicitor','the solicitor'],delphine:['Brightside','the consultant'],astrid:['The observatory','the astronomer']};
+let vk='',vr=null;
+function strangers(){const K=k();if(!K||K.night)return null;const L=ROM.filter(g=>!knows(g)),key=L.join();if(key!==vk){vk=key;vr=L.length?new RegExp('\\b('+L.map(g=>CH[g].name).join('|')+')\\b(?! (?:Sands|Marsh|Raman|\\d))','g'):null}return vr}
+const BYN={};for(const g of ROM)BYN[CH[g].name]=g;
+/* a line of text, with anybody you haven't met turned back into the place they work */
+const tx=t=>{if(typeof t!=='string')return t;const r=strangers();if(!r)return t;r.lastIndex=0;return t.replace(r,(m,n,i)=>{const v=(VOICE[BYN[n]]||[,'somebody'])[1];return i===0||/[.!?\n"]\s*$/.test(t.slice(0,i))?v[0].toUpperCase()+v.slice(1):v})};
+/* an evening with some people you know and some you don't: the ones you don't are only voices, and don't grow closer */
+function strip(t){for(const g of ROM){if(knows(g))continue;const v=(VOICE[g]||[,'somebody'])[1],V=v[0].toUpperCase()+v.slice(1);t=t.replace(new RegExp('^(\\s*)'+g+'(?:\\.\\w+)?:','gm'),'$1"'+V+'":').replace(new RegExp('^\\s*\\[love '+g+' [^\\]]*\\][^\\n]*\\n?','gm'),'')}return tx(t)}
+/* who a message is from */
+const from=w=>{const n=String(w).replace(/[ <,].*$/,''),g=BYN[n];return g&&!knows(g)?w.includes('<')?(VOICE[g]||[n])[0]+w.slice(w.indexOf(' <')):(VOICE[g]||[n])[0]:w};
+
+/* ---------- finishing one ---------- */
+/* called when the run goes on from an ending: written into the life before the first morning */
+function finish(id,e,o){const K=k(),r=run(),Z=BY[id],X=Z.ends[e]||{};o=o||{};r.chain=r.chain.filter(c=>c.s!==id);r.chain.push({s:id,e,t:Math.round(CT.t),who:o.who||null,at:o.at,met:o.met||[],via:o.via||null});
+ Object.assign(r.w,typeof X.w==='function'?X.w(o):X.w||{});mk=null;vk='-';ach('s_chain');if(r.chain.length>1)ach('s_two')}
+/* the morning after: the place a chain can be picked up from. One is kept, for the last saga you finished. Mornings
+   from before it go: what's behind an ending is behind it */
+const mkK=()=>slotKey('city')+'_saga';
+const kept=()=>{try{const m=JSON.parse(LS.get(mkK())||'null'),s=PLAY.saved();return m&&s&&s.city&&s.city.run&&s.city.run.id===m.run?m:null}catch(e){return null}};
+function keep(){const K=k(),c=last();if(!K||!c)return;PLAY.cut(CT.t-1);const put=()=>LS.set(mkK(),JSON.stringify({run:run().id,s:c.s,e:c.e,t:Math.round(CT.t),who:c.who,at:Date.now(),d:JSON.stringify(S)}));try{localStorage.removeItem(mkK());put()}catch(e){PLAY.cut(1e12);try{put()}catch(x){}}}
+const forget=()=>{try{localStorage.removeItem(mkK())}catch(e){}};
+/* what to call that place */
+const keptName=m=>`The morning after ${BY[m.s]?BY[m.s].n:'the last one'}`;
+/* go back there. From the title, the phone or the end of a run */
+function again(){const m=kept();if(!m)return false;let s=null;try{s=JSON.parse(m.d)}catch(e){}if(!s)return false;delete s.over;LS.set(slotKey('city')+'_ck','[]');PLAY.write(s);ach('s_back');return s}
+/* an ending that nothing comes after */
+function stopRun(id,e){const s=PLAY.saved();if(!s||!s.city||s.city.con!=='on')return;s.over={saga:id,end:e};PLAY.write(s)}
+
+/* ---------- ways in ---------- */
+/* META.ways[saga][way]=how many times. o.quiet: not one to list before it's been found */
+function entered(id,way){const W=META.ways=META.ways||{},o=W[id]=W[id]||{};o[way]=(o[way]||0)+1;saveMeta();const Z=BY[id];if(Object.keys(o).length>1)ach('s_door');if(Z&&Z.ways.every(w=>o[w.id]))ach(id+'_doors')}
+const ways=id=>{const o=(META.ways||{})[id]||{};return BY[id].ways.map(w=>({...w,got:o[w.id]||0}))};
+/* what's still to come in this run, and what you let go by */
+const state=id=>{const Z=BY[id];return Z&&Z.state?Z.state():null};
+
+return{LIST,BY,add,date,run,chain,last,world,mod,knows,tx,strip,from,finish,keep,kept,keptName,forget,again,stopRun,entered,ways,state,VOICE}})();
+
+/* ============ The first: CTRL+ALT+CON ============ */
+{const pastLines=(...L)=>L;
+SAGA.add({id:'con',n:'CTRL+ALT+CON',at:'The Halcyon, Brannock',area:'home',from:7*1440,to:14*1440,dates:'29 June to 5 July',
+ blurb:'Twenty years of hackers in one hotel, and one of them has your number. A week, seven keys, twenty-two people and a box.',
+ art:'sixteen',cast:ROM,rooms:['map','ends','scenes','records','after'],order:ENDORDER,info:ENDINFO,
+ state(){const c=WEEK.con();return c==='soon'?WEEK.now()?'open':'soon':c==='shut'?'missed':c},
+ ways:[
+  {id:'home',n:'Pack at home',d:'Wake up in your own flat on the Monday, and do it properly.'},
+  {id:'train',n:'The 16:12',d:'From Central Station, Platform 4, on the Monday afternoon.'},
+  {id:'walk',n:'On foot',d:'The front doors of the exhibition centre. It has been there the whole time.'},
+  {id:'late',n:'Turn up late',d:'Registration opens again on Tuesday, Wednesday and Thursday. You will have missed things.'},
+  {id:'last',n:'The last call',d:'Stay away until they are packing up the badge printer.',hid:1}],
+ /* go: does the run carry on. say: what is different, for whoever's reading the card. w: the world afterwards. mod: numbers that move */
+ ends:{
+  source:{go:1,w:{tapes:'returned',moth:'open'},mod:{jar:1.15},say:pastLines('You know who the eighth keeper was, and they know you.','There is a Longear in your bag.','The other board pays 15% more.')},
+  sender:{go:1,w:{tapes:'returned'},mod:{shop:.95},say:pastLines('Everybody you met thinks more of you.','Shops are 5% cheaper. Half the Quarter had an envelope from you.','£200 has come in the post.')},
+  edit:{go:1,w:{tapes:'burnt',names:'out'},mod:{bounty:1.15},say:pastLines('Fairplay knows who you are, and pays you 15% more.','Four people in the Quarter would rather you had never been born.')},
+  frontpage:{go:1,w:{tapes:'printed',names:'out'},say:pastLines('The Ledger pays you £60 a day to keep your ears open.','What got printed got printed. The rest is in a safe.')},
+  testimony:{go:1,w:{tapes:'wiped'},mod:{heat:1.15},say:pastLines('The police believe you. They take 15% longer to come looking.','The box is empty. Nobody gets their secret back.')},
+  burn:{go:1,w:{tapes:'burnt'},mod:{heat:1.1},say:pastLines('Nobody can prove anything about anybody. That includes you.','You are harder to frighten than you were, and the police take 10% longer to come looking.')},
+  ghost:{go:1,w:{tapes:'returned'},say:pastLines('Mira took a room near yours. She has a key.','£120 was left over from the last of the envelopes.')},
+  release:{go:1,w:{tapes:'out'},mod:{jar:1.2},say:pastLines('Nobody has a secret any more. Some people will not forgive you.','What secrets are left cost more. The other board pays 20% extra.')},
+  proof:{go:1,w:{tapes:'lost'},mod:{shop:.97},say:pastLines('You live over the bakery properly now, and there is bread in the cupboard.','Your street looks after its own. Shops are 3% cheaper.')},
+  buried:{go:1,w:{tapes:'wiped'},mod:{heat:.85},say:pastLines('Owen Pryce is the next chair, and the police like him. They come looking 15% sooner.','You know exactly how they did it.')},
+  acquired:{go:1,w:{tapes:'sold'},mod:{gig:1.1},say:pastLines('£1,500 is what is left of two million.','Nobody from the con is quite your friend.','Companies like the look of you. Honest work pays 10% more.')},
+  newmoth:{go:1,w:{tapes:'yours'},mod:{jar:1.25},say:pastLines('You start on the second page of the other board, and it pays 25% more.','Everybody you know is a little more careful round you.')},
+  suspect:{go:1,w:{tapes:'lost'},mod:{heat:.75},say:pastLines('The front desk knows your face. The police come looking 25% sooner.','A stranger has lent you a coat, and a telephone nobody knows about.')},
+  lacewing:{go:1,w:{tapes:'lost'},say:pastLines('Wren is home by ten every night, and a lifeguard again.','The tune does not go down at the end any more.')},
+  lastlogin:{go:0,say:pastLines('Nobody came up after you, and nobody comes after this. The run ends here.')}}})}
+
+/* ============ Achievements, by where they belong ============
+   Four kinds: anywhere (the run itself, work, travel), a place, a person, a saga. A person's sit under the place they
+   live. ACHV.of(k) says which: {g:'any'|'place'|'who'|'saga', at, who, s}. */
+const ACHV=(()=>{
+/* places, in the order they're listed. at() for each says whether you have been, and how thoroughly */
+const vis=()=>{try{return RANK.st().vis||{}}catch(e){return{}}};
+let CC=null;const cont=n=>{if(!CC){CC={};for(const c of ATLAS.COUNTRY)CC[c.n]=c.G.c}return CC[n]};
+const inC=c=>Object.keys(vis()).filter(n=>cont(n)===c).length;
+const PLACE=[['home','Brannock','The city, its suburbs, and the hills behind them'],['sea','The sea','Everything between the harbours'],...ATLAS_NAMES()];
+function ATLAS_NAMES(){return[['hes','Hesper'],['nor','Norrhavn'],['qad','Qadir'],['umb','Umbara'],['ara','Aravanti'],['she','Shenlu'],['tal','Talasi'],['ost','Ostara'],['aur','Aurel'],['col','Columbe'],['cor','Corazal'],['alb','Albedo']]}
+const st=q=>{const K=S&&S.city;return K&&K.st&&K.st[q]||0};
+/* id: [name, line, when it's earned (null: something else gives it), hidden, where] */
+const N={
+ s_first:['The End, for Now','Finish a saga.',null],
+ s_chain:['And Then What','Carry on with your life after an ending.',null],
+ s_two:['Chain of Events','Finish two sagas in one run.',null,1],
+ s_top:['From the Top','Start again after an ending.',null],
+ s_back:['Where Were We','Go back to the morning after a saga.',null],
+ s_door:['The Other Door','Find a second way into the same saga.',null],
+ s_missed:['Meanwhile, Elsewhere','Let a saga happen without you.',null],
+ w_train:['Mind the Gap','Take ten trains.',()=>st('trains')>9],
+ w_fly:['Frequent','Take ten flights.',()=>st('flights')>9],
+ w_five:['Five Stamps','Get stamps from five countries.',()=>Object.keys(vis()).length>4],
+ w_forty:['The Long Way','Get stamps from forty countries.',()=>Object.keys(vis()).length>39],
+ w_all:['Everywhere but the Moon','Set foot on every continent.',()=>ATLAS_NAMES().every(c=>inC(c[0]))],
+ w_ferry:['Foot Passenger','Cross the water on somebody else\'s ship.',()=>st('sailed')>0,0,'sea'],
+ w_gaze:['Nothing in Every Direction','Stand at the rail until you have seen all of it.',()=>st('gazed')>0,0,'sea'],
+ w_ocean:['The Slow Way Round','Cross an ocean by water.',()=>st('oceans')>0,0,'sea'],
+ w_boat:['Hole in the Water','Own a boat.',()=>st('boats')>0,0,'sea'],
+ w_helm:['By Hand','Steer a hundred kilometres yourself.',()=>st('seakm')>99,0,'sea'],
+ w_land:['Not on the Chart','Step ashore somewhere with no harbour.',()=>st('landfalls')>0,0,'sea'],
+ w_event:['Something Out There','See something at sea that you cannot explain to anybody.',()=>st('seaevents')>0,0,'sea'],
+ con_doors:['Every Way In','Get into CTRL+ALT+CON every way there is.',null,0,'con']};
+/* a pair for each continent: getting there, and getting to know it */
+const CT2={hes:['Old Stones','The Forty'],nor:['Bring a Coat','Roof of the World'],qad:['Everybody Marches Through','The Hinge'],umb:['South of the Sand','Crack in the World'],ara:['Second Helpings','Still Going Up'],she:['Noodles at Four','The Biggest Room'],tal:['One of Eleven Thousand','Island Time'],ost:['Upside Down','Shallow Water'],aur:['Out by Itself','Lighthouse Keeper'],col:['Eight Lanes','Enormous Skies'],cor:['By a Thread','Loud Football'],alb:['Everybody Has a Hut','Counting Penguins']};
+for(const[c,n]of ATLAS_NAMES()){const need=()=>Math.min(5,Math.max(1,ATLAS.COUNTRY.filter(q=>q.G.c===c).length));N['p_'+c+'1']=[CT2[c][0],c==='hes'?'Get a stamp from another country in Hesper.':`Set foot in ${n}.`,()=>inC(c)>(c==='hes'?1:0),0,c];if(c!=='alb')N['p_'+c+'2']=[CT2[c][1],`Get stamps from five countries in ${n}.`,()=>inC(c)>=need()&&need()>1,0,c]}
+/* two for each person, once the week is over: doing the thing they like best, and being together */
+const WHO={ellie:['Proving','Upstairs, Downstairs'],nyx:['Lights Off','The Blind Stays Up'],ada:['Full Marks','Four Hundred and Eleven Metres'],priya:['Need to Know','Cleared for Access'],juno:['Off Camera','Going Live'],kit:['One Sock','Not for Resale'],rin:['After Eight','Do Not Be Weird'],bea:['Pencilled In','Inked'],mira:['Eleven Minutes','Let Us Be Interrupted'],saoirse:['Off the Record','Two Sources'],sunny:['Alphabetical','It Starts With Aqueduct'],tilly:['Handle With Care','Permanent Collection'],petra:['Full Service','Runs Perfectly'],astrid:['Clear Until Two','Binary Star'],yuki:['Player Two','Second Place, Left Blank'],vesper:['Gloves, Not Worn','Darling'],delphine:['In a Meeting','The Other Chair'],noor:['Nobody Is Being Billed','Binding Agreement'],fern:['Nothing to Water','Perennial'],wren:['Out of Your Depth','On Duty'],pia:['By Ear','It Goes Up at the End'],linda:['Off Site','Something on the Walls']};
+for(const g of ROM)if(WHO[g]){const n=CH[g].name,he=g==='rin';N['g_'+g+'1']=[WHO[g][0],`Do the thing ${n} likes best, with ${he?'him':'her'}.`,()=>{const p=((S.city.love||{}).p||{})[g];return!!(p&&p.know&&p.know[LIVES[g].like[0]]>0)},0,g];N['g_'+g+'2']=[WHO[g][1],`Be together, you and ${n}, after everything.`,()=>{const p=((S.city.love||{}).p||{})[g];return!!(p&&p.st>=5)},0,g]}
+for(const q in N)ACH[q]=[N[q][0],N[q][1],N[q][3]||0];
+/* the ones that were here already */
+const HOME='c_home c_letter c_county c_map c_mapall c_runs c_cup c_season c_fly c_birds c_fish'.split(' '),ANY='newgame money500 c_past c_gig c_bounty c_jar c_ten c_even c_try c_month c_small c_all c_close c_live'.split(' ');
+const of=q=>{if(q.startsWith('g_'))return{g:'who',who:q.slice(2,-1),at:'home'};if(q.startsWith('love_'))return{g:'who',who:q.slice(5),at:'home',s:'con'};const n=N[q];if(n&&n[4]==='con')return{g:'saga',s:'con'};if(n&&n[4])return{g:'place',at:n[4]};if(n||ANY.includes(q))return{g:'any'};if(HOME.includes(q))return{g:'place',at:'home'};return{g:'saga',s:'con'}};
+/* looked at every few seconds while you're out in the world */
+let T=6;const awards=dt=>{if((T-=dt)>0)return;T=5;const K=S&&S.city;if(!K||K.night||!S.inWorld)return;for(const q in N)if(N[q][2]&&!META.ach[q])try{if(N[q][2]())ach(q)}catch(e){}};CTY.TK.push(awards);awards.in=1;
+/* ---------- the page ---------- */
+const TABS=[['any','Anywhere'],['place','Places'],['who','People'],['saga','Sagas']];
+let tab='saga';
+const tile=q=>{const on=!!META.ach[q],[an,ad,hid]=achShow(q);return`<div class="atile ${on?'on':''}">${stk(hid?'what':achIcon(q))}<b>${esc(an)}</b><small>${esc(ad)}</small></div>`};
+const pick=L=>L.filter(q=>ACHF==='all'||(ACHF==='got'?META.ach[q]:!META.ach[q]));
+const cnt=L=>L.filter(q=>META.ach[q]).length;
+/* one group: a heading, how many, the tiles */
+const grp=(h,d,L,pic)=>{const s=pick(L);if(!L.length||!s.length&&ACHF!=='all')return'';return`<section class="agrp"><header>${pic||''}<div><h4>${esc(h)}</h4>${d?`<p>${esc(d)}</p>`:''}</div><b>${cnt(L)}<small>/${L.length}</small></b></header><div class="agrid">${s.map(tile).join('')}</div></section>`};
+function groups(t,all){const L=all.filter(q=>of(q).g===t);
+ if(t==='any')return grp('Your life','The run, your work, and how far you go',L);
+ if(t==='place')return PLACE.map(([id,n,d])=>grp(n,d||'',L.filter(q=>of(q).at===id))).join('');
+ if(t==='who'){const G=ROM.filter(metEver),un=ROM.length-G.length;return`<h3 class="agh">Brannock</h3>`+G.map(g=>grp(CH[g].name,'',L.filter(q=>of(q).who===g),`<span class="face" style="--c:${CH[g].col}">${head(lookOf(g),META.ach['love_'+g]?'h':'n')}</span>`)).join('')+(un&&ACHF!=='got'?`<p class="small agun">${un===1?'One person here is':un+' people here are'} still a stranger to you. You meet people by living through something with them.</p>`:'')}
+ return SAGA.LIST.map(Z=>{const M=L.filter(q=>of(q).s===Z.id),E_=M.filter(q=>q.startsWith('end_')),M_=M.filter(q=>q.startsWith('solve_')),R_=M.filter(q=>!E_.includes(q)&&!M_.includes(q));return`<h3 class="agh">${esc(Z.n)}</h3>`+grp('During the week','',R_)+grp('Mysteries','',M_)+grp('Endings','',E_)}).join('')}
+/* o.only: just one saga's, for its own postgame */
+function block(o){o=o||{};const all=achVis(),mine=o.only?all.filter(q=>of(q).s===o.only):all,seg=`<div class="seg">${[['all','All'],['got','Got'],['no','Still to get']].map(t=>`<button class="${ACHF===t[0]?'on':''}" data-af="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+ if(o.only)return`<div class="pgachh"><div><h4>Achievements</h4><p class="small">${cnt(mine)} of ${mine.length} for ${esc(SAGA.BY[o.only].n)}</p></div>${seg}</div>${bar(mine.length?cnt(mine)/mine.length*100:0,'var(--butter)')}<div class="agrid">${pick(mine).map(tile).join('')}</div>`;
+ return`<div class="pgachh"><nav class="atabs acat" aria-label="Kinds of achievement">${TABS.map(([id,n])=>{const L=all.filter(q=>of(q).g===id);return`<button class="${tab===id?'on':''}" data-at="${id}">${n} <small>${cnt(L)}/${L.length}</small></button>`}).join('')}</nav>${seg}</div>${bar(achPct(),'var(--butter)')}<div class="agrps">${groups(tab,all)||'<p class="small agun">Nothing here yet.</p>'}</div>`}
+const wire=re=>{document.querySelectorAll('#pgx [data-at]').forEach(b=>b.onclick=()=>{tab=b.dataset.at;const p=document.querySelector('#pgx .pgpad');if(p)p.scrollTop=0;re()})};
+return{N,PLACE,of,block,wire,groups,cnt,get tab(){return tab},set tab(v){tab=v}}})();
+/* a person's achievements keep their name to themselves until you've met them */
+{const old=achSpoil,show=achShow;achSpoil=q=>META.ach[q]?false:q.startsWith('g_')?!metEver(q.slice(2,-1)):old(q);achShow=q=>q.startsWith('g_')&&achSpoil(q)?['???','Someone you haven\'t met yet.',1]:show(q)}
+
+/* ============ Your run: the page on your phone, and the card on the title ============ */
+const RUNP=(()=>{
+const E=ECO;
+/* the links so far, and what's ahead. K: a life, which may be one that isn't being played */
+function links(K,o){o=o||{};const r=K.run||{chain:K.past?[{s:'con',e:K.past.k,who:K.past.p,t:14*1440+540}]:[],t0:(K.d0||0)*1440},out=[];
+ out.push(`<li class="rl start"><i>${stk('home')}</i><div><b>${K.lid||r.t0<14*1440?'A flat over a bakery':'Moved to Brannock'}</b><small>${SAGA.date(K.lid?4*1440:r.t0)}</small></div></li>`);
+ for(const c of r.chain){const Z=SAGA.BY[c.s];if(!Z)continue;const I=Z.info[c.e]||['',''],X=Z.ends[c.e]||{};out.push(`<li class="rl done" style="--rc:${TIERC[I[2]]||'var(--butter)'}"><i>${c.who?facePin(c.who,'h'):stk('end')}</i><div><b>${esc(Z.n)}</b><span>${esc(I[0])}${c.who?`, and ${CH[c.who].name}`:''}</span><small>Ended ${SAGA.date(c.t)}</small>${o.long&&X.say?`<ul>${X.say.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div></li>`)}
+ for(const Z of SAGA.LIST){if(r.chain.some(c=>c.s===Z.id))continue;const s=K.con==='soon'?'soon':K.con==='on'?'on':K.con==='shut'||K.con==='missed'?'missed':null;if(!s)continue;
+  out.push(s==='missed'?`<li class="rl gone"><i>${stk('time')}</i><div><b>${esc(Z.n)}</b><span>It happened without you</span><small>${Z.dates}</small></div></li>`:s==='on'?`<li class="rl now"><i>${stk('star')}</i><div><b>${esc(Z.n)}</b><span>You are there now</span><small>${Z.dates}</small></div></li>`:`<li class="rl next"><i>${stk('star')}</i><div><b>${esc(Z.n)}</b><span>${esc(Z.at)}</span><small>${Z.dates}</small>${o.long?`<h4>Ways in</h4><ul class="rways">${SAGA.ways(Z.id).filter(w=>w.got||!w.hid).map(w=>`<li class="${w.got?'got':''}"><b>${esc(w.n)}</b><span>${esc(w.d)}</span></li>`).join('')}</ul>`:''}</div></li>`)}
+ if(o.long&&!out.some(t=>/rl (next|now)/.test(t)))out.push(`<li class="rl free"><i>${stk('move')}</i><div><b>Nothing you have to be at</b><span>The rest of the world, in any order you like.</span></div></li>`);
+ return`<ol class="rchain ${o.long?'long':''}">${out.join('')}</ol>`}
+/* the ways back: the last saga you finished, or the start */
+const backRows=()=>{const m=SAGA.kept();return(m?`<article class="jb">${stk('time')}<div><h3>${esc(SAGA.keptName(m))}</h3><p>${SAGA.date(m.t)}. Everything since then is undone.</p></div><div class="jbp"><button class="btn" data-do="runback:">Go back</button></div></article>`:'')+`<article class="jb">${stk('home')}<div><h3>The beginning</h3><p>A new run, from Friday 26 June. The only way to see a saga end differently.</p></div><div class="jbp"><button class="btn" data-do="runnew:">Start again</button></div></article>`};
+const C=CPH,ent=Object.entries(C.N),i=ent.findIndex(e=>e[0]==='places')+1;for(const q in C.N)delete C.N[q];for(const[a,b]of[...ent.slice(0,i),['run','Your run'],...ent.slice(i)])C.N[a]=b;C.C.run='var(--butter)';C.IC.run='star';
+C.A.run=()=>{const K=S.city,d=CT.life;SAGA.run();return`<div class="abody runp"><p class="lead">${SAGA.date(CT.t)}, day ${d} of this run.</p>${links(K,{long:1})}<h3 class="lah">Go back</h3><div class="jbl">${backRows()}</div></div>`};
+/* two taps for anything that can't be taken back */
+let sure=null;const twice=(id,t,f)=>{if(sure===id){sure=null;f();return}sure=id;E.note(t,'var(--coral)');setTimeout(()=>{if(sure===id)sure=null},4200)};
+C.ACT.runback=()=>twice('b','Tap again. Everything since that morning will be gone.',()=>{const s=SAGA.again();if(!s)return;PLAY.leave();PLAY.jump(s)});
+C.ACT.runnew=()=>twice('n','Tap again to leave this run and choose where to start',()=>{try{sessionStorage.setItem('opsecTop','1')}catch(e){}PLAY.save(1);PLAY.quit()});
+/* the title's own "where to start", for whoever was playing last */
+function fromTop(h){ach('s_top');setTimeout(()=>{try{TS.pressed=true;titleStage('menu')}catch(e){}titleStart(h||META.lastH||(META.name&&!/^File \d$/.test(META.name)?META.name:'n00b'))},80)}
+/* the end of a run: an ending nothing comes after */
+function over(o){let e=$('over');if(e)e.remove();$('title').classList.remove('on');const Z=SAGA.BY[o.saga],I=Z.info[o.end],X=Z.ends[o.end],m=SAGA.kept();e=document.createElement('div');e.id='over';e.className='rover';e.setAttribute('role','dialog');e.setAttribute('aria-label','The end of this run');e.style.setProperty('--ec',TIERC[I[2]]||'#ff5d73');
+ e.innerHTML=`<div class="roin"><p class="endk">${esc(Z.n)}</p><h1>${esc(I[0])}</h1><p class="endd">${esc(I[1])}</p>${X.say.map(t=>`<p class="ros">${esc(t)}</p>`).join('')}<div class="row">${m?`<button class="btn pri" data-x="back">${esc(SAGA.keptName(m))}</button>`:''}<button class="btn ${m?'':'pri'}" data-x="new">Start again from the beginning</button><button class="btn" data-x="quit">Title screen</button></div></div>`;
+ $('app').appendChild(e);e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;e.remove();const x=b.dataset.x;if(x==='back'){const s=SAGA.again();if(s)return PLAY.resume(s)}S=null;show('title');titleScreen();if(x==='new')fromTop()}}
+return{links,fromTop,over,backRows}})();
 
 /* ?test: no 3D, instant text and fades, for the automated story check */
 if(/[?&]test\b/.test(location.search))window.__test=1;

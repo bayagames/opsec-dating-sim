@@ -415,6 +415,16 @@ else
  [flag mira_no]
 [sum You met Mira: Pam's daughter. Twelve years without a word, then a letter, "come on Sunday". At eighteen she found her mother's tapes and listened to every one.]
 `;
+/* ---------- the last call: Thursday afternoon, for somebody who has never been ---------- */
+SC.w_last=`
+[hide]
+~ Thursday, just after two. Your phone rings. For once there's a name on it.
+ellie.b: It's me! I'm at the con, I'm behind the registration table, I'm not supposed to be. Don't ask. I made them scones.
+ellie.n: So they've shut. They shut at two. But there's a badge here with your name on, and the lady has got her hand on the printer plug, and I've said you're parking.
+> I'm not parking.
+ellie.s: I know you're not PARKING. I'm saying I can keep her talking for about as long as a scone takes.
+* You look at where you are, and then at how far that is from the Halcyon. People have done stupider things for less.
+`;
 /* ---------- home again ---------- */
 SC.w_back=`
 [hide]
