@@ -161,7 +161,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `09c_cut.js`    cutscenes (camera moves, close-ups on whoever's speaking, establishing pans) and the title screen's camera
 - `09f_weather.js` the week's weather: rain, wet ground, fog and wind, by day and part of day
 - `09g_feel.js`    how it feels to be in it: camera focus, jumping, crouching, sliding, climbing, the controller, photo mode
-- `09h_play.js`    games you play in the world itself (`WG`: `wgStart({hud, tick, cam, move, down, up, key, pad, end})`): bowling with real pin physics, and karaoke you sing by pitch
+- `09h_play.js`    games you play in the world itself (`WG`: `wgStart({hud, tick, cam, move, down, up, key, pad, end})`): bowling with real pin physics, and karaoke you sing by pitch. On a phone, `g.keysOn` puts an activity's keys on the screen as buttons, and `FINGER` lets one finger drive cars and boats
 - `09j_signal.js`  signal sight (V): every device and phone in the room, seen through the walls, and what you can do to each (`DKIND`); looking through cameras; the scan ripple is in the colour grade
 - `09k_sneak.js`   people who are looking for you (`agent()`): sight cones, hearing, going to look, giving chase; con security after hours in staff areas with a copied badge
 - `09l_jobs.js`    the favours board (three small jobs a day, `JB`, driven by `opEv`), the forty moth stickers, and one-time tips (`guide`)

@@ -34,3 +34,9 @@
 .jbm{display:grid;grid-template-columns:54px 1fr;gap:18px;margin-top:22px;padding:18px 20px;border-radius:16px;background:#ffffff10}.jbm .stk{width:54px;height:54px}.jbm h3{margin:0 0 4px;font:800 19px/1.15 var(--df)}.jbm p{margin:0 0 10px;max-width:60ch;color:#cdbfec}
 @media(max-width:620px){.jb{grid-template-columns:44px 1fr}.jb .stk{width:44px;height:44px}.jbp{grid-column:2;flex-direction:row;align-items:center}}
 .hbest{margin:2px 0 14px;color:#6b5a93;font-weight:600}.hbest.new{color:#2c7f5a}
+/* the keys, as buttons, for anybody without any */
+.wgt{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+.wgt button{min-width:48px;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#150c2ac4;color:#fbf7ff;font:700 14px/1 var(--df);touch-action:manipulation}
+.wgt button:active{background:#fbf7ff;color:#241540}
+.wgt button i{display:inline-block;width:5px;height:16px;margin:0 2px;border-radius:2px;background:currentColor;vertical-align:middle}
+@media(max-height:460px){.wgt{flex-flow:column wrap-reverse;align-items:flex-start;height:calc(100% - 24px);justify-content:flex-start;align-content:flex-start;pointer-events:none}.wgt button{pointer-events:auto}}

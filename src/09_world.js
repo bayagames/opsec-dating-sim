@@ -129,7 +129,7 @@ function immersive(){if(WD.touch||SETTINGS.nofs||!document.documentElement.reque
 const escKept=()=>!!(document.fullscreenElement&&navigator.keyboard&&navigator.keyboard.lock&&!SETTINGS.nofs);
 function tryLock(){if(WD.touch||WD.noLock||!S||!S.inWorld||S.ending||$('title').classList.contains('on')||$('pgx'))return;const el=lockEl();if(document.pointerLockElement===el)return;immersive();try{const p=el.requestPointerLock&&el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 if(SETTINGS.nolock)WD.noLock=true;
-function setTouch(on){WD.touch=on;document.body.classList.toggle('touchui',on);document.body.classList.toggle('desk',!on)}
+function setTouch(on){const o_=document.querySelector('.wgt');if(o_&&!on)o_.remove();WD.touch=on;if(on&&!o_&&typeof WG!=='undefined'&&WG.on&&$('wghud'))wgButtons(WG.on,$('wghud'));document.body.classList.toggle('touchui',on);document.body.classList.toggle('desk',!on)}
 /* dx>0 (mouse/finger moves right) turns right; dy<0 (moves up) looks up. Never inverted. */
 function look(dx,dy,k){const s=lookSens()*(WD.zoomK?1-.55*WD.zoomK:1);WD.yaw-=dx*k*s;WD.pit=clamp(WD.pit-dy*k*s*(SETTINGS.invy?-1:1),-1.35,1.35)}
 function lookSens(){return (typeof SETTINGS!=='undefined'&&SETTINGS.sens)||1}
