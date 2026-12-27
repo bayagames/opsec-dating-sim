@@ -5,7 +5,7 @@
 const TIES=(()=>{const E=ECO,R=Math.random,{min,max,round,floor,hypot}=Math,k=()=>S&&S.city,cl=(x,a,b)=>max(a,min(b,x)),one=E.one;
 /* ---------- which week was yours ---------- */
 /* every ending you have seen, newest first: {k, at, h, partner, loved, sc} */
-const weeks=()=>{const o=[];for(const e in(META.endv||{}))for(const v of META.endv[e]||[])o.push({...v,k:e});return o.sort((a,b)=>b.at-a.at)};
+const weeks=()=>{const o=[];for(const e in(META.endv||{}))if(ENDINFO[e])for(const v of META.endv[e]||[])o.push({...v,k:e});return o.sort((a,b)=>b.at-a.at)};
 const NOW=(sc,w,g)=>{const s=(w.sc&&w.sc[g])||0,l=(w.loved||[]).includes(g);return w.k==='lastlogin'?0:w.partner===g?3:l?3:s>=4?2:s>=1?1:0};
 /* what each ending left behind. n: the front page. m: [from, subject, letter]. fx: what it changed. t: who writes first */
 const co=n=>E.earn(n,'99999999','FROM A FRIEND',0);
@@ -40,7 +40,7 @@ E.ON.pastring=e=>LOVE.send(e.g,HERE[e.g]);
 E.DAILY.push(()=>{if(k().f.paper&&!RISE.un(6))E.at(CT.t+490,'ledgerpay',{})});
 /* ---------- the little choice on the way in ---------- */
 let pick=null;
-function form(){const W=weeks(),o=[],seen={};for(const w of W){const q=w.k+(w.partner||'');if(seen[q])continue;seen[q]=1;o.push(w);if(o.length>4)break}if(!o.length)return'';pick=pick&&o.find(w=>w.at===pick.at)||o[0];return`<fieldset class="tpast"><legend>Who remembers you</legend><div>${o.map(w=>`<label><input type="radio" name="past" value="${w.at}" ${pick===w?'checked':''}>${w.partner?facePin(w.partner,'h'):'<span class="face none"></span>'}<span><b>${esc(ENDINFO[w.k][0])}</b><small>${w.k==='lastlogin'?'Somebody else moves in':w.partner?`You and ${CH[w.partner].name}`:'Nobody in particular'}</small></span></label>`).join('')}<label><input type="radio" name="past" value="0"><span class="face none"></span><span><b>No one</b><small>A run without the con. You meet its people by going to it</small></span></label></div></fieldset>`}
+function form(){const W=weeks(),o=[],seen={};for(const w of W){const q=w.k+(w.partner||'');if(seen[q]||!SAGA.BY.con.ends[w.k].go)continue;seen[q]=1;o.push(w);if(o.length>4)break}if(!o.length)return'';pick=pick&&o.find(w=>w.at===pick.at)||o[0];return`<fieldset class="tpast"><legend>Who remembers you</legend><div>${o.map(w=>`<label><input type="radio" name="past" value="${w.at}" ${pick===w?'checked':''}>${w.partner?facePin(w.partner,'h'):'<span class="face none"></span>'}<span><b>${esc(ENDINFO[w.k][0])}</b><small>${w.partner?`You and ${CH[w.partner].name}`:'Nobody in particular'}</small></span></label>`).join('')}<label><input type="radio" name="past" value="0"><span class="face none"></span><span><b>No one</b><small>A run without the con. Its people stay strangers</small></span></label></div></fieldset>`}
 const chosen=()=>{const e=document.querySelector('#tcity [name=past]:checked');return e&&+e.value?weeks().find(w=>w.at===+e.value):null};
 /* ---------- a few hours away from the con ---------- */
 let KEEP=null,from=null,last=0,ending=0;

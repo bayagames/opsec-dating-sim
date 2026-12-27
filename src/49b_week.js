@@ -150,7 +150,7 @@ function home(){$('card').classList.remove('on');const s=PLAY.saved(),K=s.city,s
  K.con='done';delete K.ended;delete K.week;delete K.ring;K.q=K.q.filter(e=>e.k!=='week');K.pos=null;s.money=round((s.money+max(0,min(st.money||0,400)))*100)/100;
  PLAY.resume(s,{built:()=>{// a week goes by without you: the rent, the prices, the news
    for(let t=t0;t<t1;t+=90){CT.t=t;E.clock()}CT.t=t1;E.clock();S.f.back_job=1;const C=S.city;C.t=t1;C.hp=100;C.cal=max(C.cal,60);
-   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up');SAGA.keep()}),500)})}
+   if(w)try{TIES.carry(C,w)}catch(e){console.error('carry',e)}WORK.welcome('after')},then:()=>{SAGA.keep();setTimeout(()=>play('w_back',()=>{PLAY.hub();PLAY.ckpt('up');SAGA.keep()}),500)}})}
 /* "Carry on" for a life whose week is still being played: back to the con if that save is still there */
 function carryOn(s){const K=s.city;if(s.over)return PLAY.resume(s);if(K.con==='on'&&K.ended){titleCamOn(false);return home()}if(K.con==='on'){const a=readSlot('auto');if(a&&a.link===K.lid&&!a.ending)return void(titleCamOn(false),resumeGame(a));K.con='soon';s.money+=K.took||0/* that week is gone: you're back where you left from */}PLAY.resume(s)}
 const inWeek=s=>{const a=s&&s.city&&s.city.con==='on'?readSlot('auto'):null;return a&&a.link===s.city.lid&&!a.ending?a:null};

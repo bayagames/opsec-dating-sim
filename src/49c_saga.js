@@ -40,7 +40,7 @@ let vk='',vr=null;
 function strangers(){const K=k();if(!K||K.night)return null;const L=ROM.filter(g=>!knows(g)),key=L.join();if(key!==vk){vk=key;vr=L.length?new RegExp('\\b('+L.map(g=>CH[g].name).join('|')+')\\b(?! (?:Sands|Marsh|Raman|\\d))','g'):null}return vr}
 const BYN={};for(const g of ROM)BYN[CH[g].name]=g;
 /* a line of text, with anybody you haven't met turned back into the place they work */
-const tx=t=>{if(typeof t!=='string')return t;const r=strangers();if(!r)return t;r.lastIndex=0;return t.replace(r,(m,n,i)=>{const v=(VOICE[BYN[n]]||[,'somebody'])[1];return i===0||/[.!?\n"]\s*$/.test(t.slice(0,i))?v[0].toUpperCase()+v.slice(1):v})};
+const tx=t=>{if(typeof t!=='string')return t;const r=strangers();if(!r)return t;r.lastIndex=0;return t.replace(r,(m,n,i)=>{const v=(VOICE[BYN[n]]||[,'somebody'])[1];return i===0||/(?:[.!?\n"~>]|":)\s*$/.test(t.slice(0,i))?v[0].toUpperCase()+v.slice(1):v})};
 /* an evening with some people you know and some you don't: the ones you don't are only voices, and don't grow closer */
 function strip(t){for(const g of ROM){if(knows(g))continue;const v=(VOICE[g]||[,'somebody'])[1],V=v[0].toUpperCase()+v.slice(1);t=t.replace(new RegExp('^(\\s*)'+g+'(?:\\.\\w+)?:','gm'),'$1"'+V+'":').replace(new RegExp('^\\s*\\[love '+g+' [^\\]]*\\][^\\n]*\\n?','gm'),'')}return tx(t)}
 /* who a message is from */
