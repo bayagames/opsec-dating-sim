@@ -238,7 +238,7 @@ function glInit(cv){
 		{	PhysicalMaterial bm = material; bm.roughness = max( bm.roughness, .22 );
 			vec3 bL = normalize( ( viewMatrix * vec4( dW + wNg * .8, 0. ) ).xyz );
 			// a slope turned away from the eye or the lamp has no highlight (unclamped, the two near-zero cosines there divide into a white flare)
-			reflectedLight.directSpecular += lightMapIrradiance * min( BRDF_GGX( bL, geometryViewDir, normal, bm ), vec3( 5. ) ) * smoothstep( 0., .3, dot( normal, bL ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6; }
+			reflectedLight.directSpecular += lightMapIrradiance * min( BRDF_GGX( bL, geometryViewDir, normal, bm ), vec3( 5. ) ) * smoothstep( 0., .3, dot( normal, bL ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6 * ( 1. - smoothstep( .6, .9, -wNg.y ) ); }/* (painted ceilings are matt: seen along their length they'd glare) */
 	#endif
 	#ifdef USE_SKYMAP
 		skyV = lm2.r;

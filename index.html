@@ -11253,7 +11253,7 @@ function glInit(cv){
 		{	PhysicalMaterial bm = material; bm.roughness = max( bm.roughness, .22 );
 			vec3 bL = normalize( ( viewMatrix * vec4( dW + wNg * .8, 0. ) ).xyz );
 			// a slope turned away from the eye or the lamp has no highlight (unclamped, the two near-zero cosines there divide into a white flare)
-			reflectedLight.directSpecular += lightMapIrradiance * min( BRDF_GGX( bL, geometryViewDir, normal, bm ), vec3( 5. ) ) * smoothstep( 0., .3, dot( normal, bL ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6; }
+			reflectedLight.directSpecular += lightMapIrradiance * min( BRDF_GGX( bL, geometryViewDir, normal, bm ), vec3( 5. ) ) * smoothstep( 0., .3, dot( normal, bL ) ) * smoothstep( 0., .12, dot( normal, geometryViewDir ) ) * ( .25 + .75 * min( length( dG ), 1. ) ) * 1.6 * ( 1. - smoothstep( .6, .9, -wNg.y ) ); }/* (painted ceilings are matt: seen along their length they'd glare) */
 	#endif
 	#ifdef USE_SKYMAP
 		skyV = lm2.r;
@@ -11781,8 +11781,10 @@ function bakeMats(){
    // ceiling fittings (downlights, panels) shine down: what's level with or above them only gets a little spill
    if(dn>.5)fall*=mix(.05,1.,smoothstep(.05,.55,l.y));
    vec3 p=wp+n*(.03+d*.006);float sh=vis(p,length(p-lp),ndl);
-   vec3 t,b;tbn(n,t,b);float w=dot(lc,vec3(.3,.59,.11))*fall*sh*step(0.,ndl);
-   oA=vec4(lc*(max(ndl,0.)+fillk*(ndl*.5+.5))*fall*sh,0.);oB=vec4(dot(l,t)*w,dot(l,b)*w,0.,0.);}`,
+   // lamps that hang glow on their underside, so a ceiling gets a faint wide wash of them and no more: most of its light comes up off the floor (bakeBounce)
+   float cl=dn<.5&&length(wn)<1.5?smoothstep(.6,.9,-n.y):0.,nl=mix(max(ndl,0.),.10*smoothstep(0.,.40,ndl),cl);
+   vec3 t,b;tbn(n,t,b);float w=dot(lc,vec3(.3,.59,.11))*fall*sh*step(0.,ndl)*(1.-.6*cl);
+   oA=vec4(lc*(nl+fillk*(1.-.7*cl)*(ndl*.5+.5))*fall*sh,0.);oB=vec4(dot(l,t)*w,dot(l,b)*w,0.,0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
  const dist=new T.ShaderMaterial({uniforms:{lp:{value:new T.Vector3()},far:{value:1}},
   vertexShader:'varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
@@ -11814,19 +11816,28 @@ function bakeMats(){
  const sky=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{sd:{value:new T.Vector3()},w:{value:0},cp:{value:new T.Vector3()},far:{value:1},smat:{value:new T.Matrix4()},smap:{value:null},tx:{value:1},tw:{value:.3}},
   vertexShader:vs,
   fragmentShader:MRT2+PD12+`uniform vec3 sd,cp;uniform float w,far,tx,tw;uniform mat4 smat;uniform sampler2D smap;varying vec3 wp;varying vec3 wn;
-  void main(){vec3 n=normalize(wn);float ndl=dot(n,sd);if(length(wn)>1.5&&ndl<0.){n=-n;ndl=-ndl;}float f=smoothstep(-.02,.2,ndl);if(f<=0.)discard;
+  void main(){vec3 n=normalize(wn);float ndl=dot(n,sd);
+   /* a ceiling can't see the sky, but it sees the floor, and the floor does: look at the sky from two dozen places on the floor below */
+   if(n.y<-.6&&length(wn)<1.5){float s=0.;for(int i=0;i<24;i++){vec2 o=PD[i%12];if(i>11)o=vec2(-o.y,o.x)*.55;vec3 p=wp+vec3(o.x*6.,-2.7,o.y*6.);vec4 c=smat*vec4(p,1.);vec2 uv=c.xy/c.w*.5+.5;s+=texture2D(smap,uv).r*far>dot(cp-p,sd)-tw?1.:0.;}
+    oA=vec4(0.,0.,0.,w*clamp(sd.y*1.3,0.,1.)*.42*s/24.);oB=vec4(0.);return;}
+   if(length(wn)>1.5&&ndl<0.){n=-n;ndl=-ndl;}float f=smoothstep(-.02,.2,ndl);if(f<=0.)discard;
    vec3 p=wp+n*(tw*1.2+.04);vec4 c=smat*vec4(p,1.);vec2 uv=c.xy/c.w*.5+.5;float s=1.;
    if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){float d=dot(cp-p,sd),b=tw*(1.+2.5*(1.-clamp(ndl,0.,1.)));s=0.;for(int i=0;i<12;i++){float z=texture2D(smap,uv+PD[i]*tx*1.5).r*far;s+=z>d-b?1.:0.;}s/=12.;}
    oA=vec4(0.,0.,0.,w*f*s);oB=vec4(0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ZeroFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor});
  // light thrown back by a room's own surfaces: up to 64 patches at a time (pp: where and how big, pc: colour, which way it faces)
- const bnc=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{pp:{value:Array.from({length:64},()=>new T.Vector4())},pc:{value:Array.from({length:64},()=>new T.Vector4())},pn:{value:0},b0:{value:new T.Vector3()},b1:{value:new T.Vector3()}},
+ const bnc=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{pp:{value:Array.from({length:64},()=>new T.Vector4())},pc:{value:Array.from({length:64},()=>new T.Vector4())},pn:{value:0},b0:{value:new T.Vector3()},b1:{value:new T.Vector3()},fe:{value:new T.Vector4()},cav:{value:new T.Vector3()},fa:{value:new T.Vector4()},fb:{value:new T.Vector4()}},
   vertexShader:vs,
-  fragmentShader:MRT2+`uniform vec4 pp[64],pc[64];uniform int pn;uniform vec3 b0,b1;varying vec3 wp;varying vec3 wn;
-  void main(){vec3 n=normalize(wn),q=wp+n*.22;if(any(lessThan(q,b0))||any(greaterThan(q,b1)))discard;vec3 e=vec3(0.);bool two=length(wn)>1.5;
+  fragmentShader:MRT2+`uniform vec4 pp[64],pc[64];uniform int pn;uniform vec3 b0,b1;uniform vec4 fe,fa,fb;uniform vec3 cav;varying vec3 wp;varying vec3 wn;
+  float op(float d,float f,float a,vec2 r){float s=step(0.,d);if(f<=0.)return s;return mix(s,smoothstep(-f,f,d),smoothstep(r.x-.6,r.x+.6,a)*(1.-smoothstep(r.y-.6,r.y+.6,a)));}
+  // where two rooms run into each other without a wall, one room's light fades out as the other's comes in
+  void main(){vec3 n=normalize(wn),q=wp+n*.22;if(any(lessThan(q,b0-vec3(fe.x,0.,fe.z)))||any(greaterThan(q,b1+vec3(fe.y,0.,fe.w))))discard;
+   float fw=op(q.x-b0.x,fe.x,q.z,fa.xy)*op(b1.x-q.x,fe.y,q.z,fa.zw)*op(q.z-b0.z,fe.z,q.x,fb.xy)*op(b1.z-q.z,fe.w,q.x,fb.zw);if(fw<=0.)discard;vec3 e=vec3(0.);bool two=length(wn)>1.5;
    for(int i=0;i<64;i++){if(i>=pn)break;vec3 d=pp[i].xyz-wp;float r2=max(dot(d,d),.01),a=pp[i].w,k=pc[i].w;vec3 m=k<.5?vec3(0.,1.,0.):k<1.5?vec3(0.,-1.,0.):k<2.5?vec3(1.,0.,0.):k<3.5?vec3(-1.,0.,0.):k<4.5?vec3(0.,0.,1.):vec3(0.,0.,-1.);
     float ci=dot(n,d),cj=-dot(m,d);if(two)ci=abs(ci);if(ci<=0.||cj<=0.)continue;e+=pc[i].rgb*(a*ci*cj/(r2*(3.1416*r2+a)));}
-   oA=vec4(e,0.);oB=vec4(0.);}`,
+   // light bounces more than the twice worked out here, and by then it has spread all over the ceiling
+   e=mix(e,cav,.55*smoothstep(.6,.9,-n.y)*(two?0.:1.));
+   oA=vec4(e*fw,0.);oB=vec4(0.);}`,
   side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
  // the second page, dilated into gutters: sky (r), sun (g), and the light's direction across the surface (b, a)
  const fsky=new T.ShaderMaterial({uniforms:{src:{value:null},dir:{value:null},sun:{value:null},hs:{value:0},px:{value:1},dm:{value:BAKE.dir}},
@@ -11907,19 +11918,25 @@ function roomLight(reg,q){const R=G.regions[reg],L=(G.lights[reg]||[]).filter(l=
  const lc=L.map(l=>lcol(l).map(v=>v*l[7]*G.LK*(R.lk||1)));
  for(const p of P){const n=PAX[p.ax],a=Math.min(4,Math.max(1,Math.ceil(Math.hypot(...p.du)/2.5))),b=Math.min(4,Math.max(1,Math.ceil(Math.hypot(...p.dv)/2.5)));
   for(let i=0;i<a;i++)for(let j=0;j<b;j++){const x=[0,1,2].map(k=>p.p[k]+p.du[k]*((i+.5)/a-.5)+p.dv[k]*((j+.5)/b-.5)+n[k]*.05);
-   L.forEach((l,m)=>{const dx=l[0]-x[0],dy=l[1]-x[1],dz=l[2]-x[2],d=Math.hypot(dx,dy,dz),lr=l[6]*LOOK.reach;if(d>=lr||d<.01)return;const nl=(dx*n[0]+dy*n[1]+dz*n[2])/d;let f=(1-d/lr)*(1-d/lr)*(Math.max(0,nl)+BAKE.fill*(nl*.5+.5));if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));for(let k=0;k<3;k++)p.E[k]+=lc[m][k]*f/(a*b)})}
+   L.forEach((l,m)=>{const dx=l[0]-x[0],dy=l[1]-x[1],dz=l[2]-x[2],d=Math.hypot(dx,dy,dz),lr=l[6]*LOOK.reach;if(d>=lr||d<.01)return;const nl=(dx*n[0]+dy*n[1]+dz*n[2])/d;const nc=p.ax===1&&!l[8]?(k=>.10*k*k*(3-2*k))(Math.min(1,Math.max(0,nl/.40))):Math.max(0,nl);let f=(1-d/lr)*(1-d/lr)*(nc+BAKE.fill*(p.ax===1&&!l[8]?.3:1)*(nl*.5+.5));if(l[8])f*=.05+.95*Math.min(1,Math.max(0,(dy/d-.05)/.5));for(let k=0;k<3;k++)p.E[k]+=lc[m][k]*f/(a*b)})}
   for(let k=0;k<3;k++)p.B[k]=p.E[k]*p.al[k]}
  for(let it=0;it<2;it++){const nb=P.map(p=>{const n=PAX[p.ax],e=[0,0,0];for(const o of P){if(o===p)continue;const d=[0,1,2].map(k=>o.p[k]-p.p[k]),r2=Math.max(.01,d[0]*d[0]+d[1]*d[1]+d[2]*d[2]),m=PAX[o.ax],ci=n[0]*d[0]+n[1]*d[1]+n[2]*d[2],cj=-(m[0]*d[0]+m[1]*d[1]+m[2]*d[2]);if(ci<=0||cj<=0)continue;const F=o.A*ci*cj/(r2*(Math.PI*r2+o.A));for(let k=0;k<3;k++)e[k]+=o.B[k]*F}return e});
   P.forEach((p,i)=>{p.I=nb[i];for(let k=0;k<3;k++)p.B[k]=(p.E[k]+nb[i][k])*p.al[k]})}
  // the colour of the light in here, taken over every surface: the eye gets used to most of it (see GRADE)
  {const t=[0,0,0];for(const p of P)for(let k=0;k<3;k++)t[k]+=(p.E[k]+(p.I?p.I[k]:0))*p.A;const l=t[0]*.3+t[1]*.59+t[2]*.11;q.ill=l>1e-5?t.map(v=>Math.min(1.8,Math.max(.4,v/l))):null}
  let A=0;for(const p of P){A+=p.A;for(let k=0;k<3;k++)q.amb[k]+=p.B[k]*p.A}for(let k=0;k<3;k++)q.amb[k]*=BAKE.bounce/A}
+/* the sides of a room where there's no wall between it and the next (looked for above head height, so a balustrade or a counter doesn't count), and how far the light runs on there */
+function roomOpen(reg,q,Q){const y=q.fy+1.7,side=(ax,at,s,a,b)=>{let best=null,cur=null,gap=0;const end=()=>{if(cur&&(!best||cur[1]-cur[0]>best[1]-best[0]))best=cur;cur=null};for(let k=a+.5;k<b;k+=1){const P=d=>ax?[k,at+s*d]:[at+s*d,k],[x,z]=P(.8),t=Q.find(t=>t!==q&&t.P.length&&x>t.x0&&x<t.x1&&z>t.z0&&z<t.z1&&y>t.y0&&y<t.y1);
+   if(!t||[-.6,-.2,.2,.6].some(d=>{const p=P(d);return blockedAt(reg,p[0],p[1],y,.12,1)})){if(++gap>2)end();continue}gap=0;const w=.35*(ax?t.z1-t.z0:t.x1-t.x0);if(!cur)cur=[k-.5,k+.5,w];else{cur[1]=k+.5;cur[2]=Math.min(cur[2],w)}}end();
+   if(!best||best[1]-best[0]<3)return[0,0,0];return[Math.min(6,best[2],(best[1]-best[0])*.4,.35*(ax?q.z1-q.z0:q.x1-q.x0)),best[0],best[1]]};
+ return[side(0,q.x0,-1,q.z0,q.z1),side(0,q.x1,1,q.z0,q.z1),side(1,q.z0,-1,q.x0,q.x1),side(1,q.z1,1,q.x0,q.x1)]}
 function bakeBounce(reg){const r=G.r,R=G.regions[reg],BK=bakeMats(),u=BK.bnc.uniforms,ac=r.autoClear;R.rooms=null;const Q=roomScan(reg);r.autoClear=false;
  for(const q of Q){if(!q.P.length||window.__near&&!window.__near.some(([x,z,d])=>x>q.x0-d/2&&x<q.x1+d/2&&z>q.z0-d/2&&z<q.z1+d/2))continue;// a room's light stops half way through the floor between it and the room above or below
   let lo=q.y0-.5,hi=q.y1+.5;for(const o of Q)if(o!==q&&Math.min(o.x1,q.x1)-Math.max(o.x0,q.x0)>1&&Math.min(o.z1,q.z1)-Math.max(o.z0,q.z0)>1){if(o.y0>=q.y1-.4)hi=Math.min(hi,(q.y1+o.y0)/2);if(o.y1<=q.y0+.4)lo=Math.max(lo,(o.y1+q.y0)/2)}
-  u.b0.value.set(q.x0-.12,lo,q.z0-.12);u.b1.value.set(q.x1+.12,hi,q.z1+.12);
+  u.b0.value.set(q.x0-.12,lo,q.z0-.12);u.b1.value.set(q.x1+.12,hi,q.z1+.12);const op=roomOpen(reg,q,Q),fe=q.fe=op.map(o=>o[0]);q.fr=op;u.fe.value.set(...fe);u.fa.value.set(op[0][1],op[0][2],op[1][1],op[1][2]);u.fb.value.set(op[2][1],op[2][2],op[3][1],op[3][2]);
+  {const v=[0,0,0];let A=0;for(const p of q.P)if(p.ax===1&&p.I){A+=p.A;for(let k=0;k<3;k++)v[k]+=p.I[k]*p.A}const n=BAKE.bounce/Math.max(A,.01)/Math.ceil(q.P.length/64);u.cav.value.set(v[0]*n,v[1]*n,v[2]*n)}
   for(let s=0;s<q.P.length;s+=64){const n=Math.min(64,q.P.length-s);u.pn.value=n;for(let i=0;i<n;i++){const p=q.P[s+i];u.pp.value[i].set(p.p[0],p.p[1],p.p[2],p.A);u.pc.value[i].set(p.B[0]*BAKE.bounce,p.B[1]*BAKE.bounce,p.B[2]*BAKE.bounce,p.ax)}
-   for(let k=0;k<R.bk.rt.length;k++){let any=false;for(const b of R.bk.scn[k].children){const B=b.userData.bb;b.visible=B.max.x>q.x0-.2&&B.min.x<q.x1+.2&&B.max.z>q.z0-.2&&B.min.z<q.z1+.2&&B.max.y>q.y0-.5&&B.min.y<q.y1+.5;any=any||b.visible}
+   for(let k=0;k<R.bk.rt.length;k++){let any=false;for(const b of R.bk.scn[k].children){const B=b.userData.bb;b.visible=B.max.x>q.x0-.2-fe[0]&&B.min.x<q.x1+.2+fe[1]&&B.max.z>q.z0-.2-fe[2]&&B.min.z<q.z1+.2+fe[3]&&B.max.y>q.y0-.5&&B.min.y<q.y1+.5;any=any||b.visible}
     if(!any)continue;R.bk.scn[k].overrideMaterial=BK.bnc;r.setRenderTarget(R.bk.rt[k]);r.render(R.bk.scn[k],R.bk.cam);R.bk.scn[k].overrideMaterial=null}}}
  r.setRenderTarget(null);r.autoClear=ac}
 /* the sun: render depth along its direction over the area of interest, then add sunlight (N·L, soft shadow) to every page */
@@ -11990,7 +12007,7 @@ const LMDB={db:null,open(){return new Promise(res=>{try{const q=indexedDB.open('
 const lmBlank=all=>{let n=0,k=0;for(const p of all.slice(0,all.length>>1))for(let i=0;i<p.length;i+=1604){n++;if(p[i]+p[i+1]+p[i+2]>6)k++}return k<n*.004};
 function lmKey(reg){const R=G.regions[reg],L=G.lights[reg]||[];let h=0;const add=v=>{h=(h*31+Math.round(v*100))|0};
  for(const l of L)l.forEach(add);const SU=G.sun&&G.sun[reg];if(SU)[...SU.d,...SU.c,SU.k,SU.half,...SU.c0].forEach(add);let verts=0;R.obj.traverse(o=>{if(o.isMesh&&o.userData.pg>=0){const a=o.geometry.attributes.lmuv.array,d=o.geometry.drawRange,I=o.geometry.index.array;verts+=d.count;for(let i=d.start,e=i+d.count;i<e;i+=53)add(a[I[i]*2])}});
- return['v15',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
+ return['v16',reg,R.skyBox||'',R.sky?(G.sun&&G.sun[reg]?'sky1sun':'sky1'):'',R.lm.S,R.lm.pages,R.lm.D.toFixed(3),verts,h,G.LK,R.lk||1,LOOK.reach,BAKE.fill,BAKE.soft,BAKE.cube,BAKE.knee,BAKE.white,BAKE.bounce,LOOK.lsat].join('|')}
 function lmApply(reg,all){const R=G.regions[reg],S=R.lm.S,n=R.lm.pages;R.sunSep=!!(R.sky&&G.sun&&G.sun[reg]);R.lmTex=all.slice(0,n).map(p=>lmPage(p,S));R.lm2=all.slice(n).map(p=>lmPage(p,S));roomScan(reg);
  R.obj.traverse(o=>{if(o.isMesh&&o.userData.mk&&o.userData.pg>=0)o.userData.lmk=reg+':'+o.userData.pg});regionMats(reg)}
 /* Lightmaps live per region, and only the place you're in (plus the one you just left, so hopping between the
@@ -13722,7 +13739,7 @@ function kLine(x0,z0,x1,z1,y,top,col,rng,int,n){const D=dr(),hz=Math.abs(x1-x0)>
  for(const t of[.12,.88]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(top>y+.12)box(x-.006,y+.09,z-.006,x+.006,top,z+.006,D.fx,{col:false,sharp:1,nt:1})}
  n=n||1;for(let i=0;i<n;i++){const t=(i+.5)/n;addLight(x0+(x1-x0)*t,y-.35,z0+(z1-z0)*t,hx(col||'#fff4ea'),rng||8,int||.6,1)}}
 /* a hoop of light, square in section: dark outside, bright inside and below. tilt leans it, dir says which way */
-function kHalo(cx,cy,cz,R,o){o=o||{};const w=o.w||.1,h=o.h||.22,N=o.n||Math.max(20,Math.round(R*14)),D=dr(),g=MT.glow(o.col||'#fff0e0',o.k||1.6),ti=o.tilt||0,di=o.dir||0,cd=Math.cos(di),sd=Math.sin(di),ct=Math.cos(ti),st=Math.sin(ti);
+function kHalo(cx,cy,cz,R,o){o=o||{};const w=o.w||.1,h=o.h||.22,N=o.n||Math.max(32,Math.round(R*22)),D=dr(),g=MT.glow(o.col||'#fff0e0',o.k||1.6),ti=o.tilt||0,di=o.dir||0,cd=Math.cos(di),sd=Math.sin(di),ct=Math.cos(ti),st=Math.sin(ti);
  const X=v=>{const a=v[0]*cd+v[2]*sd,b=-v[0]*sd+v[2]*cd,a2=a*ct-v[1]*st,y=a*st+v[1]*ct;return[a2*cd-b*sd,y,a2*sd+b*cd]},P=(a,r,y)=>{const q=X([Math.cos(a)*r,y,Math.sin(a)*r]);return[cx+q[0],cy+q[1],cz+q[2]]},V=(a,r,y)=>X([Math.cos(a)*r,y,Math.sin(a)*r]);
  const O=[0,1,2,3].map(i=>({w:6.283*R,h:i%2?w:h,mw:8,mh:2}));for(let i=0;i<N;i++){const a=i/N*6.28318,b=(i+1)/N*6.28318;let fi=0;const F=(r0,y0,r1,y1,nr,ny,m)=>pq(P(a,r0,y0),P(b,r0,y0),P(b,r1,y1),P(a,r1,y1),m,[V(a,nr,ny),V(b,nr,ny),V(b,nr,ny),V(a,nr,ny)],null,O[fi++],[[i/N,0],[(i+1)/N,0],[(i+1)/N,1],[i/N,1]]);F(R+w,0,R+w,h,1,0,o.m||D.fx);F(R,h,R+w,h,0,1,o.m||D.fx);F(R,0,R,h,-1,0,o.in?g:o.m||D.fx);F(R,0,R+w,0,0,-1,g)}
  if(o.top)for(let i=0;i<3;i++){const p=P(i/3*6.283+.4,R+w/2,h);box(p[0]-.008,p[1],p[2]-.008,p[0]+.008,o.top,p[2]+.008,D.fx,{col:false,sharp:1,nt:1})}}

@@ -45,7 +45,7 @@ function kLine(x0,z0,x1,z1,y,top,col,rng,int,n){const D=dr(),hz=Math.abs(x1-x0)>
  for(const t of[.12,.88]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(top>y+.12)box(x-.006,y+.09,z-.006,x+.006,top,z+.006,D.fx,{col:false,sharp:1,nt:1})}
  n=n||1;for(let i=0;i<n;i++){const t=(i+.5)/n;addLight(x0+(x1-x0)*t,y-.35,z0+(z1-z0)*t,hx(col||'#fff4ea'),rng||8,int||.6,1)}}
 /* a hoop of light, square in section: dark outside, bright inside and below. tilt leans it, dir says which way */
-function kHalo(cx,cy,cz,R,o){o=o||{};const w=o.w||.1,h=o.h||.22,N=o.n||Math.max(20,Math.round(R*14)),D=dr(),g=MT.glow(o.col||'#fff0e0',o.k||1.6),ti=o.tilt||0,di=o.dir||0,cd=Math.cos(di),sd=Math.sin(di),ct=Math.cos(ti),st=Math.sin(ti);
+function kHalo(cx,cy,cz,R,o){o=o||{};const w=o.w||.1,h=o.h||.22,N=o.n||Math.max(32,Math.round(R*22)),D=dr(),g=MT.glow(o.col||'#fff0e0',o.k||1.6),ti=o.tilt||0,di=o.dir||0,cd=Math.cos(di),sd=Math.sin(di),ct=Math.cos(ti),st=Math.sin(ti);
  const X=v=>{const a=v[0]*cd+v[2]*sd,b=-v[0]*sd+v[2]*cd,a2=a*ct-v[1]*st,y=a*st+v[1]*ct;return[a2*cd-b*sd,y,a2*sd+b*cd]},P=(a,r,y)=>{const q=X([Math.cos(a)*r,y,Math.sin(a)*r]);return[cx+q[0],cy+q[1],cz+q[2]]},V=(a,r,y)=>X([Math.cos(a)*r,y,Math.sin(a)*r]);
  const O=[0,1,2,3].map(i=>({w:6.283*R,h:i%2?w:h,mw:8,mh:2}));for(let i=0;i<N;i++){const a=i/N*6.28318,b=(i+1)/N*6.28318;let fi=0;const F=(r0,y0,r1,y1,nr,ny,m)=>pq(P(a,r0,y0),P(b,r0,y0),P(b,r1,y1),P(a,r1,y1),m,[V(a,nr,ny),V(b,nr,ny),V(b,nr,ny),V(a,nr,ny)],null,O[fi++],[[i/N,0],[(i+1)/N,0],[(i+1)/N,1],[i/N,1]]);F(R+w,0,R+w,h,1,0,o.m||D.fx);F(R,h,R+w,h,0,1,o.m||D.fx);F(R,0,R,h,-1,0,o.in?g:o.m||D.fx);F(R,0,R+w,0,0,-1,g)}
  if(o.top)for(let i=0;i<3;i++){const p=P(i/3*6.283+.4,R+w/2,h);box(p[0]-.008,p[1],p[2]-.008,p[0]+.008,o.top,p[2]+.008,D.fx,{col:false,sharp:1,nt:1})}}
