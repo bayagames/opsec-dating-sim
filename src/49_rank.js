@@ -64,7 +64,7 @@ const here=()=>{const inn=PLAY.inn;if(inn||WD.reg!=='city'&&WD.reg!=='world'){co
 let tT=0,last=null,ok_=null,warned=0,cur=null,busy=0;
 function visit(C){const r=st(),n=C.n;if(C!==home()&&!r.vis[n]){r.vis[n]=Math.round(CT.t);E.stat('stamps');RISE.q.push({big:1,ic:'star',c:C.flag?C.flag.h[0]:'#ffd166',t:C.n,s:`${C.full}. ${C.cur.n[0].toUpperCase()+C.cur.n.slice(1)}, and they drive on the ${C.left?'left':'right'}. A stamp in the book.`})}}
 function tick(){if(!K()||!S.inWorld||!W.E||performance.now()-tT<500)return;tT=performance.now();const r=st(),[X,Z]=here(),i=Math.floor(X/KS),j=Math.floor(Z/KS),k=((i+NI)%NI)*1400+j+700;if(!r.seen[k]){r.seen[k]=1;fk=''}
- const C=ATLAS.country(X,Z);const t=ATLAS.cityAt?null:null;void t;let b=null;for(const c of ATLAS.cities(X,Z,40))if(GLOBE.dist(X,Z,c.x,c.z)<c.r){b=c;break}if(b&&!RAIL.ride&&!r.ct[b.i])r.ct[b.i]=Math.round(CT.t);
+ if(typeof WANDER!=='undefined'&&WANDER.inCard())return;/* it's only a postcard */const C=ATLAS.country(X,Z);const t=ATLAS.cityAt?null:null;void t;let b=null;for(const c of ATLAS.cities(X,Z,40))if(GLOBE.dist(X,Z,c.x,c.z)<c.r){b=c;break}if(b&&!RAIL.ride&&!r.ct[b.i])r.ct[b.i]=Math.round(CT.t);
  if(PLAY.inn||busy)return;if(RAIL.ride||RAIL.in||typeof FLY!=='undefined'&&FLY.up()||typeof SEA!=='undefined'&&(SEA.ride||SEA.in||HELM.me)){cur=C||cur;return}
  if(!C){return}if(may(C)){ok_={reg:WD.reg,x:WD.x,z:WD.z,y:WD.y,org:W.org().join(),yaw:WD.yaw};if(C!==cur){cur=C;visit(C)}warned=0;return}
  /* somebody else's country, on foot or on wheels */if(cur!==C)back(C)}

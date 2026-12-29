@@ -24,7 +24,7 @@ function gone(n){if(n.obj){G.scene.remove(n.obj);n.obj=null}if(n.mark){G.scene.r
 const exit=id=>{const d=D[id];return d?{reg:rg(id),x:d.door.x,z:d.door.z,y:d.door.y||0}:null};
 /* ---------- who's in ---------- */
 const who0=()=>{if(def.who)return def.who();const x=PLACES.X[cur];if(!x)return null;try{return x().who}catch(e){return null}},who=()=>{const w=who0();return typeof LOVE!=='undefined'?LOVE.stand(w):w};
-function stand(w,x,z,yaw,y){if(!w)return null;const r=rg(cur),fk=r+x+','+z;let o;if(CH[w]){o={id:w,reg:r,x,z,y:y||0,when:()=>!!cur&&!nt,inn:1,fk,fw:yaw||0};WCH.push(o)}else{const f=FOLK.by[w],cop=w==='sol';o={id:'k'+w,v:cop?5:f?f.s:0,role:cop?'cop':null,reg:r,x,z,y:y||0,hx:x,hz:z,ar:r,tx:x,tz:z,wait:9,still:true,inn:1,fk,fw:yaw||0};WD.npcs.push(o)}LIVE.push(o);return o}
+function stand(w,x,z,yaw,y){if(!w)return null;const r=rg(cur),fk=r+x+','+z;let o;if(CH[w]){o={id:w,reg:r,x,z,y:y||0,when:()=>!!cur&&!nt,inn:1,fk,fw:yaw||0};WCH.push(o)}else{const f=FOLK.by[w],cop=w==='sol';o={id:'k'+w,v:cop?5:f?f.s:def.look||0,role:cop?'cop':null,reg:r,x,z,y:y||0,hx:x,hz:z,ar:r,tx:x,tz:z,wait:9,still:true,inn:1,fk,fw:yaw||0};WD.npcs.push(o)}LIVE.push(o);return o}
 const BUSY=h=>h<6?.12:h<9?.45:h<11?.6:h<14?1:h<17?.7:h<20?.85:h<23?.7:.3;
 function people(){const d=def,r=rg(cur);const used=[];if(!nt){const LV=typeof LOVE!=='undefined',sb=w=>LV?LOVE.stand(w):w,here=LV?LOVE.inside(cur):[],on=new Set();if(d.keep){const w=who();on.add(w);const o=stand(w,d.keep[0],d.keep[1],d.keep[2],d.keep[3]);if(o)o.keep=1}for(const s of d.also||[]){const w0=typeof s[0]==='function'?s[0]():s[0],w=sb(w0);if(!w||on.has(w)&&w0!==w)continue;on.add(w);const o=stand(w,s[1],s[2],s[3],s[4]);if(o&&s[5])o.keep=1}
   // anybody else who works here, or has come home
@@ -59,7 +59,7 @@ const inBack=()=>!!def&&def.staff.some(q=>WD.x>q[0]&&WD.x<q[2]&&WD.z>q[1]&&WD.z<
 const hot=()=>!!cur&&!held&&(!!nt||COP.w>0||inBack());
 const badge=()=>(k().badges||{})[def.badge]>0;
 /* caught by somebody indoors */
-function caught(a){const K=k(),p=P[cur];WD.keys={};if(COP.w>0||a.npc.role==='cop'){if(!COP.w){COP.crime('burglary',{val:600,where:{x:p.dx,z:p.dz,n:p.n},eyes:2,title:nt?`Somebody was found inside ${p.n}`:`Somebody who does not work there was in the back of ${p.n}`});COP.heat(cur==='police'?2:1,'You are somewhere you should not be')}
+function caught(a){const K=k(),p=P[cur]||{dx:WD.x,dz:WD.z,n:def.n};WD.keys={};if(COP.w>0||a.npc.role==='cop'){if(!COP.w){COP.crime('burglary',{val:600,where:{x:p.dx,z:p.dz,n:p.n},eyes:2,title:nt?`Somebody was found inside ${p.n}`:`Somebody who does not work there was in the back of ${p.n}`});COP.heat(cur==='police'?2:1,'You are somewhere you should not be')}
   a.aw=0;a.st='go';a.memo=[WD.x,WD.z];const v=a.run;a.run=0;a.walk=0;setTimeout(()=>{a.run=v;a.walk=1.3},4200);COP.bust('street');return}
  WD.active=false;for(const b of AG){b.aw=0;b.st='patrol';b.way=null}COP.crime('burglary',{val:nt?nt.b.val+200:300,where:{x:p.dx,z:p.dz,n:p.n},eyes:1,title:`Somebody was in ${p.n} who should not have been`});
  run([N(nt?'A hand lands on your shoulder, and then a torch lands on your face.':'"Sorry, who are you with?" You open your mouth, and it turns out you did not prepare for that.'),{w:a.nm||'The guard',np:1,t:one(nt?['"I am sixty-eight. Do not make me run."','"I have already rung them. I rang them when I heard the door."','"Put it down. Whatever it is, put it down."']:['"I have never seen you before, and I have been here since it was a fish shop."','"Out. Before I have to fill in the form. It is a long form."'])}],()=>{COP.heat(nt?2:1,nt?'The guard has rung it in':'They have rung somebody');slip()})}
@@ -75,7 +75,7 @@ function cands(){const L=[],d=def;if(!d)return L;const K=k(),Y=WD.y,put=(x,z,lab
  if(d.back)put(d.back[0],d.back[1],d.back[2]||'Slip out of the back',()=>{if(d.back[3]&&!nt)d.back[3]();slip({back:1})},{h:1.25,r:2,col:'#fbf7ff',y:d.back[4]});
  // people
  for(const c of WCH)if(c.inn&&!c.love&&c.reg===WD.reg&&!nt)put(c.x,c.z,'Talk to '+CH[c.id].name,()=>c.talk?c.talk():typeof LOVE==='undefined'?PLACES.counter(cur):LOVE.face(c.id,c.keep||c.id===who()?{shop:()=>PLACES.counter(cur),shopT:P[cur]&&P[cur].k==='civic'||cur==='under'?'Ask about this place':'See what there is'}:{}),{r:2.5,kind:'talk',col:CH[c.id].col,y:c.y,h:1.45});if(typeof LOVE!=='undefined'&&!nt)LOVE.cands(L);
- for(const n of LIVE){if(!n.fw&&n.fw!==0||n.reg!==WD.reg||WCH.includes(n))continue;if(n.cust)put(n.x,n.z,'Listen to them talk',()=>{STREET.bark('Somebody',one(STREET.NEWS));PLAY.hub()},{r:1.7,kind:'talk',col:'#9a98a6',y:n.y,h:1.45});else{const f=FOLK.by[n.id.slice(1)];put(n.x,n.z,'Talk to '+((d.nm&&d.nm[n.id.slice(1)])||PLACES.name(n.id.slice(1))||'them'),()=>PLACES.counter(cur),{r:2.5,kind:'talk',col:'#ff9fc6',y:n.y,h:1.45})}}
+ for(const n of LIVE){if(!n.fw&&n.fw!==0||n.reg!==WD.reg||WCH.includes(n))continue;if(n.cust)put(n.x,n.z,'Listen to them talk',()=>{STREET.bark('Somebody',d.talk?d.talk():one(STREET.NEWS));PLAY.hub()},{r:1.7,kind:'talk',col:'#9a98a6',y:n.y,h:1.45});else{const f=FOLK.by[n.id.slice(1)];put(n.x,n.z,'Talk to '+((d.nm&&d.nm[n.id.slice(1)])||PLACES.name(n.id.slice(1))||'them'),()=>d.counter?d.counter():PLACES.counter(cur),{r:2.5,kind:'talk',col:'#ff9fc6',y:n.y,h:1.45})}}
  // things
  for(const t of d.things){if(nt?!t.n:t.no)continue;if(t.w&&!t.w(nt))continue;const l=typeof t.l==='function'?t.l():t.l;if(!l)continue;put(t.x,t.z,l,t.o?()=>PLACES.only(cur,t.o,t.e):act(()=>t.f(nt)),t)}
  // doors that need a card
@@ -115,7 +115,7 @@ function tick(dt,live){if(!def)return;const K=k(),d=def;if(d.tick)d.tick(dt,live
   if(AG.some(a=>a.inn&&a.st==='chase'))COP.spot()}else if(pol){pol=null}
  if(WD.reg!==rg(cur))return;
  // closing time
- if(!nt&&!K.homes[cur]&&P[cur].open&&!CT.open(P[cur])&&!back){if(!shutT){shutT=1;STREET.bark(PLACES.name(who())||'Somebody',one(['We are shutting. Not in a nasty way. But we are.','That is us done for today. Mind the step.','Lights go off in one minute, and I am not joking about the lights.']))}else if((shutT+=dt)>26){shutT=0;PLAY.goOut(cur)}}else shutT=0}
+ if(!nt&&!K.homes[cur]&&P[cur]&&P[cur].open&&!CT.open(P[cur])&&!back){if(!shutT){shutT=1;STREET.bark(PLACES.name(who())||'Somebody',one(['We are shutting. Not in a nasty way. But we are.','That is us done for today. Mind the step.','Lights go off in one minute, and I am not joking about the lights.']))}else if((shutT+=dt)>26){shutT=0;PLAY.goOut(cur)}}else shutT=0}
 /* into a room without walking through the door, and kept there: the interview room, a cell, a hospital bed. sp is where
    you are, L who is in there with you ([who, x, z, facing]), low how far below standing your eyes are */
 function put(id,sp,L,low){if(!has(id))return false;STREET.bg=null;if(cur)leave();PLAY.inn=id;enter(id);teleport(rg(id),sp[0],sp[1],sp[2]||0,sp[3]||0);WD.pit=sp[4]||0;held=low||.01;for(const q of L||[])stand(...q);WD.area=null;WD.active=false;S.inWorld=1;G.meterCut=true;const a=areaAt(WD.reg,sp[0],sp[1],sp[3]||0);if(a)setBG(a);return true}

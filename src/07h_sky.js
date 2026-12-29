@@ -15,18 +15,20 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return 
 /* how much light gets from the top of the air to height h, when the light stands at mu (the sine of how high it is) */
 function trans(h,mu,out){const r=RG+h,b=r*mu,T=-b+sqrt(Math.max(0,b*b+RT*RT-r*r)),n=14;let R=0,M=0,O=0,t0=0;for(let i=1;i<=n;i++){const t1=T*i*i/n/n,t=(t0+t1)/2,d=t1-t0,q=sqrt(t*t+2*b*t+r*r)-RG;t0=t1;const k=Math.max(q,0);R+=exp(-k/8)*d;M+=exp(-k/1.2)*d;O+=Math.max(0,1-Math.abs(k-25)/15)*d}
  /* the ground gets in the way when the sun is down */
- const lo=mu<0?r*sqrt(1-mu*mu)-RG:9,v=sm(-1.5,1.5,lo+(mu<0?0:9));for(let c=0;c<3;c++)out[c]=v*exp(-(BR[c]*R+BE*M+OZ[c]*O));return out}
+ const lo=mu<0?r*sqrt(1-mu*mu)-RG:9,v=sm(-1.5,1.5,lo+(mu<0?0:9));for(let c=0;c<3;c++)out[c]=v*exp(-(BR[c]*R+BE*MI[c]*M+OZ[c]*O));return out}
+/* what's floating in it besides air: how much more or less than usual, and what colour it scatters. CLIME says (44d_clime.js) */
+let MI=[1,1,1],MA=[1,1,1],mk='';const air=q=>{const k=q?q.k:'';if(k===mk)return;mk=k;MI=q?q.mi:[1,1,1];MA=q?q.al:[1,1,1];['x','y','z'].forEach((c,i)=>{U.mieE.value[c]=MI[i];U.mieS.value[c]=MI[i]*MA[i]})};
 const tA=[0,0,0];
 /* the sky in one direction */
 function look(h,dx,dy,dz,S,out){const r=RG+h,b=r*dy,T=-b+sqrt(Math.max(0,b*b+RT*RT-r*r)),n=14,mu=dx*S[0]+dy*S[1]+dz*S[2],pR=.0596831*(1+mu*mu),g=.76,pM=.0795775*(1-g*g)/Math.pow(1+g*g-2*g*mu,1.5);let R=0,M=0,O=0,t0=0;out[0]=out[1]=out[2]=0;
  for(let i=1;i<=n;i++){const t1=T*i*i/n/n,t=(t0+t1)/2,d=t1-t0;t0=t1;const px=dx*t,py=r+dy*t,pz=dz*t,l=sqrt(px*px+py*py+pz*pz),q=Math.max(0,l-RG),eR=exp(-q/8),eM=exp(-q/1.2),eO=Math.max(0,1-Math.abs(q-25)/15);R+=eR*d*.5;M+=eM*d*.5;O+=eO*d*.5;const ms=(px*S[0]+py*S[1]+pz*S[2])/l;trans(q,ms,tA);const mm=sm(-.22,.3,ms);
-  for(let c=0;c<3;c++){const e=exp(-(BR[c]*R+BE*M+OZ[c]*O)),sR=BR[c]*eR,sM=BM*eM;out[c]+=E0*e*d*((sR*pR+sM*pM)*tA[c]+(sR+sM)*.0796*.62*mm*(.35+.65*tA[c]))}R+=eR*d*.5;M+=eM*d*.5;O+=eO*d*.5}return out}
+  for(let c=0;c<3;c++){const e=exp(-(BR[c]*R+BE*MI[c]*M+OZ[c]*O)),sR=BR[c]*eR,sM=BM*eM*MI[c]*MA[c];out[c]+=E0*e*d*((sR*pR+sM*pM)*tA[c]+(sR+sM)*.0796*.62*mm*(.35+.65*tA[c]))}R+=eR*d*.5;M+=eM*d*.5;O+=eO*d*.5}return out}
 /* directions spread evenly over the upper half */
 const DIRS=[];for(let i=0,n=72;i<n;i++){const y=(i+.5)/n,a=i*2.399963,s=sqrt(1-y*y);DIRS.push([Math.cos(a)*s,y,Math.sin(a)*s])}
 const N0=[.066,.060,.100],N1=[.0050,.0066,.025];/* a night sky over a country with its lights on */
 let cur=null;const KEEP=new Map();
 /* D: {sd where the sun really is, day, cloud 0..1, ov, alt km} */
-function at(D){const S=D.sd,cv=cl(D.cloud||0,0,1),alt=cl(D.alt||0,0,14),k=[S[0].toFixed(3),S[1].toFixed(3),S[2].toFixed(3),cv.toFixed(2),alt.toFixed(1)].join(),was=KEEP.get(k);if(was)return cur=was;if(KEEP.size>12)KEEP.delete(KEEP.keys().next().value);
+function at(D){const S=D.sd,cv=cl(D.cloud||0,0,1),alt=cl(D.alt||0,0,14),k=[S[0].toFixed(3),S[1].toFixed(3),S[2].toFixed(3),cv.toFixed(2),alt.toFixed(1),mk].join(),was=KEEP.get(k);if(was)return cur=was;if(KEEP.size>12)KEEP.delete(KEEP.keys().next().value);
  const nk=1-sm(-.16,.02,S[1]),/* light falls away a thousandfold through dusk. An eye keeps up with most of that, so the low sun is given some of it back */gn=1+1.1*sm(.26,.03,S[1])*sm(-.3,-.02,S[1]),sun=trans(alt,Math.max(S[1],-.05),[0,0,0]).map(v=>v*E0*gn),sc=trans(alt+1.6,S[1],[0,0,0]).map(v=>v*E0*gn);
  const sh=Array.from({length:9},()=>[0,0,0]),hz=[0,0,0],up=[0,0,0],c=[0,0,0],w=2*PI/DIRS.length,sy=Math.max(S[1],0);let hn=0;const dirs=[];
  for(const d of DIRS){look(alt,d[0],d[1],d[2],S,c);const L=c.map((v,i)=>v*gn+(N1[i]+(N0[i]-N1[i])*Math.pow(1-d[1],3))*nk);dirs.push(L);for(let i=0;i<3;i++)up[i]+=L[i]*d[1]*w;if(d[1]<.12){hn++;for(let i=0;i<3;i++)hz[i]+=L[i]}}
@@ -37,9 +39,9 @@ function at(D){const S=D.sd,cv=cl(D.cloud||0,0,1),alt=cl(D.alt||0,0,14),k=[S[0].
  const upE=[0,1,2].map(i=>sh[0][i]+sh[1][i]-sh[6][i]-sh[8][i]),zn=look(alt,0,1,0,S,[0,0,0]).map((v,i)=>v*gn+N1[i]*nk);
  cur={k,sun,sc,sh,up:upE,hz:hz.map(v=>v/hn),zn,cE,nk,gn,cA,S,alt};KEEP.set(k,cur);return cur}
 /* ---------- the same sums, for the graphics card ---------- */
-const ATM=`const float RG=6360.,RT=6460.;const vec3 BR=vec3(5.802e-3,13.558e-3,33.1e-3),OZ=vec3(.65e-3,1.881e-3,.085e-3);
-vec3 trans(float h,float mu){float r=RG+h,b=r*mu,T=-b+sqrt(max(0.,b*b+RT*RT-r*r)),t0=0.;vec3 O=vec3(0.);for(int i=1;i<=7;i++){float u=float(i)/7.,t1=T*u*u,t=(t0+t1)*.5,d=t1-t0,q=max(sqrt(t*t+2.*b*t+r*r)-RG,0.);t0=t1;O+=vec3(exp(-q/8.),exp(-q/1.2),max(0.,1.-abs(q-25.)/15.))*d;}float lo=mu<0.?r*sqrt(1.-mu*mu)-RG:18.;return smoothstep(-1.5,1.5,lo)*exp(-(BR*O.x+4.9e-3*O.y+OZ*O.z));}
-vec3 airL(float h,vec3 d,vec3 S){float r=RG+h,b=r*d.y,T=-b+sqrt(max(0.,b*b+RT*RT-r*r)),mu=dot(d,S),pR=.0596831*(1.+mu*mu),pM=.0795775*.4224/pow(1.5776-1.52*mu,1.5),t0=0.;vec3 O=vec3(0.),L=vec3(0.);for(int i=1;i<=16;i++){float u=float(i)/16.,t1=T*u*u,t=(t0+t1)*.5,dt=t1-t0;t0=t1;vec3 p=vec3(0.,r,0.)+d*t;float l=length(p),q=max(l-RG,0.);vec3 e=vec3(exp(-q/8.),exp(-q/1.2),max(0.,1.-abs(q-25.)/15.));O+=e*dt*.5;float ms=dot(p,S)/l;vec3 s=trans(q,ms),sR=BR*e.x;float sM=4.4e-3*e.y;L+=exp(-(BR*O.x+4.9e-3*O.y+OZ*O.z))*dt*((sR*pR+sM*pM)*s+(sR+sM)*.0494*smoothstep(-.22,.3,ms)*(.35+.65*s));O+=e*dt*.5;}return L*6.6;}
+const ATM=`uniform vec3 mieE,mieS;const float RG=6360.,RT=6460.;const vec3 BR=vec3(5.802e-3,13.558e-3,33.1e-3),OZ=vec3(.65e-3,1.881e-3,.085e-3);
+vec3 trans(float h,float mu){float r=RG+h,b=r*mu,T=-b+sqrt(max(0.,b*b+RT*RT-r*r)),t0=0.;vec3 O=vec3(0.);for(int i=1;i<=7;i++){float u=float(i)/7.,t1=T*u*u,t=(t0+t1)*.5,d=t1-t0,q=max(sqrt(t*t+2.*b*t+r*r)-RG,0.);t0=t1;O+=vec3(exp(-q/8.),exp(-q/1.2),max(0.,1.-abs(q-25.)/15.))*d;}float lo=mu<0.?r*sqrt(1.-mu*mu)-RG:18.;return smoothstep(-1.5,1.5,lo)*exp(-(BR*O.x+4.9e-3*mieE*O.y+OZ*O.z));}
+vec3 airL(float h,vec3 d,vec3 S){float r=RG+h,b=r*d.y,T=-b+sqrt(max(0.,b*b+RT*RT-r*r)),mu=dot(d,S),pR=.0596831*(1.+mu*mu),pM=.0795775*.4224/pow(1.5776-1.52*mu,1.5),t0=0.;vec3 O=vec3(0.),L=vec3(0.);for(int i=1;i<=16;i++){float u=float(i)/16.,t1=T*u*u,t=(t0+t1)*.5,dt=t1-t0;t0=t1;vec3 p=vec3(0.,r,0.)+d*t;float l=length(p),q=max(l-RG,0.);vec3 e=vec3(exp(-q/8.),exp(-q/1.2),max(0.,1.-abs(q-25.)/15.));O+=e*dt*.5;float ms=dot(p,S)/l;vec3 s=trans(q,ms),sR=BR*e.x;vec3 sM=4.4e-3*e.y*mieS;L+=exp(-(BR*O.x+4.9e-3*mieE*O.y+OZ*O.z))*dt*((sR*pR+sM*pM)*s+(sR+sM)*.0494*smoothstep(-.22,.3,ms)*(.35+.65*s));O+=e*dt*.5;}return L*6.6;}
 `;
 /* clouds. w is metres on the map. cldMap is the plan of them, and the ground reads it for their shadows */
 const CLD=`uniform vec4 cldK;uniform vec2 cldO;
@@ -79,7 +81,7 @@ const READ=`uniform sampler2D skyT;
 vec3 skyAt(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(.5+sqrt(clamp(d.y,0.,1.))*159.)/256.),0.).rgb;}
 vec3 skyClr(vec3 d){return textureLod(skyT,vec2(atan(d.z,d.x)*.1591549+.5,(160.5+sqrt(clamp(d.y,0.,1.))*95.)/256.),0.).rgb;}
 `;
-const U={aur:{value:0},skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},wl:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
+const U={mieE:{value:{x:1,y:1,z:1}},mieS:{value:{x:1,y:1,z:1}},aur:{value:0},skyT:{value:null},cldK:{value:null},cldO:{value:null},sunD:{value:null},cn:{value:null},eyeW:{value:null},cSun:{value:null},cUp:{value:null},cDn:{value:null},cT:{value:0},cHi:{value:.5},cN:{value:12},cL:{value:4},gn:{value:1},nk:{value:0},alt:{value:0},ovK:{value:0},gry:{value:null},hN:{value:null},zN:{value:null},hzU:{value:null},znU:{value:null},pal:{value:0},wl:{value:0},t:{value:0},disc:{value:1},shC:{value:Array.from({length:9},()=>({x:0,y:0,z:0}))},rz:{value:0},fr:{value:0}};
 const SW=512,SH=256,SR=160;let T=null,rt=null,rc=null,sc=null,cam=null,q=null,mClr=null,mCld=null,strip=0,lk='',lut=0;
 /* lumps for the clouds: round cells at three sizes, tiling, worked out once */
 function noise3(){const n=40,D=new Uint8Array(n*n*n*2),rnd=s=>{let x=s;return()=>{x=Math.imul(x^x>>>15,1|x);x^=x+Math.imul(x^x>>>7,61|x);return((x^x>>>14)>>>0)/4294967296}},R=rnd(77);
@@ -134,4 +136,4 @@ function dome(){init();const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:
    else if(d.y>.01){vec2 p=d.xz/(d.y+.16)*1.5+vec2(t*.006,t*.002);float w=fb(p*.6+9.),f=fb(p+w*1.1),e=1.-cv*.55,a=smoothstep(e-.16,e+.16,f+.12*(w-.5));c=mix(c,mix(hz*1.2,zn*2.,smoothstep(0.,.5,d.y))*(.7+.6*f),a*smoothstep(.02,.2,d.y)*.6);}
    gl_FragColor=vec4(min(c,vec3(60.)),1.);}`});
  const M=new T.Mesh(new T.SphereGeometry(300,48,24),m);M.userData.noAO=1;M.renderOrder=2;M.frustumCulled=false;/* drawn last, at the very back, whichever way round the depth runs in this pass */M.onBeforeRender=()=>{U.rz.value=G.revZOn?1:0};return M}
-return{at,frame,dome,U,READ,CLD,look,trans,get cur(){return cur},redo(){lk=''}}})();
+return{at,air,frame,dome,U,READ,CLD,look,trans,get cur(){return cur},redo(){lk=''}}})();

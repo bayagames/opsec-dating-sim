@@ -12,7 +12,7 @@ const KEEP=(()=>{
 const W=WORLD,G2=GLOBE,r6=n=>Math.round(n*1e6)/1e6,hyp=Math.hypot,K=()=>S&&S.city;
 const OUT=24000,IN=22500;
 /* ---------- you ---------- */
-function pos(){const f=typeof FLY!=='undefined'&&FLY.ride,t=typeof RAIL!=='undefined'&&RAIL.ride;
+function pos(){/* in a postcard you haven't gone anywhere */{const h=typeof WANDER!=='undefined'&&WANDER.home();if(h)return h;const q=typeof ROOMS!=='undefined'&&ROOMS.pos();if(q)return q}const f=typeof FLY!=='undefined'&&FLY.ride,t=typeof RAIL!=='undefined'&&RAIL.ride;
  if(f)return['@fly',f.to.i,Math.round(Math.max(CT.t,f.Ta+f.v2.li+9))];
  if(t){const l=Math.abs(t.s1-t.s),v=t.q.v||30;return['@rail',t.to.i,Math.round(CT.t+l*1000/v/60+3)]}
  if(typeof HELM!=='undefined'&&HELM.me)return HELM.pos();
@@ -25,7 +25,7 @@ async function put(p){const zz=n=>setTimeout(()=>ECO.note(n,'var(--mint)'),900);
  if(p[0]==='@sea'){const h=ATLAS.HARB[p[1]];CT.t=Math.max(CT.t,p[2]);const o=W.T.harbour(h),g=o.hall,m=W.T.hbXZ(o,g.u,g.v+g.D+3);await W.go(m[0],m[1],{raw:1,y:2.8,max:22000});const k=SEA.K();if(k)k.tix=k.tix.filter(t=>t.x>CT.t);zz(`You slept until ${h.c.n}. The ship has gone, and your bag has not`);return}
  if(p[0]==='@rail'){const c=ATLAS.CITY[p[1]];CT.t=Math.max(CT.t,p[2]);await TKT.arrive(c);const k=TKT.K();if(k){k.been=k.been||{};k.been[c.i]=Math.round(CT.t);k.tix=(k.tix||[]).filter(t=>t.b!==c.i)}zz(`You slept until ${c.n}. Somebody has put a coat over you`)}}
 /* before another save is opened in the same sitting: get off whatever you were on, and out of whatever you were in */
-function quit(){if(typeof FLY!=='undefined')FLY.quit();if(typeof RAIL!=='undefined'){if(RAIL.ride)RAIL.off();RAIL.in=null}if(typeof SEA!=='undefined')SEA.quit();W.ride=false;if(VEH.me&&typeof WG!=='undefined'&&WG.on)try{wgEnd(()=>{})}catch(e){}VEH.me=null;for(let i=VEH.L.length-1;i>=0;i--)if(VEH.L[i].fr==='w')VEH.L.splice(i,1);if(WD.reg!=='city'||Math.abs(WD.y)>400){WD.reg='city';WD.x=-150;WD.z=150;WD.y=0;WD.eye=1.62}}
+function quit(){if(typeof ROOMS!=='undefined')ROOMS.quit();if(typeof WANDER!=='undefined')WANDER.quit();if(typeof FLY!=='undefined')FLY.quit();if(typeof RAIL!=='undefined'){if(RAIL.ride)RAIL.off();RAIL.in=null}if(typeof SEA!=='undefined')SEA.quit();W.ride=false;if(VEH.me&&typeof WG!=='undefined'&&WG.on)try{wgEnd(()=>{})}catch(e){}VEH.me=null;for(let i=VEH.L.length-1;i>=0;i--)if(VEH.L[i].fr==='w')VEH.L.splice(i,1);if(WD.reg!=='city'||Math.abs(WD.y)>400){WD.reg='city';WD.x=-150;WD.z=150;WD.y=0;WD.eye=1.62}}
 /* ---------- the things you left ---------- */
 const where=w=>{const c=ATLAS.country(w[0],w[1]),q=ATLAS.cities(w[0],w[1],60).map(q=>[q,G2.dist(w[0],w[1],q.x,q.z)]).sort((a,b)=>a[1]-b[1])[0];return(q?(q[1]<q[0].r?'In ':'Outside ')+q[0].n+(c?', ':''):'')+(c?c.n:q?'':'At sea, somehow')};
 const freight=v=>{const d=G2.dist(v.w[0],v.w[1],ATLAS.home.x,ATLAS.home.z),b=CARS.SPEC[v.k];return Math.round((45+d*.16)*(b.bike||b.kick?.4:b.moped?.6:1)/5)*5};

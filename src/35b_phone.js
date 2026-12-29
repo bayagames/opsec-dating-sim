@@ -130,7 +130,7 @@ const side=()=>{const g=PLAY.goal();return`<div class="pnow"><p class="pnt">${CT
 const net=()=>{const h=NET.live.get('ph');return h&&h.ap?h.ap.ssid:'Quarter Mobile'},batt=()=>{const h=NET.live.get('ph');return h&&h.batt!==undefined?h.batt:80};
 /* opening an app that isn't a page */
 function special(a){if(a==='laptop'){closePhone();LAP.open();return true}if(a==='camera'){closePhone();setTimeout(()=>{snapStart()},80);return true}return false}
-return{N,C:C2,A,AF,IC,list,badges,wire,side,special,track,pin,net,batt,row,get thread(){return thread},set thread(v){thread=v}}})();
+return{B,N,C:C2,A,AF,IC,list,badges,wire,side,special,track,pin,net,batt,row,get thread(){return thread},set thread(v){thread=v}}})();
 
 /* ============ THE MAP OF THE CITY ============ */
 const MAP=(()=>{

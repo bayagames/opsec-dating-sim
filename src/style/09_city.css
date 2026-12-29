@@ -185,3 +185,14 @@ body:has(#helm) #bark{bottom:max(196px,calc(env(safe-area-inset-bottom) + 196px)
 #helm .hs.on{opacity:1;translate:0 0}
 @media(max-width:700px){#helm canvas{width:min(360px,92vw)}#helm .hs{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#helm .hs{transition:none}}
+/* the country you've just walked into, quieter than a place */
+#newplace.rg b{font-size:clamp(24px,3.2vw,38px);font-stretch:84%;font-weight:800}
+/* standing in somebody else's postcard */
+#expc{position:absolute;left:50%;top:18px;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;background:#fbf7ff;color:#1d1138;z-index:9;max-width:calc(100vw - 40px);border-radius:4px;box-shadow:0 6px 22px #12082866}
+#expc span{font-size:14px;color:#5a4a86;white-space:nowrap}#expc b{font:800 19px/1.1 var(--df);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#expc .btn{white-space:nowrap}
+@media(max-width:760px){#expc{top:auto;bottom:max(12px,env(safe-area-inset-bottom));padding:6px 6px 6px 14px;gap:10px}#expc span{display:none}#expc b{font-size:16px}}
+/* the Gazetteer */
+.gaz .gzw{display:grid;gap:4px;margin-bottom:20px}.gaz .gzw small{font-size:15px;color:var(--mut,#cbbdec)}.gaz .gzw>b{font:900 clamp(26px,4vw,42px)/1.04 var(--df);font-stretch:76%;text-wrap:balance}.gaz .gzw i{font-style:normal;color:var(--butter)}
+.gaz .gzw .bs{margin-top:10px}
+.gaz .gzf{display:flex;gap:10px;margin:0 0 14px;max-width:560px}.gaz .gzf input{flex:1;min-width:0;font:600 18px/1.2 var(--bf);padding:12px 14px;border-radius:10px;border:2px solid #ffffff3a;background:#0d0620;color:#fbf7ff}.gaz .gzf input:focus{outline:none;border-color:#8fe3ff}.gaz .gzf input::placeholder{color:#a99bd8}

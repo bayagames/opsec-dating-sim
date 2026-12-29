@@ -13,7 +13,8 @@ const WXK={
  fresh:{cloud:.25,rain:0,wet:.62,fog:.25,mist:.02,wind:[1,.4],n:'After the rain'},
  drizzle:{cloud:.88,rain:.35,wet:.75,fog:.45,mist:.012,wind:[1.1,.5],n:'Drizzle'},
  rain:{cloud:1,rain:.8,wet:1,fog:.6,mist:.02,wind:[1.9,.8],n:'Rain'},
- storm:{cloud:1,rain:1,wet:1,fog:.75,mist:.03,wind:[4.2,1.7],bolt:1,n:'Storm'}};
+ storm:{cloud:1,rain:1,wet:1,fog:.75,mist:.03,wind:[4.2,1.7],bolt:1,n:'Storm'},
+ dust:{cloud:.22,rain:0,wet:0,fog:.9,mist:.02,wind:[6.5,2.6],n:'Blowing sand'}};
 const WXDAYS=[
  ['fair','fair','cloudy','drizzle','rain','rain'],
  ['clear','clear','clear','fair','clear','clear'],
@@ -32,7 +33,7 @@ function wxTick(dt){const k=wxKey(),W=WXK[k],e=WX.k===null||WX.k!==k&&(G.meterCu
  const up=S&&S.city&&!TT.on?WX.up||0:0,f=Math.abs(up-(WX.up0||0))>.1?1:e;WX.up0=up;WX.deck=(WX.deck||0)+(W.cloud-(WX.deck||0))*e;for(const q of['cloud','rain','wet','fog','mist'])WX[q]+=(W[q]*(1-up*(q==='cloud'?.93:1))-WX[q])*(up>0?Math.max(f,Math.min(1,dt*2)):f);for(const i of[0,1])WX.wind[i]+=(W.wind[i]-WX.wind[i])*e;
  // lightning: a flash or two, and the thunder a little after it
  WX.flash=Math.max(0,WX.flash-dt*(WX.flash>.5?9:3.2));if(W.bolt&&G.ok){WX.next-=dt;if(WX.next<=0){WX.next=11+Math.random()*22;const far=Math.random();WX.flash=1.1-far*.5;setTimeout(()=>{WX.flash=Math.max(WX.flash,.9-far*.4)},130+Math.random()*90);setTimeout(()=>{if(WX.k===k&&S&&S.inWorld)wxThunder(far)},500+far*2600)}}
- const U=G.wetU;if(U){{const t=performance.now();if(!(WX.snT>t)){WX.snT=t+900;let k=0;if(S&&S.inWorld&&WD.reg==='world'&&typeof WORLD!=='undefined'&&WORLD.on){const q=WORLD.stuff(WD.x,WD.z);k=q&&q.sn>.3?1:0}WX.snow=k}}U.wetK.value=WX.snow?0:WX.wet;U.rainK.value=WX.snow?0:WX.rain;U.wetT.value=performance.now()/1000%600;const A=WD.areaA;U.wetFar.value=A&&A.out?1:0}
+ const U=G.wetU;if(U){{const t=performance.now();if(!(WX.snT>t)){WX.snT=t+900;let k=0;if(S&&S.inWorld&&WD.reg==='world'&&typeof WORLD!=='undefined'&&WORLD.on){const q=WORLD.stuff(WD.x,WD.z);k=q&&q.sn>.3||CLIME.on&&CLIME.t<0?1:0}WX.snow=k}}U.wetK.value=WX.snow?0:WX.wet;U.rainK.value=WX.snow?0:WX.rain;U.wetT.value=performance.now()/1000%600;const A=WD.areaA;U.wetFar.value=A&&A.out?1:0}
  wxSound(dt)}
 /* the hour's light under this sky */
 const TODC=new Map();
