@@ -288,7 +288,7 @@ async function regionLM(reg,prog){
  if(G.sun&&G.sun[reg]){try{bakeSun(reg)}catch(e){console.error('sun bake failed',e)}bakeSync();done++;prog&&prog(done/total,false)}
  try{bakeBounce(reg)}catch(e){console.error('bounce failed',e)}bakeSync();done++;prog&&prog(done/total,false);
  if(R.sky&&!window.__noSky){try{bakeSky(reg)}catch(e){console.error('sky bake failed',e)}done++;prog&&prog(done/total,false)}
- {const px=bakeFinish(reg);if(!window.__near&&!window.__noSky&&!lmBlank(px))LMDB.put(key,px)}
+ {const px=bakeFinish(reg);/* rooms made up behind a door in the world (43i_rooms.js) aren't kept: there are more of them than anybody has disk */if(!window.__near&&!window.__noSky&&!/^wr/.test(reg)&&!lmBlank(px))LMDB.put(key,px)}
  if(G.bkCubeRT){G.bkCubeRT.dispose();G.bkCube=null}
  lmTouch(reg);if(window.__bkLog)console.log('# c '+G.lmRes.join(','));prog&&prog(1,false);return true;
 }

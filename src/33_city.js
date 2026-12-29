@@ -13,7 +13,7 @@ const v3=(a,b,c)=>new T.Vector3(a||0,b||0,c||0);
 /* ---------- shared shader pieces ---------- */
 const LIB=()=>`
 uniform vec3 skyC,hzC,znC,gndC,sunDir,sunCol,sunTn;uniform float day,tm,wetC,rainC,glossK,flashC,lampK,warmK;uniform vec4 fogP,occ;
-uniform sampler2D lampT,lampT2,landT;uniform vec4 lampR,lampR2,landR;uniform float cloudK;uniform sampler2D sunFT;uniform mat4 sunFm;uniform vec3 sunFp;uniform float sunFf,sunFon;
+uniform sampler2D lampT,lampT2,landT;uniform vec4 lampR,lampR2,landR,hallR,hallS;uniform float cloudK;uniform sampler2D sunFT;uniform mat4 sunFm;uniform vec3 sunFp;uniform float sunFf,sunFon;
 uniform vec4 dlP[6],dlD[6];uniform vec3 dlC[6],shC[9],gndA;uniform mat4 sunFm2;uniform vec3 sunFp2,sunFd,sunFd2;uniform float sunFf2;uniform vec2 orgC;
 ${MACRO}${SUNLIVE}${ATMO.READ}${ATMO.CLD}${GIL}
 /* the ring road and everything inside it is level. Past it the ground has a height of its own */
@@ -52,6 +52,8 @@ vec3 turf(vec2 p,float y,float m3){float m1=vm(vec3(p*.011,1.)),m2=vm(vec3(p*.06
 vec3 gtone(vec2 p,float m3){float a=vm(vec3(p*.0047,2.)),b=vm(vec3(p*.019+3.,4.)),w=smoothstep(.30,.72,a*.52+b*.36+m3*.12);return mix(vec3(.70,.90,.80),vec3(1.42,1.16,.80),w)*(.70+.13*m3+.34*b);}
 /* what comes back up off the ground in front of a wall, or under a bridge: the ground's own colour, lit by however much sun is on it just there */
 vec3 upE(vec3 P,vec3 g,float py,float sv){float k=.5-.5*g.y;if(k<.02)return vec3(0.);float s=0.;if(sunFon>.5&&sunCol.r+sunCol.g>.01){vec2 f=g.xz/max(length(g.xz),.05);float r=(.5+1.7*dith(1.))*clamp(py*.8,.9,16.)+.3;vec2 q=P.xz+f*r+vec2(-f.y,f.x)*(dith(2.)-.5)*r*1.6;float y=town(q)?0.:landH(q);s=farSun(vec3(q.x,y+.05,q.y),vec3(0.,1.,0.),1.)*cldS(P);}return gndA*(sunCol*max(sunDir.y,.03)*s+(shC[0]+shC[1])*.8*sv)*k;}
+/* under a very big roof (an airport's, 48_fly.js): the light in there has been off a pale floor and a pale ceiling a few times, and there are lamps on all day. 0 outside, 1 well inside */
+float hallK(vec3 P){if(hallS.w<=0.)return 0.;vec2 q=P.xz-hallR.xy,e=hallS.xy-abs(vec2(q.x*hallR.z+q.y*hallR.w,q.y*hallR.z-q.x*hallR.w));return smoothstep(0.,9.,min(e.x,e.y))*step(hallS.z,P.y)*step(P.y,hallS.w);}
 /* n bent normal, g true normal, V from the eye */
 vec3 shade(vec3 P,vec3 n,vec3 g,vec3 V,vec3 alb,float ro,float me,float ao){
  vec4 L=lampS(P,g);L.rgb=max(L.rgb-lampCut(P,g),0.);float py=P.y-gh(P),hi=smoothstep(0.,26.,py),sv=mix(L.a,1.,hi)*(g.y<-.5?.45:1.);if(py<-.25)sv=max(sv,.62);float lv=py<6.5?1.:exp(-(py-6.5)*.26);
@@ -63,10 +65,11 @@ vec3 shade(vec3 P,vec3 n,vec3 g,vec3 V,vec3 alb,float ro,float me,float ao){
  vec4 gi=giAt(P);float op=ao*mix(1.,gi.a,.85);
  /* where the sky is hidden something else is standing there with daylight on it, and that is most of what lights a side street */
  float so=sv*mix(sv,1.,.5);vec3 E=skyE(n)*so+upE(P,g,py,sv)+(1.-so)*gndA*(sunCol*(.10+.42*max(sunDir.y,0.))+(shC[0]+shC[1])*.55)*(.75+.25*n.y)+flashC*vec3(.8,.85,1.)*(.4+.6*n.y);
+ float hk=hallK(P);vec3 hE=vec3(0.);if(hk>0.){hE=vec3(1.05,.95,.80)*(dot(skyC,vec3(.3,.5,.2))*.58+.85)*(.88+.12*n.y);E=mix(E,hE,hk*.82);}
  vec3 c=alb*(1.-me)*(E*op+gi.rgb*3.0*ao+su+lm*mix(1.,op,.6))*.3183;
  vec3 F0=mix(vec3(.04),alb,me);float nv=clamp(dot(n,-V),0.,1.);vec3 F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);vec3 R=reflect(V,n);
  float gk=glossK*smoothstep(.6,.12,ro)*smoothstep(.9,.97,g.y);
- c+=mix(envR(R,P,lm),(R.y>0.?mix(skyClr(vec3(R.x,R.y*.7+.25,R.z)),skyE(R)*.3183,.6):gndA*skyC*.35)+lm*.3,smoothstep(.12,.55,ro))*F*(1.-ro*.55)*mix(op,1.,.2)*(.25+.75*sv)*(1.-gk*.75);
+ c+=mix(envR(R,P,lm),mix(R.y>0.?mix(skyClr(vec3(R.x,R.y*.7+.25,R.z)),skyE(R)*.3183,.6):gndA*skyC*.35,hE*.3183,hk*.8)+lm*.3,smoothstep(.12,.55,ro))*F*(1.-ro*.55)*mix(op,1.,.2)*(.25+.75*sv)*(1.-gk*.75);
  if(lampK>.02)c+=lm*min(ggx(n,-V,ld,max(ro,.10)),6.)*F*.55;
  if(nl>0.)c+=sunCol*nl/gl*min(ggx(n,-V,sunDir,max(ro,.14)),7.)*F*1.1;
  return c;}
@@ -507,7 +510,7 @@ car:`flat varying vec4 vS;varying vec3 vL;void main(){vec3 g=normalize(vN),V=nor
 let ready=false;
 function init(){if(ready)return;T=G.T;ready=true;GIU.giM.value=GIU.giM.value||new T.Matrix4();WMIR.U.refM.value=WMIR.U.refM.value||new T.Matrix4();const u=v=>({value:v});
  NL.init();Object.assign(U,NL.U,{skyC:u(v3(1,1,1)),hzC:u(v3()),znC:u(v3()),gndC:u(v3()),sunDir:G.skyU.dir,sunCol:u(v3()),sunTn:u(v3()),day:u(1),tm:u(0),warmK:u(0),wetC:G.wetU.wetK,rainC:G.wetU.rainK,glossK:G.glossU,flashC:u(0),lampK:u(1),fogP:u(new T.Vector4(.0021,0,.02,0)),occ:u(new T.Vector4(.3,.3,.9,.3)),windC:u(new T.Vector2(.4,.2)),bendK:u(0),
-  cabS:u(new T.Vector4(0,1,0,0)),cabW:u(new T.Vector4(1.8,4.3,.1,.4)),cabX:u(v3()),cabL:u(v3()),dynT:u(null),dynM:u(new T.Matrix4()),dynP:u(v3()),dynF:u(1),dynOn:u(0),lampT:u(null),lampR:u(new T.Vector4(0,0,1,1)),lampT2:u(null),lampR2:u(new T.Vector4(0,0,1,1)),landT:u(null),landR:u(new T.Vector4(0,0,1,1)),cropT:u(null),cropR:u(new T.Vector4(0,0,1,1)),orgC:u(new T.Vector2()),cloudK:u(0),sunFT:u(null),sunFm:u(new T.Matrix4()),sunFp:u(v3()),sunFf:u(1),sunFd:u(v3(0,1,0)),sunFm2:u(new T.Matrix4()),sunFp2:u(v3()),sunFd2:u(v3(0,1,0)),sunFf2:u(0),gndA:u(v3(.25,.24,.21)),sunFon:u(0),seaY:u(0),lampOn:u(new Float32Array(10).fill(0)),
+  cabS:u(new T.Vector4(0,1,0,0)),cabW:u(new T.Vector4(1.8,4.3,.1,.4)),cabX:u(v3()),cabL:u(v3()),dynT:u(null),dynM:u(new T.Matrix4()),dynP:u(v3()),dynF:u(1),dynOn:u(0),lampT:u(null),lampR:u(new T.Vector4(0,0,1,1)),lampT2:u(null),lampR2:u(new T.Vector4(0,0,1,1)),hallR:u(new T.Vector4(0,0,1,0)),hallS:u(new T.Vector4(0,0,0,0)),landT:u(null),landR:u(new T.Vector4(0,0,1,1)),cropT:u(null),cropR:u(new T.Vector4(0,0,1,1)),orgC:u(new T.Vector2()),cloudK:u(0),sunFT:u(null),sunFm:u(new T.Matrix4()),sunFp:u(v3()),sunFf:u(1),sunFd:u(v3(0,1,0)),sunFm2:u(new T.Matrix4()),sunFp2:u(v3()),sunFd2:u(v3(0,1,0)),sunFf2:u(0),gndA:u(v3(.25,.24,.21)),sunFon:u(0),seaY:u(0),lampOn:u(new Float32Array(10).fill(0)),
   dlP:u(Array.from({length:6},()=>new T.Vector4())),dlD:u(Array.from({length:6},()=>new T.Vector4(0,0,0,-2))),dlC:u(Array.from({length:6},()=>v3()))},G.sunU,GIU,WMIR.U);for(const k of['skyT','cldK','cldO','shC'])U[k]=ATMO.U[k]}
 const tex2=(c,o)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=G.aniso;t.wrapS=t.wrapT=o&&o.rep?T.RepeatWrapping:T.ClampToEdgeWrapping;return t};
 /* pictures with holes in them: leaves, grass, railings. Shrunk the ordinary way they fade to nothing in the distance and go dark at the edges, because the empty part gets
