@@ -356,7 +356,7 @@ gl:`void main(){vec3 V=normalize(vP-cameraPosition),g=normalize(vN);if(dot(g,V)>
 fc:`uniform sampler2D bA,bB,cA,cB;${BEND}
 float cv(float f,float a,float b,float w){return mix(clamp((f-a)/w+.5,0.,1.)*clamp((b-f)/w+.5,0.,1.),b-a,smoothstep(.45,1.2,w));}
 /* op: the hole (left, bottom, right, top) as a share of the cell. fr: how deep it's set, frame width, bars across, bars up.
-   wl: wall (0 brick 1 render 2 stone 3 metal panel 4 corrugated 5 boards 6 glass spandrel 7 concrete), who's inside (0 home 1 office 2 works), rooms per light, dressing (1 sill+lintel 2 surround 3 slab edge) */
+   wl: wall (0 brick 1 render 2 stone 3 metal panel 4 corrugated 5 boards 6 glass spandrel 7 concrete 8 mud), who's inside (0 home 1 office 2 works), rooms per light, dressing (1 sill+lintel 2 surround 3 slab edge) */
 void sty(int s,out vec4 op,out vec4 fr,out vec4 wl){
  if(s==0){op=vec4(.03,.17,.97,.985);fr=vec4(.04,.035,1.,1.);wl=vec4(6.,1.,4.,0.);}
  else if(s==1){op=vec4(.27,.2,.73,.82);fr=vec4(.22,.06,2.,2.);wl=vec4(2.,0.,1.,2.);}
@@ -374,6 +374,9 @@ void sty(int s,out vec4 op,out vec4 fr,out vec4 wl){
  else if(s==13){op=vec4(2.,2.,3.,3.);fr=vec4(.1,.05,1.,1.);wl=vec4(1.,0.,1.,0.);}
  else if(s==14){op=vec4(.24,.16,.76,.86);fr=vec4(.16,.05,1.,2.);wl=vec4(7.,1.,3.,0.);}
  else if(s==15){op=vec4(.12,.62,.88,.86);fr=vec4(.1,.05,4.,1.);wl=vec4(4.,2.,3.,0.);}
+ else if(s==17){op=vec4(.35,.38,.65,.74);fr=vec4(.36,.07,2.,2.);wl=vec4(8.,0.,1.,0.);}
+ else if(s==18){op=vec4(.33,.24,.67,.8);fr=vec4(.24,.06,2.,2.);wl=vec4(1.,0.,1.,2.);}
+ else if(s==19){op=vec4(2.,2.,3.,3.);fr=vec4(.1,.05,1.,1.);wl=vec4(8.,0.,1.,0.);}
  else{op=vec4(2.,2.,3.,3.);fr=vec4(.1,.05,1.,1.);wl=vec4(2.,0.,1.,0.);}}
 /* a room behind a window, found by following your line of sight in: walls, floor, a lamp, a few shapes of furniture */
 vec3 room(vec3 ro,vec3 d,vec3 B,vec2 id,float use,float on,vec3 lc,vec3 dayE){vec3 dd=d+vec3(1e-4);float tx=((dd.x>0.?B.x:0.)-ro.x)/dd.x,ty=((dd.y>0.?B.y:0.)-ro.y)/dd.y,tz=B.z/dd.z,t=min(tx,min(ty,tz));vec3 h=ro+dd*t;float r1=h21(id+1.7),r2=h21(id+8.3),r3=h21(id+21.);
@@ -462,7 +465,9 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
  if(S>=20){// a shop's window: the whole pane is one cell
   float k=float(S-20);vec2 p=f*sz;float on=step(h21(vec2(sd,5.)),occ.z)*.95+.05;vec3 r=shop(vec3(p.x,p.y+.45,0.),vt,vec3(sz.x,sz.y+.75,7.),k,sd,on,vC.rgb,dayE);
   vec3 n=normalize(g+vec3(0.,1.,0.)*(n21(p*.6+sd)-.5)*.02),R=reflect(V,n);float F=.06+.05*day+.89*pow(1.-clamp(vt.z,0.,1.),5.);col=r*(1.-F)*.93+envR(R,vP,LS.rgb)*F*(.3+.7*LS.a);float su=sunAll(vP,g);if(su>0.)col+=sunCol*su*min(ggx(n,-V,sunDir,.1),8.)*.25;gl_FragColor=vec4(haze(col,vP),1.);return;}
- vec4 op,fr,wl;sty(S,op,fr,wl);float nr=1.-smoothstep(.1,.32,max(w.x,w.y));float win=cv(f.x,op.x,op.z,w.x)*cv(f.y,op.y,op.w,w.y);if(op.x>1.||id.y<0.)win=0.;
+ vec4 op,fr,wl;sty(S,op,fr,wl);/* an end wall: nothing much, but there's always one small window going up the stairs. ws is this wall and no other */bool bl=op.x>1.;vec3 cq=floor(vC.rgb*48.+.5);float ws=h21(vec2(sd*1.31+cq.x*3.7,cq.y+cq.z*7.1));
+ if(bl&&S!=8&&id.y>=0.){float q=h21(vec2(ws*91.,id.x+3.));if(q<.36&&h21(vec2(ws*77.+id.y,id.x))>.12){op=q<.15?vec4(.38,.36,.62,.8):q<.27?vec4(.41,.56,.59,.8):vec4(.3,.3,.7,.78);fr=vec4(S==19?.34:.13,.05,q<.27?1.:2.,1.);wl.w=S==19?0.:1.;}}
+ float nr=1.-smoothstep(.1,.32,max(w.x,w.y));float win=cv(f.x,op.x,op.z,w.x)*cv(f.y,op.y,op.w,w.y);if(op.x>1.||id.y<0.)win=0.;
  vec3 glass=vec3(0.),wall=vec3(0.);
  if(win>0.){vec2 p=f*sz,a=op.xy*sz,b=op.zw*sz,q=p+vt.xy/vt.z*fr.x*nr;bool ins=q.x>a.x&&q.x<b.x&&q.y>a.y&&q.y<b.y;
   if(!ins&&nr>.02){// the side of the hole
@@ -481,12 +486,24 @@ void main(){vec3 g=normalize(vN),V=normalize(vP-cameraPosition);float dn=length(
    glass*=1.-.3*nr*smoothstep(.12,.0,(G2.y-gm.y))*step(.5,fr.x*8.);}}
  if(win<1.){vec2 wm=vec2(c.x*sz.x,vP.y);vec3 b=vC.rgb,n=g;float ro=.85,me=0.,ao=1.;int W=int(wl.x+.5);vec2 uv;vec4 ta,tb;
   if(W==0){uv=wm/1.8;ta=texture2D(bA,uv);tb=texture2D(bB,uv);vec3 m=textureLod(bA,vec2(.5),12.).rgb;b*=mix(vec3(1.),ta.rgb/max(m,vec3(.01)),.95);ro=ta.a;}
-  else{uv=wm/2.4;ta=texture2D(cA,uv);tb=texture2D(cB,uv);vec3 m=textureLod(cA,vec2(.5),12.).rgb;float k=W==7?.9:W==3||W==6?.15:.5;b*=mix(vec3(1.),ta.rgb/max(m,vec3(.01)),k);ro=W==3?.38:W==6?.25:W==4?.5:ta.a;me=W==3?.35:0.;}
-  float fd=smoothstep(70.,18.,dn);n=normalize(mix(g,bend(g,(tb.xy*2.-1.)*(W==0?1.:.6),uv),fd));ao=mix(1.,tb.z,.8*fd);
+  else{uv=wm/2.4;ta=texture2D(cA,uv);tb=texture2D(cB,uv);vec3 m=textureLod(cA,vec2(.5),12.).rgb;float k=W==7?.9:W==3||W==6?.15:W==1||W==8?.1:.5;b*=mix(vec3(1.),ta.rgb/max(m,vec3(.01)),k);ro=W==3?.38:W==6?.25:W==4?.5:ta.a;me=W==3?.35:0.;}
+  float fd=smoothstep(70.,18.,dn);n=normalize(mix(g,bend(g,(tb.xy*2.-1.)*(W==0?1.:W==1||W==8?.14:.6),uv),fd));ao=mix(1.,tb.z,.8*fd);
   if(W==2){vec2 q=wm/vec2(.95,.42);q.x+=.5*mod(floor(q.y),2.);vec2 e=min(fract(q),1.-fract(q))*vec2(.95,.42);float j=smoothstep(.004,.02,min(e.x,e.y)),bw=smoothstep(.12,.02,max(fwidth(q.x),fwidth(q.y)));b*=mix(1.,(.62+.38*j)*(.92+.16*h21(floor(q)+sd)),bw);}
   if(W==4){float s=sin(wm.x*31.4),bw=smoothstep(.6,.1,fwidth(wm.x)*5.);n=normalize(n+tn*s*.55*bw);b*=mix(1.,.86+.14*cos(wm.x*31.4),bw);float pj=smoothstep(.02,.0,abs(fract(wm.y/3.)-.0)*3.);b*=1.-.3*pj*bw;}
   if(W==5){float q=wm.y/.15,bw=smoothstep(.4,.08,fwidth(q));b*=mix(1.,(.78+.34*h21(vec2(floor(q),floor(wm.x/2.6+h21(vec2(floor(q),sd))*3.))))*smoothstep(.0,.08,fract(q)),bw);}
   if(W==3||W==6||W==7){vec2 q=W==7?wm/vec2(sz.x,sz.y):c;vec2 e=min(fract(q),1.-fract(q))*sz;float bw=smoothstep(.12,.02,max(w.x,w.y));b*=1.-.4*(1.-smoothstep(.004,.022,min(e.x,e.y)))*bw;}
+  if(W==1){/* render: a trowel, some rain, and what's under it where it has come off */float a=n21(wm*vec2(1.1,.8)+ws*40.),e=n21(wm*vec2(6.,5.)+ws*9.);b*=.9+.14*a+.07*e*fd;ro=.9;if(ws>.62||bl&&ws>.4){float pt=n21(wm*.36+ws*70.)*.74+n21(wm*2.1+ws*20.)*.26,m=smoothstep(.735,.755,pt);if(m>0.){vec2 q=wm/vec2(.235,.075);q.x+=.5*mod(floor(q.y),2.);vec2 z=min(fract(q),1.-fract(q))*vec2(.235,.075);float bw=smoothstep(.06,.012,fwidth(wm.y));vec3 br=mix(vec3(.42,.23,.16),vec3(.52,.36,.26),h21(floor(q)))*mix(.88,.62+.38*smoothstep(.003,.012,min(z.x,z.y)),bw);b=mix(b,br,m);b*=1.-.35*smoothstep(.70,.735,pt)*(1.-m);}}}
+  if(W==8){/* mud, put on by hand, with the ends of the beams left sticking out to climb up next time */float a=n21(wm*vec2(.55,.9)+ws*40.),h=n21(vec2(wm.x*2.3,wm.y*7.)+ws*9.),st=n21(wm*vec2(21.,34.));b*=.78+.24*a+.12*h+.1*st*fd;ro=.96;n=normalize(n+(tn*(n21(wm*3.+ws)-.5)+vec3(0.,1.,0.)*(n21(wm*3.4+7.)-.5))*.5*fd);float bw=smoothstep(.09,.02,fwidth(wm.x));if(ws<.72&&id.y>=0.){vec2 q=vec2((fract(wm.x/1.3)-.5)*1.3,(f.y-.915)*sz.y);float r=length(q),sh=step(abs(q.x-.03),.05)*smoothstep(-.62,-.04,q.y)*step(q.y,-.03);b*=1.-.5*sh*bw*day*step(.02,dot(g,sunDir));if(r<.075){b=mix(b,vec3(.16,.10,.06)*(1.+.6*step(r,.05)),bw);n=g;}}}
+  if(W==0||W==2){/* ivy, where it has got a hold */if(ws>.9){float iv=n21(wm*vec2(.5,.42)+ws*50.)*.75+n21(wm*2.6)*.35-py*.07;float m=smoothstep(.36,.42,iv);if(m>0.){float lf=n21(wm*15.+3.);b=mix(b,mix(vec3(.05,.11,.03),vec3(.16,.26,.08),lf),m);n=normalize(mix(n,g+(vec3(h21(floor(wm*13.)),.5,h21(floor(wm*13.)+4.))-.35)*.9,m*fd));ro=mix(ro,.7,m);}}}
+  if(bl&&S!=8&&id.y>=0.){float mu=fract(ws*17.);vec2 p=vec2(wm.x,c.y*sz.y);float age=.55+.35*n21(p*vec2(.7,.5)+ws*30.);if(mu>.945){/* somebody was paid to paint this */float k=floor(fract(ws*53.)*4.),aa=max(w.x*sz.x,.004);vec3 A=dye(ws*3.1)*1.2,B=dye(ws*7.7+.31)*1.3,C2=dye(ws*5.3+.62)*1.3,m;
+     if(k<1.){float r=length(p-vec2(3.6+ws*2.,sz.y*1.5)),j=floor(r/1.1);m=mod(j,3.)<1.?A:mod(j,3.)<2.?B:C2;}
+     else if(k<2.){vec2 q=p/2.4,i=floor(q),e=fract(q);bool t=h21(i+ws*9.)>.5?e.x>e.y:e.x>1.-e.y;m=dye(h21(i*1.7+(t?3.:9.)+ws*31.))*1.25;}
+     else if(k<3.){float y=p.y+sin(p.x*.7+ws*9.)*.8+sin(p.x*.31)*.9;m=dye(h21(vec2(floor(y/1.25),ws*50.)))*1.25;}
+     else{float y=p.y/sz.y;m=mix(B,A,step(.0,sin(p.x*1.1+floor(y*2.)*2.1)*.35+.5-fract(y*2.)));if(length(vec2(fract(p.x/4.2)*4.2-2.1,p.y-sz.y*1.45))<1.1)m=C2;}
+     b=mix(b,m,age*1.05);}
+    else if(mu>.87){/* and this was an advertisement, once: nobody can read it now */vec2 q=(p-vec2(.7,sz.y*1.05))/vec2(.62,1.05);vec2 i=floor(q);bool in_=q.x>0.&&i.x<7.&&i.y>=0.&&i.y<3.;vec3 pn=mix(b,dye(ws*9.)*.9,.5*age);if(in_||p.x>.3&&p.x<5.4&&p.y>sz.y*1.05-.4&&p.y<sz.y*1.05+3.5)b=pn;if(in_&&h21(vec2(i.y,ws*60.))*9.>i.x-2.){vec2 e=fract(q);e=(e-vec2(.12,.12))/vec2(.76,.76);if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){vec2 z=floor(e*vec2(3.,5.));float on2=z.x<.5?1.:step(.42,h21(z+i*5.+ws*40.));b=mix(b,vec3(.72,.68,.58),on2*age*.8);}}}}
+  if((S==3||S==18)&&op.x<1.&&h21(vec2(ws*31.,4.))>(S==18?.2:.5)){/* shutters */float u=f.x,sw=(op.z-op.x)*.5,a=cv(u,op.x-sw-.01,op.x-.01,w.x)+cv(u,op.z+.01,op.z+sw+.01,w.x);a*=cv(f.y,op.y,op.w,w.y);if(a>0.){float g1=fract(ws*23.);vec3 sc=g1<.25?vec3(.10,.22,.17):g1<.45?vec3(.12,.22,.36):g1<.6?vec3(.36,.12,.08):g1<.75?vec3(.42,.47,.46):g1<.88?vec3(.30,.20,.12):vec3(.20,.42,.44);sc*=mix(.86,.7+.32*step(.35,fract(wm.y/.075)),smoothstep(.04,.012,fwidth(wm.y)));b=mix(b,sc,a);ro=mix(ro,.55,a);n=mix(n,g,a);}b*=1.-.35*(cv(u,op.x-sw*.02-.03,op.x+.005,w.x))*a;}
+  if(id.y>=0.&&h21(vec2(ws*13.,8.))>.55){/* a drainpipe */float x=abs(wm.x-.32)/.055,bw=smoothstep(.07,.02,fwidth(wm.x));if(x<1.){b=mix(b,vec3(.20,.20,.20)*(1.15-.5*x*x),bw);ro=.5;}else b*=1.-.25*smoothstep(3.2,1.,(wm.x-.32)/.055)*step(.32,wm.x)*bw;}
   if(wl.w>0.&&op.x<1.){// stone under and over each window
    float sx=cv(f.x,op.x-.05,op.z+.05,w.x),lo=cv(f.y,op.y-.045,op.y,w.y)*sx,up=cv(f.y,op.w,op.w+(wl.w<1.5?.07:.05),w.y)*sx,ds=cv(f.y,op.y-.1,op.y-.045,w.y)*sx;float k=wl.w<1.5?1.:wl.w<2.5?1.:0.;vec3 sc=wl.w<1.5?vec3(.52,.49,.43):b*1.12;b=mix(b,sc,max(lo,up)*k);b*=1.-.42*ds*k*nr;if(wl.w>1.5&&wl.w<2.5){float sr=(cv(f.x,op.x-.045,op.x,w.x)+cv(f.x,op.z,op.z+.045,w.x))*cv(f.y,op.y-.045,op.w+.05,w.y);b=mix(b,b*1.12,sr);}
    if(wl.w>2.5){float sl=cv(f.y,.0,.07,w.y);b=mix(b,vec3(.46,.45,.43),sl*.8);b*=1.-.3*cv(f.y,.93,1.,w.y);}
