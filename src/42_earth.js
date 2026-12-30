@@ -19,7 +19,8 @@ class Geo{constructor(){this.b={}}
  v(B,x,y,z,nx,ny,nz,u,w,c,d,a){B.p.push(x,y,z);B.nn.push(nx*127,ny*127,nz*127,0);B.u.push(u,w);B.k.push(c[0],c[1],c[2],a===undefined?255:a);B.d.push(d[0],d[1],d[2],d[3]);return B.n++}
  /* four corners, anticlockwise from the front */
  q(cls,a,b,c,d,uv,col,dat,nm){const B=this.buf(cls);col=hex(col);dat=dat||D0;let n=nm;if(!n){const x1=b[0]-a[0],y1=b[1]-a[1],z1=b[2]-a[2],x2=d[0]-a[0],y2=d[1]-a[1],z2=d[2]-a[2],nx=y1*z2-z1*y2,ny=z1*x2-x1*z2,nz=x1*y2-y1*x2,l=hyp(nx,ny,nz)||1;n=[nx/l,ny/l,nz/l]}
-  const i=this.v(B,a[0],a[1],a[2],n[0],n[1],n[2],uv[0],uv[1],col,dat);this.v(B,b[0],b[1],b[2],n[0],n[1],n[2],uv[2],uv[1],col,dat);this.v(B,c[0],c[1],c[2],n[0],n[1],n[2],uv[2],uv[3],col,dat);this.v(B,d[0],d[1],d[2],n[0],n[1],n[2],uv[0],uv[3],col,dat);B.i.push(i,i+1,i+2,i,i+2,i+3)}
+  const i=this.v(B,a[0],a[1],a[2],n[0],n[1],n[2],uv[0],uv[1],col,dat);this.v(B,b[0],b[1],b[2],n[0],n[1],n[2],uv[2],uv[1],col,dat);this.v(B,c[0],c[1],c[2],n[0],n[1],n[2],uv[2],uv[3],col,dat);this.v(B,d[0],d[1],d[2],n[0],n[1],n[2],uv[0],uv[3],col,dat);
+  /* a floor listed the wrong way round is still a floor: if it was told which way it faces, it faces that way */if(nm&&nm[1]===1&&(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])+(c[2]-a[2])*(d[0]-a[0])-(c[0]-a[0])*(d[2]-a[2])<-1e-5)B.i.push(i,i+2,i+1,i,i+3,i+2);else B.i.push(i,i+1,i+2,i,i+2,i+3)}
  t(cls,a,b,c,uv,col,dat,nm){const B=this.buf(cls);col=hex(col);dat=dat||D0;let n=nm;if(!n){const x1=b[0]-a[0],y1=b[1]-a[1],z1=b[2]-a[2],x2=c[0]-a[0],y2=c[1]-a[1],z2=c[2]-a[2],nx=y1*z2-z1*y2,ny=z1*x2-x1*z2,nz=x1*y2-y1*x2,l=hyp(nx,ny,nz)||1;n=[nx/l,ny/l,nz/l]}
   const i=this.v(B,...a,...n,uv[0],uv[1],col,dat);this.v(B,...b,...n,uv[2],uv[3],col,dat);this.v(B,...c,...n,uv[4],uv[5],col,dat);B.i.push(i,i+1,i+2)}
  /* two lines of points joined up, seen from above when b is to the right of the way a runs... o: s metres a tile, c colour, d data, pl [rough,metal] */

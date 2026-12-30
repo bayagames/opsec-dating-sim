@@ -531,7 +531,7 @@ function mat(cls){if(M[cls]&&M[cls].userData.q===G.q)return M[cls];const old=M[c
  if(k==='wa')def.WATER=1;if(k==='ed')def.EARTH=1;if(k==='gd'||k==='ed'){def.GROUND=1;for(const[q,n]of[['g','grass'],['r','rock'],['s','soil']]){const t=surfTex(n);SURF[n].keep=1;uni[q+'A']={value:t.a};uni[q+'B']={value:t.n}}}
  if(['cut','sg','scr'].includes(k))uni.map={value:TX[s||k]||null};if(k==='cut')def.SWAY=1;if(k==='car')def.CAR=1;if(k==='cb')def.CABIN=1;if(s==='t')def.CLOTH=1;
  const fs='precision highp float;\n'+HEAD+LIB()+FS[k];if(old){/* the same material with new pictures in it, so nothing anywhere is left holding the old ones */for(const q in uni)if(old.uniforms[q])old.uniforms[q].value=uni[q].value;else old.uniforms[q]=uni[q];if(old.fragmentShader!==fs){old.fragmentShader=fs;old.needsUpdate=true}old.userData.q=G.q;return old}
- const m=new T.ShaderMaterial({uniforms:uni,defines:def,vertexShader:VS,fragmentShader:fs,side:k==='cut'||k==='gl'||k==='bm'||x==='2'?T.DoubleSide:T.FrontSide,transparent:k==='gl'||k==='bm',blending:k==='bm'?T.AdditiveBlending:T.NormalBlending,depthWrite:k!=='gl'&&k!=='bm',toneMapped:true});
+ const m=new T.ShaderMaterial({uniforms:uni,defines:def,vertexShader:VS,fragmentShader:fs,side:k==='cut'||k==='gl'||k==='bm'||x==='2'||cls.endsWith(':2')?T.DoubleSide:T.FrontSide,transparent:k==='gl'||k==='bm',blending:k==='bm'?T.AdditiveBlending:T.NormalBlending,depthWrite:k!=='gl'&&k!=='bm',toneMapped:true});
  m.userData={q:G.q,tk:s||k};m.name=cls;if(k==='mk'||k==='sg'&&0){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=G.revZ?1:-1}
  M[cls]=m;return m}
 const roots=new Set();

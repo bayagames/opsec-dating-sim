@@ -1,7 +1,7 @@
 /* Makes squares of the planet the way the workers do and looks for anything wrong with them.
-   A square that throws is a square of nothing at all in the game, with no more said about it than that, so run this after touching any of src/40c to 42i.
+   A square that throws is a square of nothing at all in the game, with no more said about it than that, so run this after touching any of src/40c to 42j.
    node tools/planet/check.js [seconds] [seed]   (120 and 1)
-   Airports of all five sizes, towns of every style of building, every kind of country, every kind of sight, and then anywhere at any size until the time runs out. */
+   Airports of all five sizes, towns of every style of building, every kind of country, every kind of sight and town landmark, and then anywhere at any size until the time runs out. */
 (async()=>{
  const fs=require('fs'),path=require('path'),W=await require('./earth.js')(),{G,A,E,T}=W,secs=+process.argv[2]||120,seed=process.argv[3]||'1',r=G.rngOf('check'+seed),t0=Date.now(),PS=E.PS;
  const surf=new Set([...fs.readFileSync(path.join(__dirname,'../../src/07d_surface.js'),'utf8').matchAll(/^(\w+):\{M:/gm)].map(m=>m[1])),bad=new Map(),slow=[];let n=0;
@@ -19,7 +19,11 @@
  const st={};for(const c of A.CITY){const k=(c.C||{}).G?c.C.G.arch:'?';(st[k]=st[k]||[]).push(c)}
  for(const k in st)for(let i=0;i<1;i++){const c=st[k][Math.floor(r()*st[k].length)];near(c.x+(r()-.5)*.4*c.r,c.z+(r()-.5)*.4*c.r,k+' town '+c.n);square(0,c.x+(r()-.5)*2*c.r,c.z+(r()-.5)*2*c.r,k+' town edge '+c.n)}
  /* every sight, and every kind of country, as it turns up */
- const S=new Set(),K=new Set(),t1=Date.now(),kinds=Object.keys(T.KD||{}).length||64;while(Date.now()-t1<secs*500&&S.size<kinds){const X=r()*40030,Z=Math.asin((r()*2-1)*.985)/Math.PI*2*10007;if(E.raw(X,Z,900,{})<0)continue;const g=E.land.at(X,Z),k=g&&g.R&&g.R.k;if(k&&!K.has(k)){K.add(k);near(X,Z,k+' country')}let s=null;try{s=T.sight(Math.floor(X/PS),Math.floor(Z/PS))}catch(e){fail('sight: '+String(e.stack).split('\n').slice(0,2).join(' | '),X+','+Z)}if(s&&!S.has(s.k)){S.add(s.k);const x=s.X===undefined?s.x:s.X,z=s.Z===undefined?s.z:s.Z;if(typeof x==='number')square(0,x,z,'the '+s.k);try{const t=T.sightText(s);for(const q of[t.n,t.w,t.t])if(!q||/undefined|NaN|\{|\}/.test(q))fail('bad words for a '+s.k,String(q).slice(0,120))}catch(e){fail('words: '+e.message,s.k)}}}
+ const S=new Set(),K=new Set(),t1=Date.now();let own=0;
+ const see=(i,j)=>{let s=null;try{s=T.sight(i,j)}catch(e){fail('sight: '+String(e.stack).split('\n').slice(0,2).join(' | '),i+','+j)}if(!s)return s;if(s.city){own++;if(Math.floor(s.Z/PS)!==j||Math.floor(s.X/PS)!==(i%E.PN+E.PN)%E.PN)fail('a town landmark outside its own square',i+','+j)}
+  if(S.has(s.k))return s;S.add(s.k);if(!s.city)square(0,s.X,s.Z,'the '+s.k);else near(s.X,s.Z,'the '+s.k+' in '+s.ct.n);try{const t=T.sightText(s);for(const q of[t.n,t.w,t.t])if(!q||/undefined|NaN|\{|\}/.test(q))fail('bad words for a '+s.k,String(q).slice(0,120))}catch(e){fail('words: '+e.message,s.k)}return s};
+ while(Date.now()-t1<secs*500&&S.size<90){const X=r()*40030,Z=Math.asin((r()*2-1)*.985)/Math.PI*2*10007;if(E.raw(X,Z,900,{})<0)continue;const g=E.land.at(X,Z),k=g&&g.R&&g.R.k;if(k&&!K.has(k)){K.add(k);near(X,Z,k+' country')}see(Math.floor(X/PS),Math.floor(Z/PS));
+  const c=A.CITY[Math.floor(r()*A.CITY.length)],i=Math.floor((c.x+(r()-.5)*1.4*c.r)/PS),j=Math.floor((c.z+(r()-.5)*1.4*c.r)/PS);if(T.hosts(i,j).length&&!see(i,j))fail('part of a town with no landmark',c.n+' '+i+','+j)}
  while(Date.now()-t0<secs*1000)square(Math.floor(r()*10),r()*40030,Math.asin((r()*2-1)*.985)/Math.PI*2*10007,'anywhere');
- slow.sort((a,b)=>b[0]-a[0]);console.log(`${n} squares: ${Object.keys(st).length} styles of town, ${K.size} kinds of country, ${S.size} kinds of sight, ${Math.round((Date.now()-t0)/1000)} s`);console.log('slowest: '+slow.slice(0,3).map(q=>q[0]+' ms, '+q[1]).join('; '));
+ slow.sort((a,b)=>b[0]-a[0]);console.log(`${n} squares: ${Object.keys(st).length} styles of town, ${K.size} kinds of country, ${S.size} kinds of sight, ${own} town landmarks looked at, ${Math.round((Date.now()-t0)/1000)} s`);console.log('slowest: '+slow.slice(0,3).map(q=>q[0]+' ms, '+q[1]).join('; '));
  if(!bad.size)console.log('nothing wrong');for(const[k,b]of bad)console.log(`WRONG x${b.n}: ${k}\n   first: ${b.where}`);process.exit(bad.size?1:0)})();

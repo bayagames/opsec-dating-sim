@@ -21,7 +21,7 @@ function step(){const K=SIZE[G.q]||0,reg=WD.reg;U.refOn.value=0;if(!K||reg!=='ci
  const pl=new T.Plane(new T.Vector3(0,1,0),-(y-.04)).applyMatrix4(vc.matrixWorldInverse),c=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),p=vc.projectionMatrix.elements,q=new T.Vector4((Math.sign(c.x)+p[8])/p[0],(Math.sign(c.y)+p[9])/p[5],-1,(1+p[10])/p[14]);c.multiplyScalar(2/c.dot(q));p[2]=c.x;p[6]=c.y;p[10]=c.z+1;p[14]=c.w;vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
  const o=r.getRenderTarget(),ac=r.autoClear,rz=G.revZOn,gl=G.glossU.value,gi=GIU.giOn.value,A=ATMO.U,cn=A.cN.value,sk=G.sky.position.clone(),hid=[];G.revZOn=false;G.glossU.value=0;GIU.giOn.value=0;U.mirK.value=1;A.cN.value=Math.max(6,cn*.5|0);G.sky.position.copy(vc.position);
  for(const m of[G.beacon,G.pinB,G.rain&&G.rain.a,G.rain&&G.rain.b])if(m&&m.visible){m.visible=false;hid.push(m)}
- r.autoClear=true;r.setRenderTarget(rt);try{r.render(G.scene,vc)}finally{r.setRenderTarget(o);r.autoClear=ac;G.revZOn=rz;G.glossU.value=gl;GIU.giOn.value=gi;U.mirK.value=0;A.cN.value=cn;G.sky.position.copy(sk);for(const m of hid)m.visible=true}
+ /* other water is in this picture too, and can't be looking at it while it's being drawn */U.refT.value=null;r.autoClear=true;r.setRenderTarget(rt);try{r.render(G.scene,vc)}finally{U.refT.value=rt.texture;r.setRenderTarget(o);r.autoClear=ac;G.revZOn=rz;G.glossU.value=gl;GIU.giOn.value=gi;U.mirK.value=0;A.cN.value=cn;G.sky.position.copy(sk);for(const m of hid)m.visible=true}
  U.refY.value=y;U.refOn.value=1;last=b}
 return{step,U,find,get last(){return last}}})();
 /* looking the reflection up: P a point on the water, R the way the light goes on from there, k how far off the things in it are, w how much the ripples smear it upright */
