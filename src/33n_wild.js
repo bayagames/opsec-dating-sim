@@ -130,7 +130,7 @@ function tufts(){const q=new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,1,0, 0,0,-.
    if(k<1.5||k>4.5){/* close to, every blade its own shade; further off, the colour of the field */vec3 g=vT.r>=0.?vT*gtone(vP.xz,m3):turf(vP.xz,vP.y,m3);al=mix(al*(k>.5?2.6:2.45),vec3(1.),fd*(k>.5&&k<1.5?.2:.25))*g*(.72+.56*fract(vF*37.7));}else al*=k==2.?1.:vF;if(k>.5&&k<1.5)al*=vec3(.92,.80,.95);
    float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,vec3(0.,1.,0.))/max(sunDir.y,.03),1.):0.;al*=mix(1.,.7,wetC);gl_FragColor=vec4(haze(leafL(vP,normalize(vP-cameraPosition),al,mix(vY,.24+.76*vY,fd*.7),s,1.),vP),1.);}`;
  TF=RINGS.map((R,ri)=>{const W=R.W,n=W*W,g=new T.InstancedBufferGeometry(),A=k=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*k),k);a.usage=T.DynamicDrawUsage;return a};g.setAttribute('position',pos);g.setAttribute('uv',uv);g.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);const o={...R,ri,a0:A(4),a1:A(4),a2:A(4),a3:A(2),ci:new Int32Array(n).fill(1e9),cj:new Int32Array(n),cur:0,left:n,ox:1e9,oz:1e9,wait:0};for(const k of['a0','a1','a2','a3'])g.setAttribute(k,o[k]);g.instanceCount=n;
-  o.mat=new T.ShaderMaterial({uniforms:Object.assign({},CGL.U,{map:{value:CGL.TX.tuft},rI:{value:0},rO:{value:R.r},nk:{value:R.n},hk:{value:R.h},bl:{value:R.B?1:0}}),side:T.DoubleSide,vertexShader:vs,fragmentShader:fs});const m=o.m=new T.Mesh(g,o.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;N.root.add(m);if(R.B)blades(o);flowers(o);if(R.B)ferns(o);o.f.userData.kd=2;o.x=[o.b,o.f,o.r2].filter(Boolean);o.nk=new Int32Array(9);return o})}
+  o.mat=new T.ShaderMaterial({uniforms:Object.assign({},CGL.U,{map:{value:CGL.TX.tuft},rI:{value:0},rO:{value:R.r},nk:{value:R.n},hk:{value:R.h},bl:{value:R.B?1:0}}),side:T.DoubleSide,vertexShader:vs,fragmentShader:fs});const m=o.m=new T.Mesh(g,o.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;(N.root||WORLD.root).add(m);if(R.B)blades(o);flowers(o);if(R.B)ferns(o);o.f.userData.kd=2;o.x=[o.b,o.f,o.r2].filter(Boolean);o.nk=new Int32Array(9);return o})}
 /* the grass near you, blade by blade. Each is a strip bent over by its own weight and the wind, rounded across, so it catches the sun its own way. B to a tuft, V joints in each; as they get further off there are fewer
    of them and they get wider, so the field stays as full */
 function blades(o){const{B,V}=o,P=[],I=[];for(let b=0;b<B;b++){const n=P.length/3;for(let v=0;v<V;v++)P.push(b,-1,v/V,b,1,v/V);P.push(b,0,1);for(let v=0;v<V;v++){const a=n+v*2;if(v<V-1)I.push(a,a+1,a+2,a+1,a+3,a+2);else I.push(a,a+1,a+2)}}
@@ -150,7 +150,7 @@ function blades(o){const{B,V}=o,P=[],I=[];for(let b=0;b<B;b++){const n=P.length/
   al=mix(al,vec3(.40,.31,.135)*(.75+.5*vB.y)*(.85+.3*m3),vHd*.85);vec3 V=normalize(vP-cameraPosition),n=normalize(vN);float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,vec3(0.,1.,0.))/max(sunDir.y,.03),1.):0.,h=mix(y,.22+.78*y,fd*.7),nl=abs(dot(n,sunDir));al*=mix(1.,.7,wetC);
   vec3 c=leafL(vP,V,al,h,s*mix(1.,.45+1.05*nl,1.-fd*.3),1.);/* the shine along a blade */if(dot(n,V)>0.)n=-n;float F=.04+.96*pow(1.-max(dot(n,-V),0.),5.);c+=(sunCol*s*min(ggx(n,-V,sunDir,mix(.38,.24,wetC)),4.)*1.1+skyE(reflect(V,n))*.3183*.55*lampS(vP,vec3(0.)).a)*F*h*h*(1.-fd*.6);
   gl_FragColor=vec4(haze(c,vP),1.);}`});
- const m=o.b=new T.Mesh(g,o.bm);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;N.root.add(m)}
+ const m=o.b=new T.Mesh(g,o.bm);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;(N.root||WORLD.root).add(m)}
 /* a fern: fronds that go up, over and down, each cut into leaflets that get smaller to the tip */
 function ferns(o){const M=o.ri?6:9,K=o.ri?3:5,P=[],I=[];for(let b=0;b<M;b++){const n=P.length/3;for(let v=0;v<=K;v++)P.push(b,-1,v/K,b,1,v/K);for(let v=0;v<K;v++){const a=n+v*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
  const U0=(o.bm||o.mat).uniforms,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);for(const k of['a0','a1','a2','a3'])g.setAttribute(k,o[k]);g.instanceCount=o.W*o.W;
@@ -163,7 +163,7 @@ function ferns(o){const M=o.ri?6:9,K=o.ri?3:5,P=[],I=[];for(let b=0;b<M;b++){con
   p+=sd*(position.y*w+sw);p.y-=abs(position.y)*w*.25;vN=normalize(cross(sd,tg));if(vN.y<0.)vN=-vN;vN=normalize(vN+sd*position.y*.3);p.y+=dot(a3,p.xz);p+=a0.xyz;vP=p;vQ=vec4(position.y,t,k2,d);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`precision highp float;varying vec3 vP,vN;varying vec4 vQ;${CGL.LIB()}void main(){float v=abs(vQ.x),t=vQ.y,n=26.,q=t*n-v*2.2,f=abs(fract(q)-.5),c=smoothstep(4.,26.,vQ.w);if(v>.05&&f>mix(.36*(1.-v*v*.75),.6,c)||v>.96-.1*fract(floor(q)*.37))discard;vec3 V=normalize(vP-cameraPosition),g=normalize(vN);if(dot(g,V)>0.)g=-g;
   vec3 al=mix(vec3(.050,.105,.022),vec3(.135,.215,.040),t*.6+.4*vQ.z)*(.8+.3*fract(floor(q)*.618))*(v<.05?1.25:1.);g=normalize(g+vec3(0.,.25,0.));float ao=.30+.70*t;gl_FragColor=vec4(haze(leafy(vP,g,V,al*mix(1.,.8,wetC),ao,sunAll(vP,sunDir),lampS(vP,vec3(0.))),vP),1.);}`});
- const m=o.r2=new T.Mesh(g,mt);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1,kd:7};m.visible=false;N.root.add(m)}
+ const m=o.r2=new T.Mesh(g,mt);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1,kd:7};m.visible=false;(N.root||WORLD.root).add(m)}
 /* flowers, one at a time: a stalk and a face that turns to the light. They grow in patches of a kind: ox-eyes here, poppies there, a stray or two among them. a1.w says which */
 function flowers(o){const U0=(o.bm||o.mat).uniforms,M=[5,10,14][o.ri],P=[],I=[];for(let b=0;b<M;b++){const n=P.length/3;P.push(b,-1,0, b,1,0, b,0,1, b,0,2, b,1,2, b,2,2, b,3,2);I.push(n,n+1,n+2,n+3,n+4,n+5,n+3,n+5,n+6)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);for(const k of['a0','a1','a2','a3'])g.setAttribute(k,o[k]);g.instanceCount=o.W*o.W;
@@ -188,7 +188,7 @@ function flowers(o){const U0=(o.bm||o.mat).uniforms,M=[5,10,14][o.ri],P=[],I=[];
    if(r>ed)discard;al*=.86+.28*vS.y;}
   float s=sunCol.r+sunCol.g>.004?min(sunAll(vP,vec3(0.,1.,0.))/max(sunDir.y,.03),1.):0.;vec3 c=leafL(vP,V,al,h,s,1.);if(tr>0.){vec3 n=normalize(vN);if(dot(n,V)>0.)n=-n;float nl=dot(n,sunDir);c=al*(skyE(n)*lampS(vP,vec3(0.)).a+lampS(vP,vec3(0.)).rgb+sunCol*s*(max(nl,0.)+.45*max(-nl,0.)))*.3183;}
   gl_FragColor=vec4(haze(c,vP),1.);}`});
- const m=o.f=new T.Mesh(g,o.fm);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;N.root.add(m)}
+ const m=o.f=new T.Mesh(g,o.fm);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData={cls:'tf',noAO:1};m.visible=false;(N.root||WORLD.root).add(m)}
 const boxHit=(x,z)=>{const A=CTY.R&&CTY.R.hash[Math.floor(x/4)+','+Math.floor(z/4)];if(A)for(const q of A)if(x>q[0]-.1&&x<q[2]+.1&&z>q[1]-.1&&z<q[3]+.1)return true;return false};
 N.PAVED=[];const PVH=new Map();/* somebody has laid something here */
 N.paved=(x0,z0,x1,z1)=>{const p=[x0,z0,x1,z1];N.PAVED.push(p);for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*4096+j;let a=PVH.get(k);if(!a)PVH.set(k,a=[]);a.push(p)}};
@@ -237,4 +237,4 @@ let T0=0;function frame(dt){if(!BB)return;const p=G.cam.position;if(Math.hypot(p
 /* ---------- the list ---------- */
 N.EXTRA=[];
 function jobs(){const J=[['Laying country roads',N.roads],['Paving the edge of town',N.edge],['Planting hedges',borders],['Putting up lamps',lamps]];for(const[n,f]of N.EXTRA)J.push([n,f]);for(const id in N.BUILD)J.push(['Building '+SITE[id].n,()=>N.place(id)]);J.push(['Putting things down',()=>N.dressing()]);return J}
-N.rings=()=>TF;Object.assign(N,{plant,frame,jobs,line,tree,TR,KIND,avenue,siteAt,beside,GROW0:1})})();
+N.rings=()=>TF;/* grass without the rest of home (tools that only want the planet) */N.turf=()=>{T=G.T;if(!TF)tufts()};Object.assign(N,{plant,frame,jobs,line,tree,TR,KIND,avenue,siteAt,beside,GROW0:1})})();

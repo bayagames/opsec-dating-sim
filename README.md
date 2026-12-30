@@ -32,6 +32,9 @@ How it is put together is in `docs/CITY_DESIGN.md`.
 ## The planet
 The world is the size of the Earth: 40,000 km round, twelve continents, 288 countries, 3,667 cities and the ground in between, all made from one seed. The continents, the groups of countries and your own country are laid out by hand; the rest follows from them. Land is built round you as you go, so nothing loads and nothing is stored.
 
+- **Somewhere to find** in nearly every two kilometres of it: a castle, a wreck, a field of teapots, a flyover that stops, each with its own name and its own story. Nobody placed them. What you find goes in the Gazetteer on your phone.
+- **Every door opens.** Bars, bakeries, museums, baths, casinos, schools: what's inside comes from the country and the door.
+- **Three words** are the address of anywhere. Send somebody the words, or the link, and they can step into a postcard of the place and look round.
 - **Trains** run on 4,001 railways between those cities, whether or not you're watching. You buy a ticket, find the platform and sit down. Taxis are for short hops, like home to the station. You don't start with a car.
 - **Flights** leave from 1,435 airports, with airlines, five kinds of plane, delays, security and passports. You ride them from the gate to the gate.
 - **Ships** sail from harbours in nearly every town by the sea: ferries of a few hours, overnight boats and ocean liners that take days, with a panelled hall, a saloon with a dance floor and a sun deck with a pool. You buy a ticket and walk aboard, or hire or buy a boat of your own and steer it anywhere there's water.

@@ -61,9 +61,15 @@ function dune(X,Z){const wx=X+.13*gn(X/.75,Z/.75,181)+.30*gn(X/2.6,Z/2.6,182),wz
 const latOf=Z=>-Z/KD;
 const BIO=['ice','tundra','taiga','forest','farmland','heath','med','steppe','semidesert','desert','savanna','monsoon','jungle','alpine','wetland'],BI={};BIO.forEach((b,i)=>BI[b]=i);
 /* t: mean temperature, r: rain 0..1, b: what grows */
+/* The rain that was baked is how much falls next to how much falls elsewhere, and that made half the warm world jungle. This is how far it goes
+   once the sun has had its share: about a sixth of the warm land is desert, another sixth nearly, and a quarter is jungle. Cool places keep most of theirs. */
+const HOTR=[[0,0],[.30,.05],[.47,.13],[.67,.26],[.89,.50],[.975,.72],[1,1]],COOLR=[[0,0],[.21,.10],[.27,.20],[.37,.32],[.50,.50],[1,1]],bend=(T,r)=>{for(let i=1;i<T.length;i++)if(r<=T[i][0]){const a=T[i-1],b=T[i];return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0])}return 1};
+/* and where the people who settled somewhere would have known better: [X, Z, how far, how wet, how firmly]. Rice country gets its rain, olive country
+   gets just enough, and the grass sea is grass */
+const TUNE=[[29700,-3900,1900,.90,.8],[30743,-2384,1000,.96,.85],[28438,-2100,1400,.95,.8],[33144,-2231,1300,.96,.8],[8505,3648,1700,.88,.75],[10600,2200,1300,.96,.7],[34844,3915,1100,.80,.7],[17500,-3750,1500,.80,.7],[14600,-4150,1000,.76,.7],[20257,-4372,800,.74,.5],[26466,-5159,1700,.33,.8],[25379,-2000,1300,.90,.55],[15997,967,1500,1,.7],[17900,902,1300,.86,.7]],wetAt=(X,Z,r)=>{for(const q of TUNE){const m=q[2]*1.25,z=Z-q[1];if(z>m||z<-m)continue;const x=dX(X-q[0]);if(x>m||x<-m)continue;const d=Math.sqrt(x*x+z*z);if(d<m)r=mix(r,q[3],q[4]*sm((m-d)/(q[2]*.7)))}return r};
 function climate(X,Z,h,o){const la=latOf(Z),al=Math.abs(la);const t=27.8-Math.pow(al/90,2.05)*61+gn(X/420,Z/420,70)*2.2-Math.max(0,h)*.0062+(o.f<150&&al>38?3.4*(1-Math.max(0,o.f)/150):0);
- const r=cl(o.wet+(o.f<90?.10*(1-Math.max(0,o.f)/90):0)+gn(X/260,Z/260,71)*.10+gn(X/90,Z/90,72)*.05,0,1);
- let b;if(t<-9)b=BI.ice;else if(t<-1.5)b=h>1500?BI.alpine:BI.tundra;else if(h>2300&&t<7)b=BI.alpine;else if(t<4.2)b=r<.2?BI.steppe:BI.taiga;else if(t<16.5)b=r<.10?BI.desert:r<.2?BI.semidesert:r<.32?BI.steppe:al<45&&r<.5&&t>12.5?BI.med:r>.8&&gn(X/110,Z/110,74)>.16?BI.heath:gn(X/64,Z/64,73)>.18+(r-.6)*-.8?BI.forest:BI.farmland;
+ const r0=cl(wetAt(X,Z,o.wet)+(o.f<90?.10*(1-Math.max(0,o.f)/90):0)+gn(X/260,Z/260,71)*.10+gn(X/90,Z/90,72)*.05,0,1),r=mix(bend(COOLR,r0),bend(HOTR,r0),sm((t-13)/7));
+ let b;if(t<-12)b=BI.ice;else if(t<-1.2)b=h>1500?BI.alpine:BI.tundra;else if(h>1900&&t<8.5)b=BI.alpine;else if(t<5)b=r<.2?BI.steppe:BI.taiga;else if(t<16.5)b=r<.10?BI.desert:r<.2?BI.semidesert:r<.32?BI.steppe:al<45&&r<.5&&t>12.5?BI.med:r>.8&&gn(X/110,Z/110,74)>.16?BI.heath:gn(X/64,Z/64,73)>.18+(r-.6)*-.8?BI.forest:BI.farmland;
  else if(t<21.5)b=r<.13?BI.desert:r<.25?BI.semidesert:r<.46?BI.med:r<.62?BI.farmland:BI.forest;else b=r<.13?BI.desert:r<.26?BI.semidesert:r<.5?BI.savanna:r<.72?BI.monsoon:BI.jungle;
  return{t,r,b,k:BIO[b],la}}
 /* seasons: how much warmer or colder than usual it is. d day of the year (0 is the first of January), la latitude */

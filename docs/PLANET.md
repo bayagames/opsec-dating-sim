@@ -16,6 +16,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `tools/planet/world.js`, `shape.js`, `bake.js` | the drawing of the world, what weathers it, and what packs it small. Run by hand when the map is to change |
 | `tools/planet/lore.js`, `make.js`, `fields.js`, `airports.js` | groups, cultures, governments; then settles the land; then finds room for airfields. Run by hand after the above; they write `41_atlas.js` and `41c_fields.js` |
 | `40_globe.js` | `GLOBE` shape, height, climate: pure functions of a spot |
+| `40c_land.js` | what kind of country it is: some twenty landscapes in ragged regions, and each region's name |
 | `41_atlas.js`, `41b_atlas.js`, `41c_fields.js` | the facts, packed; `ATLAS` unpacked, with questions to ask it |
 | `41d_charts.js`, `41e_seas.js` | finding a way by water; every harbour and lane, packed (made by `tools/planet/seas.js`) |
 | `42_earth.js` | the land a square at a time: ground, water, fields, roads, plants, and the map tiles |
@@ -23,12 +24,19 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42c_ports.js` | stations |
 | `42d_air.js`, `42e_terminal.js` | airfields and what's inside a terminal |
 | `42f_harbour.js` | where a harbour's quay, piers, berths, hall, marina and lighthouse are |
+| `42g_civic.js` | what towns are for: schools, markets, theatres, breweries, squares, parks, and the yards behind the houses |
+| `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
+| `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
 | `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
 | `43b_streets.js` | traffic and people in streets that nobody drew |
 | `43d_keep.js` | `KEEP` saving where you and your cars are, anywhere |
+| `43e_explore.js` | `WANDER` finding things, the Gazetteer on your phone, three-word addresses, and postcards |
+| `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
+| `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
 | `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
+| `44d_clime.js` | `CLIME` the light and the air of a place: haze, sky, colour of the sun |
 | `45_chart.js` | `CHART` the maps |
 | `47a_airways.js`, `47b_jets.js` | `WAYS` airlines and the timetable; `JETS` the aircraft |
 | `47c_seaways.js`, `47d_ships.js` | `SEAS` ships and their timetable; `SHIPS` what they're made of, inside and out |
@@ -53,6 +61,34 @@ One flat map that joins up at the sides: X runs 0 to 40,030 km east and comes ro
 - Albedo: the ice.
 
 Rain is worked out by blowing wind over that for a while, so deserts are where deserts would be: about one part in fifteen is dry.
+
+## Why everywhere is different
+Nobody placed any of this. Each layer is a function of the spot and of the layers above it, so what turns up belongs there.
+
+1. **Landscape** (`40c_land.js`). The world is cut into ragged regions about seventy kilometres across. Each is one kind of country,
+   picked from what its climate and height allow: drowned karst, red desert with islands of rock, stone pillars, terraces, badlands, salt.
+   It bends the ground and says what grows and what colour things are.
+2. **Towns** (`42b_town.js`). A town's plan comes from its culture, its age, its hills and its water. Thirty-four styles of building.
+   Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
+3. **Sights** (`42h_sights.js`). The planet is cut into squares two kilometres across, and nearly every one has something in it. A kind says how
+   much it wants a piece of ground (`w`, or `cw` in a town), the square is searched for the best spot, and the kind rolls its own
+   measurements. The name is in the language of the country. The story is put together from a person, a year, a deed, and an ending that goes with the deed.
+4. **Rooms** (`43f` to `43i`). Every door has a number, and the number is the whole of what's inside.
+
+To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` its radius, `w` or `cw`, `q` its measurements, `d` how it's drawn, and
+`n`, `is`, `t`, `a` its words. Give it `top` if it can be climbed. Then run the check below.
+
+`WANDER.words(X,Z)` turns any square into three ordinary words, the same three for everybody, and a fourth narrows it to eighty metres. A link ending
+`#to=word-word-word` offers a postcard of the place: you can step in, look round and step out again, and you haven't travelled.
+
+**The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42j`:
+
+    node tools/planet/check.js [seconds] [seed]
+
+It makes airports, a town of each style, every landscape and every sight at several sizes, then anywhere at all until the time is up.
+
+**A thing can stand outside its own square.** A town block belongs to the square its middle is in, and can reach half a kilometre past the edge. Anything
+that looks up walls, doors, floors or trees goes through the list of squares close by and asks each how far it reaches (`43_world.js`, `within`).
 
 ## Where am I
 Game metres are home's own numbers (x east, z south, Central Station near 0,0) as long as you're within 24 km of home. Further out
