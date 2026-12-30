@@ -75,6 +75,9 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
 1. **Landscape** (`40c_land.js`). The world is cut into ragged regions about seventy kilometres across. Each is one kind of country,
    picked from what its climate and height allow: drowned karst, red desert with islands of rock, stone pillars, terraces, badlands, salt.
    It bends the ground and says what grows and what colour things are.
+   Over all of it, whatever the region, go **the hills between**: ridges, scarps or round hills, so there's something on the skyline from nearly
+   anywhere. They leave a valley for each river and main road, stop short of towns, and keep out from under aircraft coming in to land.
+   `node tools/planet/skyline.js` says what share of places still have a dull view.
 2. **Towns** (`42b_town.js`). A town's plan comes from its culture, its age, its hills and its water. Thirty-four styles of building.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
    Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,

@@ -1,0 +1,7 @@
+/* How dull is the view? Stands at places in reach of a town and measures the skyline in 24 directions out to 9 km, from 2 m up. A place is dull if it's
+   under 0.8 degrees on average with nothing over 2.6. It was 41% of them before the hills between (40c_land.js), and about 6% after.
+   node tools/planet/skyline.js [places] [seed]   (400 and 1) */
+(async()=>{const W=await require('./earth.js')(),{G,A,E}=W,N=+process.argv[2]||400,r=G.rngOf('sky'+(process.argv[3]||1)),by={},bb={};let n=0,dull=0,t0=Date.now();const D=[.06,.12,.2,.32,.5,.75,1.1,1.6,2.3,3.2,4.5,6.2,9];
+while(n<N){const c=A.CITY[Math.floor(r()*A.CITY.length)],a=r()*6.283,d=c.r+4+r()*60,X=G.wrap(c.x+Math.cos(a)*d),Z=c.z+Math.sin(a)*d,b=E.bio(X,Z);if(!b)continue;const h=E.base(X,Z,30);if(h<4)continue;n++;const S=[];for(let k=0;k<24;k++){let m=-9;const q=k/24*6.283;for(const s of D){const y=E.base(X+Math.cos(q)*s,Z+Math.sin(q)*s,s<1?30:120),t=Math.atan((Math.max(0,y)-h-2)/(s*1000))*57.3;if(t>m)m=t}S.push(m)}
+const mean=S.reduce((a,b)=>a+Math.max(0,b),0)/24,mx=Math.max(...S),du=mean<.8&&mx<2.6,g=E.land.at(X,Z),k=g.w>.18?g.R.k:'edge';const u=by[k]=by[k]||[0,0,0],v=bb[b.k]=bb[b.k]||[0,0,0];u[0]++;v[0]++;u[2]+=mean;v[2]+=mean;if(du){dull++;u[1]++;v[1]++}}
+const f=o=>Object.entries(o).sort((a,b)=>b[1][0]-a[1][0]).map(([k,q])=>k+' '+q[0]+': '+Math.round(q[1]/q[0]*100)+'% dull, skyline '+(q[2]/q[0]).toFixed(1)).join('\n');console.log('dull '+(dull/n*100).toFixed(1)+'% of '+n+', '+((Date.now()-t0)/n).toFixed(0)+' ms each\n'+f(by)+'\n--\n'+f(bb));process.exit()})()
