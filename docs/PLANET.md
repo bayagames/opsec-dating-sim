@@ -34,6 +34,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43e_explore.js` | `WANDER` finding things, the Gazetteer on your phone, three-word addresses, and postcards |
 | `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
+| `43j_kerb.js` | `KERB` things on the pavement that do something: kiosks, stalls, café tables, phone boxes, letterboxes, benches, tram and bus stops |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
 | `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
@@ -74,10 +75,15 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,
    water down the middle, dust), and each country has its own street furniture. A building that would stand in the road is made
    narrower or shallower until it doesn't, or isn't built.
+   A main road stops at the edge of town (`T.townCut`): it comes down to the level of the first avenue, the avenue leaves a gap for it, and the
+   town's own streets take over. `l.tw` says which pieces of a road that is, and `l.tj` where they join. If the first avenue is in the water, it keeps
+   its bridge and tries the next.
 3. **Sights** (`42h_sights.js`). The planet is cut into squares two kilometres across, and nearly every one has something in it. A kind says how
    much it wants a piece of ground (`w`, or `cw` in a town), the square is searched for the best spot, and the kind rolls its own
    measurements. The name is in the language of the country. The story is put together from a person, a year, a deed, and an ending that goes with the deed.
 4. **Rooms** (`43f` to `43i`). Every door has a number, and the number is the whole of what's inside.
+   On the pavement, `avenueOf` writes down everything that does something (`out.use`, five numbers each: kind, x, y, z and a number), and `KERB` works it:
+   a kiosk is a room with no room, a stop lists real places in the same city, and one phone box in six is ringing.
 
 To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` its radius, `w` or `cw`, `q` its measurements, `d` how it's drawn, and
 `n`, `is`, `t`, `a` its words. Give it `top` if it can be climbed. Then run the check below.

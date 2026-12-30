@@ -55,7 +55,9 @@ W.MARKS=W.MARKS||[];W.MARKS.push((L,big)=>{if(W.mode!=='world'||!W.T||!W.T.sight
    exactly where you were. So anybody can go anywhere somebody tells them about, and nobody has skipped the ferry. */
 const inCard=()=>{const e=st();return e&&e.pc};
 function why(){if(!K())return'Not now.';if(VEH.me)return'Get out first.';if(busy())return PLAY.inn?'Go outside first.':'Get off first.';return''}
-async function step(to,n){const e=st(),y=why();if(y){ECO.note(y,'var(--coral)');return false}let X=to.X,Z=to.Z,yaw=0;const s=W.T.sight(to.i,to.j);if(s&&!to.fine){/* far enough back to see it, and facing it */let best=null;for(let i=0;i<12;i++){const a=s.yaw+(i&1?-1:1)*Math.ceil(i/2)*.5,d=(s.R*1.25+14)/1000,x=s.X+Math.sin(a)*d,z=s.Z+Math.cos(a)*d,h=W.E.base(x,z,16,W.E.near(x,z,.4)),wet=h<.6;const q=(wet?60:0)+Math.abs(h-s.y)+i*.4;if(!best||q<best[0])best=[q,x,z,a]}[,X,Z,yaw]=best}else if(s)yaw=Math.atan2(-G2.dX(s.X-X),-(s.Z-Z));
+/* somewhere to stand to see it from: far enough back, on dry ground, facing it. [how good, X, Z, which way] */
+const view=s=>{let best=null;for(let i=0;i<12;i++){const a=s.yaw+(i&1?-1:1)*Math.ceil(i/2)*.5,d=(s.R*1.25+14)/1000,x=s.X+Math.sin(a)*d,z=s.Z+Math.cos(a)*d,h=W.E.base(x,z,16,W.E.near(x,z,.4)),wet=h<.6;const q=(wet?60:0)+Math.abs(h-s.y)+i*.4;if(!best||q<best[0])best=[q,x,z,a]}return best};
+async function step(to,n){const e=st(),y=why();if(y){ECO.note(y,'var(--coral)');return false}let X=to.X,Z=to.Z,yaw=0;const s=W.T.sight(to.i,to.j);if(s&&!to.fine)[,X,Z,yaw]=view(s);else if(s)yaw=Math.atan2(-G2.dX(s.X-X),-(s.Z-Z));
  live=1;if(!e.pc)e.pc={back:KEEP.pos()||[null,Math.round(WD.x*10)/10,Math.round(WD.z*10)/10,Math.round(WD.yaw*100)/100,Math.round(WD.y*10)/10]};e.pc.w=to.w;e.pc.n=n||(s?textOf(s).n:'');closeOv();top=null;WD.active=false;sfx('whoosh');await W.fade(1);await W.start();await W.go(X,Z,{yaw,max:26000});WD.active=true;WD.vx=WD.vz=0;t0=0;lastR='';strip(1);await W.fade(0);PLAY.save();return true}
 async function back(){const e=st();if(!e||!e.pc||VEH.me)return e&&VEH.me?ECO.note('Get out first','var(--coral)'):undefined;const p=e.pc.back;top=null;WD.active=false;sfx('paper');await W.fade(1);e.pc=null;live=0;if(String(p[0])[0]==='@')await KEEP.put(p);else{await W.go(ATLAS.home.x+p[1]/1000,ATLAS.home.z+p[2]/1000,{raw:1,y:p[4]+.05,yaw:p[3],max:22000});CTY.put(p[1],p[2],p[3],p[4])}WD.active=true;strip(1);await W.fade(0);PLAY.save()}
 /* a strip along the top while you're in one */
@@ -74,4 +76,4 @@ CPH.ACT=CPH.ACT||{};CPH.ACT.gzs=v=>{const[X,Z]=here(),n=W.near&&W.near().city?W.
 CPH.ACT.gzc=k=>{const s=sightAt(k);if(!s)return;const t=textOf(s),w=words(s.X,s.Z);closeOv();STREET.quick({t:t.n,s:`${t.t} The words are ${w.join(' ')}.`,no:'Leave it',o:[['Step into it',()=>step({i:s.i,j:s.j,X:s.X,Z:s.Z,w})],['Send it to somebody',()=>share(w,t.n)]]})};
 /* put away, before another save is opened */
 function quit(){live=0;top=null;near=[];lastR='';asked='';sS='';const e=$('expc');if(e)e.remove()}
-return{words,parse,link,step,back,find,look,share,quit,get near(){return near},inCard,home:()=>{const c=inCard();return c?c.back:null},title}})();
+return{view,words,parse,link,step,back,find,look,share,quit,get near(){return near},inCard,home:()=>{const c=inCard();return c?c.back:null},title}})();
