@@ -241,7 +241,7 @@ function bgHere(){const A=AREAS[WD.area];if(A&&A.bg&&S.inWorld&&G.ok)setBG(A.bg)
 function doInteract(){if(!worldLive()||!WD.near)return;WD.slide=0;WD.zoom=false;bgHere();const a=WD.near.act;WD.near=null;$('prompt').style.display='none';WD.active=false;WD.keys={};WD.vx=WD.vz=0;a()}
 function npcTalk(n){const pool=n.role&&ROLELINES[n.role]?ROLELINES[n.role]:wxTalk().concat(NPCLINES[n.ar]||[]).concat(n.reg==='con'||n.reg==='f13'?NPCLINES.any.concat(CHLINES[S.day]||[],CHLINES[S.day]||[],FAMELINES[rank('clout')]||[]):[]);run([{w:n.role==='Info'?'Info desk':(n.role||(n.reg==='office'?'Coworker':n.reg==='station'?'Commuter':'Attendee')),np:1,t:pick(pool.length?pool:NPCLINES.any)}],hub)}
 /* ---------- objective ---------- */
-function objective(){if(cityOn()){const g=PLAY.goal(),w=S.wp;return w&&w.reg==='city'&&!COP.w&&WD.reg==='city'?{t:w.t||'Go to the star',...w,far:0}:g}
+function objective(){if(cityOn()){const g=PLAY.goal(),w=S.wp;return w&&w.reg==='city'&&!COP.w&&(WD.reg==='city'||WD.reg==='world')?{t:w.t||'Go to the star',...w,far:0}:g}
  if(!S)return null;
  if(S.hz)return{t:HZ.answered>=7?(WD.reg==='under'?'The box. Keep your eyes on them.':'Go down. The steel door behind the boilers.'):(7-(HZ.answered||0))+' phones ringing. T torch, Shift run, hide'};
  if(S.ending)return null;

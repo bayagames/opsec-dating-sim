@@ -35,6 +35,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
 | `43j_kerb.js` | `KERB` things on the pavement that do something: kiosks, stalls, café tables, phone boxes, letterboxes, benches, tram and bus stops |
+| `43k_round.js` | `ROUND` what the phone's map says anywhere but home: what there is to see near you, the doors you can go through, how to get about, and a cab there. `HINT` is what a question mark says before you've been: every kind of sight in `T.KD` should have one |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
 | `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
