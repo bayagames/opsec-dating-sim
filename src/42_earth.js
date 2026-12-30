@@ -178,7 +178,7 @@ function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N
  for(let e=0;e<4;e++)for(let a=0;a<M;a++){const s=e===0?a:e===1?(M-1)*M+a:e===2?a*M:a*M+M-1,k=M*M+e*M+a;P[k*3]=P[s*3];P[k*3+1]=P[s*3+1]-drop;P[k*3+2]=P[s*3+2];for(let c=0;c<4;c++){NN[k*4+c]=NN[s*4+c];K[k*4+c]=K[s*4+c];D[k*4+c]=D[s*4+c];F[k*4+c]=F[s*4+c];Q[k*4+c]=Q[s*4+c];A1[k*4+c]=A1[s*4+c];A2[k*4+c]=A2[s*4+c]}U[k*2]=U[s*2];U[k*2+1]=U[s*2+1];if(a<M-1){const s2=e<2?s+1:s+M;(e===0||e===3)?I.push(s,s2,k,s2,k+1,k):I.push(s,k,s2,s2,k,k+1)}}
  const out={L,i,j,lo,hi,N,P,NN,K,D,F,U,Q,A1,A2,I:new Uint16Array(I),fh:pa?pa.fh:100};if(tr)tr.push(A1.buffer,A2.buffer,P.buffer,NN.buffer,K.buffer,D.buffer,F.buffer,U.buffer,Q.buffer,out.I.buffer);if(T)T.DR=L?null:(out.door=[]);
  const g=new Geo();if(L<6)rivs(g,L,X0,Z0,S,i,j);if(KL.length)lakes(g,L,X0,Z0,S,KL);if(L<4)ways(g,L,X0,Z0,S,i,j,out,C);
- const grow=[];
+ const grow=[];if(T)T.GROW=L<2?grow:null;
  if(L<3)out.box=folk(g,L,X0,Z0,S,C);
  if(C.length)T.paint(g,L,X0,Z0,S,C,out,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),grow,tr);if(C.length&&T.extra)T.extra(g,L,X0,Z0,S,C,out,tr);if(T.sights&&L<4){if(!L&&!out.lamp)out.lamp=[];T.sights(g,L,X0,Z0,S,C,out,grow,tr)}if(L<3&&T.border)T.border(g,L,X0,Z0,S,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),out);
  if(L<2){const t0=trees(L,X0,Z0,S,W0,FA,H,n,pa,lk,C,R,KL),t=new Float32Array(t0.length+grow.length);t.set(t0);t.set(grow,t0.length);out.tree=t;if(tr)tr.push(t.buffer)}

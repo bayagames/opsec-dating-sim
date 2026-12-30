@@ -204,7 +204,7 @@ function growth(x,z,h1,h3){const W=WORLD,hm=W.mode==='home';TINT[0]=-1;if(hm){co
  const pv=r.pv?r.pv[(Math.floor(lz/4)&127)*128+(Math.floor(lx/4)&127)]:0;if(pv===1)return null;const y=W.hAt(x,z);if(pv===2){/* somebody mows this */if(y===null||h3>.9||W.hit(x,z,.12,y+.2,y+.6))return null;TINT[0]=.10;TINT[1]=.19;TINT[2]=.045;return[0,.09+.07*h1,.5,.9+.2*h1,y+.13]}if(y===null||s.sn>.35)return null;const wy=W.rivAt(x,z);if(y<W.oy+.4)return null;TINT[0]=s.c[0];TINT[1]=s.c[1];TINT[2]=s.c[2];const c=.85+.3*h1;
  if(wy>-50&&y<wy+1.1)return h3<.55&&y>wy-.4?[6,1.1+.5*h1,.7,c]:null;
  if(hm&&isPaved(x,z)){if(h3>.93||boxHit(x,z)||s.rk+s.sa>.4)return null;const f=L.vn(x*.07+3,z*.07);return h3<.05&&f>.4?[2,.13+.06*h1,.34,h1>.5?1:0]:null}
- if(s.ub>.4||W.hit(x,z,.12,y+.1,y+.5)||s.rk>.45+.2*h3)return null;
+ if(s.ub>.2||W.hit(x,z,.12,y+.1,y+.5)||s.rk>.45+.2*h3)return null;
  const dry=cl((s.c[0]*1.05-s.c[1])/.08,0,1);/* the thinner the turf, the fewer the blades */
  if(s.fa>.4)switch(W.cropAt(x,z)){case 1:return h3<.92?[3,.72+.16*h1,.62,1]:null;case 2:return h3<.86?[4,.8+.25*h1,.66,1]:null;case 5:return h3<.5?[7,.22,.5,1]:null;case 3:return null;case 4:return h3<.9?[0,.13+.12*h1,.56,c]:null}
  if(s.sa>.5)return s.sa<.85&&h3<.28*(1-dry*.6)?[1,.4+.3*h1,.5,c]:null;if(s.wd>.4&&h3<.72)return h3<.13?[7,.42+.3*h1,.9,c]:h3<.34?[0,.24,.55,c]:null;

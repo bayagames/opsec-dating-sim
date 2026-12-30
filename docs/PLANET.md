@@ -22,8 +22,9 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42_earth.js` | the land a square at a time: ground, water, fields, roads, plants, and the map tiles |
 | `42b_town.js` | towns and cities: streets, blocks, plots, buildings, near and far |
 | `42c_ports.js` | stations |
+| `42cb_halls.js` | the front of the station: fifteen kinds, chosen by how the country builds (`LIKE`) and altered by which city it is. Everything local to the hall, minus v is the street. Whatever's drawn that you could walk into goes through `so()` |
 | `42d_air.js`, `42e_terminal.js` | airfields and what's inside a terminal |
-| `42f_harbour.js` | where a harbour's quay, piers, berths, hall, marina and lighthouse are |
+| `42f_harbour.js` | where a harbour's quay, piers, berths, hall, marina and lighthouse are. `o.row` is the waterfront: houses with something open in the bottom, one big thing, and what a port needs behind. `o.yd(a, b)` says whether that stretch is where the containers go |
 | `42ba_avenue.js` | what a street is like: ten kinds of avenue, each country's lamps, letterboxes, bins and road paint, and what's strung across the old streets |
 | `42g_civic.js` | what towns are for: schools, markets, theatres, breweries, squares, parks, and the yards behind the houses |
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |

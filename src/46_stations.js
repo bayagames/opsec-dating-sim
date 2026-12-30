@@ -7,6 +7,9 @@ const W=WORLD,HI=1.02,cl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot,h01=GLOBE.h01,K=(
 const may=C=>typeof RANK==='undefined'||RANK.may(C);
 /* ---------- a station, in metres round here ---------- */
 function frame(c){const S=W.T.station(c),Q=W.T.depot(c);if(!S||!Q)return null;const o=W.toHere(S.x,S.z),y=(S.home?CB.PLAT?CB.PLAT.T:0:Q.y+HI+W.oy);return{c,S,Q,home:S.home,o,y,ax:S.ax,az:S.az,at:(u,v)=>[o[0]+u*S.ax-v*S.az,o[1]+u*S.az+v*S.ax],to:(x,z)=>{const a=x-o[0],b=z-o[1];return[a*S.ax+b*S.az,-a*S.az+b*S.ax]}}}
+/* the cabs outside. Every country has its own idea of what colour a cab is, and is right */
+W.BAYS=W.BAYS||[];W.BAYS.push((L,pk,k)=>{W.rank=null;const c=typeof RAIL!=='undefined'&&RAIL.here;if(!c||!W.T||WD.reg!=='world')return;const F=frame(c);if(!F||F.home||!F.Q.f)return;const Q=F.Q,v=Q.hv-Q.D/2-11.4,m=F.at(0,v);if(hyp(m[0]-WD.x,m[1]-WD.z)>220)return;const ci=c.C.i||0,paint=['#e8b820','#17181b','#f2f0ea','#2f7a4a','#c8302a','#2f62b0','#e8a0b4','#d8702a','#e8d44a','#7fc4c4'][Math.floor(h01(ci,3,71)*10)],h=Math.floor(W.t()/47);
+ for(let u=-Q.W*.42,i=0;u<-Q.f.clear-1&&i<6;u+=5.4,i++){if(i&&h01(c.i+i*7,h,43)>.34+.6*k)continue;const id='rank'+c.i+':'+i;let q=pk.get(id);if(!q){q=VEH.make('cab',0,0,0,{r:seedR(id),world:1,paint});q.id0=id;pk.set(id,q)}const p=F.at(u,v);q.x=p[0];q.z=p[1];q.y=Q.y0+.15+W.oy;q.yaw=Math.atan2(-F.ax,-F.az);L.push(q);if(!i){const w=F.at(u,v+1.5);W.rank={x:w[0],z:w[1],y:q.y,c}}}});
 /* where the machines are: under the boards */
 function machines(F){if(F.home)return(CB.TVM||[]);const o=[];for(const[u,v]of W.T.tvm(F.c)){const p=F.at(u,v);o.push([p[0],p[1],F.y])}return o}
 /* the platform a person standing beside this unit is on: how to get to it */
