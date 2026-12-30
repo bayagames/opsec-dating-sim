@@ -33,6 +33,8 @@ How it is put together is in `docs/CITY_DESIGN.md`.
 The world is the size of the Earth: 40,000 km round, twelve continents, 288 countries, 3,667 cities and the ground in between, all made from one seed. The continents, the groups of countries and your own country are laid out by hand; the rest follows from them. Land is built round you as you go, so nothing loads and nothing is stored.
 
 - **Somewhere to find** in nearly every two kilometres of it: a castle, a wreck, a field of teapots, a flyover that stops, each with its own name and its own story. Nobody placed them. What you find goes in the Gazetteer on your phone.
+- **Something to stop for** every few hundred metres in between: a bench, a well, a signpost with real places on it, a hut you can sleep in, a grand piano. You can sit, climb, drink, read, leave a coin or get in the bath.
+- **Animals** that belong where they are. Every country has its own cows. There are camels in the desert, reindeer on the tundra, penguins at one end and polar bears at the other. Tame ones let you come up to them, wild ones don't. The Gazetteer keeps count.
 - **Every door opens.** Bars, bakeries, museums, baths, casinos, schools: what's inside comes from the country and the door.
 - **Every street does something.** Each country has its own lamps, trams and letterboxes. Buy the local paper, sit outside a café, answer a ringing phone box, or take a tram to somewhere in town you haven't seen. The map on your phone shows what is round you wherever you are, with a hint about each place you have not been, and a cab to it.
 - **Three words** are the address of anywhere. Send somebody the words, or the link, and they can step into a postcard of the place and look round.

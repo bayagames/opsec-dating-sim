@@ -1,15 +1,16 @@
 /* Makes squares of the planet the way the workers do and looks for anything wrong with them.
-   A square that throws is a square of nothing at all in the game, with no more said about it than that, so run this after touching any of src/40c to 42j.
+   A square that throws is a square of nothing at all in the game, with no more said about it than that, so run this after touching any of src/40c to 42k.
    node tools/planet/check.js [seconds] [seed]   (120 and 1)
    Airports of all five sizes, towns of every style of building, every kind of country, every kind of sight and town landmark, and then anywhere at any size until the time runs out. */
 (async()=>{
  const fs=require('fs'),path=require('path'),W=await require('./earth.js')(),{G,A,E,T}=W,secs=+process.argv[2]||120,seed=process.argv[3]||'1',r=G.rngOf('check'+seed),t0=Date.now(),PS=E.PS;
- const surf=new Set([...fs.readFileSync(path.join(__dirname,'../../src/07d_surface.js'),'utf8').matchAll(/^(\w+):\{M:/gm)].map(m=>m[1])),bad=new Map(),slow=[];let n=0;
+ const surf=new Set([...fs.readFileSync(path.join(__dirname,'../../src/07d_surface.js'),'utf8').matchAll(/^(\w+):\{M:/gm)].map(m=>m[1])),bad=new Map(),slow=[],doors=[0];let n=0;
  const fail=(what,where)=>{const b=bad.get(what);if(b)b.n++;else bad.set(what,{n:1,where})},nan=(a,s)=>{for(let i=0;i<a.length;i+=s||1)if(a[i]!==a[i]||a[i]===Infinity)return true;return false};
  function square(L,X,Z,why){const S=.512*2**L,i=Math.floor(X/S),j=Math.floor(Z/S),at=`${why}, level ${L} at ${X.toFixed(3)},${Z.toFixed(3)}`,t=Date.now();let o;n++;
   try{o=E.square(L,i,j,[])}catch(e){fail(String(e.stack).split('\n').slice(0,3).map(s=>s.trim().replace(/\(eval at.*?\), /,'')).join(' | '),at);return}
   const ms=Date.now()-t;slow.push([ms,at]);if(nan(o.P))fail('NaN in the ground',at);
   for(const k in o.g||{}){const q=o.g[k];if(nan(q.p))fail('NaN in '+k,at);if(nan(q.d))fail('NaN in the numbers for '+k,at);const m=/^sf:(\w+)/.exec(k);if(m&&!surf.has(m[1]))fail('no such surface as '+m[1],at);if(q.i instanceof Uint16Array&&q.p.length/3>65536)fail('too many corners in '+k+' for the numbers it is counted with',at)}
+  if(L===0&&/ town /.test(why))doors[0]+=(o.door||[]).length;
   for(const d of o.door||[])if(d.slice(0,5).some(v=>typeof v!=='number'||v!==v))fail('a door that is nowhere',at);
   for(const[k,s]of[['box',8],['deck',8],['lamp',4],['tree',7]])if(o[k]&&(o[k].length%s||nan(o[k])))fail('a bad list of '+k,at)}
  const near=(X,Z,why)=>{for(const L of[0,1,2,3])square(L,X,Z,why)};
@@ -25,5 +26,6 @@
  while(Date.now()-t1<secs*500&&S.size<90){const X=r()*40030,Z=Math.asin((r()*2-1)*.985)/Math.PI*2*10007;if(E.raw(X,Z,900,{})<0)continue;const g=E.land.at(X,Z),k=g&&g.R&&g.R.k;if(k&&!K.has(k)){K.add(k);near(X,Z,k+' country')}see(Math.floor(X/PS),Math.floor(Z/PS));
   const c=A.CITY[Math.floor(r()*A.CITY.length)],i=Math.floor((c.x+(r()-.5)*1.4*c.r)/PS),j=Math.floor((c.z+(r()-.5)*1.4*c.r)/PS);if(T.hosts(i,j).length&&!see(i,j))fail('part of a town with no landmark',c.n+' '+i+','+j)}
  while(Date.now()-t0<secs*1000)square(Math.floor(r()*10),r()*40030,Math.asin((r()*2-1)*.985)/Math.PI*2*10007,'anywhere');
- slow.sort((a,b)=>b[0]-a[0]);console.log(`${n} squares: ${Object.keys(st).length} styles of town, ${K.size} kinds of country, ${S.size} kinds of sight, ${own} town landmarks looked at, ${Math.round((Date.now()-t0)/1000)} s`);console.log('slowest: '+slow.slice(0,3).map(q=>q[0]+' ms, '+q[1]).join('; '));
+ slow.sort((a,b)=>b[0]-a[0]);console.log(`${n} squares: ${Object.keys(st).length} styles of town, ${K.size} kinds of country, ${S.size} kinds of sight, ${own} town landmarks looked at, ${doors[0]} doors in towns, ${Math.round((Date.now()-t0)/1000)} s`);console.log('slowest: '+slow.slice(0,3).map(q=>q[0]+' ms, '+q[1]).join('; '));
+ if(doors[0]<20)fail('hardly a door in any town',doors[0]+' of them');
  if(!bad.size)console.log('nothing wrong');for(const[k,b]of bad)console.log(`WRONG x${b.n}: ${k}\n   first: ${b.where}`);process.exit(bad.size?1:0)})();

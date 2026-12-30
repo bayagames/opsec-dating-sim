@@ -29,6 +29,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42g_civic.js` | what towns are for: schools, markets, theatres, breweries, squares, parks, and the yards behind the houses |
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
+| `42k_wayside.js` | the small things: one in most of the 256 metre squares of open country. A bench, a well, a hut, a signpost to real cities, a piano. `T.nook(i, j)` is the one in a square |
 | `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
 | `43b_streets.js` | traffic and people in streets that nobody drew |
 | `43d_keep.js` | `KEEP` saving where you and your cars are, anywhere |
@@ -37,6 +38,8 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
 | `43j_kerb.js` | `KERB` things on the pavement that do something: kiosks, stalls, café tables, phone boxes, letterboxes, benches, tram and bus stops |
 | `43k_round.js` | `ROUND` what the phone's map says anywhere but home: what there is to see near you, the doors you can go through, how to get about, and a cab there. `HINT` is what a question mark says before you've been: every kind of sight in `T.KD` should have one |
+| `43m_wayside.js` | `WAYSIDE` what you can do with them |
+| `43n_beasts.js` | `BEASTS` about sixty kinds of animal, built from measurements, living where that climate and that country would have them, and birds going over |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
 | `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
@@ -83,6 +86,11 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
 3. **Sights** (`42h_sights.js`). The planet is cut into squares two kilometres across, and nearly every one has something in it. A kind says how
    much it wants a piece of ground (`w`, or `cw` in a town), the square is searched for the best spot, and the kind rolls its own
    measurements. The name is in the language of the country. The story is put together from a person, a year, a deed, and an ending that goes with the deed.
+   Between the sights there are **wayside things** (`42k_wayside.js`), one to most squares of a quarter of a kilometre. A kind says how much room it needs,
+   how steep the ground can be, and how much it belongs there. It never goes in a road, a river, a house or somebody's wheat.
+   **Animals** (`43n_beasts.js`) are the same idea with half kilometre squares, but they're worked out where you are and not in the workers. A kind is a
+   line of measurements in `Q` (four legs) or `B` (two), and a line in `SP` for its name, how many there are together and where it lives. Each is eight
+   drawings, standing, grazing and six of a step, and an animal shows whichever it's up to.
 4. **Rooms** (`43f` to `43i`). Every door has a number, and the number is the whole of what's inside.
    On the pavement, `avenueOf` writes down everything that does something (`out.use`, five numbers each: kind, x, y, z and a number), and `KERB` works it:
    a kiosk is a room with no room, a stop lists real places in the same city, and one phone box in six is ringing.
@@ -93,7 +101,7 @@ To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` i
 `WANDER.words(X,Z)` turns any square into three ordinary words, the same three for everybody, and a fourth narrows it to eighty metres. A link ending
 `#to=word-word-word` offers a postcard of the place: you can step in, look round and step out again, and you haven't travelled.
 
-**The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42j`:
+**The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42k`:
 
     node tools/planet/check.js [seconds] [seed]
 

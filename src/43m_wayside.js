@@ -1,0 +1,43 @@
+/* ============ STOPPING ON THE WAY ============
+   What you can do with the small things 42k_wayside.js leaves about the country. Every one of them says something when you stop at it, the same thing
+   to everybody who goes there. Some do something as well: a bench gives you your breath back, a hut has a bed, a signpost knows how far it
+   really is, and from the top of a heap of rocks you might see something that you'd have walked straight past, which goes on your map.
+     K.ex.w  how many you've stopped at.  K.ex.wl  the last lot, so nobody empties the same tin twice */
+const WAYSIDE=(()=>{
+const W=WORLD,G2=GLOBE,hyp=Math.hypot,R=Math.random,one=a=>a[Math.floor(R()*a.length)],K=()=>typeof S!=='undefined'&&S&&S.city&&!S.city.night?S.city:null,PI=Math.PI;
+const mem=()=>{const k=K();if(!k)return null;const e=k.ex||(k.ex={});e.n=e.n||{};e.wl=e.wl||[];e.w=e.w||0;return e},key=s=>s.i+'_'+s.j;
+let near=[],t0=0,said=null;
+const say=t=>{STREET.bark(null,t);PLAY.hub();return 1},hour=()=>((W.t()/60)%24+24)%24,km=d=>d<.95?Math.round(d*20)*50+' m':d<9.5?d.toFixed(1)+' km':Math.round(d).toLocaleString('en-GB')+' km';
+const DIR=['North','North-east','East','South-east','South','South-west','West','North-west'],dir=b=>DIR[((Math.round((PI-b)/(PI/4))%8)+8)%8];
+/* what you can see from here that you haven't been to: on the map it goes */
+function spy(s){ROOMS.spot={X:s.X,Z:s.Z};const q=ROOMS.near();if(!q)return'';const t=W.T.sightText(q);ROOMS.mark(q);return` From here you can see ${t.n}, ${ROOMS.way(s.X,s.Z,q)}. You put it on your map.`}
+/* sitting still, somewhere in particular */
+const SIT={night:['There are more stars than there were yesterday. Somebody should be told.','Something walks past, quite near, that has every right to be here.','It is so dark that you check that your eyes are open.','One light, a long way off, goes out. Now it is only you.'],rain:['You sit in the rain. It is not so bad, once it has finished being cold.','The rain comes across the {G} like a curtain being pulled.'],
+ desert:['Nothing happens for as far as you can see, and it happens beautifully.','The heat makes a lake, and then thinks better of it.'],semidesert:['A lizard does a press-up, looks at you, and does another one.','The shadows go round. You move over for them.'],ice:['It is so cold that your thoughts creak.','You can hear the ice having a conversation with itself.'],tundra:['The whole country is about as high as your ankle, and it is in flower.','The sky takes up most of it.'],
+ savanna:['Everything out there has seen you. Everything out there has decided that you are slow.','The grass goes gold, one bit at a time, as if somebody were colouring it in.'],steppe:['The wind goes over the grass, and you would swear that something was swimming in it.','You can see tomorrow\'s weather from here.'],alpine:['Bells, somewhere. Then the cows that are wearing them.','A cloud goes past below you, minding its own business.'],
+ forest:['A woodpecker knocks. Nobody answers. It knocks again.','A leaf comes down, and takes its time, and lands on your knee.'],taiga:['The trees go on until they are blue, and then they go on.','Something breaks a twig, and then is very quiet about it.'],jungle:['Everything is dripping, and everything is shouting, and nobody is cross.','A butterfly the size of a sandwich looks into your face.'],monsoon:['The air is like soup. It is good soup.','Frogs. All of the frogs.'],
+ med:['It smells of thyme, and hot stone, and somebody else\'s lunch.','The crickets stop. You did not notice them until they stopped. They start.'],heath:['A bird goes up, singing, until it is only singing.','The hills change colour four times while you sit there.'],farmland:['A tractor goes up a field, and down a field, and up a field.','A dog comes to see who you are, tells you, and goes home.'],wetland:['A heron stands there. You stand up. The heron wins.','Something goes "plop", and then there are rings, and then there are not.']};
+const GR={desert:'sand',semidesert:'stones',ice:'ice',forest:'trees',taiga:'trees',jungle:'trees'};
+const sit=s=>{const h=hour(),b=s.f.b,L=typeof WX!=='undefined'&&WX.rain>.3?SIT.rain:h<5.5||h>21.5?SIT.night:SIT[b]||SIT.farmland;return one(L).replace('{G}',GR[b]||'fields')};
+const rest=(n,m)=>{const k=K();k.hp=Math.min(100,k.hp+n);CT.t+=m},eat=n=>{const k=K();k.cal=Math.min(100,k.cal+n)},pay=(n,w)=>STREET.till(n,'99999999',w);
+/* what else it does. nw: it's the first time you've stopped here. Gives back anything there is to add */
+const DO={
+ view:(s,nw)=>{rest(2,8);return spy(s)||' '+sit(s)},
+ watch:(s,nw)=>{rest(5,25);return R()<.6?spy(s):''},
+ sit:(s,nw)=>{rest(8,15);return''},rest:s=>{rest(8,20);return''},
+ gate:()=>{sfx('door');return''},
+ coin:(s,nw)=>{if(!nw||R()>.45)return'';const n=R()<.12?10+Math.floor(R()*11):1+Math.floor(R()*4);ECO.cash(n);sfx('coin');return` And ${ECO.gbp(n)}, down the side.`},
+ count:()=>{sfx('tap');return''},drink:()=>{rest(5,3);return''},eat:(s,nw)=>{if(nw){eat(8);rest(3,15);return' You are given half of something. It is very good.'}rest(3,10);return''},
+ honey:s=>{const e=pay(4,'Honey, on trust');if(e)return' '+e;eat(12);return` ${ECO.gbp(4)}, in the tin.`},
+ vend:s=>{const e=pay(2,'A machine in a field');if(e)return' '+e;eat(7);rest(2,2);return''},
+ give:(s,nw)=>{if(nw&&S.money>=1){ECO.cash(-1);sfx('coin')}return''},
+ book:(s,nw)=>{CT.t+=12;if(!nw||R()>.55)return'';const q=spy(s);return q?q.replace(' From here you can see',' Somebody has used a map as a bookmark. On it is').replace('You put it on your map.','You copy it down.'):''},
+ wx:s=>{const c=typeof WX!=='undefined'?WX:{rain:0,cloud:0,wind:[0,0]},h=hour(),t=Math.round((s.f.t||10)-(s.h||0)*.006+5*Math.sin((h-9)/24*2*PI)),w=Math.round(hyp(...c.wind)*14);return` ${t} degrees, wind ${w} km/h, ${c.rain>.4?'raining':c.rain>.08?'spitting':c.cloud>.7?'cloud':c.cloud>.35?'some cloud':'clear'}. Somebody has written "warmer than it looks" next to it.`}};
+/* the ones that ask you something first */
+function sign(s,t){const L=W.T.wayArms(s);sfx('paper');return STREET.quick({t:'A signpost',s:t.t,no:'Walk on',o:L.map(l=>[`${l.n}, ${km(l.d)}`,()=>say(`${dir(l.b)}. ${l.d<60?`It would take you about ${Math.max(1,Math.round(l.d/4.6))} ${Math.round(l.d/4.6)>1?'hours':'hour'} on foot.`:l.d<900?'You would want better shoes.':`On foot, without stopping, about ${Math.max(2,Math.round(l.d/4.6/24)).toLocaleString('en-GB')} days, and some of it is sea.`}`),dir(l.b)])})}
+function hut(s,t){const h=hour(),dark=h>=20||h<5;sfx('door');return STREET.quick({t:t.n[0].toUpperCase()+t.n.slice(1),s:t.t,no:'Shut the door behind you',o:[dark?['Sleep until it is light',()=>{const m=Math.round(((6.6-h+24)%24)*60);PLAY.pass(m,{rest:1},ok=>{if(ok!==false){rest(30,0);say(one(['You wake up, and for a moment you do not know which country you are in, and then you hear it.','Somebody has put a blanket over you. There is nobody here.','You slept as if somebody had switched you off at the wall.']))}});return true},'It is dry, and it is nobody\'s, or it is everybody\'s']:['Lie down for an hour',()=>{PLAY.pass(60,{rest:1},ok=>{if(ok!==false){rest(14,0);say(sit(s))}});return true},'Nobody is using it'],['Look round',()=>say(sit(s))]]})}
+function use(s){const e=mem();if(!e)return;const t=W.T.wayText(s),k=key(s),nw=!e.wl.includes(k);if(nw){e.wl.push(k);if(e.wl.length>90)e.wl.shift();e.w++;ECO.stat('wayside');if(e.w===1)setTimeout(()=>PLAY.say('wayfirst','That one is not on any map. There is something like it every few hundred metres, everywhere, if you go on foot.'),9000)}sfx('tap');if(t.do==='sign')sign(s,t);else if(t.do==='sleep')hut(s,t);else{const f=DO[t.do];CT.t+=1;/* it says its piece once. After that it's just somewhere to be */const x=f?f(s,nw):'';say((said===k&&(t.do==='sit'||t.do==='rest')?sit(s):t.t)+(x||''));said=k}PLAY.save()}
+const busy=()=>typeof FLY!=='undefined'&&FLY.ride||typeof RAIL!=='undefined'&&(RAIL.in||RAIL.ride)||typeof SEA!=='undefined'&&SEA.ride||PLAY.inn;
+(W.CANDS=W.CANDS||[]).push(L=>{if(!K()||VEH.me||busy()||WD.reg!=='world'||W.mode!=='world'||!W.T||!W.T.waysNear)return;const n=performance.now();if(n-t0>700){t0=n;const[X,Z]=W.toMap(WD.x,WD.z);near=W.T.waysNear(X,Z,.12).map(s=>({s,a:W.T.wayAt(s)}))}
+ let b=null;for(const q of near){const h=W.toHere(q.a[0],q.a[1]),dx=h[0]-WD.x,dz=h[1]-WD.z,d=hyp(dx,dz);if(d>q.a[2]||b&&b.d<d)continue;b={d,dx,dz,q}}if(!b)return;const fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),d=b.d||1;if(d>2&&(b.dx*fx+b.dz*fz)/d<.1)return;const k=Math.min(1.4,d);L.push({x:WD.x+b.dx/d*k,z:WD.z+b.dz/d*k,y:WD.y,h:.95,r:2.4,label:W.T.wayText(b.q.s).a,act:()=>use(b.q.s),col:'#ffd9a0'})});
+return{use,mem,quit(){near=[];said=null},get near(){return near}}})();
