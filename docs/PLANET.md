@@ -24,6 +24,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42c_ports.js` | stations |
 | `42d_air.js`, `42e_terminal.js` | airfields and what's inside a terminal |
 | `42f_harbour.js` | where a harbour's quay, piers, berths, hall, marina and lighthouse are |
+| `42ba_avenue.js` | what a street is like: ten kinds of avenue, each country's lamps, letterboxes, bins and road paint, and what's strung across the old streets |
 | `42g_civic.js` | what towns are for: schools, markets, theatres, breweries, squares, parks, and the yards behind the houses |
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
@@ -70,6 +71,9 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    It bends the ground and says what grows and what colour things are.
 2. **Towns** (`42b_town.js`). A town's plan comes from its culture, its age, its hills and its water. Thirty-four styles of building.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
+   Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,
+   water down the middle, dust), and each country has its own street furniture. A building that would stand in the road is made
+   narrower or shallower until it doesn't, or isn't built.
 3. **Sights** (`42h_sights.js`). The planet is cut into squares two kilometres across, and nearly every one has something in it. A kind says how
    much it wants a piece of ground (`w`, or `cw` in a town), the square is searched for the best spot, and the kind rolls its own
    measurements. The name is in the language of the country. The story is put together from a person, a year, a deed, and an ending that goes with the deed.
