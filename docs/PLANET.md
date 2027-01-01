@@ -32,6 +32,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
 | `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
 | `42o_wires.js` | pylon lines between big towns, in each country's own shape |
+| `42p_front.js` | the seafront of every town that has a sea. It follows the real shoreline (half a kilometre at a time, always worked out the same way so the pieces join), and each stretch is a promenade, a beach or a quay. `T.frontBig(i, j)` is the big thing on that stretch: a pier, a marina, a wheel, a sea pool, a lighthouse, houses on stilts, steps, a lido. It's called `T.shore`, because `T.front` is the front of an airport |
 | `42k_wayside.js` | the small things: one in most of the 256 metre squares of open country. A bench, a well, a hut, a signpost to real cities, a piano. `T.nook(i, j)` is the one in a square |
 | `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
 | `43b_streets.js` | traffic and people in streets that nobody drew |
@@ -44,6 +45,8 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43s_swim.js` | `SWIM` swimming, diving, reefs, kelp, and climbing up ledges |
 | `43t_glide.js` | `GLIDE` hang-gliders, balloons and sledges |
 | `43u_busk.js` | `BUSK` a tune for every town on its country's instrument, and a table game for every country |
+| `43v_boats.js` | `BOATS` other people's boats, on rivers and canals: twenty-one kinds, by country and by how wide the water is. All worked out from the clock. Wave, or ask for a lift |
+| `43w_front.js` | `FRONT` what there is to do at a pier, a marina, a wheel and the rest |
 | `44e_skies.js` | rare skies: eclipses, comets, tornadoes, sandstorms, rainbows |
 | `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
@@ -113,7 +116,7 @@ To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` i
 
 **The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42k`:
 
-    node tools/planet/check.js [seconds] [seed]
+    node tools/planet/check.js [seconds] [seed] [towns | big | coast | wires | land]
 
 It makes airports, a town of each style, every landscape and every sight at several sizes, then anywhere at all until the time is up.
 
@@ -125,6 +128,11 @@ that looks up walls, doors, floors or trees goes through the list of squares clo
 Building geometry is freed from ordinary memory once the graphics card has it (`bu0` in `43_world.js`), except water, which the mirror measures
 against. Squares you've left are kept up to a weight, not a number (`held`, in `43_world.js`), and less of one on a phone. Anything a worker remembers
 goes through `lru()` in `42_earth.js` so `E.slim(k)` can shrink it. The quality names are `low`, `medium` and `high`; there's no `med`.
+
+In the game a piece of a square that goes wrong is left out, and the rest of the square is still there; the console says which. The checker sets `E.strict`, so there it's an error.
+
+`node tools/planet/beauty.js 12 SEED folder` goes to places nobody chose, photographs them, and lays the pictures out dullest first. It can't tell beautiful from ugly. It can tell
+empty from full, which is most of what goes wrong.
 
 `node tools/planet/check.js 45 SEED towns`, `... big` and `... land` build squares all over the planet and say what's wrong with any of them. They can run
 side by side.

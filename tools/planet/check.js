@@ -1,6 +1,6 @@
 /* Makes squares of the planet the way the workers do and looks for anything wrong with them.
    A square that throws is a square of nothing at all in the game, with no more said about it than that, so run this after touching any of src/40c to 42k.
-   node tools/planet/check.js [seconds] [seed] [part]   (120, 1 and everything; part is towns, big or land, to run them side by side)
+   node tools/planet/check.js [seconds] [seed] [part]   (120, 1 and everything; part is towns, big, coast, wires or land, to run them side by side)
    Airports of all five sizes, towns of every style of building, every kind of country, every kind of sight and town landmark, and then anywhere at any size until the time runs out. */
 (async()=>{
  const fs=require('fs'),path=require('path'),W=await require('./earth.js')(),{G,A,E,T}=W,secs=+process.argv[2]||120,seed=process.argv[3]||'1',part=process.argv[4],on=k=>!part||part===k,r=G.rngOf('check'+seed),t0=Date.now(),PS=E.PS;
@@ -25,6 +25,8 @@
   const i=Math.floor(r()*9)-4,j=Math.floor(r()*9)-4;if(T.exists(P,i,j))for(let a=-3;a<4;a++){if(!T.exists(P,i+a,j))continue;const o=T.get([P,i+a,j]);if(o.trails){square(0,o.X,o.Z,'a park of '+c.n);break}}
   const m=T.kit.metro(P);if(m){const q=m.S[Math.floor(r()*m.S.length)];square(0,q.X,q.Z,'a station of '+c.n);if(!T.kit.nameOf(c)&&P.sg)fail('a landmark with no name',c.n)}
   const R=E.rivers(c.x-.1,c.z-.1,c.x+.1,c.z+.1,c.r*.4).map(r=>[r,E.nearest(r,c.x,c.z,3)]).find(q=>q[1]&&q[1].w>16&&q[1].d<c.r*600);if(R)square(0,R[0].x[R[1].i],R[0].z[R[1].i],'the river at '+c.n)}}
+ /* seafronts: out from the middle of a town until there's sea, and then whatever's been built there */
+ if(on('coast')){const L=A.CITY.filter(c=>c.p>3e4&&c!==A.home),t2=Date.now(),K2={};let hit=0;const w0=T.shore;T.shore=(...q)=>{const k=w0(...q);if(k)hit++;return k};while(Date.now()-t2<secs*(part?900:110)){const c=L[Math.floor(r()*L.length)],t=r()*6.283;for(let q=0;q<c.r;q+=.12){const X=c.x+Math.cos(t)*q,Z=c.z+Math.sin(t)*q;if(E.base(X,Z,8,[c])>0)continue;square(r()<.7?0:r()<.5?1:2,X,Z,'the seafront at '+c.n);for(const b of T.frontNear(X,Z,.8)){K2[b.k]=(K2[b.k]||0)+1;if(!b.n||/undefined|NaN/.test(b.n))fail('bad name by the sea',b.n+' '+c.n);if(K2[b.k]<3)square(0,b.X,b.Z,'the '+b.k+' at '+c.n)}break}}T.shore=w0;console.log('squares of seafront:',hit,JSON.stringify(K2))}
  /* every sight, and every kind of country, as it turns up */
  const S=new Set(),K=new Set(),t1=Date.now();let own=0;
  const see=(i,j)=>{let s=null;try{s=T.sight(i,j)}catch(e){fail('sight: '+String(e.stack).split('\n').slice(0,2).join(' | '),i+','+j)}if(!s)return s;if(s.city){own++;if(Math.floor(s.Z/PS)!==j||Math.floor(s.X/PS)!==(i%E.PN+E.PN)%E.PN)fail('a town landmark outside its own square',i+','+j)}
