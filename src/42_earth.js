@@ -10,7 +10,7 @@ const G=GLOBE,A=ATLAS,{cl,sm,mix,gn,h01,wrap,dX,rngOf}=G,R0=G.R0,TS=.512,TN=Math
 const LD=landOf(G,A),E={TS,TN,PS,land:LD};let T=null,HM=null,HX=0,HZ=0;E.use=(t,h)=>{T=t;if(h){HM=h;HX=A.home.x;HZ=A.home.z;T.home0=h}return E};
 /* metres from the middle of home (28h_land.js), if this is anywhere near it */
 const hm=(X,Z)=>{if(!HM)return null;const x=dX(X-HX);if(x>18||x<-18||Z<HZ-18||Z>HZ+18)return null;hmo[0]=x*1000;hmo[1]=(Z-HZ)*1000;return hmo},hmo=[0,0],HY=4.2;
-const lru=(n,f)=>{const m=new Map();return(k,...a)=>{let v=m.get(k);if(v!==undefined){m.delete(k);m.set(k,v);return v}v=f(k,...a);m.set(k,v);if(m.size>n)m.delete(m.keys().next().value);return v}};E.lru=lru;
+const CACH=E.caches=[];const lru=(n,f)=>{const m=new Map();const e=[m,n,f];CACH.push(e);return(k,...a)=>{let v=m.get(k);if(v!==undefined){m.delete(k);m.set(k,v);return v}v=f(k,...a);m.set(k,v);while(m.size>e[1])m.delete(m.keys().next().value);return v}};E.lru=lru;/* k of everything, for a phone */E.slim=k=>{for(const e of CACH)e[1]=Math.max(6,Math.round(e[1]*k))};
 /* ---------- a mesh being made ---------- */
 const HEX=new Map(),hex=c=>{if(typeof c!=='string')return c;let v=HEX.get(c);if(!v){const n=parseInt(c.slice(1),16);HEX.set(c,v=[n>>16&255,n>>8&255,n&255])}return v};E.hex=hex;
 const D0=[0,0,0,0];
@@ -181,7 +181,7 @@ function square(L,i,j,tr){const S=TS*Math.pow(2,L),X0=i*S,Z0=j*S,N=L<4?64:32,n=N
  const g=new Geo();if(L<6)rivs(g,L,X0,Z0,S,i,j);if(KL.length)lakes(g,L,X0,Z0,S,KL);if(L<4)ways(g,L,X0,Z0,S,i,j,out,C);
  const grow=[];if(T)T.GROW=L<2?grow:null;
  if(L<3)out.box=folk(g,L,X0,Z0,S,C);
- if(C.length)T.paint(g,L,X0,Z0,S,C,out,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),grow,tr);if(C.length&&T.extra)T.extra(g,L,X0,Z0,S,C,out,tr);if(T.sights&&L<4){if(!L&&!out.lamp)out.lamp=[];T.sights(g,L,X0,Z0,S,C,out,grow,tr)}if(T.ways&&L<3){if(!L&&!out.lamp)out.lamp=[];T.ways(g,L,X0,Z0,S,C,out,grow,tr)}if(L<3&&T.border)T.border(g,L,X0,Z0,S,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),out);
+ if(C.length)T.paint(g,L,X0,Z0,S,C,out,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),grow,tr);if(C.length&&T.extra)T.extra(g,L,X0,Z0,S,C,out,tr);if(T.sights&&L<4){if(!L&&!out.lamp)out.lamp=[];T.sights(g,L,X0,Z0,S,C,out,grow,tr)}if(T.ways&&L<3){if(!L&&!out.lamp)out.lamp=[];T.ways(g,L,X0,Z0,S,C,out,grow,tr)}if(T.wires&&L<3)T.wires(g,L,X0,Z0,S,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000));if(L<3&&T.border)T.border(g,L,X0,Z0,S,L?(x,z)=>base(X0+x/1000,Z0+z/1000,60,C):(x,z)=>ground(X0+x/1000,Z0+z/1000),out);
  if(L<2){const t0=trees(L,X0,Z0,S,W0,FA,H,n,pa,lk,C,R,KL),t=new Float32Array(t0.length+grow.length);t.set(t0);t.set(grow,t0.length);out.tree=t;if(tr)tr.push(t.buffer)}
  if(L===0&&(R.RV.length||KL.length)){const w=out.wy=new Float32Array(65*65).fill(-99);for(let b=0;b<65;b++)for(let a=0;a<65;a++)w[b*65+a]=Math.max(R.RV.length?wlev(X0+a*.008,Z0+b*.008,R.RV):-99,KL.length?klev(X0+a*.008,Z0+b*.008):-99);if(tr)tr.push(w.buffer)}
  if(L===0){out.H=new Float32Array(65*65);for(let b=0;b<65;b++)for(let a=0;a<65;a++)out.H[b*65+a]=H[(b+1)*n+a+1];if(tr)tr.push(out.H.buffer)}

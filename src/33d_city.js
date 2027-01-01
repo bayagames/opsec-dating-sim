@@ -42,10 +42,10 @@ async function build2(say){state=1;const T=G.T,t0=performance.now();CGL.init();i
 /* the lamps as the haze and the people see them */
 function lampList(){const L=G.lights.city;L.length=0;for(const l of CGL.LAMPS){const k=l.off?0:(l.g===undefined?1:CGL.GRP[l.g]);if(k>0)L.push([l.x,l.y,l.z,l.c[0],l.c[1],l.c[2],l.r*.8,l.k*.8,1])}}
 /* ---------- every frame ---------- */
-const DD=()=>G.q==='low'?95:G.q==='med'?135:190;
+const DD=()=>G.q==='low'?95:G.q==='medium'?135:190;
 let shD=null,shT=-9;
 function frame(dt){const D=CGL.tod(CT.t);const su=G.sun.city||(G.sun.city={});const d0=su.d,mv=!d0||Math.abs(d0[0]-D.d[0])+Math.abs(d0[1]-D.d[1])+Math.abs(d0[2]-D.d[2])>.012||G.meterCut;if(mv)su.d=D.d;su.c=D.sc;su.k=1;
- const p=G.cam.position,dd=DD(),MD=G.q==='low'?600:G.q==='med'?850:1150;for(const c of chunks){const dx=Math.max(c.x0-p.x,p.x-c.x1,0),dz=Math.max(c.z0-p.z,p.z-c.z1,0);const q=dx*dx+dz*dz,h=c.o?0:p.y*p.y*.4;c.d.visible=q+h<dd*dd;if(c.o)c.m.visible=q<MD*MD}
+ const p=G.cam.position,dd=DD(),MD=G.q==='low'?600:G.q==='medium'?850:1150;for(const c of chunks){const dx=Math.max(c.x0-p.x,p.x-c.x1,0),dz=Math.max(c.z0-p.z,p.z-c.z1,0);const q=dx*dx+dz*dz,h=c.o?0:p.y*p.y*.4;c.d.visible=q+h<dd*dd;if(c.o)c.m.visible=q<MD*MD}
  for(const f of TK)f(dt,D);COUNTRY.frame(dt,D);WORLD.tick(dt,D);if(WD.reg==='city')CGL.frame(dt,D)}
 /* the two shadow maps: round you, and the whole city */
 function sun(){const D=CGL.tod(CT.t),U=G.sunU,su=G.sun.city;CGL.U.dynOn.value=0;if(!su||!G.post||(D.sun1<.02&&!D.moon)){U.sunOn.value=0;U.sunS.value=0;return}

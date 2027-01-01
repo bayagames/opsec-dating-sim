@@ -29,11 +29,22 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42g_civic.js` | what towns are for: schools, markets, theatres, breweries, squares, parks, and the yards behind the houses |
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
+| `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
+| `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
+| `42o_wires.js` | pylon lines between big towns, in each country's own shape |
 | `42k_wayside.js` | the small things: one in most of the 256 metre squares of open country. A bench, a well, a hut, a signpost to real cities, a piano. `T.nook(i, j)` is the one in a square |
 | `43_world.js` | `WORLD` where you are, the ground under you, loading and unloading, the workers that do the sums |
 | `43b_streets.js` | traffic and people in streets that nobody drew |
+| `43a_script.js`, `43c_folk.js` | shop names in other alphabets; the solid people in everybody else's streets |
+| `43n_feast.js` | `FEAST` festivals worked out from a town's number and the date |
+| `43p_metro.js`, `43q_quarters.js` | the underground, lifts to roofs; telling you which quarter you've walked into |
 | `43d_keep.js` | `KEEP` saving where you and your cars are, anywhere |
 | `43e_explore.js` | `WANDER` finding things, the Gazetteer on your phone, three-word addresses, and postcards |
+| `43r_views.js` | `VIEWS` links to an exact view, the best view nearby, treasure trails, mysteries over five countries, sets |
+| `43s_swim.js` | `SWIM` swimming, diving, reefs, kelp, and climbing up ledges |
+| `43t_glide.js` | `GLIDE` hang-gliders, balloons and sledges |
+| `43u_busk.js` | `BUSK` a tune for every town on its country's instrument, and a table game for every country |
+| `44e_skies.js` | rare skies: eclipses, comets, tornadoes, sandstorms, rainbows |
 | `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
 | `43j_kerb.js` | `KERB` things on the pavement that do something: kiosks, stalls, café tables, phone boxes, letterboxes, benches, tram and bus stops |
@@ -108,6 +119,15 @@ It makes airports, a town of each style, every landscape and every sight at seve
 
 **A thing can stand outside its own square.** A town block belongs to the square its middle is in, and can reach half a kilometre past the edge. Anything
 that looks up walls, doors, floors or trees goes through the list of squares close by and asks each how far it reaches (`43_world.js`, `within`).
+
+## Keeping it light
+
+Building geometry is freed from ordinary memory once the graphics card has it (`bu0` in `43_world.js`), except water, which the mirror measures
+against. Squares you've left are kept up to a weight, not a number (`held`, in `43_world.js`), and less of one on a phone. Anything a worker remembers
+goes through `lru()` in `42_earth.js` so `E.slim(k)` can shrink it. The quality names are `low`, `medium` and `high`; there's no `med`.
+
+`node tools/planet/check.js 45 SEED towns`, `... big` and `... land` build squares all over the planet and say what's wrong with any of them. They can run
+side by side.
 
 ## Where am I
 Game metres are home's own numbers (x east, z south, Central Station near 0,0) as long as you're within 24 km of home. Further out

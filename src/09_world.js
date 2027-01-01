@@ -147,7 +147,7 @@ function update(dt){
  // walking pace is a brisk 5 m/s, sprinting 8.6; running backwards or sideways is a little slower, like a person
  const back=f<-.1&&Math.abs(f)>Math.abs(r);
  if(m<.05&&SETTINGS.togrun)WD.runT=false;
- const cro=moveStep(dt,run&&!back&&m>.3),spd=(cro?2.35:run&&!back?8.6*(WD.fast||1):5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
+ const cro=moveStep(dt,run&&!back&&m>.3),spd=(WD.sw?(run?3.4:2.3)*(WD.fast||1):cro?2.35:run&&!back?8.6*(WD.fast||1):5.1)*(back?.8:1)*(WD.zoomK>.5?.5:1);
  const fx=-Math.sin(WD.yaw),fz=-Math.cos(WD.yaw),rx=Math.cos(WD.yaw),rz=-Math.sin(WD.yaw);
  const tvx=(fx*f+rx*r)*spd,tvz=(fz*f+rz*r)*spd;
  // quick to get going, quicker to stop: responsive, but with enough weight that turns feel smooth
@@ -163,11 +163,11 @@ function update(dt){
  const gh=heightAt(reg,WD.x,WD.z,WD.y);let gy=gh===null?WD.y:gh;if(WD.y>gy+.25){const pt=propTopAt(reg,WD.x,WD.z,WD.y,R*.7);if(pt!==null&&pt>gy)gy=pt}
  if(WD.vy>0||WD.y>gy+.02){WD.vy-=18*dt;WD.y+=WD.vy*dt;if(WD.y<=gy){if(WD.vy<-3){const h=-WD.vy;stepSound(Math.min(1,.18+h*.04),'land');WD.land=Math.min(.2,h*.016);WD.noise=Math.max(WD.noise||0,h*1.1)}WD.y=gy;WD.vy=0;WD.ground=true}else WD.ground=false}
  else{WD.y=gy;WD.vy=0;WD.ground=true}
- const target=WD.y+(WD.sitH?WD.sitH:typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:WD.slide>0?.78:cro?1.0:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
+ const target=WD.y+(WD.sw?1.62:WD.sitH?WD.sitH:typeof hzOn==='function'&&hzOn()&&HZ.hide?.85:WD.slide>0?.78:cro?1.0:1.62);WD.eye+=(target-WD.eye)*Math.min(1,dt*(WD.eye<target?14:20));if(Math.abs(target-WD.eye)>1.2)WD.eye=target;
  const sp=Math.hypot(WD.vx,WD.vz);
  // one gentle dip per footstep, timed to a real stride (longer when sprinting); no side-to-side sway
  WD.bobAmp=(WD.bobAmp||0)+((WD.ground&&sp>.6?Math.min(1,sp/5.1):0)-(WD.bobAmp||0))*Math.min(1,dt*8);
- if(WD.ground&&sp>.6){const stride=sp>6.5?2.55:1.95,ph=WD.bob;WD.bob+=dt*sp/stride*Math.PI;if(Math.floor(ph/Math.PI)!==Math.floor(WD.bob/Math.PI))stepSound(cro?.28:sp>6.5?1:.72,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise||0,cro?1.5:sp>6.5?11:5)}
+ if(WD.ground&&sp>.6&&!WD.sw){const stride=sp>6.5?2.55:1.95,ph=WD.bob;WD.bob+=dt*sp/stride*Math.PI;if(Math.floor(ph/Math.PI)!==Math.floor(WD.bob/Math.PI))stepSound(cro?.28:sp>6.5?1:.72,null,WD.foot=!WD.foot);WD.noise=Math.max(WD.noise||0,cro?1.5:sp>6.5?11:5)}
  else if(WD.bobAmp<.05)WD.bob=Math.round(WD.bob/Math.PI)*Math.PI;
  WD.land=(WD.land||0)*Math.exp(-dt*9);
  WD.fovk+=((run&&sp>6?1:0)-WD.fovk)*Math.min(1,dt*5);

@@ -23,6 +23,7 @@
 .snflash{position:absolute;inset:0;background:#fff;animation:snf .38s ease-out both}@keyframes snf{to{opacity:0}}
 .snpol{position:absolute;right:30px;bottom:60px;width:260px;aspect-ratio:16/10;background:#fbf7ff center/cover;border:10px solid var(--paper);border-bottom-width:34px;box-shadow:var(--lift2);animation:snp 2.6s var(--ez) both}@keyframes snp{0%{transform:translateY(60px) rotate(8deg);opacity:0}14%,80%{transform:rotate(-3deg);opacity:1}100%{transform:translateY(30px) rotate(-5deg);opacity:0}}
 .snbtn{position:absolute;right:26px;bottom:26px;pointer-events:auto}
+.snbtn.snsend{right:auto;left:26px}
 .padui #promptK{border-radius:50%;background:#4fb86a;color:#fff}
 #sig{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .sight #prompt,.sight #keys,.sight #mini,.sight #cross{opacity:.0!important}

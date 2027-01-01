@@ -156,4 +156,4 @@ V.over=(g,o,p,w,sub,h0)=>{const P=o.P,H=HANG[P.st.k]||['bulb'],h=q=>h01(Math.flo
    if(k==='flag')gg.t('pl:x:2',Q(0,0,-.19),Q(0,0,.19),Q(0,-.42,0),[.85,0,.85,0,.85,0],col);else if(k==='bulb')bx(gg,Q,'em',-.05,-.16,-.05,.05,0,.05,'#ffd890',{d:[2,0,5,0],f:'nsewb'});
    else if(k==='lan'){const lc=P.st.k==='tile2'?(j&1?'#f2e6d0':'#e0503a'):P.st.k==='tube'?C2[(j+i)%C2.length]:'#d8301f';tur(gg,Q,'em',0,0,[[.1,-.72],[.28,-.55],[.33,-.38],[.28,-.2],[.1,-.06]],7,lc,{d:[2,0,1.6,0]})}
    else if(k==='wash'){if(h(20+i*13+j)<.35)continue;const s=.4+.5*h(21+i*13+j),cc=pk(['#f2efe6','#f2efe6','#9ab8d0','#c8503a','#e0c060','#4a5a7a','#8ab08a'],h(22+i*13+j));gg.q('sf:fabric:x:2',Q(0,-s,-.2),Q(0,-s,.2),Q(0,0,.2),Q(0,0,-.2),[0,0,.3,s/2],cc,SD)}}}};
-return V}
+V.F=F;return V}

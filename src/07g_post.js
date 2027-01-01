@@ -38,7 +38,7 @@ const POST={
   // sunlight: march towards what you see, asking the shadow map at every step
   if(sunK>0.){float g=dot(d,sunD),ph=.16+1.7*pow(max(g*.5+.5,0.),6.),acc=0.,N=float(steps),pw=wide>.5?2.:1.,x0=0.;/* out of doors the steps lengthen as they go, so a few of them reach three hundred metres */for(int i=0;i<24;i++){if(i>=steps)break;float x1=Dm*pow((float(i)+1.)/N,pw),x=mix(x0,x1,j);acc+=sunAt(cp+d*x)*(x1-x0)*(wide>.5?exp(-x*.0035):1.);x0=x1;}S+=sunC*(acc*ph*sunK);}
   // mist: thicker near the ground, in slow drifts
-  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));if(wide>.5||mistH>2.9){vec3 g=cp+d*min(D,180.);e*=.35+1.3*vn(vec3(g.x*.013+t*.012,g.y*.03,g.z*.013+t*.008));}/* and in banks, further off */float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
+  if(mist>0.){float H=mistH,y0=cp.y-mistY,dy=d.y,e;float k=abs(dy)<1e-3?1e-3:dy;e=exp(-max(y0,-1.)/H)*(1.-exp(-clamp(k*D/H,-40.,40.)))/(k/H);e=max(e,0.);vec3 q=cp+d*min(D*.5,14.);e*=.55+.9*vn(q*.16+vec3(t*.05,0.,t*.03));if(wide>.5||mistH>2.9){vec3 g=cp+d*min(D,180.);e*=.35+1.3*vn(vec3(g.x*.013+t*.012,g.y*.03,g.z*.013+t*.008));}/* and in banks, further off; from up above, the far end of it goes off into the haze with everything else */e*=mix(1.,exp(-max(D-500.,0.)/1300.),smoothstep(1.,4.,y0/H));float T=exp(-e*mist);float fa=smoothstep(.0,.6,1.-T);S+=mistC*(1.-T);a*=T;}
   // people's shadows
   if(capS>0.&&D<26.&&nc>0){vec3 nx=dFdx(P),ny=dFdy(P),n=normalize(cross(nx,ny));if(dot(n,d)>0.)n=-n;float sh=1.;
    for(int i=0;i<${CAPN};i++){if(i>=nc)break;vec3 b=ca[i].xyz;vec2 o=P.xz-b.xz;float r=length(o),H=ca[i].w;if(r>5.5||P.y<b.y-3.||P.y>b.y+H*1.1)continue;
@@ -52,9 +52,13 @@ const POST={
    a*=mix(1.,sh,capS*(1.-smoothstep(18.,26.,D)));}
   if(!(dot(S,S)<1e8))S=vec3(0.);gl_FragColor=vec4(min(S,vec3(20.)),a);}`,
  // full size: the scene, with the air laid over it. Of the four nearest half-size pixels, the ones at this pixel's depth count
- mix:`uniform sampler2D tC,tA;uniform vec2 hs;varying vec2 v;
- void main(){vec4 c=texture2D(tC,v);vec3 x=clamp(c.rgb,0.,48.);if(!(x.r+x.g+x.b<200.))x=vec3(0.);float z=zAt(v);
+ mix:`uniform sampler2D tC,tA;uniform vec2 hs;uniform vec3 cp;uniform vec4 sea,seb;varying vec2 v;
+ /* light through moving water: bright lines where it bunches */
+ float ca(vec2 p,float t){float a=0.;vec2 q=p;for(int i=0;i<3;i++){q+=vec2(sin(q.y*1.3+t*.9),cos(q.x*1.2-t*.7))*.55;a+=1.-abs(sin(q.x*.9+float(i)))*abs(cos(q.y*.8));}return pow(a/3.,5.);}
+ void main(){vec2 v0=v;float uw=sea.x,t=seb.z;if(uw>0.)v0+=uw*.0028*vec2(sin(v.y*17.+t*1.3),cos(v.x*15.+t*1.1));vec4 c=texture2D(tC,v0);vec3 x=clamp(c.rgb,0.,48.);if(!(x.r+x.g+x.b<200.))x=vec3(0.);float z=zAt(v0);
   vec2 p=v*hs-.5,f=fract(p),b=(floor(p)+.5)/hs;vec4 s=vec4(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1)),u=b+o/hs;float q=mix(1.-f.x,f.x,o.x)*mix(1.-f.y,f.y,o.y)+.002,e=abs(zAt(u)-z)/max(z,.1);q/=1.+e*e*4000.;s+=texture2D(tA,u)*q;w+=q;}s/=w;
+  /* under the water (43s_swim.js): red goes first, then everything; the light comes down in nets; and the top of it's a mirror until you're nearly under it */
+  if(uw>0.){vec3 r=rayV(v0);float ln=length(r),d=z*ln;vec3 D=mat3(cw)*r/ln;float tp=D.y>.004?sea.y/D.y:1e5;bool up=d>tp-.05;d=min(d,tp);vec2 P=seb.xy+D.xz*d;float L=sea.z,dn=exp(-max(0.,sea.y-D.y*d)*.05);vec3 wc=mix(vec3(.004,.05,.085),vec3(.035,.30,.36),clamp(D.y*.6+.5,0.,1.))*L*exp(-sea.y*.03),y=x*(1.+(2.3*ca(P*1.1,t)-.25)*dn*step(D.y,.35));if(up){float rp=ca(P*.55+3.,t)*.9+.35*sin(P.x*2.1+t*1.2)*cos(P.y*1.9-t);y=(mix(vec3(.03,.22,.28),vec3(.85,1.25,1.3),smoothstep(.5,.78,D.y+rp*.16))+rp*.16)*L;}y=y*exp(-d*vec3(.16,.045,.036))+wc*(1.-exp(-d*.075));float az=atan(D.x,D.z);y+=vec3(.25,.75,.8)*L*.10*smoothstep(-.25,.9,D.y)*pow(.5+.5*sin(az*23.+sin(t*.31+az*7.)*2.),6.)*(1.-exp(-d*.09));x=mix(x,y,uw);s=mix(s,vec4(0.,0.,0.,1.),uw);z=min(z,mix(z,d/ln,uw));}
   /* half floats stop at 65504, and from the air you can see further than that */gl_FragColor=vec4(x*s.a+s.rgb,min(z,6e4));}`,
  taa:`uniform sampler2D tC,tH;uniform mat4 pv;uniform vec3 cp;uniform vec2 res;uniform float reset,fb;varying vec2 v;
  vec3 yc(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 cy(vec3 c){float t=c.x-c.z;return vec3(t+c.y,c.x+c.z,t-c.y);}
@@ -162,7 +166,7 @@ function postPass(Q){
  const U=(...a)=>{const o={};for(let i=0;i<a.length;i+=2)o[a[i]]={value:a[i+1]};return o},v2=()=>new T.Vector2(),v3=()=>new T.Vector3(),v4=()=>new T.Vector4(),m4=()=>new T.Matrix4();
  const rec=U('tD',null,'cw',m4(),'pk',v2(),'jit',v2(),'nf',v2(),'cp',v3()),arr=(n)=>Array.from({length:n},v4);
  const air=M(POST.lib+POST.air,Object.assign({},rec,U('sunD',v3(),'sunC',v3(),'mistC',v3(),'lp',arr(AIRN),'lc',arr(AIRN),'ca',arr(CAPN),'cb',arr(CAPN*3),'dens',0,'fr',0,'mist',0,'mistY',0,'mistH',2,'sunK',0,'sunS',0,'capS',1,'maxD',60,'t',0,'nl',0,'nc',0,'steps',Q.air,'sm',null,'smM',m4(),'smP',v3(),'smF',1,'wide',0),(()=>{CGL.init();const o={};for(const k of['sunFT','sunFm','sunFm2','sunFp','sunFp2','sunFd','sunFd2','sunFf','sunFf2'])o[k]=CGL.U[k];return o})()));
- const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null,'tB',null,'le',v4(),'bs',v2())),lumM=M(POST.lum,U('tC',null,'px',v2())),blr=M(POST.blr,U('tC',null,'px',v2())),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9,'skW',0));
+ const mixM=M(POST.lib+POST.mix,Object.assign({},rec,U('tC',null,'tA',null,'hs',v2(),'sea',v4(),'seb',v4()))),taa=M(POST.lib+POST.taa,Object.assign({},rec,U('tC',null,'tH',null,'pv',m4(),'res',v2(),'reset',1,'fb',.085))),copy=M(POST.copy,U('tC',null,'tE',null,'tB',null,'le',v4(),'bs',v2())),lumM=M(POST.lum,U('tC',null,'px',v2())),blr=M(POST.blr,U('tC',null,'px',v2())),met=M(POST.meter,U('tC',null,'tP',null,'k',1,'key',.2,'lo',.4,'hi',1.9,'skW',0));
  const ho={type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter},rt=()=>new T.WebGLRenderTarget(8,8,ho),hf=rt(),full=rt(),b0=rt(),b1=rt();const one=()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});let h0=rt(),h1=rt(),e0=one(),e1=one(),w=8,h=8,n=0,age=0;
  const gi=Q.ao?bouncePass(Q):null;const mesh=new T.Mesh(new T.PlaneGeometry(2,2),copy),sc=new T.Scene(),cam=new T.Camera(),pv=m4(),inv=m4(),lastP=v3(),lastQ=new T.Quaternion();mesh.frustumCulled=false;sc.add(mesh);
  const draw=(r,m,to)=>{mesh.material=m;r.setRenderTarget(to);r.render(sc,cam)};
@@ -185,6 +189,7 @@ function postPass(Q){
    copy.uniforms.tC.value=h1.texture;copy.uniforms.tE.value=e0.texture;draw(r,copy,wb);const q=h0;h0=h1;h1=q;r.autoClear=ac},
   dispose(){if(gi)gi.dispose();for(const x of[hf,full,b0,b1,h0,h1,e0,e1,air,mixM,taa,copy,met,lumM,blr])x.dispose();mesh.geometry.dispose()}};
  /* the place was measured from somewhere else a moment ago: the last picture still fits */P.shift=d=>{const m=m4().makeTranslation(d[0],d[1],d[2]);pv.multiply(m);if(gi)gi.shift(m)};
+ P.sea=(k,d,l,x,z)=>{const u=mixM.uniforms;u.sea.value.set(k,d||1,l||0,0);u.seb.value.set(x||0,z||0,performance.now()/1000%3600,0)};
  P.exp=()=>{const b=new Uint16Array(4);G.r.readRenderTargetPixels(e0,0,0,1,1,b);return T.DataUtils?T.DataUtils.fromHalfFloat(b[0]):b[0]};return P}
 /* at home the evening looks like evening: lamps, corners left dark */
 const eveK=()=>{const t=todNow();return t?.62+.38*Math.min(1,t.day*2.4):1};

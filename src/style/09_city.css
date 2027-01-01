@@ -194,5 +194,9 @@ body:has(#helm) #bark{bottom:max(196px,calc(env(safe-area-inset-bottom) + 196px)
 @media(max-width:760px){#expc{top:auto;bottom:max(12px,env(safe-area-inset-bottom));padding:6px 6px 6px 14px;gap:10px}#expc span{display:none}#expc b{font-size:16px}}
 /* the Gazetteer */
 .gaz .gzw{display:grid;gap:4px;margin-bottom:20px}.gaz .gzw small{font-size:15px;color:var(--mut,#cbbdec)}.gaz .gzw>b{font:900 clamp(26px,4vw,42px)/1.04 var(--df);font-stretch:76%;text-wrap:balance}.gaz .gzw i{font-style:normal;color:var(--butter)}
+#underw{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,#3fb6c455,#0f6a88a0 55%,#06324ed0);mix-blend-mode:normal;animation:underw 7s ease-in-out infinite alternate}@keyframes underw{to{background-size:112% 108%}}
 .gaz .gzw .bs{margin-top:10px}
+.gaz .gzv{margin:0 0 14px}
+.gaz .gzk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 26px;margin:10px 0 18px}.gaz .gzk span{display:flex;justify-content:space-between;gap:12px;font-size:16px;line-height:1.35;padding:5px 0;color:var(--mut,#cbbdec);font-variant-numeric:tabular-nums}.gaz .gzk b{font-weight:700;color:inherit}.gaz .gzk .ok{color:var(--mint)}
 .gaz .gzf{display:flex;gap:10px;margin:0 0 14px;max-width:560px}.gaz .gzf input{flex:1;min-width:0;font:600 18px/1.2 var(--bf);padding:12px 14px;border-radius:10px;border:2px solid #ffffff3a;background:#0d0620;color:#fbf7ff}.gaz .gzf input:focus{outline:none;border-color:#8fe3ff}.gaz .gzf input::placeholder{color:#a99bd8}
+.gln{order:2;font:600 17px/1 var(--df);color:#d9cff0;background:#120828c4;border-radius:31px;padding:13px 24px;font-variant-numeric:tabular-nums}.gln b{color:#fff;font-size:23px;margin-left:10px}.gln b:first-child{margin-left:0}.gln b.u{color:#8affc1}.gln b.d{color:#ffb3a0}
