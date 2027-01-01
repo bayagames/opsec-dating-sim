@@ -148,7 +148,7 @@ function surfNrm(){const T=G.T;return G.sfN||(G.sfN=new T.ShaderMaterial({glslVe
  fragmentShader:'precision highp float;in vec2 v;out vec4 o;uniform sampler2D H;uniform float px,k;float t(float x,float y){return texture(H,v+vec2(x,y)*px).r;}void main(){float a=t(-1.,0.),b=t(1.,0.),c=t(0.,-1.),d=t(0.,1.),e=t(-1.,-1.),f=t(1.,-1.),g=t(-1.,1.),q=t(1.,1.),h=t(0.,0.);vec2 s=vec2((b-a)*2.+(f-e)+(q-g),(d-c)*2.+(g-e)+(q-f))/8.*k;vec3 n=normalize(vec3(-s,1.));float o1=textureLod(H,v,2.5).r-h,o2=textureLod(H,v,4.5).r-h;float ao=clamp(1.-max(o1,0.)*.9-max(o2,0.)*.8,0.,1.);o=vec4(n.xy*.5+.5,ao,h);}'}))}
 const SURFRES={high:[1024,512],medium:[512,512],low:[256,256]};
 /* draw a surface now. Returns {a: colour + roughness, n: slope xy, crevice, height}; kept until its place is left */
-function surfTex(k){const X=G.sf=G.sf||{};if(X[k])return X[k];const T=G.T,r=G.r,S=SURF[k],Q=SURFRES[G.q]||SURFRES.high,R=S.hi?Q[0]:Q[1];
+function surfTex(k){const X=G.sf=G.sf||{};if(X[k])return X[k];if(!SURF[k]){console.error('no such surface',k);return surfTex('concrete')}const T=G.T,r=G.r,S=SURF[k],Q=SURFRES[G.q]||SURFRES.high,R=S.hi?Q[0]:Q[1];
  const mk=(sr,ty,n)=>{const t=new T.WebGLRenderTarget(R,R,{count:n||1,type:ty,format:T.RGBAFormat,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:G.aniso});if(sr)t.texture.colorSpace=T.SRGBColorSpace;return t};
  if(!G.sfQ){G.sfQ=new T.Mesh(new T.PlaneGeometry(2,2));G.sfQ.frustumCulled=false;G.sfS=new T.Scene();G.sfS.add(G.sfQ);G.sfC=new T.Camera()}
  const o=r.getRenderTarget(),ac=r.autoClear;r.autoClear=false;
