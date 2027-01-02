@@ -100,6 +100,12 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    **Grown cities** (`T.isNew(c)`, and `T.allNew=true` to try them all) don't use any of what follows. `T.grow.city(P)` is the history, in metres
    from the middle; `T.plots.get(P,i)` is one quarter of it, made when it's wanted; `T.lanes.paint` draws a square. The ground under one is
    gentler than the country round it (`T.ease`): it comes down to the river and has a proper hill or two. No metro in them yet.
+   `V.net` is two sheets of squared paper on which everybody walks to where they're going by the easiest way, so main roads go round hills, share
+   bridges and run together; `g.busy(x,z)` says how many people pass a spot, and shops, height and rebuilding follow it. `g.hills` have a road over
+   them and streets that go round; `g.towns` were swallowed and keep their own high street, church and builders (`styleOf`); `g.out(x,z)` is how far
+   out of town it feels, and past .8 it's fields. `V.invent` writes each city's own book of street patterns (`g.book`): sizes, frames and rules.
+   A quarter next to another district may be built the neighbour's way (`q.o`), and a few plots in every street have been rebuilt since (`late`).
+   To compare cities, draw `T.grow.city(P)` for several with `T.allNew=true`.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
    Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,
    water down the middle, dust), and each country has its own street furniture. A building that would stand in the road is made
