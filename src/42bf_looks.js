@@ -68,7 +68,7 @@ V.how=(k,b)=>{const h=L[k].how;return b===0?h.old||{rows:1}:b<3?h.mid||h.old||{r
 /* ---------- what you're standing on ----------
    SF: a name for each thing people have ever put on a road [surface, colour, metres to a repeat, rough 1 if it's just ground]. Nothing at all is tarmac. */
 const SF=V.SF={cob:['sf:setts','#8f877b',2.2],gra:['sf:setts','#b9b4aa',1.5],bas:['sf:setts','#65666c',1.3],wht:['sf:setts','#e2dccc',1],red:['sf:setts','#a8796a',1.7],
- klk:['sf:brick','#98695a',2],ybr:['sf:brick','#c69a66',2],gbr:['sf:brick','#8b8d8a',2],flag:['sf:pavers','#c9bda4',3.4],lim:['sf:limestone','#e0d6be',3.2],gfl:['sf:pavers','#9a9a98',3],ilk:['sf:pavers','#b58a78',1.5],ilg:['sf:pavers','#aeb0aa',1.5],sst:['sf:sandstone','#c98e6c',3],
+ klk:['sf:brick','#98695a',2],ybr:['sf:brick','#c69a66',2],gbr:['sf:brick','#94908a',2],flag:['sf:pavers','#c9bda4',3.4],lim:['sf:limestone','#e0d6be',3.2],gfl:['sf:pavers','#9a9a98',3],ilk:['sf:pavers','#b58a78',1.5],ilg:['sf:pavers','#aeb0aa',1.5],sst:['sf:sandstone','#c98e6c',3],
  con:['sf:concrete','#b4b0a6',4],dirt:['sf:soil','#b09468',3,1],ltr:['sf:soil','#a06a4c',3,1],mud:['sf:mud','#8f7050',3,1],grv:['sf:gravel','#b8ac94',2.2,1],snd:['sf:sand','#dcc79c',4,1]},
 /* rd: what the small streets are, {old}{middling}{new}; wd: how wide they are, 1 being a carriage and two people not speaking; pv: what the pavement is; big: how likely the main roads of the old town are to match */
 RD={
@@ -90,7 +90,7 @@ yurt:{rd:[{tar:3,con:2},{con:3,tar:2},{dirt:5,grv:3}],wd:[1.15,1.2,1.1],pv:['#a5
 mahal:{rd:[{sst:3,klk:2,con:2},{con:3,tar:2,dirt:1,klk:1},{dirt:3,con:2,ltr:1}],wd:[.6,.75,.75],pv:['#b88a70 sst','#a8a094 con'],big:.5},
 gopur:{rd:[{con:2,gfl:3,ltr:1},{con:2,tar:2,ltr:2},{ltr:4,con:1}],wd:[.85,.8,.8],pv:['#a8a094 con','#a87458 ltr'],big:.5},
 dzong:{rd:[{gfl:4,cob:2},{gfl:1,dirt:2,tar:2},{dirt:3,grv:2}],wd:[.7,.75,.75],pv:['#9a9a98 gfl','#9a8a70 dirt'],big:.7},
-tile:{rd:[{gbr:5,gfl:2},{gbr:2,tar:3,con:1},{con:2,tar:3}],wd:[.68,.95,1.2],pv:['#8b8d8a gbr','#a8a49c gfl','#b89a8c ilk'],big:.6},
+tile:{rd:[{gbr:5,gfl:2},{gbr:2,tar:3,con:1},{con:2,tar:3}],wd:[.68,.95,1.2],pv:['#94908a gbr','#a8a49c gfl','#b89a8c ilk'],big:.6},
 tile2:{rd:[{gfl:4,tar:2},{tar:6,gfl:1},{tar:1}],wd:[.62,.68,.72],pv:['#a5a5a2 gfl','#b0aca4 ilg'],big:.4},
 neon:{rd:[{tar:2,con:2,ilk:2},{tar:4,con:1},{tar:1}],wd:[.8,.95,1.1],pv:['#a89088 ilk','#9ea09c ilg'],big:.2},
 apart:{rd:[{gfl:3,ilk:2,tar:1},{ilk:1,con:2,tar:2},{tar:4,ilk:1}],wd:[.68,.75,1.1],pv:['#a89088 ilk','#a8a8a4 gfl'],big:.4},
