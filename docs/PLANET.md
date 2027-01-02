@@ -31,6 +31,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
 | `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
 | `42bc_grow.js` | cities that grow: old roads, river, walls, villages, rings and railways, then districts, streets and blocks (every city but home and the made-up ports: `T.isNew`) |
+| `42bf_looks.js` | how each of the 34 styles builds: its streets, what fills a block, roofs, colours, and what's on the front and the top |
 | `42bd_plots.js` | what stands in those blocks: plots cut from the streets, buildings in the shape of their plot, each in its own shade; squares, downtowns, landmarks |
 | `42be_lanes.js` | the roads of a grown city: junctions, bridges, quays, roundabouts, the motorway on legs, kerbs, far-off blocks, the map |
 | `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
@@ -108,6 +109,9 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    bridges and run together; `g.busy(x,z)` says how many people pass a spot, and shops, height and rebuilding follow it. `g.hills` have a road over
    them and streets that go round; `g.towns` were swallowed and keep their own high street, church and builders (`styleOf`); `g.out(x,z)` is how far
    out of town it feels, and past .8 it's fields. `V.invent` writes each city's own book of street patterns (`g.book`): sizes, frames and rules.
+   `T.looks.LOOK[style]` (`42bf_looks.js`) is what makes one style not another, and the place to start if two look alike: `mix` is the street patterns from the core outwards,
+   `how` what fills a block (`rows` wall to wall, `court` houses round a yard, `solid` back to back, `comp` huts behind a wall, `loose` one at a time), `rf` the roofs, `c`/`rc`/`tr` the paint, and
+   `top`/`face` how often each thing goes on the roof or the front (water tanks, wind towers, prayer flags, shutters, signs). A city then leans all of it its own way in `taste`.
    A quarter next to another district may be built the neighbour's way (`q.o`), and a few plots in every street have been rebuilt since (`late`).
    To compare cities, draw `T.grow.city(P)` for several with `T.allNew=true`.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
@@ -137,7 +141,7 @@ To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` i
 
 **The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42k`:
 
-    node tools/planet/check.js [seconds] [seed] [air | towns | big | coast | wires | land] [1/3]
+    node tools/planet/check.js [seconds] [seed] [air | towns | big | again | coast | wires | land] [1/3]
 
 It makes airports, a town of each style, every landscape and every sight at several sizes, then anywhere at all until the time is up.
 
