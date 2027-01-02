@@ -34,7 +34,7 @@ function step(dt){const live=typeof WORLD!=='undefined'&&WORLD.mode==='world'&&W
  const O=C.to||{},v=(k,x)=>{const a=C.on[k]||0,b=O[k]||0,n=a+(b-a)*(k==='eclipse'||k==='wall'?1:e);C.on[k]=n<.004?0:n;return C.on[k]};
  const A=ATMO.cur,day=A?1-A.nk:1,cam=G.cam?G.cam.rotation:null;void cam;
  /* lightning, in the tower and not here */fl=Math.max(0,fl-dt*(fl>.5?8:3));const tw=v('tower'),tr=v('twister');if((tw>.1||tr>.1)&&(nx-=dt)<0){nx=.5+Math.random()*Math.random()*9;fl=.5+Math.random()*.7}
- const az=C.az||0;U.tw.value.set(az,.26+.22*(C.r||0),tw,fl);U.tn.value.set(az+.9+.05*Math.sin(performance.now()/41000),.10+.06*(C.r||0),tr,C.r||0);
+ const az=C.az||0;U.tw.value.set(az,.26+.22*(C.r||0),tw,fl);U.tn.value.set(az+.9+.05*Math.sin(performance.now()/41000),.21+.09*(C.r||0),tr,C.r||0);
  const wl=v('wall');U.wl2.value.set(az,wl>0?sm(.02,.6,wl)*.34*(1-sm(.68,.8,wl)):0,wl>0?1:0,0);C.wall=wl>.56?1:0;
  U.cx.value.set(v('scale'),v('lens'),v('halo'),v('pillar'));U.bw.value.set(Math.max(v('bow'),v('bow2')),C.on.bow2,v('flash'),0);
  const a2=(C.cs||0)*2*PI;U.cm.value.set(a2,.42+.3*(C.cs||0),v('comet'),v('shower'));U.mn.value.set(C.ph===undefined?.5:C.f?.5:C.ph,v('blood'),0,0);
