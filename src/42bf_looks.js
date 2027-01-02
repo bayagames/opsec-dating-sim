@@ -10,6 +10,8 @@
        mu     how muddy the paint is; loud  colours nobody asked for; tr trim
        top, face  what's on the roof and what's on the front, and how often
      V.top(c)  V.face(c)       draw those
+     V.road(st,city,age,i)     what the small streets of a district are made of; V.pave the pavement; rd wd pv big say which (below)
+     V.late(st,city,r)         which of V.NEW goes up in the gaps; inf lf lh say which, how often and how high
      V.lite                    below 1 for phones: how much of the small stuff to bother with
    Pure, like the rest of 42. */
 function looksOf(K){
@@ -63,6 +65,71 @@ V.of=st=>L[st&&st.k]||L.brick;
 V.pick=(W,x)=>{let s=0;for(const k in W)s+=W[k];x*=s*.9999;for(const k in W)if((x-=W[k])<0)return k;return Object.keys(W)[0]};
 /* what goes in a block of this age */
 V.how=(k,b)=>{const h=L[k].how;return b===0?h.old||{rows:1}:b<3?h.mid||h.old||{rows:1}:h.out||h.mid||h.old||{rows:1}};
+/* ---------- what you're standing on ----------
+   SF: a name for each thing people have ever put on a road [surface, colour, metres to a repeat, rough 1 if it's just ground]. Nothing at all is tarmac. */
+const SF=V.SF={cob:['sf:setts','#8f877b',2.2],gra:['sf:setts','#b9b4aa',1.5],bas:['sf:setts','#65666c',1.3],wht:['sf:setts','#e2dccc',1],red:['sf:setts','#a8796a',1.7],
+ klk:['sf:brick','#98695a',2],ybr:['sf:brick','#c69a66',2],gbr:['sf:brick','#8b8d8a',2],flag:['sf:pavers','#c9bda4',3.4],lim:['sf:limestone','#e0d6be',3.2],gfl:['sf:pavers','#9a9a98',3],ilk:['sf:pavers','#b58a78',1.5],ilg:['sf:pavers','#aeb0aa',1.5],sst:['sf:sandstone','#c98e6c',3],
+ con:['sf:concrete','#b4b0a6',4],dirt:['sf:soil','#b09468',3,1],ltr:['sf:soil','#a06a4c',3,1],mud:['sf:mud','#8f7050',3,1],grv:['sf:gravel','#b8ac94',2.2,1],snd:['sf:sand','#dcc79c',4,1]},
+/* rd: what the small streets are, {old}{middling}{new}; wd: how wide they are, 1 being a carriage and two people not speaking; pv: what the pavement is; big: how likely the main roads of the old town are to match */
+RD={
+brick:{rd:[{cob:5,gra:2,klk:1},{tar:6,cob:1,klk:1},{tar:1}],wd:[.76,1,1],pv:['#b5a68a flag','#a59f94 flag','#98695a klk'],big:.5},
+haus:{rd:[{gra:5,cob:3},{gra:3,tar:4,cob:1},{tar:5,ilg:1}],wd:[.85,1.1,1],pv:['#a8a49a gra','#a59f94 flag'],big:.75},
+fach:{rd:[{cob:5,gra:2,red:1},{klk:2,cob:2,tar:3},{tar:4,ilk:1}],wd:[.7,.9,.9],pv:['#9a948a gra','#98695a klk','#a59f94 flag'],big:.85},
+chalet:{rd:[{cob:3,gra:2},{tar:3,cob:1},{tar:4,grv:1}],wd:[.72,.8,.75],pv:['#9a948a gra','#a5a096 gfl'],big:.5},
+bloc:{rd:[{cob:4,bas:2},{tar:3,con:3,cob:1},{con:4,tar:3}],wd:[.95,1.15,1.15],pv:['#a5a29a con','#a8a298 gfl'],big:.6},
+timber:{rd:[{cob:4,gra:2},{tar:3,grv:1},{tar:3,grv:2}],wd:[.8,.95,.9],pv:['#9a9a98 gfl','#a8a49a gra'],big:.5},
+polar:{rd:[{grv:4,con:1},{grv:4,con:1},{grv:1}],wd:[1,1,1],pv:['#a89c84 grv'],big:.3},
+plaster:{rd:[{bas:5,flag:3,klk:1},{bas:2,tar:3,flag:1},{tar:5,ilg:1}],wd:[.66,.9,.9],pv:['#a8a090 flag','#8a8884 bas'],big:.85},
+terra:{rd:[{wht:4,cob:2,lim:1},{wht:2,cob:1,tar:2},{tar:4,cob:1}],wd:[.68,.95,.95],pv:['#e0d9c8 wht','#d8d0bc wht'],big:.7},
+cube:{rd:[{lim:4,wht:2,flag:2},{con:2,flag:2,tar:1},{tar:2,con:2,dirt:1}],wd:[.52,.7,.85],pv:['#dcd4c0 lim','#cfc8b8 flag'],big:.8},
+mud:{rd:[{dirt:4,snd:2,mud:2},{dirt:4,ltr:1,snd:1},{dirt:4,snd:2}],wd:[.58,.72,.95],pv:['#b09468 dirt'],big:.7},
+court:{rd:[{flag:3,ybr:3,dirt:2},{ybr:2,tar:2,dirt:1,flag:1},{dirt:2,tar:2,con:1}],wd:[.55,.75,.95],pv:['#c9b48e flag','#c69a66 ybr'],big:.6},
+mahalle:{rd:[{cob:4,gra:3,bas:1},{ilg:2,cob:1,tar:3},{tar:3,ilg:2,dirt:1}],wd:[.65,.85,.95],pv:['#a8a298 gfl','#b0a594 ilg'],big:.6},
+glass:{rd:[{snd:2,flag:3,ybr:2},{tar:4,flag:1},{tar:5,snd:1}],wd:[.65,1.1,1.25],pv:['#d0c0a0 flag','#c9b8a4 ilk'],big:.4},
+yurt:{rd:[{tar:3,con:2},{con:3,tar:2},{dirt:5,grv:3}],wd:[1.15,1.2,1.1],pv:['#a5a29a con','#a89878 dirt'],big:.3},
+mahal:{rd:[{sst:3,klk:2,con:2},{con:3,tar:2,dirt:1,klk:1},{dirt:3,con:2,ltr:1}],wd:[.6,.75,.75],pv:['#b88a70 sst','#a8a094 con'],big:.5},
+gopur:{rd:[{con:2,gfl:3,ltr:1},{con:2,tar:2,ltr:2},{ltr:4,con:1}],wd:[.85,.8,.8],pv:['#a8a094 con','#a87458 ltr'],big:.5},
+dzong:{rd:[{gfl:4,cob:2},{gfl:1,dirt:2,tar:2},{dirt:3,grv:2}],wd:[.7,.75,.75],pv:['#9a9a98 gfl','#9a8a70 dirt'],big:.7},
+tile:{rd:[{gbr:5,gfl:2},{gbr:2,tar:3,con:1},{con:2,tar:3}],wd:[.68,.95,1.2],pv:['#8b8d8a gbr','#a8a49c gfl','#b89a8c ilk'],big:.6},
+tile2:{rd:[{gfl:4,tar:2},{tar:6,gfl:1},{tar:1}],wd:[.62,.68,.72],pv:['#a5a5a2 gfl','#b0aca4 ilg'],big:.4},
+neon:{rd:[{tar:2,con:2,ilk:2},{tar:4,con:1},{tar:1}],wd:[.8,.95,1.1],pv:['#a89088 ilk','#9ea09c ilg'],big:.2},
+apart:{rd:[{gfl:3,ilk:2,tar:1},{ilk:1,con:2,tar:2},{tar:4,ilk:1}],wd:[.68,.75,1.1],pv:['#a89088 ilk','#a8a8a4 gfl'],big:.4},
+stilt:{rd:[{con:4,klk:1},{con:3,dirt:1,tar:1},{dirt:2,con:2,ltr:1}],wd:[.68,.68,.7],pv:['#a8a296 con','#a8785e klk'],big:.3},
+wat:{rd:[{con:4,klk:1,ilk:1},{con:3,tar:2},{con:3,ltr:2}],wd:[.7,.72,.75],pv:['#b09a8c ilk','#a8a296 con'],big:.2},
+tube:{rd:[{con:2,gfl:2,tar:1},{con:4,tar:1},{con:3,dirt:1}],wd:[.66,.6,.65],pv:['#a89088 ilk','#9a9a98 gfl'],big:.2},
+grid:{rd:[{gra:3,cob:2,tar:2},{tar:6,klk:1},{tar:3,con:2}],wd:[1,1.15,1.1],pv:['#b0aca2 con','#8a93a0 gfl'],big:.3},
+suburb:{rd:[{tar:3,klk:1},{tar:3,con:1},{con:1,tar:3}],wd:[1,1.1,1],pv:['#b4b0a6 con'],big:.1},
+out:{rd:[{tar:2,ltr:2},{grv:2,ltr:3,tar:2},{ltr:4,grv:2}],wd:[1.3,1.3,1.2],pv:['#a8805e ltr','#b0aca2 con'],big:.15},
+plains:{rd:[{klk:4,tar:1},{klk:2,con:2,tar:2},{con:3,tar:2}],wd:[1.25,1.2,1.1],pv:['#b0aca2 con','#98695a klk'],big:.6},
+coast:{rd:[{klk:2,tar:2},{con:3,tar:2},{con:2,tar:3}],wd:[1,1.1,1.1],pv:['#bcb6a8 con','#c0a894 ilk'],big:.15},
+tin:{rd:[{ltr:3,mud:1,con:1},{ltr:4,mud:1},{ltr:4,mud:2}],wd:[.7,.6,.6],pv:['#a07258 ltr','#a0825e mud'],big:.25},
+towers:{rd:[{ilk:2,ltr:1,tar:2},{ltr:3,ilk:1,tar:1},{ltr:5,dirt:1}],wd:[1,.85,.85],pv:['#a87458 ltr','#b08a74 ilk'],big:.15},
+color:{rd:[{cob:5,red:2,gfl:1},{cob:2,con:2,tar:1},{con:2,dirt:2}],wd:[.8,.85,.8],pv:['#a8a094 con','#a59484 flag'],big:.8},
+adobe:{rd:[{cob:5,flag:1},{cob:1,con:2,dirt:2,tar:1},{dirt:5,con:1}],wd:[.75,.8,.85],pv:['#a8a094 con','#b09070 flag'],big:.8}},
+/* ---------- and what goes up when something comes down ----------
+   wk walls, c colours, tr trim, cw how far apart the windows, rf roof, lt 1 if it picks up washing and tanks like its neighbours. keep: the same as next door, only newer */
+NEW=V.NEW={deco:{wk:[3],c:['#e6dfcc','#d9c8a6','#cfd8d2','#c98f72','#d8b8b0'],tr:'#f0ece0',bal:.9},conc:{wk:[4,5,14],c:['#a8a59c','#98968f','#b9b2a2','#8f9a9c'],cw:3.4,bal:.4,sh:1},
+ brk8:{wk:[2],c:['#a86a4c','#b98a5e','#8f5a48','#c0a27a'],rf:'m',bal:.9},slick:{wk:[9,10,14,6],c:['#3e4448','#d8d6cf','#8a5f45','#5f6e6a','#c7b08a','#9db0b5'],cw:3.1,bal:.4,setb:.35},
+ brkn:{wk:[6,6,2],c:['#6a4a3c','#9a6048','#5c5450','#b09a80','#8a4a38'],cw:3.2,bal:.45,setb:.3},barn:{wk:[8],c:['#5a463a','#9a7a58','#3e3a36','#b89a74','#7a8a86'],rf:'g',bal:.9},
+ wht:{wk:[10,3,9],c:['#f2efe8','#e9e5da','#f6f4ee'],cw:3.3,bal:.45,setb:.4,lt:1},hon:{wk:[1,3,10],c:['#d8c29a','#e2d0ac','#c9ac80','#dcc6a6'],cw:3.2,bal:.5},
+ tilef:{wk:[5,10,3],c:['#e8dcd4','#d4e0da','#e8d8c0','#c9d8dc','#dcb8ac','#b8c4a8'],cw:3.2,bal:.4,lt:1},bare:{wk:[2,2,5],c:['#b0664a','#a8704e','#9a8f86','#b8785a'],cw:3.4,bal:.5,lt:1,lo:1},
+ teal:{wk:[10,9,4],c:['#4a8a9a','#3f7f78','#5a78a0','#7aa0a8'],cw:3,bal:.9,sh:1},pnt:{wk:[3,5,18],c:null,cw:3.3,bal:.35,lt:1},panl:{wk:[5,4,14],c:['#b9b6ae','#a6a49e','#c7c3ba','#b8b0a0','#a9b2b0'],cw:3.1,bal:.45,sh:1},
+ glas:{wk:[10,0,9],c:['#a8bcc4','#c9bca0','#8fa8b0','#d8d4c8'],cw:3,bal:.9,setb:.3},shed:{wk:[15,8],c:['#8fa0a0','#a87058','#b0b4b0','#6a8a9a','#c9b48a'],rf:'n',bal:.9,lo:1},keep:{keep:1,lt:1}},
+/* in: how often each; lf: how busy the builders are; lh: and how far up they think they'll get away with */
+IN={brick:{deco:2,conc:2,brk8:3,slick:1,brkn:3},haus:{deco:2,conc:1,wht:3,slick:2,hon:1},fach:{brk8:3,keep:4,wht:1,barn:1,lf:.7,lh:.8},chalet:{keep:5,barn:3,wht:1,lf:.6,lh:.7},bloc:{panl:5,conc:3,teal:1,pnt:1,lf:1.2},timber:{barn:4,keep:3,slick:1,conc:1,lh:.85},
+ polar:{panl:3,pnt:3,shed:2,lh:.8},plaster:{deco:3,conc:2,wht:1,keep:3,lf:.7},terra:{conc:2,tilef:2,wht:3,deco:2,keep:1},cube:{wht:4,keep:4,lh:.65},mud:{keep:5,bare:2,pnt:1,lf:.7,lh:.7},court:{hon:4,keep:2,bare:2,teal:1,lh:.85},mahalle:{conc:2,pnt:2,tilef:2,deco:1,wht:1,lf:1.2},
+ glass:{glas:3,hon:4,wht:2,lf:1.3},yurt:{panl:4,teal:3,pnt:1},mahal:{bare:3,conc:2,teal:1,pnt:3,hon:1,lh:.9},gopur:{pnt:5,bare:2,teal:1,lh:.9},dzong:{keep:8,bare:1,lf:.7,lh:.9},tile:{tilef:4,panl:2,teal:2,keep:1},tile2:{tilef:4,conc:3,slick:2,barn:1},
+ neon:{tilef:4,conc:3,teal:2,slick:1,lf:1.3},apart:{brk8:4,tilef:2,glas:1,conc:1},stilt:{pnt:3,conc:2,teal:2,bare:1,lh:.85},wat:{conc:3,pnt:3,teal:1,tilef:1},tube:{pnt:3,teal:3,wht:2,bare:2,lf:1.2},grid:{brk8:2,brkn:3,deco:2,slick:2,conc:1,glas:1},
+ suburb:{barn:3,brk8:2,slick:2,wht:1},out:{shed:3,barn:2,conc:1,brk8:2,lh:.6},plains:{brk8:3,brkn:2,deco:2,conc:2},coast:{wht:3,deco:4,barn:2,conc:1},tin:{bare:5,shed:2,pnt:2,lh:.7},towers:{bare:2,pnt:2,glas:1,teal:2,wht:1},color:{pnt:4,conc:2,bare:2,teal:1,lh:.9},adobe:{bare:5,pnt:2,conc:1,lh:.85}};
+for(const k in L){Object.assign(L[k],RD[k]);const{lf,lh,...o}=IN[k];L[k].inf=o;L[k].lf=lf||1;L[k].lh=lh||1}
+/* a town has its favourite, and most districts go along with it */
+const favour=(W,c,n,x,own)=>{const q={};for(const k in W)q[k]=W[k]*(.3+1.7*h01(c,n,k.charCodeAt(0)*31+k.charCodeAt(1)));return V.pick(q,x<own?h01(c,n,902):(x-own)/(1-own))},shade=new Map();
+/* the small streets of a district: [surface,colour,repeat,rough,name], or null for tarmac. b is how old it is, i which one */
+V.road=(st,C,b,i)=>{const e=b===0?0:b<3?1:2,k=favour(V.of(st).rd[e],C.i,e,h01(C.i,i,903),.62);if(k==='tar')return null;const id=C.i*8+e+k;let o=shade.get(id);if(!o){const s=SF[k];shade.set(id,o=[s[0],JIT(s[1],.9+.2*h01(C.i,e,904)),s[2],s[3]||0,k])}return o};
+/* and the bit for walking on, which is somebody's contract and so the same for miles */
+V.pave=(st,C,b)=>{const p=V.of(st).pv,q=pk(p,(h01(C.i,b===0?1:2,905)*.999))||p[0],id=C.i*8+(b===0?1:2)+'p';let o=shade.get(id);if(!o){const[c,k]=q.split(' '),s=SF[k];shade.set(id,o=[s[0],JIT(c,.92+.16*h01(C.i,7,906)),s[2],s[3]||0])}return o};
+/* what the builders are putting up here: one of NEW, by name */
+V.late=(st,C,r)=>{const I=V.of(st).inf,q={};for(const k in I)q[k]=I[k]*(.25+1.75*h01(C.i,k.charCodeAt(0),k.charCodeAt(2)*7+k.length));return V.pick(q,r)};
 /* ---------- what's on the roof ---------- c: {g,gg,b,h,hs,fine,w,d,fl:flat} */
 const dome=(g,P,u,v,y,R,col,n,tall)=>tur(g,P,'pl',u,v,[[R,y],[R*.96,y+R*.35*(tall||1)],[R*.72,y+R*.74*(tall||1)],[R*.36,y+R*.98*(tall||1)],[.02,y+R*1.08*(tall||1)]],n,col,{r:.55}),
  rod=(g,P,u,v,y0,y1,t,c)=>bx(g,P,'pl',u-t,y0,v-t,u+t,y1,v+t,c,{r:.6,f:'sewn'}),FLG=['#2f6fb0','#f4f1ea','#c8322a','#3a8a4a','#e8b82e'],CLO=['#e8e4da','#c8482e','#3a6ea0','#e0b040','#6a9a6a','#d88aa0','#f2efe6'];

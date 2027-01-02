@@ -31,7 +31,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
 | `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
 | `42bc_grow.js` | cities that grow: old roads, river, walls, villages, rings and railways, then districts, streets and blocks (every city but home and the made-up ports: `T.isNew`) |
-| `42bf_looks.js` | how each of the 34 styles builds: its streets, what fills a block, roofs, colours, and what's on the front and the top |
+| `42bf_looks.js` | how each of the 34 styles builds: its streets and what they're paved with, what fills a block, roofs, colours, what's on the front and the top, and what goes up when something comes down |
 | `42bd_plots.js` | what stands in those blocks: plots cut from the streets, buildings in the shape of their plot, each in its own shade; squares, downtowns, landmarks |
 | `42be_lanes.js` | the roads of a grown city: junctions, bridges, quays, roundabouts, the motorway on legs, kerbs, far-off blocks, the map |
 | `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
@@ -112,7 +112,10 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    `T.looks.LOOK[style]` (`42bf_looks.js`) is what makes one style not another, and the place to start if two look alike: `mix` is the street patterns from the core outwards,
    `how` what fills a block (`rows` wall to wall, `court` houses round a yard, `solid` back to back, `comp` huts behind a wall, `loose` one at a time), `rf` the roofs, `c`/`rc`/`tr` the paint, and
    `top`/`face` how often each thing goes on the roof or the front (water tanks, wind towers, prayer flags, shutters, signs). A city then leans all of it its own way in `taste`.
-   A quarter next to another district may be built the neighbour's way (`q.o`), and a few plots in every street have been rebuilt since (`late`).
+   A quarter next to another district may be built the neighbour's way (`q.o`), and a few plots in every street have been rebuilt since (`late`): `IN` in the same file says what with,
+   how often (`lf`) and how high (`lh`), and `NEW` what each of those looks like.
+   `RD` is what the small streets are made of (`rd`, by age: old, middling, new, and `tar` is tarmac), how wide they are (`wd`), the pavement (`pv`) and how likely the old town's main roads are to
+   match (`big`). `T.looks.road(style, city, age, district)` gives the answer: most districts go along with the city's favourite. Loose ground gets no zebra crossings, and nobody paints lines on cobbles.
    To compare cities, draw `T.grow.city(P)` for several with `T.allNew=true`.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
    Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,
