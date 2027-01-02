@@ -120,8 +120,9 @@ const toneOf=kd=>Object.keys(TONE).filter(t=>TONE[t].includes(kd));
 const taste=(id,t)=>{const T=TASTE[id];return!T?0:T[0]===t?1:T[1]===t?-1:0};
 /* -1 to 2: how they feel about a kind of thing to do */
 function feel(id,kd){const V=LIVES[id];if(V.like.includes(kd))return 2;if(V.hate.includes(kd))return-1;const t=toneOf(kd);let f=0;for(const q of t)f=Math.max(f,taste(id,q));if(!f&&t.length&&t.every(q=>taste(id,q)<0))f=-.5;return f}
+const TL=()=>typeof TALE==='undefined'?null:TALE;
 const SAME={windmillup:'windmill',lightup:'lighthouse',stones10:'stones',jetty:'yacht',quarryjump:'swim'};
-function did(kd,q,o){kd=SAME[kd]||kd;for(const id of IDS){const p=st().p[id];if(p&&p.fav===1)favSaw(id,kd,q===undefined?1:q)}const id=mate();if(!id||o&&o.mute)return;q=q===undefined?1:q;const p=me(id),f=feel(id,kd),n=p.acts[kd]||0;p.acts[kd]=n+1;const fresh=n===0?1:n<3?.55:.3,D=st().date,on=D&&D.on&&D.who===id;
+function did(kd,q,o){kd=SAME[kd]||kd;for(const id of IDS){const p=st().p[id];if(p&&p.fav===1)favSaw(id,kd,q===undefined?1:q)}const id=mate();if(TL())TL().did(kd,id);if(!id||o&&o.mute)return;q=q===undefined?1:q;const p=me(id),f=feel(id,kd),n=p.acts[kd]||0;p.acts[kd]=n+1;const fresh=n===0?1:n<3?.55:.3,D=st().date,on=D&&D.on&&D.who===id;
  if(!p.know)p.know={};p.know[kd]=f>1?1:f<0?-1:0;
  const g=f<0?-5*(q<.4?1.3:1):(f>1?13:f>0?10:7)*(.55+.45*q)*fresh;if(on){D.sp=cl(D.sp+g,0,100);if(!D.list.includes(kd))D.list.push(kd)}up(id,f<0?-1:(f>1?3:2)*fresh*(.6+.4*q),{mute:on&&g>0});if(!n)BOND.on('new',id);if(f>0)BOND.on(f>1?'did2':'did1',id,.6+.4*q);if(f>1&&!n)BOND.mem(id,`${(PEOPLE_KN(kd)||'Something new')}, the two of you, for the first time.`);chip();
  mom=Math.min(mom,CT.t+9);const t=f>1?line(id,q>.7?'love':'like','like'):f<0?line(id,'hate'):q>.75?line(id,'win','like'):q<.35?line(id,'lose','like'):line(id,'like');setTimeout(()=>{if(withId===id&&!STREET.open)says(id,t)},1500)}
@@ -176,7 +177,7 @@ function plans(){const D=st().date;if(!D||D.on)return;const n=CH[D.who].name;if(
 function begin(){const D=st().date;if(!D)return;D.on=1;D.t0=CT.t;const id=D.who,p=me(id);if(S.wp&&/^Meet /.test(S.wp.t||''))S.wp=null;const I=IDEA[D.i],f=taste(id,I[2]);D.sp=14+f*12+Math.min(10,p.a/10)+(CT.t<=D.t+4?6:CT.t<=D.t+20?0:-8)+(A.rain()>.5?-3:0)+(typeof RISE!=='undefined'&&RISE.has('second')?6:0)+(p.been&&p.been[D.i]?-4:4);p.been=p.been||{};p.been[D.i]=(p.been[D.i]||0)+1;join(id,{mute:1});mom=CT.t+34;who_=id;BOND.on(CT.t>D.t+20?'late':'ontime',id);
  const late=CT.t>D.t+20;return[{w:id,x:late?'a':f>0?'h':f<0?'b':'s',t:tx(late?line(id,'late0','hi'):f>0?TASTE[id][2]:f<0?TASTE[id][3]:line(id,'here','hi'),id)},{t:tx(`You have the evening, or as much of it as you want. Do what is here, wander off and find something else, and talk to {n} when you want to call it a night.`,id)}]}
 /* the end of it: what it was like, and what comes next */
-function endDate(){const D=st().date;if(!D||!D.on)return PLAY.hub();const id=D.who,p=me(id),s=D.sp,n=D.list.length;st().date=null;p.dates++;p.lastD=CT.t;st().n.dates=(st().n.dates||0)+1;E.stat('dates');const q=s>=68?3:s>=42?2:s>=20?1:0,g=[-2,4,8,13][q];BOND.date(id,q,D.i);if(q>1)WED.marked(id);p.best=Math.max(p.best||0,Math.round(s));
+function endDate(){const D=st().date;if(!D||!D.on)return PLAY.hub();const id=D.who,p=me(id),s=D.sp,n=D.list.length;st().date=null;p.dates++;p.lastD=CT.t;st().n.dates=(st().n.dates||0)+1;E.stat('dates');const q=s>=68?3:s>=42?2:s>=20?1:0,g=[-2,4,8,13][q];BOND.date(id,q,D.i);if(TL())TL().eve(id);if(q>1)WED.marked(id);p.best=Math.max(p.best||0,Math.round(s));
  let pic=null;try{pic=A.shot(320,200,1).toDataURL('image/jpeg',.6)}catch(e){}
  who_=id;WD.active=false;const rd=()=>{up(id,g,{free:1,mute:1});const r=ready(id);return r&&q>1?r:null};const L=[()=>setPor(lookOf(id),'n'),{t:tx(q===3?one(['Neither of you has looked at the time for a while. It has gone and got late without telling anyone.','You have walked past the place where you were going to say goodbye. Twice.']):q===2?'You walk back the long way, without discussing it.':q===1?'It gets to the part where somebody has to say it is getting late. {n} says it.':'There is a bus. {n} looks at it for slightly too long.',id)},{w:id,x:q===3?'h':q===2?'s':q===1?'n':'b',t:tx(line(id,'end'+q,'bye'),id)}];
  if(lit(id)&&q>1)L.push({choice:[{t:'Kiss {n} goodnight'.replace('{n}',CH[id].name),then:()=>{if(!p.kiss)BOND.mem(id,'The first kiss goodnight.');p.kiss=(p.kiss||0)+1;BOND.on('kiss',id);return[{w:id,x:'b',t:tx(line(id,'kiss'),id)}]}},{t:'Hold on a second longer than usual',then:()=>[{w:id,x:'h',t:tx(line(id,'hug','bye'),id)}]},{t:'Say goodnight',then:()=>[]}]});
@@ -202,7 +203,7 @@ function face(id,o){o=o||{};after=null;who_=id;const p=me(id),D=st().date;WD.act
 function shutTalk(id){const f=after;after=null;if(f)return f();PLAY.hub()}
 const back=id=>()=>menu(id,{});
 function menu(id,o){const p=me(id),D=st().date,on=D&&D.on&&D.who===id,w=withId===id,O=[];const q=at(id);
- const big=[],P2=WED.plan();if(o&&o.shop)O.push({t:o.shopT||'See what there is',then:()=>{after=o.shop;return[]}});
+ const big=[],P2=WED.plan(),tl=TL()&&!on?TL().opt(id,()=>menu(id,{})):null;if(o&&o.shop)O.push({t:o.shopT||'See what there is',then:()=>{after=o.shop;return[]}});
  if(BOND.canHand(id))O.push({t:'Take a minute together',hint:p.st<2?'Be nice. See how it goes':'Words, hands, tea, trouble',then:()=>{after=()=>BOND.hand(id);return[]}});
  O.push({t:'Talk',hint:chatLeft(id)?'':'You have talked a lot today',then:()=>chat(id).concat(menu(id,{}))});
  if(on)O.push({t:'Call it a night',then:()=>{after=endDate;return[]}});
@@ -215,9 +216,10 @@ function menu(id,o){const p=me(id),D=st().date,on=D&&D.on&&D.who===id,w=withId==
  if(p.st>=4&&!p.pal&&!p.open&&BOND.others(id).length)big.push({t:'"There is something I should tell you."',hint:'That you are seeing somebody else as well',then:()=>BOND.confess(id)});
  if(p.st>=5&&!p.pal&&!p.live)big.push({t:'"Live with me."',then:()=>moveIn(id)});
  if(p.st>=2&&p.fav<1)big.push({t:'"Anything I can do for you?"',then:()=>favAsk(id)});else if(p.fav===1)big.push({t:'About that favour',then:()=>[{w:id,x:'n',t:tx(line(id,'favwait','bye'),id)},...menu(id,{})]});
+ if(tl)O.push(tl);
  if(big.length>1)O.push({t:'Something that matters',hint:big.slice(0,2).map(b=>b.t.replace(/[".]/g,'')).join('. ')+(big.length>2?', and more':''),then:()=>[{choice:big.concat({t:'Another time',then:()=>menu(id,{})})}]});else O.push(...big);
  if(A.bagList().length)O.push({t:'Give something',then:()=>give(id)});
- const LV={t:w||on?'Keep walking':'Leave it there',then:()=>w||on?[]:[{w:id,x:'n',t:tx(line(id,p.st>=4?'bye4':'bye','bye'),id)}]};return[{choice:O.slice(0,7).concat(LV)}]}
+ const LV={t:w||on?'Keep walking':'Leave it there',then:()=>w||on?[]:[{w:id,x:'n',t:tx(line(id,p.st>=4?'bye4':'bye','bye'),id)}]};return[{choice:O.slice(0,8).concat(LV)}]}
 const chatLeft=id=>{const p=me(id);return!(p.ch&&p.ch[0]===CT.day&&p.ch[1]>=3)};
 function chat(id){const p=me(id);if(!p.ch||p.ch[0]!==CT.day)p.ch=[CT.day,0];if(p.ch[1]>=3)return[{w:id,x:'s',t:tx(line(id,'talked'),id)}];p.ch[1]++;p.last=CT.t;for(let i=1;i<=6;i++)if(SC['c_'+id+'_t'+i]!==undefined&&!p.seen['t'+i]&&(i<3||p.st>=2)&&(i<5||p.st>=3)){p.seen['t'+i]=CT.day;up(id,1,{mute:1});BOND.on('topic',id);return scr('c_'+id+'_t'+i)}
  const o=[];const K=k(),s=K.st;if(COP.law().rec&&COP.law().rec.length)o.push('t_rec');o.push(...['small','small','small']);up(id,1.5);BOND.on('talk',id);
@@ -259,7 +261,7 @@ function reply(m,n){const id=m.lv[0],kd=m.lv[1],i=m.lv[2];m.dn=1;const K=k(),nm=
  up(id,g,{mute:1});if(g>0)BOND.on(g>1?'text2':'text',id);me(id).last=CT.t;if(ans)setTimeout(()=>{const q=E.text(nm,tx(ans,id),{});if(q&&typeof redraw==='function'&&$('ov').dataset.app==='messages')redraw()},1400+R()*1600)}
 function hour(h){const H=(h%24+24)%24,D=st().date;favOwn();
  if(H===6){for(const id of IDS){const p=st().p[id];if(!p||!p.st)continue;const gone=CT.t-(p.last||0);if(lit(id)&&gone>3*1440){up(id,-3,{free:1,mute:1})}else if(p.st>=2&&gone>7*1440)up(id,-1,{free:1,mute:1});if(lit(id)&&p.a<38&&p.wed){WED.end(id,line(id,'over')||undefined)}else if(lit(id)&&p.a<38){p.st=2;p.over=(p.over||0)+1;p.kiss=0;p.live=null;p.eng=null;p.gf=0;p.gfT=0;p.row=0;if(WED.plan()&&WED.plan().id===id)k().wedp=null;BOND.mem(id,'It stopped. Nobody shouted.');send(id,line(id,'over')||'I think we should stop. I\'m not angry.')}}
-  WED.daily();const t=IDS.filter(id=>(CT.day)%28===LIVES[id].bd&&me(id).st>=2);for(const id of t)E.text('Calendar',`${CH[id].name}'s birthday is tomorrow.`)
+  WED.daily();if(TL())TL().daily();const t=IDS.filter(id=>(CT.day)%28===LIVES[id].bd&&me(id).st>=2);for(const id of t)E.text('Calendar',`${CH[id].name}'s birthday is tomorrow.`)
   const l=IDS.find(id=>me(id).live);if(l){const K=k();K.larder=(K.larder||0)+1}}
  if(COP.w>=3&&!st().wT){st().wT=1;const id=best(x=>me(x).st>=3);if(id)send(id,line(id,'worry'))}else if(!COP.w)st().wT=0;
  if(H<9||H>21||COP.w)return;const L=IDS.filter(id=>{const p=st().p[id];return p&&p.st>=1&&id!==withId&&CT.t-(p.tx||-9999)>(p.st>=4?420:p.st>=2?900:1500)});if(!L.length||R()>.5)return;L.sort((a,b)=>me(b).a-me(a).a);const id=L[Math.floor(R()*R()*L.length)],p=me(id);p.tx=CT.t;

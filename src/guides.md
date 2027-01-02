@@ -188,6 +188,12 @@ Once you are seeing somebody, their page has a list of what has to be true befor
 
 You meet people by living through a saga with them. Finish it, and carry the run on, or the last part of the bracelet stays out of reach.
 
+## The long one
+
+Once you are close, somebody will start to look like a person with a plan. Ask. Everybody is trying to do one big thing, and it takes five parts, and each part is something to go and do. Their page keeps the list, under **The long one**.
+
+Somewhere in the middle you will be asked what you think. It matters. Nobody does it both ways in the same run.
+
 ## Getting married
 
 1. Buy a ring at Second Chance, or make one at the bench in the back. Everybody has one sort that is right.

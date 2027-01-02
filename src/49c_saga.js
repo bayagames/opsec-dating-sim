@@ -143,7 +143,7 @@ const WHO={ellie:['Proving','Upstairs, Downstairs'],nyx:['Lights Off','The Blind
 for(const g of ROM)if(WHO[g]){const n=CH[g].name,he=g==='rin';N['g_'+g+'1']=[WHO[g][0],`Do the thing ${n} likes best, with ${he?'him':'her'}.`,()=>{const p=((S.city.love||{}).p||{})[g];return!!(p&&p.know&&p.know[LIVES[g].like[0]]>0)},0,g];N['g_'+g+'2']=[WHO[g][1],`Be together, you and ${n}, after everything.`,()=>{const p=((S.city.love||{}).p||{})[g];return!!(p&&p.st>=5)},0,g]}
 for(const q in N)ACH[q]=[N[q][0],N[q][1],N[q][3]||0];
 /* the ones that were here already */
-const HOME='c_home c_letter c_county c_map c_mapall c_runs c_cup c_season c_fly c_birds c_fish'.split(' '),ANY='newgame money500 c_past c_gig c_bounty c_jar c_ten c_even c_try c_month c_small c_all c_close c_live'.split(' ');
+const HOME='c_home c_letter c_county c_map c_mapall c_runs c_cup c_season c_fly c_birds c_fish'.split(' '),ANY='newgame money500 c_past c_gig c_bounty c_jar c_ten c_even c_try c_month c_small c_all c_close c_live b_gf b_soul b_eng b_wed b_ann b_ten b_mend b_two b_tale b_tales'.split(' ');
 const of=q=>{if(q.startsWith('g_'))return{g:'who',who:q.slice(2,-1),at:'home'};if(q.startsWith('love_'))return{g:'who',who:q.slice(5),at:'home',s:'con'};const n=N[q];if(n&&n[4]==='con')return{g:'saga',s:'con'};if(n&&n[4])return{g:'place',at:n[4]};if(n||ANY.includes(q))return{g:'any'};if(HOME.includes(q))return{g:'place',at:'home'};return{g:'saga',s:'con'}};
 /* looked at every few seconds while you're out in the world */
 let T=6;const awards=dt=>{if((T-=dt)>0)return;T=5;const K=S&&S.city;if(!K||K.night||!S.inWorld)return;for(const q in N)if(N[q][2]&&!META.ach[q])try{if(N[q][2]())ach(q)}catch(e){}};CTY.TK.push(awards);awards.in=1;
