@@ -4,7 +4,7 @@
    is and whose country it is. Wave, and they wave back. Ask, and they'll take you along until you say.
      K.ex.bt   how many of them you've ridden on */
 const BOATS=(()=>{
-const W=WORLD,G2=GLOBE,PI=Math.PI,{h01}=G2,cl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot,sin=Math.sin,cos=Math.cos,K=()=>S&&S.k;
+const W=WORLD,G2=GLOBE,PI=Math.PI,{h01}=G2,cl=(x,a,b)=>x<a?a:x>b?b:x,hyp=Math.hypot,sin=Math.sin,cos=Math.cos,K=()=>typeof S!=='undefined'&&S&&S.city&&!S.city.night?S.city:null;
 const FAM={bryt:'n',gall:'n',tev:'n',balt:'n',norr:'n',suom:'n',slav:'n',amer:'a',queb:'a',aust:'a',ital:'g',iber:'g',hell:'g',port:'g',span:'g',mexi:'g',arab:'d',pers:'d',turk:'d',amaz:'d',sind:'d',swah:'d',hind:'d',beng:'d',drav:'d',hima:'s',sino:'s',niho:'s',kore:'s',viet:'t',thai:'t',mala:'t',java:'t',fili:'t',poly:'o',maor:'o',mand:'o',yoru:'o',cong:'o',bant:'o',ngun:'o',horn:'o',andi:'o',cari:'g',abor:'o',dene:'o',nuna:'o',mong:'s'};
 /* what there is: [how wide the water has to be, how long it is, which] */
 const NARROW={n:['narrow','narrow','punt','row','pedal'],a:['canoe','row','pedal','tour'],g:['gondola','gondola','tour','row'],d:['punt','row','shik'],s:['samp','samp','tour','row'],t:['tail','tail','samp','tour'],o:['canoe','canoe','punt']};
