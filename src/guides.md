@@ -157,6 +157,50 @@ Bins, benches, cabinets on street corners, cash machines, the names on door buzz
 
 Coffee and food keep you quick on your feet. Being hurt mends by itself, faster if you have eaten. Sleeping at home moves the clock on and mends you completely.
 
+=== hearts | Start here | Being fond of somebody
+Everybody has two sides to them on the People page. **How warm they are to you** goes up and down with the week. **The bracelet** is slower, and it is the one that counts.
+
+## The bracelet
+
+Five threads, each from nothing to a hundred.
+
+| Thread | What it is made of |
+|---|---|
+| Trust | Turning up on time. Telling the truth when it costs you. Doing what you said |
+| Spark | Flirting, kissing, doing something a bit stupid together |
+| Ease | Time with nothing going on in it |
+| Knowing | Asking, listening, remembering it later |
+| Care | Looking after, and letting yourself be looked after |
+
+Every fifty, all told, ties a knot, and there are ten. Most knots do something: a name for you, a key to their door, one more card in your hand. The same trick over and over is worth less each time, and every person minds about two of the threads more than the rest.
+
+## Taking a minute
+
+Talk to somebody and choose **Take a minute together**. You are dealt a few ways to be nice, and you get a few goes.
+
+- **Look first.** The line at the top is how they are today. Somebody who has read the same sign three times does not want to be sung at.
+- Everybody loves two kinds of affection and cannot be doing with one. It is written down once you have found out.
+- Where you are changes what you are dealt. So do rain, night, and being at home.
+
+## Putting a name to it
+
+Once you are seeing somebody, their page has a list of what has to be true before they would say yes to being your girlfriend, or your boyfriend. Ask when the list is done. After that, you might find that one of them is your **soulmate**: eight knots or more, and nobody closer.
+
+You meet people by living through a saga with them. Finish it, and carry the run on, or the last part of the bracelet stays out of reach.
+
+## Getting married
+
+1. Buy a ring at Second Chance, or make one at the bench in the back. Everybody has one sort that is right.
+2. Choose where, when and how you ask. They have a place, and it is usually somewhere they go by themselves.
+3. Fill in the invitation together. Watch their face at each line.
+4. Be there. On time.
+
+It does not stop at the wedding. There are anniversaries, every twenty-eight days. There are arguments, and they are about something: work out what would mend it, for that person, and do that.
+
+## How many
+
+The House decides how many people one person may be married to. In the Cellar, it is one. It goes up as you do. Everybody involved has to know about everybody else, and the way they find out should be you.
+
 === money | Start here | Money
 ## The bank
 
