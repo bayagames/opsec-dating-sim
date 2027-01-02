@@ -7,7 +7,7 @@
 const METRO=(()=>{
 const W=WORLD,hyp=Math.hypot,PI=Math.PI,R=Math.random,one=a=>a[Math.floor(R()*a.length)],K=()=>typeof S!=='undefined'&&S&&S.city&&!S.city.night?S.city:null,cl=(x,a,b)=>x<a?a:x>b?b:x;
 const net=c=>c&&W.T&&W.T.kit?W.T.kit.metro(W.T.plan(c)):null;
-function at(X,Z){if(X===undefined)[X,Z]=ROOMS.ret?[ROOMS.ret.X,ROOMS.ret.Z]:W.toMap(WD.x,WD.z);let b=null;for(const c of ATLAS.cities(X,Z,60)){const m=net(c);if(!m)continue;for(const q of m.S){if(!q.L.length)continue;const d=hyp(GLOBE.dX(q.X-X),q.Z-Z);if(!b||d<b.d)b={c,m,q,d}}}return b&&b.d<.12?b:null}
+function at(X,Z){if(X===undefined)[X,Z]=ROOMS.ret?[ROOMS.ret.X,ROOMS.ret.Z]:W.toMap(WD.x,WD.z);let b=null;for(const c of ATLAS.cities(X,Z,60)){if(hyp(GLOBE.dX(c.x-X),c.z-Z)>c.r*1.3+.2)continue;const m=net(c);if(!m)continue;for(const q of m.S){if(!q.L.length)continue;const d=hyp(GLOBE.dX(q.X-X),q.Z-Z);if(!b||d<b.d)b={c,m,q,d}}}return b&&b.d<.12?b:null}
 const label=d=>{const X=d.x!==undefined?W.toMap(d.x,d.z):null,a=X&&at(X[0],X[1]);return a?a.q.n:null};
 /* ---------- going somewhere ---------- */
 const SEEN=['Nobody looks at anybody, very carefully.','A man reads the same page for six stops. It is a good page.','The lights go out for a second. When they come back everybody has moved slightly.','Somebody gets on with a wardrobe. It is their stop next.','A busker gets on and plays one note, and gets off.','You read an advertisement for a mattress eleven times. You now want the mattress.','Two people who have never met fall asleep on each other.','A voice says the name of the station as though it were a secret.','Through the window there is another train, going the same way. Somebody in it waves.','The whole carriage leans one way, and then the other, like barley.'];

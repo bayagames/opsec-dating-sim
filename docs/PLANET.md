@@ -30,7 +30,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
 | `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
-| `42bc_grow.js` | cities that grow: old roads, river, walls, villages, rings and railways, then districts, streets and blocks (Marin only for now: `T.isNew`) |
+| `42bc_grow.js` | cities that grow: old roads, river, walls, villages, rings and railways, then districts, streets and blocks (every city but home and the made-up ports: `T.isNew`) |
 | `42bd_plots.js` | what stands in those blocks: plots cut from the streets, buildings in the shape of their plot, each in its own shade; squares, downtowns, landmarks |
 | `42be_lanes.js` | the roads of a grown city: junctions, bridges, quays, roundabouts, the motorway on legs, kerbs, far-off blocks, the map |
 | `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
@@ -97,9 +97,13 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    anywhere. They leave a valley for each river and main road, stop short of towns, and keep out from under aircraft coming in to land.
    `node tools/planet/skyline.js` says what share of places still have a dull view.
 2. **Towns** (`42b_town.js`). A town's plan comes from its culture, its age, its hills and its water. Thirty-four styles of building.
-   **Grown cities** (`T.isNew(c)`, and `T.allNew=true` to try them all) don't use any of what follows. `T.grow.city(P)` is the history, in metres
+   **Grown cities** (`T.isNew(c)`: all of them but home and the ports; `T.allOld=true` puts the old sheets back to compare) don't use any of what follows. `T.grow.city(P)` is the history, in metres
    from the middle; `T.plots.get(P,i)` is one quarter of it, made when it's wanted; `T.lanes.paint` draws a square. The ground under one is
-   gentler than the country round it (`T.ease`): it comes down to the river and has a proper hill or two. No metro in them yet.
+   gentler than the country round it (`T.ease`): it comes down to the river and has a proper hill or two.
+   Laying one out takes up to a second or two, so the page never does it (`T.remote`; it says so in the console if something tries). Workers do, and send
+   back in `out.know` the few things the page asks about: where the landmark is and where each two kilometres' surprise is (`T.spot`, `T.learn`).
+   Until they have, the page's answer is "don't know", and nothing may remember that as "none". Metro stops (`KT.metro`) are cheap enough to work out
+   anywhere, and a quarter finds room for the ones that come up in it (`V.tubes`). Trains on legs go along the longest big roads (`rails`, `legs`).
    `V.net` is two sheets of squared paper on which everybody walks to where they're going by the easiest way, so main roads go round hills, share
    bridges and run together; `g.busy(x,z)` says how many people pass a spot, and shops, height and rebuilding follow it. `g.hills` have a road over
    them and streets that go round; `g.towns` were swallowed and keep their own high street, church and builders (`styleOf`); `g.out(x,z)` is how far
@@ -133,7 +137,7 @@ To add a kind of sight, put it in `42i_things.js` or `42j_wonders.js` with `R` i
 
 **The check.** A square that throws in a worker is simply missing in the game, with nothing said. So after touching anything from `40c` to `42k`:
 
-    node tools/planet/check.js [seconds] [seed] [towns | big | coast | wires | land]
+    node tools/planet/check.js [seconds] [seed] [air | towns | big | coast | wires | land] [1/3]
 
 It makes airports, a town of each style, every landscape and every sight at several sizes, then anywhere at all until the time is up.
 
@@ -152,7 +156,7 @@ In the game a piece of a square that goes wrong is left out, and the rest of the
 empty from full, which is most of what goes wrong.
 
 `node tools/planet/check.js 45 SEED towns`, `... big` and `... land` build squares all over the planet and say what's wrong with any of them. They can run
-side by side.
+side by side, and `towns` can be split between several with `1/3`, `2/3`, `3/3`.
 
 ## Where am I
 Game metres are home's own numbers (x east, z south, Central Station near 0,0) as long as you're within 24 km of home. Further out
