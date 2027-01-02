@@ -21,7 +21,7 @@ function quick(o){if(openQ)openQ.close(1);WD.active=false;WD.vx=WD.vz=0;$('promp
  openQ={close,pad:d=>d?step(d):go(c),e};return true}
 /* somebody says something and the street goes on */
 let bkT=0;
-function bark(who,t,then){if(typeof SAGA!=='undefined'&&S&&S.city){t=SAGA.tx(t);if(who)who=SAGA.from(who)}let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
+function bark(who,t,then){if(typeof SAGA!=='undefined'&&S&&S.city){t=SAGA.tx(t);if(who)who=SAGA.from(who)}let e=$('bark');if(!e){e=document.createElement('div');e.id='bark';e.setAttribute('aria-live','polite');$('app').appendChild(e)}e.innerHTML=(who?`<b>${esc(who)}</b>`:'')+`<span>${esc(t)}</span>`;e.dataset.who=(typeof LOVE!=='undefined'&&who&&LOVE.with&&CH[LOVE.with].name===who)?LOVE.with:'';e.className='on'+(who?'':' me');clearTimeout(bkT);bkT=setTimeout(()=>{e.className='';if(then)then()},Math.max(2600,t.length*54));if(who&&typeof talkBlip==='function')try{talkBlip('pam')}catch(x){}}
 /* ---------- a steady hand: stop the needle in the bright part ---------- */
 /* o: {t, s, n how many times, w how wide 0..1, v speed}. cb(ok) */
 let sw=null;

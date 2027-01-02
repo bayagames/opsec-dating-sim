@@ -1,0 +1,55 @@
+/* ============ A QUIET SCREEN (09m_quiet.js) ============
+   Everything here is how the walking screen looks asleep. Awake is how 03_play and 09c_love draw it. */
+#mini{transform-origin:100% 0;transition:scale .5s var(--ez),opacity .4s;pointer-events:auto;cursor:pointer}
+#when{pointer-events:auto;cursor:pointer}
+#phoneBtn{transition:scale .16s var(--pop),rotate .16s,translate .5s var(--ez)}
+#objD{padding-left:24px;font:800 15px/1.3 var(--df);font-stretch:86%;color:var(--mint)}#objD:empty{display:none}
+#objT,#objN{transition:opacity .35s,max-height .45s var(--ez)}
+body.hq #mini{box-shadow:0 0 0 2px var(--paper),0 4px 14px 1px #12082866}
+body.hq.inworld:not(.hq-map):not(.driving) #mini{scale:.46;opacity:.86}
+body.hq .when .t{transition:opacity .5s}body.hq.inworld:not(.hq-who) .when .t{opacity:0}
+body.hq.inworld:not(.hq-who):not(.hq-obj) .when{opacity:.82}
+/* the goal, asleep: the diamond, and how far */
+body.hq.inworld:not(.hq-obj) :is(#objT,#objN){opacity:0;max-height:0;overflow:hidden;padding-top:0}
+body.hq.inworld:not(.hq-obj) #obj:has(#objD:not(:empty))::before{content:'';position:absolute;left:2px;top:4px;width:10px;height:10px;rotate:45deg;border-radius:2px;background:var(--mint);box-shadow:0 0 0 2px var(--plum)}
+/* who's with you: a face in a ring */
+#mate{--r:0;transition:opacity .2s,padding .35s var(--ez),background .35s}
+#mate .mf{position:relative;flex:none;overflow:visible;padding:3px;background:conic-gradient(var(--c) calc(var(--r)*1%),#1d1138a8 0)}#mate .mf>*{border-radius:50%}
+#mate .mf::after{content:'';position:absolute;inset:3px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--plum)}
+#mate .mfi{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 70%,#fff)}
+#mate>div{overflow:hidden;white-space:nowrap;transition:max-width .4s var(--ez),opacity .25s;max-width:240px}
+body.hq.inworld:not(.hq-mate) #mate{padding:0;background:transparent;box-shadow:none;gap:0}
+body.hq.inworld:not(.hq-mate) #mate>div:not(:has(.sp)){max-width:0;opacity:0}
+body.hq.inworld:not(.hq-mate) #mate:has(.sp){padding:0 12px 0 0;background:#1d113899;border-radius:40px;gap:9px}body.hq.inworld:not(.hq-mate) #mate:has(.sp) b{display:none}
+body.hq #mate{bottom:26px}body.hq.touchui #mate{bottom:auto;left:auto;top:18px;right:190px;flex-direction:row-reverse;padding:4px 4px 4px 16px;border-radius:14px 40px 40px 14px;text-align:right}
+body.hq #mate .mf{width:52px;height:52px}
+/* the stick, asleep */
+body.hq #joy{transition:opacity .35s}body.hq:not(.hq-joy) #joy{opacity:0}body.hq #joy{opacity:.62}
+body.hq .toast{opacity:.94}@media(min-width:900px) and (min-height:521px){body.hq.inworld:not(.hq-map) #phoneBtn{translate:40px -116px;scale:.84}body.hq.inworld:not(.hq-map) #toasts{top:104px}}#bark{width:max-content}body.hq #keys{scale:.9;transform-origin:100% 100%}
+/* one message at a time, along the top, clear of the middle where people talk */
+body.hq.inworld #pings{top:14px;right:auto;left:50%;translate:-50% 0;width:min(430px,calc(100vw - 420px))}
+body.hq.inworld #pings .ping{grid-template-columns:28px 1fr;gap:9px;padding:6px 14px 7px 7px;border-radius:12px;animation-name:pingDown}body.hq.inworld #pings .ping:not(:last-child){display:none}
+body.hq.inworld #pings .stk{width:28px;height:28px}body.hq.inworld #pings span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.hq.inworld #pings b{display:inline;margin-right:7px}
+@keyframes pingDown{from{transform:translateY(-34px);opacity:0}}
+body.hq.inworld:has(#wanted.on) #pings{top:74px}
+body.hq #areaName{font-size:clamp(34px,4.4vw,68px);left:26px;bottom:96px}
+/* nothing but the world */
+body.hoff.inworld :is(#when,#obj,#keys,#areaName,#mate,#toasts){display:none!important}body.hoff.inworld:not(.hq-map) :is(#mini,#phoneBtn){opacity:0;pointer-events:none}
+@media(max-width:899px){
+ body.hq.touchui #areaName{font-size:30px;left:16px;right:auto;bottom:auto;top:44px;text-align:left}body.hq:has(#areaName.fade).hq-obj #obj{top:82px}
+ body.hq .toast{font-size:13px;padding:4px 11px 5px 8px}body.hq #toasts .toast:nth-last-child(n+3){display:none}
+}
+@media(max-width:899px) and (orientation:portrait){
+ body.hq #mini{width:96px;height:96px}body.hq.inworld #phoneBtn{top:12px;right:118px;width:40px;height:40px}body.hq.inworld #phoneBtn .stk{width:40px;height:40px}body.hq.inworld:not(.hq-map) #phoneBtn{translate:52px 0}
+ body.hq.touchui #mate{top:62px;right:116px}body.hq.inworld:not(.hq-map).touchui #mate{top:66px;right:12px}body.hq #mate .mf{width:44px;height:44px}body.hq.inworld #toasts{top:122px}body.hq.inworld:has(.ping) #toasts{top:176px}
+ body.hq.inworld #pings{top:118px;width:calc(100vw - 28px)}body.hq #obj{max-width:calc(100% - 180px)}body.hq.hq-mate.touchui #mate{padding:0;background:transparent;box-shadow:none}body.hq.touchui #mate>div:not(:has(.sp)){display:none}
+ body.hq #areaName{max-width:calc(100vw - 180px)}#bark{bottom:27%}#gtip,#gtip.on{top:182px}body:has(#areaName.fade) #gtip.on{top:200px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.hq #mini{width:88px;height:88px}body.hq.inworld #phoneBtn{top:9px;right:calc(max(12px,env(safe-area-inset-right)) + 98px)}body.hq.inworld:not(.hq-map) #phoneBtn{translate:48px 0}
+ body.hq.touchui #mate{top:54px;right:calc(max(12px,env(safe-area-inset-right)) + 92px)}body.hq.inworld:not(.hq-map).touchui #mate{top:58px;right:max(12px,env(safe-area-inset-right))}body.hq #mate .mf{width:42px;height:42px}
+ body.hq #mate b{font-size:16px}body.hq #mate small{font-size:13px}body.hq.inworld #toasts{top:112px}body.hq.inworld #pings{top:9px;width:min(330px,calc(100vw - 480px))}body.hq .ping{font-size:13px}body.hq .ping b{font-size:14px}
+ body.hq #obj{max-width:34vw}body.hq #bark{font-size:17px;bottom:11%;max-width:52vw}
+}
+body.hq.driving #mate{left:240px;right:auto;top:auto;bottom:26px;flex-direction:row}body.hq.driving.touchui #mate{left:auto}
+@media(prefers-reduced-motion:reduce){#mini,#mate,#mate>div,#objT{transition:none}}

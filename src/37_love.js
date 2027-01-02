@@ -110,8 +110,8 @@ function follow(dt){const c=BODY[withId];if(!c)return;const car=!!VEH.me,act=WG.
  c.fk=c.reg+c.x+','+c.z;c.fw=mv>1.2&&v>1?c.wf||0:Math.atan2(WD.x-c.x,WD.z-c.z);c.mv=mv>.6?1:0;if(c.obj&&mv>.6)c.obj.position.y=c.y+Math.abs(Math.sin(performance.now()/165))*.045}
 /* the little card with their face on it */
 let chS='';
-function chip(){let e=$('mate');const D=st().date;if(!withId||document.body.classList.contains('hz')){if(e)e.remove();chS='';return}const on=D&&D.on&&D.who===withId,m=on?Math.round(D.sp/10):0,s=withId+on+m+(on?D.list.length:'');if(e&&s===chS)return;chS=s;if(!e){e=document.createElement('div');e.id='mate';$('app').appendChild(e)}
- const f=on?D.sp>70?'h':D.sp>45?'s':D.sp>22?'n':'b':me(withId).a>40?'h':'n';e.style.setProperty('--c',CH[withId].col);e.innerHTML=`<span class="mf">${head(lookOf(withId),f)}</span><div><b>${esc(CH[withId].name)}</b>${on?`<span class="sp" role="img" aria-label="How it is going: ${m} of 10">${[0,1,2,3,4].map(i=>`<i class="${m>=i*2+2?'f':m>=i*2+1?'h':''}"></i>`).join('')}</span>`:`<small>${esc(stage(withId))}</small>`}</div>`}
+function chip(){let e=$('mate');const D=st().date;if(!withId||document.body.classList.contains('hz')){if(e)e.remove();chS='';return}const on=D&&D.on&&D.who===withId,m=on?Math.round(D.sp/10):0,s=withId+on+m+Math.round(me(withId).a)+(on?D.list.length:'');if(e&&s===chS)return;chS=s;if(!e){e=document.createElement('div');e.id='mate';$('app').appendChild(e)}
+ const f=on?D.sp>70?'h':D.sp>45?'s':D.sp>22?'n':'b':me(withId).a>40?'h':'n';e.style.setProperty('--c',CH[withId].col);e.style.setProperty('--r',Math.round(me(withId).a));e.innerHTML=`<span class="mf"><span class="mfi">${head(lookOf(withId),f)}</span></span><div><b>${esc(CH[withId].name)}</b>${on?`<span class="sp" role="img" aria-label="How it is going: ${m} of 10">${[0,1,2,3,4].map(i=>`<i class="${m>=i*2+2?'f':m>=i*2+1?'h':''}"></i>`).join('')}</span>`:`<small>${esc(stage(withId))}</small>`}</div>`}
 /* they say something out loud and the walk goes on */
 const says=(id,t)=>{if(!t)return;STREET.bark(CH[id].name,tx(t,id));barkT=9};
 /* ---------- what you do together ---------- */

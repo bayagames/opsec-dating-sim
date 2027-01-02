@@ -1,6 +1,6 @@
 /* people: the card with their face on it, the little plus, the page on the phone */
 #mate{position:absolute;left:20px;bottom:86px;display:flex;align-items:center;gap:11px;padding:5px 18px 5px 5px;border-radius:40px 14px 14px 40px;background:#1d1138c7;color:var(--paper);z-index:7;pointer-events:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent);transition:opacity .2s}
-#mate .mf{display:block;width:58px;height:58px;border-radius:50%;overflow:hidden;background:var(--c)}#mate .mf svg,#mate .mf img{display:block;width:112%;height:auto;margin:3% 0 0 -6%}
+#mate .mf{display:block;width:58px;height:58px;border-radius:50%;overflow:hidden;background:var(--c)}#mate .mfi svg,#mate .mfi img{display:block;width:112%;height:auto;margin:3% 0 0 -6%}
 #mate b{display:block;font:900 20px/1.05 var(--df);font-stretch:78%}#mate small{font:500 15px/1.2 var(--bf);color:#d9cff0}
 #mate .sp{display:flex;gap:3px;margin-top:4px}#mate .sp i{position:relative;width:19px;height:17px;background:#ffffff2e;clip-path:path('M9.5 16.500C4 12.500.5 9.500.5 5.500.5 2.500 2.700.5 5.200.5 7 .5 8.700 1.500 9.500 3.200 10.300 1.500 12 .5 13.800.5c2.500 0 4.700 2 4.700 5 0 4-3.500 7-9 11Z')}
 #mate .sp i.f{background:var(--coral)}#mate .sp i.h{background:linear-gradient(90deg,var(--coral) 50%,#ffffff2e 50%)}

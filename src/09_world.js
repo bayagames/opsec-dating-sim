@@ -573,7 +573,7 @@ function loop(t){
  // after an Esc the mouse is free until the next key or click: the dot in the middle dims to say so, no prompt
  $('cross').classList.toggle('idle',live&&!WD.touch&&!WD.noLock&&!locked());
  // the key hints go once you've walked a little, and come back if you stand still for a while
- if(live){const mv=Math.abs(WD.vx||0)+Math.abs(WD.vz||0)>.4;if(mv){WD.walked=(WD.walked||0)+dt;WD.still=0}else WD.still=(WD.still||0)+dt;$('keys').classList.toggle('hide',(WD.walked||0)>3&&(WD.still||0)<25)}
+ if(live){const mv=Math.abs(WD.vx||0)+Math.abs(WD.vz||0)>.4;if(mv){WD.walked=(WD.walked||0)+dt;WD.still=0}else WD.still=(WD.still||0)+dt;$('keys').classList.toggle('hide',(WD.walked||0)>3&&((WD.still||0)<25||(SETTINGS.hud||'quiet')!=='full'))}
  if(live){if(t-icT>66){icT=t;interactCheck()}if(t-mmT>90&&S.unl.map){mmT=t;drawMapCanvas($('mini'),WD.reg,{mini:1,sc:3})}}
 }
 /* drop render resolution when frames get slow, raise it again when there's headroom */
