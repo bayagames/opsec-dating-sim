@@ -45,7 +45,7 @@ const height=(X,Z,lod,o)=>{o=o||T_;macro(X,Z,o);return relief(X,Z,o,lod||0)};
 /* the same, when the big shapes are already known (they change slowly, so callers keep them on a coarse grid).
    flat: 0 wild, 1 a place somebody has levelled for a city */
 function relief(X,Z,o,lod,flat){const L=lod||0,s=100;let dc=o.f;dc+=gn(X/19,Z/19,s+8)*3.4*Math.exp(-Math.abs(dc)/50)+gn(X/7.3,Z/7.3,s+9)*1.5;if(L<900)dc+=gn(X/2.6,Z/2.6,s+10)*.5;if(L<300)dc+=gn(X/.9,Z/.9,s+11)*.15;
- if(dc<0){const q=-dc;return-(q<14?1.2+q*8+(q>2?(q-2)*2.2:0):Math.min(5200,140+(q-14)*24))}
+ if(dc<0){const q=-dc;if(q<.014)return-q*93.7;/* the land goes into the sea at a slope, so that there's a beach */return-(q<14?1.2+q*8+(q>2?(q-2)*2.2:0):Math.min(5200,140+(q-14)*24))}
  const rough=.5+.5*gn(X/150,Z/150,s+20),cliff=sm((gn(X/26,Z/26,s+21)-.12)/.3),in3=sm(dc/2.6),in60=1-Math.exp(-dc/70),w1=flat?1-flat:1;
  let h=1.2+cliff*22*sm((dc-.015)/.05)*w1+(1-cliff*w1)*5*sm(dc/.5)+46*in60+o.pl*sm(dc/190);
  const mt=o.mt*(flat?1-.85*flat:1),ah=(10+92*rough*rough+mt*.10)*in3;let n=0,a=.5,x=X/6.4,z=Z/6.4,w=6400;for(let k=0;k<8;k++){if(w<L*1.6)break;n+=a*(k>1&&flat?1-flat:1)*gn(x,z,s+30+k);a*=.47;x=x*2.03+3.1;z=z*2.03-8.7;w/=2.03}h+=ah*n*1.5;
@@ -54,7 +54,7 @@ function relief(X,Z,o,lod,flat){const L=lod||0,s=100;let dc=o.f;dc+=gn(X/19,Z/19
  if(o.pl>500&&o.wet<.3&&!flat){const v=Math.abs(gn(X/21,Z/21,s+60)+.3*gn(X/6,Z/6,s+61));h-=o.pl*.34*sm((.12-v)/.1)*sm((.3-o.wet)/.1)}
  /* seas of sand: ridge behind ridge, square to the wind, a long back and a short steep face, bigger in some places than others and gone in between */
  if(L<130&&o.wet<.34&&mt<900&&dc>.4){const rn=o.wet+(o.f<90?.10*(1-Math.max(0,o.f)/90):0)+gn(X/260,Z/260,71)*.10+gn(X/90,Z/90,72)*.05,k=sm((.19-rn)/.065)*w1*sm((dc-.4)/1.2)*(1-sm((mt-250)/600));if(k>.01)h+=k*dune(X,Z)}
- return Math.max(h,.6)}
+ return Math.max(h,.6)*(dc<.014?dc/.014:1)}
 function dune(X,Z){const wx=X+.13*gn(X/.75,Z/.75,181)+.30*gn(X/2.6,Z/2.6,182),wz=Z+.12*gn(X/.6,Z/.6,183),u=wx*.932+wz*.362,am=cl(.62+.70*gn(X/2.1,Z/2.1,184)+.40*gn(X/.62,Z/.62,185),0,1.1),pf=(p,c)=>{p-=Math.floor(p);if(p<c){const q=p/c;return .35*q*q*(3-2*q)+.65*Math.pow(q,1.35)}return Math.pow(1-(p-c)/(1-c),1.18)};/* the brink is sharp: that's the line where the light stops */return 25*am*am*pf(u/.33,.75)+am*3.4*pf((u*.94-wz*.3)/.074+.3,.71)*(1-am*.35)}
 
 /* ---------- climate ---------- */
