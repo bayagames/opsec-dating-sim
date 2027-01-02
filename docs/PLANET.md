@@ -54,6 +54,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43j_kerb.js` | `KERB` things on the pavement that do something: kiosks, stalls, café tables, phone boxes, letterboxes, benches, tram and bus stops |
 | `43k_round.js` | `ROUND` what the phone's map says anywhere but home: what there is to see near you, the doors you can go through, how to get about, and a cab there. `HINT` is what a question mark says before you've been: every kind of sight in `T.KD` should have one |
 | `43m_wayside.js` | `WAYSIDE` what you can do with them |
+| `43n_beasts.js` | `BEASTS` about sixty kinds of animal, built from measurements, living where that climate and that country would have them, and birds going over |
 | `44_rail.js`, `46_stations.js` | `RAIL`, `TKT` trains, tickets, boards |
 | `44b_deck.js` | what the world looks like from above the clouds |
 | `44c_air.js` | mist, light through trees, dust, leaves, fireflies, aurora |
@@ -105,6 +106,9 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    measurements. The name is in the language of the country. The story is put together from a person, a year, a deed, and an ending that goes with the deed.
    Between the sights there are **wayside things** (`42k_wayside.js`), one to most squares of a quarter of a kilometre. A kind says how much room it needs,
    how steep the ground can be, and how much it belongs there. It never goes in a road, a river, a house or somebody's wheat.
+   **Animals** (`43n_beasts.js`) are the same idea with half kilometre squares, but they're worked out where you are and not in the workers. A kind is a
+   line of measurements in `Q` (four legs) or `B` (two), and a line in `SP` for its name, how many there are together and where it lives. Each is eight
+   drawings, standing, grazing and six of a step, and an animal shows whichever it's up to.
 4. **Rooms** (`43f` to `43i`). Every door has a number, and the number is the whole of what's inside.
    On the pavement, `avenueOf` writes down everything that does something (`out.use`, five numbers each: kind, x, y, z and a number), and `KERB` works it:
    a kiosk is a room with no room, a stop lists real places in the same city, and one phone box in six is ringing.

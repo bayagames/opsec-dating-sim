@@ -34,6 +34,7 @@ The world is the size of the Earth: 40,000 km round, twelve continents, 288 coun
 
 - **Somewhere to find** in nearly every two kilometres of it: a castle, a wreck, a field of teapots, a flyover that stops, each with its own name and its own story. Nobody placed them. What you find goes in the Gazetteer on your phone.
 - **Something to stop for** every few hundred metres in between: a bench, a well, a signpost with real places on it, a hut you can sleep in, a grand piano. You can sit, climb, drink, read, leave a coin or get in the bath.
+- **Animals** that belong where they are. Every country has its own cows. There are camels in the desert, reindeer on the tundra, penguins at one end and polar bears at the other. Tame ones let you come up to them, wild ones don't. The Gazetteer keeps count.
 - **Every door opens.** Bars, bakeries, museums, baths, casinos, schools: what's inside comes from the country and the door.
 - **Every street does something.** Each country has its own lamps, trams and letterboxes. Buy the local paper, sit outside a café, answer a ringing phone box, or take a tram to somewhere in town you haven't seen. The map on your phone shows what is round you wherever you are, with a hint about each place you have not been, and a cab to it.
 - **Three words** are the address of anywhere. Send somebody the words, or the link, and they can step into a postcard of the place and look round.
@@ -192,7 +193,7 @@ To add a room: build the shell with `wallLine` and `floorQ`, then dress it with 
 - `34`-`34d`       vehicles, people on the pavement, traffic, driving
 - `35`-`35e`, `36` playing it: the save and the clock, phone and map, the street, the counters, arrest (game over, and the mornings you can go back to), and "Zero logs"
 - `28h`, `28i`     the country round the city as facts, and the computers in it
-- `33m`-`33s`      the country itself: ground, water, woods, grass, and forty-one places
+- `33m`-`33s`      the country itself: ground, water, woods, grass, animals, and forty-one places
 - `36a`-`36k`      things to do: fishing, golf, races, music, nature, town games, secrets, shops
 - `37`-`37f`       the twenty-two people living in the city: where they are, what they think of you, dates, their scenes
 - `38`, `38b`      getting better at things: skills, perks, chapters, the day's three small things, the eight evenings
