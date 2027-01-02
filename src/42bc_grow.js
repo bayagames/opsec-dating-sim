@@ -17,7 +17,7 @@ mid=V.mid=F=>{let x=0,z=0,s=0;for(let i=0,n=F.length;i<n;i++){const a=F[i],b=F[(
 /* a point well inside, even when the middle of it isn't */
 heart=V.heart=F=>{const m=mid(F),far=(x,z)=>{let d=1e9;for(let i=0,n=F.length;i<n;i++){const a=F[i],b=F[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);d=min(d,hyp(a[0]+dx*t-x,a[1]+dz*t-z))}return inside(F,x,z)?d:-d};let b=[far(...m),...m];const B=box(F);for(let j=1;j<6;j++)for(let i=1;i<6;i++){const x=mix(B[0],B[2],i/6),z=mix(B[1],B[3],j/6),d=far(x,z);if(d>b[0]*1.35+1)b=[d,x,z]}return[b[1],b[2],b[0]]};
 /* cut a shape along a path, wherever the path goes right through it. Bits of the path that stop half way are left out. run(points) is told about every piece used */
-const cut=V.cut=(F,path,road,run,least)=>{const B=box(F),n=F.length,X=[];for(let i=0;i<path.length-1;i++){const p=path[i],q=path[i+1];if(max(p[0],q[0])<B[0]||min(p[0],q[0])>B[2]||max(p[1],q[1])<B[1]||min(p[1],q[1])>B[3])continue;const dx=q[0]-p[0],dz=q[1]-p[1];for(let j=0;j<n;j++){const a=F[j],b=F[j+1===n?0:j+1],ex=b[0]-a[0],ez=b[1]-a[1],D=dx*ez-dz*ex;if(abs(D)<1e-9)continue;const t=((a[0]-p[0])*ez-(a[1]-p[1])*ex)/D,u=((a[0]-p[0])*dz-(a[1]-p[1])*dx)/D;if(t>=0&&t<1&&u>=0&&u<1)X.push([i+t,j,u,p[0]+dx*t,p[1]+dz*t])}}
+const cut=V.cut=(F,path,road,run,least)=>{const B=box(F),n=F.length,X=[];for(let i=0;i<path.length-1;i++){const p=path[i],q=path[i+1];if(max(p[0],q[0])<B[0]||min(p[0],q[0])>B[2]||max(p[1],q[1])<B[1]||min(p[1],q[1])>B[3])continue;const dx=q[0]-p[0],dz=q[1]-p[1],x0=min(p[0],q[0]),x1=max(p[0],q[0]),z0=min(p[1],q[1]),z1=max(p[1],q[1]);for(let j=0;j<n;j++){const a=F[j],b=F[j+1===n?0:j+1];if(a[0]<x0&&b[0]<x0||a[0]>x1&&b[0]>x1||a[1]<z0&&b[1]<z0||a[1]>z1&&b[1]>z1)continue;const ex=b[0]-a[0],ez=b[1]-a[1],D=dx*ez-dz*ex;if(abs(D)<1e-9)continue;const t=((a[0]-p[0])*ez-(a[1]-p[1])*ex)/D,u=((a[0]-p[0])*dz-(a[1]-p[1])*dx)/D;if(t>=0&&t<1&&u>=0&&u<1)X.push([i+t,j,u,p[0]+dx*t,p[1]+dz*t])}}
  if(X.length<2)return[F];X.sort((a,b)=>a[0]-b[0]);const at=s=>{const i=min(path.length-2,floor(s)),t=s-i,a=path[i],b=path[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
  for(let k=0;k<X.length-1;k++){const A=X[k],C=X[k+1];if(C[0]-A[0]<1e-7)continue;const m=at((A[0]+C[0])/2);if(!inside(F,m[0],m[1]))continue;const mids=[];for(let i=floor(A[0])+1;i<=floor(C[0]);i++)if(i>A[0]+1e-6&&i<C[0]-1e-6)mids.push(path[i]);
   const from=(a,b)=>{/* round the edge of the shape from crossing a to crossing b */const o=[[a[3],a[4],F[a[1]][2]]];if(a[1]===b[1]&&b[2]>a[2])return o;let j=a[1];for(let c=0;c<=n;c++){j=j+1===n?0:j+1;o.push(F[j]);if(j===b[1])break}return o};
@@ -35,7 +35,7 @@ const inset=V.inset=(F,d,least)=>{let S=[];const o=F;for(let i=0,n=o.length;i<n;
   const R=[];for(let i=0;i<n;i++){const q=Q[i];if(q.length>1)R.push([q[0][0],q[0][1],S[i].r,S[i].i]);const p=q[q.length-1];R.push([p[0],p[1],S[i].r,S[i].i])}
   if(area(R)<(least||20)||!simple(R))return null;return R}return null};
 /* ---------- ways of laying out a field: each turns across-and-along into metres and back ---------- */
-const FR={
+const FR=V.FR={
  rot:(a,x0,z0)=>{const c=cos(a),s=sin(a);return{st:1,uv:(x,z)=>[(x-x0)*c+(z-z0)*s,(z-z0)*c-(x-x0)*s],xz:(u,v)=>[x0+u*c-v*s,z0+u*s+v*c]}},
  /* rings and spokes round a spot */
  polar:(x0,z0,rm)=>({uv:(x,z)=>[atan2(z-z0,x-x0)*rm,hyp(x-x0,z-z0)],xz:(u,v)=>[x0+cos(u/rm)*v,z0+sin(u/rm)*v],pol:1}),
@@ -55,7 +55,7 @@ const carve=(F,f,tu,tv,o,r,run)=>{const out=[],go=(F,lv)=>{const A=area(F);let u
 const CLS={mot:34,boul:38,ave:26,main:18,sec:16,str:11,lane:7,alley:4.4,way:9,riv:0,rail:22,canal:30,edge:9,mall:12};V.CLS=CLS;
 /* ---------- what a city is made of ----------
    nine ways the world builds towns. Everybody is mostly one of them, a bit of a second and a pinch of a third. [core],[before 1900],[before the war],[after it],[last week] */
-const FAM={west:['brick','haus','fach','chalet'],north:['bloc','timber','polar'],south:['plaster','terra','cube'],dry:['mud','court','mahalle','glass','yurt'],raj:['mahal','gopur','dzong'],east:['tile','tile2','neon','apart'],west2:['grid','suburb','out','plains','coast'],warm:['stilt','wat','tube'],new2:['tin','towers','color','adobe']},
+const FAM=V.FAM={west:['brick','haus','fach','chalet'],north:['bloc','timber','polar'],south:['plaster','terra','cube'],dry:['mud','court','mahalle','glass','yurt'],raj:['mahal','gopur','dzong'],east:['tile','tile2','neon','apart'],west2:['grid','suburb','out','plains','coast'],warm:['stilt','wat','tube'],new2:['tin','towers','color','adobe']},
 MIX={west:[{org:6,bastide:2},{perim:4,haus:3,terr:3,cerda:1,org:1},{terr:3,cres:3,perim:3,villa:1},{slab:3,cul:3,cres:2,terr:1},{cul:3,villa:2,slab:1,org:1}],
  north:[{org:2,bastide:3},{perim:4,hob:3,haus:1},{perim:2,hob:3,cres:1,terr:1},{slab:6,cul:1},{slab:3,cul:2,villa:2}],
  south:[{org:5,bastide:3},{cerda:4,perim:3,haus:2},{cerda:2,perim:3,org:1,villa:1},{slab:3,perim:2,cul:2},{cul:2,villa:2,org:1}],
