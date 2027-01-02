@@ -10,6 +10,7 @@
        mu     how muddy the paint is; loud  colours nobody asked for; tr trim
        top, face  what's on the roof and what's on the front, and how often
      V.top(c)  V.face(c)       draw those
+     V.lite                    below 1 for phones: how much of the small stuff to bother with
    Pure, like the rest of 42. */
 function looksOf(K){
 const{G,at,fcs,bx,tur,JIT,pk,SD,SUV}=K,{h01,mix,cl}=G,PI=Math.PI,{sin,cos,sqrt,floor,round,max,min,abs,ceil,hypot}=Math,V={};
@@ -55,6 +56,7 @@ tin:{mix:[{packed:4,small:2},{packed:5,small:1},{packed:6},{packed:7},{packed:6,
 towers:{mix:[{grid:2,small:3},{small:4,villa:1},{small:3,packed:2},{packed:4,villa:1,small:1},{packed:5,slab:1}],how:{old:{rows:3,loose:1},mid:{rows:1,loose:2,comp:1},out:{comp:2,loose:2}},rf:{n:4,f:3},lw:12,dep:13,fl:[2,3],mf:[2,5],cor:0,chim:0,tur:0,bay:0,arc:.15,bal:1.3,gab:0,orn:0,gr:'so',bare:1,loud:.4,rc:['#a04a30','#8a3e2c','#8f8a84','#5a7a6a'],huts:['n','f'],tr:['#f0e8d4','#c9b48a'],ht:{eave:.9},top:{tankb:.7,aer:.3,rebar:.25,hut:.3},face:{breeze:.5,verand:.4}},
 color:{mix:[{bastide:5,small:1},{grid:2,bastide:3},{grid:4,small:1},{packed:5,grid:1},{packed:6}],how:{old:{rows:4,court:1},mid:{rows:1},out:{solid:3,rows:1}},rf:{f:5,h:2},wide:1,lw:8,dep:13,fl:[1,2],mf:[2,4],cor:0,chim:0,tur:0,bay:0,arc:.25,bal:.9,gab:0,orn:0,bare:1,loud:1.8,c:['#e05a34','#f0a830','#3a94b8','#e0608a','#58b070','#f4d850','#8a6ac0','#f2e8d4','#d83a3a'],rc:['#b05a38','#a86a44'],tr:['#ffffff','#f4e8d0','#2f5a8a'],top:{tankb:.65,rebar:.4,line:.35,sheet:.15,hut:.2},face:{dado:.85,frames:.8}},
 adobe:{mix:[{bastide:4,org:2},{bastide:2,small:3},{small:2,packed:2},{packed:5},{packed:6}],how:{old:{court:3,rows:2},mid:{rows:2,court:1},out:{solid:2,comp:1}},rf:{f:3,h:3},lw:9,dep:11,fl:[1,2],mf:[2,4],cor:0,chim:0,tur:0,bay:0,arc:.35,bal:.2,gab:0,orn:0,bare:1,gr:'so',wk:[17,2,3],c:['#b98d62','#a86a48','#c99a68','#9a5a40','#d9b88a'],rc:['#a8583a','#9a4f34'],huts:['f','n'],tr:['#6a4630','#2f7a86'],top:{rebar:.4,round:.4,hut:.15,tanks:.2},face:{viga:.75,dado:.3}}};
+/* a phone gets the same town with less washing out. The big things stay, or it'd be somewhere else */V.lite=1;const HEAVY={onebal:1,cage:1,ac:1,sign:1,jhar:1,pots:1,laundry:1,pans:1,slats:1,escape:1,colshut:1};
 const DEF={own:.93,mu:.1,loud:0,jag:0,orn:0,top:{},face:{},how:{},ht:{},wk:null};for(const k in L){L[k]={...DEF,...L[k],k}}
 V.of=st=>L[st&&st.k]||L.brick;
 /* one of these, as often as it says */
@@ -64,7 +66,7 @@ V.how=(k,b)=>{const h=L[k].how;return b===0?h.old||{rows:1}:b<3?h.mid||h.old||{r
 /* ---------- what's on the roof ---------- c: {g,gg,b,h,hs,fine,w,d,fl:flat} */
 const dome=(g,P,u,v,y,R,col,n,tall)=>tur(g,P,'pl',u,v,[[R,y],[R*.96,y+R*.35*(tall||1)],[R*.72,y+R*.74*(tall||1)],[R*.36,y+R*.98*(tall||1)],[.02,y+R*1.08*(tall||1)]],n,col,{r:.55}),
  rod=(g,P,u,v,y0,y1,t,c)=>bx(g,P,'pl',u-t,y0,v-t,u+t,y1,v+t,c,{r:.6,f:'sewn'}),FLG=['#2f6fb0','#f4f1ea','#c8322a','#3a8a4a','#e8b82e'],CLO=['#e8e4da','#c8482e','#3a6ea0','#e0b040','#6a9a6a','#d88aa0','#f2efe6'];
-V.top=c=>{const{g,gg,b,h,hs,fine,w,d,lk}=c,P=at({x:b.x+c.mx,y:b.y,z:b.z+c.mz,yaw:b.yaw}),T=lk.top,on=(k,i)=>T[k]&&hs(60+i)<T[k],W=w/2,D=d/2,S=min(w,d),q=i=>hs(80+i),cx=(q(0)-.5)*W*.7,cz=(q(1)-.5)*D*.7;
+V.top=c=>{const{g,gg,b,h,hs,fine,w,d,lk}=c,P=at({x:b.x+c.mx,y:b.y,z:b.z+c.mz,yaw:b.yaw}),T=lk.top,on=(k,i)=>T[k]&&hs(60+i)<T[k]*(i>11?V.lite:1),W=w/2,D=d/2,S=min(w,d),q=i=>hs(80+i),cx=(q(0)-.5)*W*.7,cz=(q(1)-.5)*D*.7;
  /* these show from across town */
  if(on('dome',1)&&S>4.5){const R=S*.34;bx(g,P,'pl',-R*1.15,h,-R*1.15,R*1.15,h+R*.5,R*1.15,b.c,{r:.8});dome(g,P,0,0,h+R*.5,R,pk(lk.k==='cube'?['#2f6fb8','#2a62a8','#f6f3ea']:['#3a9a94','#d8c8a0'],q(2)),fine?12:7);if(fine)rod(g,P,0,0,h+R*1.5,h+R*2,.05,'#e8e4da')}
  else if(on('badgir',2)){const s=min(1.5,S*.2),t=3.4+2.6*q(3),u=cx,v=cz;bx(g,P,'pl',u-s,h-.3,v-s,u+s,h+t,v+s,JIT(b.c,1.03),{r:.9});if(fine){for(let e=0;e<3;e++){const a=u-s*.72+e*s*.5;for(const z of[v+s+.02,v-s-.02]){const A=[P(a,h+t*.42,z),P(a+s*.34,h+t*.42,z),P(a+s*.34,h+t*.9,z),P(a,h+t*.9,z)];g.q('pl:x:2',...A,[.95,0,.95,0],'#2e241c')}}bx(gg,P,'pl',u-s-.15,h+t,v-s-.15,u+s+.15,h+t+.22,v+s+.15,JIT(b.c,1.12),{r:.9})}}
@@ -100,7 +102,7 @@ V.top=c=>{const{g,gg,b,h,hs,fine,w,d,lk}=c,P=at({x:b.x+c.mx,y:b.y,z:b.z+c.mz,yaw
  if(on('steps',31)&&w>4){const cs=[c.tr,JIT(b.c,.85),'#f4f1e8'];for(let e=0;e<3;e++){const a=W*(.62-e*.2);bx(gg,P,'pl',-a,h+.8+e*.45,D-.35,a,h+1.25+e*.45,D-.05,cs[(b.sd+e)%3],{r:.8,f:'sewnt'})}}
  if(on('round',32)&&w>4)bx(gg,P,'pl',-W*.3,h+.8,D-.4,W*.3,h+1.5,D,JIT(b.c,1.05),{r:.95,f:'sewnt'})};
 /* ---------- what's on the front ---------- c: {g,gg,P,l,b,h,gh,hs,cw,i,main,tr,lk}; u along it, v out of it. Only for the ones close by */
-V.face=c=>{const{g,gg,P,l,b,h,gh,hs,main,lk,tr}=c,F=lk.face,y0=gh>1?1.2:.5,cw=c.cw,n=max(1,round(l/cw)),s=l/n,on=(k,i)=>F[k]&&hs(100+i)<F[k],few=b.fl*n<=26,win=(f,e)=>[-l/2+(e+.5)*s,y0+f*b.fh],q=i=>hs(130+i),fl0=gh>1?1:0;
+V.face=c=>{const{g,gg,P,l,b,h,gh,hs,main,lk,tr}=c,F=lk.face,y0=gh>1?1.2:.5,cw=c.cw,n=max(1,round(l/cw)),s=l/n,on=(k,i)=>F[k]&&hs(100+i)<F[k]*(HEAVY[k]?V.lite:1),few=b.fl*n<=26,win=(f,e)=>[-l/2+(e+.5)*s,y0+f*b.fh],q=i=>hs(130+i),fl0=gh>1?1:0;
  if(on('dado',1)&&!(b.shop&&gh>1)){const t=F.tiles&&hs(119)<F.tiles,dh=t?min(h*.55,3.2):1.15,dc=pk(t?['#3a6aa8','#4a8a7a','#d8b84a','#5a86b8']:[tr,'#2f5a8a','#8a2c2c','#2f6a4a','#f4f1e8'],q(1));bx(gg,P,'pl',-l/2,-.9,0,l/2,dh,.05,dc,{r:t?.25:.85,f:'st'})}
  if(on('frame',2)){/* the bones on the outside */const t=.17,z=.05,v=(u0,a,u1,d,w)=>{const L2=hypot(u1-u0,d-a)||1,x=(d-a)/L2*w/2,y=-(u1-u0)/L2*w/2;gg.q('pl',P(u0+x,a+y,z),P(u1+x,d+y,z),P(u1-x,d-y,z),P(u0-x,a-y,z),[.85,0,.85,0],tr,undefined,c.nm)};const hb=(a)=>gg.q('pl',P(-l/2,a-t/2,z),P(l/2,a-t/2,z),P(l/2,a+t/2,z),P(-l/2,a+t/2,z),[.85,0,.85,0],tr,undefined,c.nm);for(let f=fl0;f<=b.fl;f++)hb(min(h-.1,y0+f*b.fh));if(few)for(let f=fl0;f<b.fl;f++){const a=y0+f*b.fh,d=min(h,a+b.fh);for(let e=0;e<=n;e++){const u=cl(-l/2+e*s,-l/2+.1,l/2-.1);v(u,a,u,d,t)}if(n>1)for(const[e,k]of[[0,1],[n-1,-1]]){const u=-l/2+(k>0?e*s+.1:(e+1)*s-.1);v(u,a,u+k*s*.26,d,t*.85)}}}
  if(on('shut',3)&&few){const sc=pk(['#3f6a4a','#4a6a7a','#6a4a34','#5a7a5a','#8a3a2c'],h01(b.sd,7,7));for(let f=fl0;f<b.fl;f++)for(let e=0;e<n;e++){const[u,a]=win(f,e),w=s*.17;for(const k of[-1,1])gg.q('pl',P(u+k*s*.3-w/2,a+b.fh*.26,.06),P(u+k*s*.3+w/2,a+b.fh*.26,.06),P(u+k*s*.3+w/2,a+b.fh*.82,.06),P(u+k*s*.3-w/2,a+b.fh*.82,.06),[.75,0,.75,0],sc,undefined,c.nm)}}
