@@ -30,6 +30,9 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `42h_sights.js` | something worth walking to in nearly every two kilometres: which kind, where in the square, its name and its story |
 | `42i_things.js`, `42j_wonders.js` | the kinds themselves: about sixty for the country, about twenty for towns |
 | `42bb_kit.js` | what makes one city not another: its landmark, its quarters, old walls, skybridges, cranes, roof terraces, metro lines |
+| `42bc_grow.js` | cities that grow: old roads, river, walls, villages, rings and railways, then districts, streets and blocks (Marin only for now: `T.isNew`) |
+| `42bd_plots.js` | what stands in those blocks: plots cut from the streets, buildings in the shape of their plot, each in its own shade; squares, downtowns, landmarks |
+| `42be_lanes.js` | the roads of a grown city: junctions, bridges, quays, roundabouts, the motorway on legs, kerbs, far-off blocks, the map |
 | `42l_nature.js`, `42m_works.js`, `42n_odd.js` | more kinds of sight: waterfalls, volcanoes, caves; dams, refineries, megastructures; one-in-a-thousand objects, nomads, outposts, towns that do one thing |
 | `42o_wires.js` | pylon lines between big towns, in each country's own shape |
 | `42p_front.js` | the seafront of every town that has a sea. It follows the real shoreline (half a kilometre at a time, always worked out the same way so the pieces join), and each stretch is a promenade, a beach or a quay. `T.frontBig(i, j)` is the big thing on that stretch: a pier, a marina, a wheel, a sea pool, a lighthouse, houses on stilts, steps, a lido. It's called `T.shore`, because `T.front` is the front of an airport |
@@ -94,6 +97,9 @@ Nobody placed any of this. Each layer is a function of the spot and of the layer
    anywhere. They leave a valley for each river and main road, stop short of towns, and keep out from under aircraft coming in to land.
    `node tools/planet/skyline.js` says what share of places still have a dull view.
 2. **Towns** (`42b_town.js`). A town's plan comes from its culture, its age, its hills and its water. Thirty-four styles of building.
+   **Grown cities** (`T.isNew(c)`, and `T.allNew=true` to try them all) don't use any of what follows. `T.grow.city(P)` is the history, in metres
+   from the middle; `T.plots.get(P,i)` is one quarter of it, made when it's wanted; `T.lanes.paint` draws a square. The ground under one is
+   gentler than the country round it (`T.ease`): it comes down to the river and has a proper hill or two. No metro in them yet.
    Blocks are filled from what the neighbourhood is, and the ground behind them is divided into yards with a use.
    Then the streets (`42ba_avenue.js`): each town picks up to four kinds of avenue it likes (tramlines, a walk with stalls, cycle tracks,
    water down the middle, dust), and each country has its own street furniture. A building that would stand in the road is made
