@@ -47,6 +47,7 @@ country round it": the old city and its countryside are taken apart and rebuilt 
 | `43u_busk.js` | `BUSK` a tune for every town on its country's instrument, and a table game for every country |
 | `43v_boats.js` | `BOATS` other people's boats, on rivers and canals: twenty-one kinds, by country and by how wide the water is. All worked out from the clock. Wave, or ask for a lift |
 | `43w_front.js` | `FRONT` what there is to do at a pier, a marina, a wheel and the rest |
+| `43x_manners.js` | `MANNERS` each country's way of saying hello, and two more rules. You're told once |
 | `44e_skies.js` | rare skies: eclipses, comets, tornadoes, sandstorms, rainbows |
 | `43f_fitout.js`, `43g_plans.js` | rooms: what they're fitted with, and the plans they're laid out to |
 | `43h_words.js`, `43i_rooms.js` | what's for sale and what's said; `ROOMS` going in and out of any door on the planet |
